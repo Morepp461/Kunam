@@ -3038,3 +3038,42 @@ Do not make these core infrastructure dependencies. Consider them only if the fr
 - No Supabase schema, data, migration, Edge Function, environment variable, or Vercel project setting was changed.
 - Release gate: merge only after full CI and Vercel Preview checks pass. No Supabase migration or production data change is needed.
 - Dashboard visibility follow-up (28 November 2026): the official Driver Ranking Recharts visualization is surfaced directly on the member Dashboard, with shortcuts to Team Ranking, Competition Statistics, and Driver Comparison under Main Event → Global. Detailed chart pages remain available at `/main-event/global/{driver-ranking,team-ranking,statistic,comparison}`. The chart continues to use official season data only and displays an explicit empty state when no authoritative data is available.
+
+
+---
+
+## Priority — Team & Driver Round Progression Charts (28 November 2026)
+
+**Priority: HIGH — next implementation scope.** Build a historical position-progression visualization for each division, visually inspired by the supplied MPL ID Standing Overview reference. This is a separate component placed directly below the existing official standings table; it must not replace, reorder, or alter the official table.
+
+### Required views
+
+- **Team Progression Chart:** one series per team, with columns for Round 1 through Round 25. Render the team's official logo/crest at the series identity marker; do not substitute a generic colored square when a valid team logo exists. The series color must use the team's configured/selected primary chart color from its official team identity settings. Keep colors stable across rounds and respect the team's selected color rather than assigning arbitrary palette colors.
+- **Driver Progression Chart:** one series per driver, with columns for Round 1 through Round 25. Render the driver's in-game Driver avatar/character artwork, not the member account profile photo and not a DiceBear profile avatar. Resolve the correct Driver avatar from the authoritative Driver/season identity data.
+- Provide separate charts for **Caleris Premio** and **Caleris Zwei**, and keep Team and Driver charts distinct. The chart must remain readable on mobile with horizontal scrolling or an equivalent responsive treatment for all 25 rounds.
+
+### Historical data and automatic refresh
+
+- Each plotted value is the official championship position after the corresponding completed round, calculated from the same authoritative standings/scoring and tie-break rules used by the official standings.
+- Refresh/reconcile the progression after FIA submits or corrects race results and the official standings update successfully. A voided or amended round must update all affected subsequent positions; do not append duplicate or stale snapshots.
+- Do not infer historical positions from the current standings. Use a verified round-by-round standings/history source. If the existing race-result and standings model cannot reproduce the exact historical state (including tie-breaks and roster/team assignment as of that round), design the smallest auditable persistence/reconciliation approach and document it before implementation.
+- Uncompleted rounds must remain empty/future slots; do not project or fabricate positions. Handle newly joined, transferred, withdrawn, or inactive Drivers/Teams according to the official season roster and historical round assignment, not the current roster alone.
+- Preserve the official standings as the source of truth. The chart is a read-only historical visualization and must never independently award points or change championship results.
+
+### Design and implementation constraints
+
+- Reuse the already installed Recharts dependency; do not add Chart.js or another chart library.
+- Use the existing official season/division context and established team identity assets/colors and Driver character-avatar source. Verify exact storage fields and access policies before wiring them.
+- Keep logo/avatar rendering accessible with meaningful alt text and a clear fallback when an asset is genuinely unavailable. Never silently fall back to a member's profile picture for a Driver avatar.
+- Include round labels (R1–R25), position scale, identity markers, connecting progression lines, and a compact legend/identity list. Avoid visual clutter when a division has many entries.
+- Add regression coverage for round corrections/voids, tie-break position changes, team color stability, logo/avatar selection, division isolation, and missing assets/data.
+- Check existing dependencies, standings RPCs/views, race-result lifecycle, historical roster snapshots, and storage policies before coding. No schema assumption is permitted.
+
+### Release gates
+
+- [ ] Audit the current official standings and race-result data model for reliable per-round historical positions and historical team/Driver identity assets.
+- [ ] Decide and document whether existing data can reconstruct every completed round exactly; if not, prepare a versioned Supabase migration and idempotent reconciliation path before UI integration.
+- [ ] Implement separate Team and Driver progression charts below the official standings table on both Premio and Zwei standings pages.
+- [ ] Verify automatic refresh after race submission, result correction, and round void/reconciliation.
+- [ ] Pass regression tests, full Caleris CI, and Vercel Preview/Production deployment checks before merge.
+- [ ] Keep Testing and Production migration ledgers/schema synchronized if a migration is required; do not copy Testing data into Production.
