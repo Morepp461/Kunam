@@ -563,7 +563,7 @@ export default function Stage5Panel({ session, fallback, isAdmin = false }: Prop
         const divisionRounds = buildRoundProgressionSlots(data.activeRounds || [], String(division.id));
         const progressionInput = {
           divisionId: String(division.id), divisionKey: String(division.division_key || ""),
-          rounds: data.activeRounds || [], roundPoints: data.roundPoints || [], registrations: data.registrations || [],
+          rounds: divisionRounds, roundPoints: data.roundPoints || [], registrations: data.registrations || [],
           members: data.members || [], teams: data.teams || [], teamProfiles: data.teamProfiles || [],
           resultEntries: data.resultEntries || [], raceResults: data.raceResults || [],
         };
