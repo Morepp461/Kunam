@@ -11,7 +11,7 @@ let renderQueue: Promise<void> = Promise.resolve();
 export function buildDriverCharacterInput(driver: DriverIdentity, index = 0) {
   const genderLabel = String(driver.gender ?? driver.character_gender ?? "").toLowerCase();
   const isFemale = driver.gender === 0 || /female|woman|perempuan/.test(genderLabel);
-  const stableDriverId = String(driver.id || driver.character_name || driver.name || index);
+  const stableDriverId = String(driver.id || driver.character_name || index);
   const seed = [...stableDriverId].reduce((hash, char) => (hash * 31 + char.charCodeAt(0)) >>> 0, 7919) % 1000000000;
   const stableVariant = [...stableDriverId].reduce((hash, char) => (hash * 31 + char.charCodeAt(0)) >>> 0, 7);
   const ethnicity = stableVariant % 3;
