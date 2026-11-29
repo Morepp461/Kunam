@@ -3109,5 +3109,6 @@ Do not make these core infrastructure dependencies. Consider them only if the fr
 - [x] Decide and document whether existing data can reconstruct every completed round exactly; existing per-round points and historical race-entry Team attribution are sufficient, so no scoring snapshot migration is required.
 - [x] Implement separate Team and Driver progression charts below the official standings table on both Premio and Zwei standings pages, including zero-point Teams.
 - [x] Wire Supabase Realtime refresh for standings, results, round lifecycle, member roster, and Team identity changes, with a focus-refresh fallback.
-- [ ] Pass regression tests, full Caleris CI, and Vercel Preview/Production deployment checks before merge.
-- [ ] Keep Testing and Production migration ledgers/schema synchronized if a migration is required; do not copy Testing data into Production.
+- [x] Pass regression tests, full Caleris CI, and Vercel Preview checks before merge. CI run `46229042927` passed on commit `48a18654e785f6fdd8c2d1fdc551bb4ce32b75c6`; Vercel Preview `dpl_7d5RLJLf1APyo34u6oXUR2evVDb3` reached `READY`.
+- [x] Keep Testing and Production migration ledgers/schema synchronized; both Realtime migrations and all eight publication tables are verified in both databases. No Testing data was copied to Production.
+- [ ] Merge PR #430 and verify the Vercel Production deployment.
