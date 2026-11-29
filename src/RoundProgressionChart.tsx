@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { CartesianGrid, Line, LineChart, Tooltip, XAxis, YAxis } from "recharts";
+import { sortProgressionSeriesByLatestPosition } from "./lib/roundProgression";
 import type { RoundProgressionSeries } from "./lib/roundProgression";
 import { renderDriverCharacterThumbnails } from "./lib/driverCharacter";
 
@@ -48,6 +49,14 @@ export default function RoundProgressionChart({ kind, title, rounds, series }: P
   const plotWidth = Math.max(880, rounds.length * 44);
   const plotHeight = Math.max(260, series.length * 32 + 72);
   const chartSeries = useMemo(() => series.map((item, index) => ({ ...item, dataKey: "series_" + index })), [series]);
+  const rankedLegendSeries = useMemo(() => sortProgressionSeriesByLatestPosition(series).map((item) => {
+    let lastPosition: number | null = null;
+    for (let index = item.positions.length - 1; index >= 0; index--) {
+      const position = item.positions[index];
+      if (position !== null && Number.isFinite(position)) { lastPosition = position; break; }
+    }
+    return { ...item, lastPosition };
+  }), [series]);
   const chartData = useMemo(() => rounds.map((round, roundIndex) => {
     const row: Record<string, string | number | null> = { round: "R" + round.round_number };
     chartSeries.forEach((item) => { row[item.dataKey] = item.positions[roundIndex] ?? null; });
@@ -75,17 +84,23 @@ export default function RoundProgressionChart({ kind, title, rounds, series }: P
             </LineChart>
             {!hasPositions && <div className="s5-progression-empty">Belum ada klasemen round yang dapat divisualisasikan.</div>}
           </div>
-          <div className="s5-progression-legend" aria-label={kind === "driver" ? "Daftar avatar Driver" : "Daftar logo tim"}>
-            {series.map((item) => {
+          <div className="s5-progression-legend" style={{ height: plotHeight }} aria-label={kind === "driver" ? "Daftar avatar Driver, diurutkan berdasarkan posisi terakhir" : "Daftar logo tim, diurutkan berdasarkan posisi terakhir"}>
+            {rankedLegendSeries.map((item, index) => {
               const image = kind === "driver" ? driverAvatars[item.id] || null : item.imageUrl;
-              const lastPosition = [...item.positions].reverse().find((position) => position !== null);
-              return <div className="s5-progression-legend-item" key={item.id}>
+              const plotTop = 20;
+              const plotBottom = 12;
+              const plotRange = Math.max(0, plotHeight - plotTop - plotBottom);
+              const fallbackY = plotTop + (rankedLegendSeries.length > 1 ? index / (rankedLegendSeries.length - 1) : 0) * plotRange;
+              const markerY = item.lastPosition === null
+                ? fallbackY
+                : plotTop + ((item.lastPosition - 1) / Math.max(1, series.length - 1)) * plotRange;
+              return <div className="s5-progression-legend-item" key={item.id} style={{ top: markerY }}>
                 {validImage(image) ? <img className={kind === "driver" ? "is-driver" : "is-team"} src={image!} alt={kind === "driver" ? "Avatar karakter " + item.name : "Logo " + item.name} loading="lazy"/> :
                   <span className={"s5-progression-identity-fallback " + (kind === "driver" ? "is-driver" : "is-team")} style={{ background: kind === "driver" ? "#30343a" : item.color }}>
                     {kind === "driver" ? <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="#aeb4bd"/><path d="M4 22c.7-5.1 3.3-7.5 8-7.5s7.3 2.4 8 7.5" fill="#aeb4bd"/></svg> : null}
                   </span>}
                 <span className="s5-progression-legend-name" title={item.name}>{item.name}</span>
-                <strong>{lastPosition ? "P" + lastPosition : "—"}</strong>
+                <strong>{item.lastPosition ? "P" + item.lastPosition : "—"}</strong>
               </div>;
             })}
           </div>

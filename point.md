@@ -3113,3 +3113,17 @@ Do not make these core infrastructure dependencies. Consider them only if the fr
 - [x] Pass regression tests, full Caleris CI, and Vercel Preview checks before merge. CI run `46229042927` passed on commit `48a18654e785f6fdd8c2d1fdc551bb4ce32b75c6`; Vercel Preview `dpl_BKTpZngmJWy6ZFUr4R69p8sVXwHy` reached `READY` for the same final feature commit.
 - [x] Keep Testing and Production migration ledgers/schema synchronized; both Realtime migrations and all eight publication tables are verified in both databases. No Testing data was copied to Production.
 - [x] Merge PR #430 and verify Vercel Production: deployment `dpl_J9WApFQs8i17guoBKWEydtL6SDPz` is `READY` on `62eb93e19f982987a58f06d4df62b194b50c1ef9`; aliases include `calerismasters.com` and `www.calerismasters.com`.
+
+
+## P0 Follow-up — Progression Legend Rank Order & Endpoint Alignment (29 November 2026)
+
+- User screenshot review identified a presentation defect in the newly deployed Team/Driver progression charts: the right-hand identity list followed alphabetical source order (for example P13 before P1) and its rows did not align with the plotted final positions.
+- Root cause verified in `src/RoundProgressionChart.tsx`: the identity rail reused source series order and fixed vertical stacking, while Recharts plots each series by its final rank on the Y-axis.
+- Follow-up branch: `fix/round-progression-rank-alignment-20261129`; PR #432.
+- Sort the identity rail by each series' latest non-null plotted position, ascending P1 to last. Preserve stable name ordering only for equal ranks or series without any plotted position.
+- Position each identity row at the corresponding Y-axis coordinate using the same chart height, Y-axis domain, and top/bottom plot margins, so its avatar/logo and name sit level with the line's final point.
+- Added unit regression coverage for P1-to-last ordering, unsorted source data, and latest-non-null rank fallback when future round slots remain blank.
+- No scoring, points, official standings, race lifecycle, Supabase schema/data, migrations, or dependencies are changed.
+- [x] Caleris CI passed on implementation commit `6f44334e2e9342f05e312e3a5aba2b918ccf00fc` (run `46231526814`, 50 steps successful, no failures).
+- [x] Vercel Preview deployment `dpl_4q1G8nygpSZgRhCJT7M8ZdL5Fkcm` reached `READY` for the same implementation commit; preview URL `https://calerismastersnewgen-ijymc3tyn-morepp.vercel.app`.
+- [ ] Merge PR #432 and verify Vercel Production on the resulting `main` commit.
