@@ -1,4 +1,4 @@
-import * as THREE from "three";
+import type * as Three from "three";
 
 export const DRIVER_CHARACTER_MODEL_VERSION = "race-suit-v4";
 const CHARACTER_CACHE_DB = "caleris-driver-model-cache";
@@ -134,7 +134,7 @@ async function getDriverCharacterGlb(driver: DriverIdentity, index: number): Pro
   return bytes;
 }
 
-function disposeScene(root: THREE.Object3D) {
+function disposeScene(root: Three.Object3D) {
   root.traverse((object) => {
     const mesh = object as THREE.Mesh;
     if (!mesh.isMesh) return;
@@ -142,7 +142,7 @@ function disposeScene(root: THREE.Object3D) {
     const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
     materials.forEach((material) => {
       Object.values(material).forEach((value) => {
-        if (value && typeof value === "object" && "isTexture" in value && (value as THREE.Texture).isTexture) (value as THREE.Texture).dispose();
+        if (value && typeof value === "object" && "isTexture" in value && (value as Three.Texture).isTexture) (value as THREE.Texture).dispose();
       });
       material.dispose();
     });
@@ -157,6 +157,7 @@ async function renderBatch(drivers: DriverIdentity[], onReady: (id: string, imag
     if (cached) onReady(id, cached);
   });
   if (!pending.length) return;
+  const THREE = await import("three");
   const { GLTFLoader } = await import("three/addons/loaders/GLTFLoader.js");
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true, powerPreference: "low-power" });
   renderer.setPixelRatio(1);
@@ -182,7 +183,7 @@ async function renderBatch(drivers: DriverIdentity[], onReady: (id: string, imag
       const driver = drivers[index];
       const id = String(driver.id || driver.character_name || driver.name || index);
       if (thumbnailCache.has(id)) continue;
-      let model: THREE.Object3D | null = null;
+      let model: Three.Object3D | null = null;
       try {
         const bytes = await getDriverCharacterGlb(driver, index);
         const gltf = await loader.parseAsync(bytes.slice(0), "");
