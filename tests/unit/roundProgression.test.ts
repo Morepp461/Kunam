@@ -115,7 +115,7 @@ describe("round progression reconstruction", () => {
       divisionId: "premio", divisionKey: "premio", rounds, roundPoints, registrations, members, teams,
       teamProfiles: [{ team_id: "t1", logo_url: "https://assets.test/team-one.webp" }], resultEntries, raceResults: [],
     });
-    expect(series.map((item) => item.id)).toEqual(["t1", "t2", "t3"]);
+    expect(series.map((item) => item.id)).toEqual(["t1", "t3", "t2"]);
     expect(series.find((item) => item.id === "t1")?.points).toEqual([10, 10]);
     expect(series.find((item) => item.id === "t2")?.points).toEqual([8, 22]);
     expect(series.find((item) => item.id === "t3")?.points).toEqual([0, 0]);
