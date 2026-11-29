@@ -39,7 +39,7 @@ export function createStage5QueryPlan(group: string, tab: string, detail: string
   const needsSeasonData = isCompetitionPage || isDriverProfilePage || isTeamSummaryPage || isTeamRegistrationPage || isTeamScoutPage || isTeamJobPage || isMainAnnouncementPage || isMainRegulationPage || isFiaContentFormPage;
   const needsTeamData = isCompetitionPage || isDriverProfilePage || isTeamSummaryPage || isTeamJobPage || isTeamScoutPage || isMainJobSearchPage || isFiaAppealPage;
   const needsMemberDirectory = isCompetitionPage || isDriverProfilePage || isTeamSummaryPage || isTeamRegistrationPage || isTeamScoutPage || isFiaAppealPage;
-  const needsDirectoryAvatars = isMainGridPage;
+  const needsDirectoryAvatars = isMainGridPage && detail === "driver-list";
   const needsDivisionData = isCompetitionPage || isDriverProfilePage || isTeamSummaryPage || isTeamRegistrationPage;
   const needsRoundData = isMainGridPage || isArchivePage || isDriverProfilePage || isTeamSummaryPage;
   const needsRoundPoints = isMainGridPage || isDriverProfilePage || isTeamSummaryPage;
