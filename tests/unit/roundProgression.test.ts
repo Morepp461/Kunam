@@ -72,6 +72,16 @@ describe("round progression reconstruction", () => {
     expect(series.find((item) => item.id === "d2")?.positions).toEqual([2]);
   });
 
+
+  it("keeps positions blank until the round is officially processed", () => {
+    const unprocessed = [{ ...rounds[0], status: "scheduled", race_lifecycle_status: "scheduled", processed_at: null }];
+    const series = buildDriverProgressionSeries({
+      divisionId: "premio", rounds: unprocessed, roundPoints: [roundPoints[0]], registrations, members, teams,
+      teamProfiles: [], resultEntries, raceResults: [],
+    });
+    expect(series.find((item) => item.id === "d1")?.positions).toEqual([null]);
+  });
+
   it("attributes Team points to the historical team on each race entry", () => {
     const series = buildTeamProgressionSeries({
       divisionId: "premio", divisionKey: "premio", rounds, roundPoints, registrations, members, teams,
