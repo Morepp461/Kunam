@@ -87,6 +87,20 @@ describe("round progression reconstruction", () => {
   });
 
 
+
+  it("uses alphabetical character-name order when points and wins are tied", () => {
+    const tiedPoints = [
+      { round_id: "p-r1", member_id: "d1", points_total: 10 },
+      { round_id: "p-r1", member_id: "d2", points_total: 10 },
+    ];
+    const series = buildDriverProgressionSeries({
+      divisionId: "premio", divisionKey: "premio", rounds: [rounds[0]], roundPoints: tiedPoints,
+      registrations, members, teams, teamProfiles: [], resultEntries, raceResults: [],
+    });
+    expect(series.find((item) => item.id === "d1")?.positions).toEqual([1]);
+    expect(series.find((item) => item.id === "d2")?.positions).toEqual([2]);
+  });
+
   it("keeps positions blank until the round is officially processed", () => {
     const unprocessed = [{ ...rounds[0], status: "scheduled", race_lifecycle_status: "scheduled", processed_at: null }];
     const series = buildDriverProgressionSeries({
