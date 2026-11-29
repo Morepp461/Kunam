@@ -3171,3 +3171,21 @@ Do not make these core infrastructure dependencies. Consider them only if the fr
 - [x] Expand static Simulation V2 identifier inventory.
 - [ ] Run controlled runtime tests: same-seed repeatability, seed sensitivity, attribute sensitivity, circuit/weather/tyre/pit sensitivity and event-frequency sampling. These require actual Android app execution and captured paired results; static analysis cannot replace them.
 - Detailed results and exact test boundaries: [FGC_BLACK_BOX_AUDIT.md](docs/race-engine/FGC_BLACK_BOX_AUDIT.md), section 15.
+
+
+### FGC → CALERIS Race Engine integration readiness (29 November 2026)
+
+- PR #434 (FGC Simulation V2 evidence audit) passed GitHub Actions CI run 46240387858 and was squash-merged to main as 349b71a7079c582006c4b16b90e605ea083b459f.
+- Correction to the earlier audit log: the newly uploaded `2.zip` supersedes the earlier damaged archive. Outer ZIP and all four nested APK splits (base, arm64-v8a, English, xxhdpi) pass CRC verification. Controlled Android runtime tests are still NOT RUN because no device/emulator runtime is available in this execution environment.
+- Repository audit confirms a substantial existing Caleris Race Engine prototype in `src/lib/race-engine`, mirrored to `supabase/functions/race-engine-test-service/race-engine`, with persistent worker at `workers/race-engine-worker/main.ts`.
+- Existing core includes 24 stable attributes (8 driver + 16 car/team), max 25 entrants per division, deterministic xorshift32 RNG, immutable race-start snapshots, segment-stepped simulation, checkpoint/recovery, versioned performance calibration, tyres, weather, pit strategy, incidents/race control, timing projections and segment-level replay.
+- `test-profiles.ts` explicitly marks current coefficients and scenario values as synthetic Testing fixtures, not production calibration or FGC-derived values. Do not promote or tune these numbers as FGC behavior.
+- Important integration gap: current persistent worker and Supabase RPC/table lifecycle use `race_engine_test_sessions` and related test-only tables. Official production race scheduling/lifecycle remains a separate PRD gate.
+- FGC UI/AOT identifiers show broad domain overlap (seed/variance, session lifecycle, weather, pit/tyres, incidents, SC/VSC/FCY/flags and qualifying/sprint formats), but do not disclose formulas. Qualifying/sprint session semantics, DRS/ERS behavior and battle behavior need further controlled comparison.
+- Added `docs/race-engine/FGC_CALERIS_INTEGRATION_READINESS.md` with module mapping, confirmed architecture, controlled test stages, implementation sequence, blockers and QA/deployment boundaries.
+- New branch: `research/fgc-engine-integration-20261129`. Documentation only; no app code, dependency, database schema/data, migration or deployment changes.
+- [x] Verify the new APK archive and split package integrity.
+- [x] Map verified FGC concepts to existing Caleris modules and identify implementation gaps.
+- [ ] Capture same-seed FGC runtime repeats and controlled one-variable tests on Android.
+- [ ] Build evidence-backed calibration profiles; validate with deterministic replay, 1,000+ seeds and 25-entrant/concurrency tests.
+- [ ] Implement official production race lifecycle only after Testing validation and PRD release gates.
