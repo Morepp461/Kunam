@@ -195,3 +195,18 @@
  .s5-progression-count{align-self:flex-start}
  .s5-progression-scroll{margin-left:-8px;margin-right:-8px;padding-left:8px;padding-right:8px}
 }
+
+.s5-progression-layout{display:flex;align-items:stretch;gap:14px;width:max-content;min-width:100%}
+.s5-progression-plot{position:relative;flex:0 0 auto;min-width:0}
+.s5-progression-plot .recharts-wrapper{overflow:visible}
+.s5-progression-plot .recharts-cartesian-axis-line{stroke:rgba(255,255,255,.12)}
+.s5-progression-plot .recharts-tooltip-cursor{stroke:rgba(198,163,58,.38)}
+.s5-progression-legend{display:flex;flex:0 0 188px;flex-direction:column;gap:5px;width:188px;padding-top:28px}
+.s5-progression-legend-item{display:flex;align-items:center;gap:8px;min-width:0;height:24px;color:#e8e6df}
+.s5-progression-legend-item img,.s5-progression-identity-fallback{display:flex;flex:0 0 23px;align-items:center;justify-content:center;width:23px;height:23px;overflow:hidden;border:1px solid rgba(255,255,255,.16);object-fit:contain}
+.s5-progression-legend-item img.is-driver,.s5-progression-identity-fallback.is-driver{border-radius:50%}
+.s5-progression-legend-item img.is-team,.s5-progression-identity-fallback.is-team{border-radius:4px}
+.s5-progression-identity-fallback svg{width:19px;height:19px}
+.s5-progression-legend-name{flex:1;min-width:0;overflow:hidden;color:#e8e6df;font-size:10px;font-weight:700;text-overflow:ellipsis;white-space:nowrap}
+.s5-progression-legend-item strong{flex:0 0 24px;color:#c9b477;font-size:10px;text-align:right}
+.s5-progression-empty{position:absolute;left:44px;right:12px;top:50%;margin:0;padding:10px 12px;border:1px solid rgba(255,255,255,.08);border-radius:4px;background:rgba(18,20,23,.92);color:#aeb1b4;font-size:11px;text-align:center;transform:translateY(-50%)}
