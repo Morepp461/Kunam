@@ -69,17 +69,17 @@ PRD constraints relevant to this audit:
 The recording visibly configures:
 - Laps: 67
 - Predicted Stops: 2
-- Average Pit Time Loss: displayed as 22 seconds
-- Average Track Temperature: shown at 25°C in one view and adjusted to 34°C in another
-- Tyre Wear Factor: shown at 50 and later adjusted to 96
+- Lap Record Time: displayed as 01:12.000
+- Average Pit Time Loss: displayed as 00:20.000 (20 seconds)
+- Average Track Temperature: 25°C
+- DRS Zones: 2
 - Straights: 40%
 - Low-Speed Corners: 30%
 - High-Speed Corners: 30%
 - Grip Level: 70
-- Rain Probability: 100%
-- DRS Zones: 2
+- Safety Car Probability: 100%
 
-These are observed UI settings in the supplied recording, not independently verified units or engine formulas.
+These are observed UI settings in the supplied recording, not independently verified units or engine formulas. The earlier draft's 22-second pit loss, 34°C temperature, tyre-wear values 50/96, and rain-probability label were not supported by the inspected frames and have been removed/corrected.
 
 ### 4.3 Simulation V2 setup
 
@@ -161,5 +161,16 @@ For every run capture: app version, device/build details, all driver/team attrib
 ## 9. Audit change log
 
 - 2026-11-29: Created this audit record before beginning black-box analysis, based on the user's supplied MP4/XAPK and current Caleris Race Engine PRD.
-- 2026-11-29: Extracted video metadata and reviewed 22 sampled frames; recorded Team Properties, Track Properties, Simulation V2 Setup/Live, race progress, safety-car/incident state and finish view.
+- 2026-11-29: Extracted video metadata and reviewed 22 sampled frames; recorded Team Properties, Track Properties, Simulation V2 Setup/Live, race progress, safety-car/incident state and finish view. Corrected visual transcription against full-resolution frames: average pit loss is 20 seconds, Safety Car Probability is 100%, and the visible track temperature is 25°C; unsupported earlier transcriptions were removed.
 - 2026-11-29: Inspected XAPK manifest and split integrity. Base APK CRC failed; three configuration splits passed. Extracted arm64 Flutter AOT string identifiers as non-formula evidence.
+
+
+## 10. Additional frame-by-frame observations (full-resolution review)
+
+- Team Properties frame shows the team named "Audi" and visible values: Race Pace 78, Qualifying Pace 80, Engine Power 84, Aero Power 79, Low-Speed Corners 80, High-Speed Corners 83. These are one team's input values, not a sensitivity experiment.
+- Track Properties frames show 67 laps, 2 predicted stops, lap record 01:12.000, average pit loss 00:20.000, average track temperature 25°C, 2 DRS zones, track composition 40% straights / 30% low-speed corners / 30% high-speed corners, grip level 70, and Safety Car Probability 100%.
+- The prior rough transcription that described a 22-second pit loss, 34°C, tyre-wear values 50/96 and rain probability 100% was incorrect. Full-resolution frames instead show 20 seconds, 25°C, and Safety Car Probability 100%. No tyre-wear factor value is confirmed by the reviewed frames.
+- The live race screen shows Singapore, race distance 67 laps, and sampled progress at lap 0, 10, 19, 30, 52, 59 and 67. The lap 19 sample shows SAFETY CAR; subsequent samples show GREEN. A late sample shows Kimi Antonelli with Accident / DNF - Accident.
+- Sampled live speed values include 5.0x, 10.0x, 50.0x, 100.0x and 200.0x, with quick-preset buttons visible. Treat these as observed FGC playback/simulation controls; they do not change Caleris' PRD decision for 1x/5x/10x/15x.
+- The run ends with "SIMULATION FINISHED", a Session Log action and "SAVE & FINISH"; a Driver Table view follows. The recording does not expose enough of the table's column headers to reconstruct the complete result schema.
+- The run uses Fixed weather and shows 0% wetness in sampled Q1 and race views. A Safety Car occurs in the same run where the circuit Safety Car Probability was configured to 100%; this is consistent with the setting but does not establish the probability formula or prove causation.
