@@ -3,6 +3,7 @@ export type RoundProgressionSeries = {
   name: string;
   color: string;
   imageUrl: string | null;
+  characterGender?: number | string | null;
   positions: Array<number | null>;
   points: Array<number | null>;
 };
@@ -70,7 +71,8 @@ export function buildDriverProgressionSeries(input: ProgressionInput): RoundProg
         id: String(member.id),
         name,
         color: validColor(team?.main_color) ? team.main_color : "#8b929b",
-        imageUrl: typeof member.driver_avatar_url === "string" ? member.driver_avatar_url : null,
+        imageUrl: null,
+        characterGender: member.gender ?? member.character_gender ?? null,
       };
     })
     .sort((a, b) => a.name.localeCompare(b.name));
