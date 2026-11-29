@@ -60,8 +60,6 @@ export function buildDriverProgressionSeries(input: ProgressionInput): RoundProg
   const rounds = orderedRounds(input);
   if (!rounds.length) return [];
   const rowsByRound = pointsByRound(input.roundPoints, rounds);
-  const entryByRoundMember = entryMapForRounds(input.resultEntries, rounds);
-  const memberById = new Map(input.members.map((member) => [String(member.id), member]));
   const teamById = new Map(input.teams.map((team) => [String(team.id), team]));
   const drivers = input.members.filter((member) => {
     const team = teamById.get(String(member.team_id || ""));
