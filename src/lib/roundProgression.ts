@@ -173,7 +173,7 @@ export function buildTeamProgressionSeries(input: ProgressionInput): RoundProgre
   rounds.forEach((round) => {
     const roundId = String(round.id);
     const roundRows = rowsByRound.get(roundId);
-    if (!hasRoundPoints(rowsByRound, roundId)) {
+    if (!isCompletedRound(round) || !hasRoundPoints(rowsByRound, roundId)) {
       teams.forEach((team) => {
         positions.get(team.id)!.push(null);
         pointHistory.get(team.id)!.push(null);
