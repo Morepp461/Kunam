@@ -57,28 +57,23 @@ export function buildDriverProgressionSeries(input: ProgressionInput): RoundProg
   if (!rounds.length) return [];
   const memberById = new Map(input.members.map((member) => [String(member.id), member]));
   const teamById = new Map(input.teams.map((team) => [String(team.id), team]));
-  const registrations = input.registrations.filter((registration) =>
-    String(registration.season_division_id) === input.divisionId && !registration.is_hiatus
-  );
-  const driverIds = new Set(registrations.map((registration) => String(registration.member_id)));
-  if (!driverIds.size) {
-    input.roundPoints.forEach((row) => {
-      if (rounds.some((round) => String(round.id) === String(row.round_id))) driverIds.add(String(row.member_id));
-    });
-  }
-  const drivers = [...driverIds].map((id) => memberById.get(id)).filter((member): member is Row => !!member && String(member.role || "").toLowerCase() === "driver")
-    .map((member) => {
-      const team = teamById.get(String(member.team_id || ""));
-      const name = String(member.character_name || "Driver");
-      return {
-        id: String(member.id),
-        name,
-        color: validColor(team?.main_color) ? team.main_color : "#8b929b",
-        imageUrl: null,
-        characterGender: member.gender ?? member.character_gender ?? null,
-      };
-    })
-    .sort((a, b) => a.name.localeCompare(b.name));
+  // Match the official Stage5 Driver table: current division membership determines the displayed roster.
+  // Historical Driver points remain attributed to the Driver, independent of their round-by-round Team changes.
+  const drivers = input.members.filter((member) => {
+    const team = teamById.get(String(member.team_id || ""));
+    return String(member.role || "").toLowerCase() === "driver" && !!team
+      && divisionMatches(team.division_key, input.divisionKey || "");
+  }).map((member) => {
+    const team = teamById.get(String(member.team_id || ""));
+    const name = String(member.character_name || "Driver");
+    return {
+      id: String(member.id),
+      name,
+      color: validColor(team?.main_color) ? team.main_color : "#8b929b",
+      imageUrl: null,
+      characterGender: member.gender ?? member.character_gender ?? null,
+    };
+  }).sort((a, b) => a.name.localeCompare(b.name));
   if (!drivers.length) return [];
 
   const rowsByRound = pointsByRound(input.roundPoints, rounds);
