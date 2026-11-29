@@ -221,3 +221,14 @@ This is an inventory of identifiers/labels only. It does not establish the inter
 | CTRL-04 | Seed distribution / Monte Carlo sample | NOT RUN | Requires working app and repeatable run capture |
 
 No numerical attribute coefficients or incident probabilities are inferred from OBS-01 through OBS-05.
+
+
+## 14. Attribute label cross-check from the arm64 AOT string table
+
+All 24 baseline display labels were found in the valid arm64 Flutter AOT string table with the `(0-100)` range text. This is stronger evidence that the binary contains the same 8+16 attribute vocabulary already used by Caleris, although it still does not prove each attribute's internal weighting or actual effect:
+
+**Driver (8):** Race Pace, Qualifying Pace, Experience, Aggression, Defensive Strength, Overtake Skill, Mistake Rate, Tyre Management.
+
+**Car/Team (16):** Race Pace, Qualifying Pace, Engine Power, Aero Power, Low-Speed Corners, High-Speed Corners, Traction, Mechanical Grip, Team Tyre Management, Strategy Quality, Team Morale, Reliability, Car Tyre Wear, Pit Stop Efficiency, DRS Efficiency, ERS Efficiency.
+
+The string-table check is a label/schema vocabulary check, not an executable input-output sensitivity test. The user-facing Team Properties screen independently shows a subset of the team labels and values.
