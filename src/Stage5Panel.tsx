@@ -6,6 +6,8 @@ import { Activity, CarFront, CheckCircle2, Flag, Medal, Trophy, Wallet } from "l
 import { supabase } from "./lib/supabase";
 import { MemberProfileLink, TeamProfileLink } from "./EntityProfileLink";
 import { createStage5QueryPlan } from "./lib/stage5QueryPlan";
+import { buildDriverProgressionSeries, buildTeamProgressionSeries } from "./lib/roundProgression";
+import RoundProgressionChart from "./RoundProgressionChart";
 import { broadcastNewsroomArticle } from "./lib/newsroomBroadcast";
 import DriverExhibition from "./DriverExhibition";
 import FiaDataExport from "./FiaDataExport";
@@ -94,10 +96,9 @@ export default function Stage5Panel({ session, fallback, isAdmin = false }: Prop
     needsEngineData, needsJobAdverts, needsAppealData, needsContracts, needsWallets,
     needsFinancialLedger, needsDriverReputation, needsSponsorshipData
   } = queryPlan;
-  const refresh = useCallback(async () => {
+  const refresh = useCallback(async (silent = false) => {
     if (!supabase) { setNotice("Supabase belum dikonfigurasi."); setLoading(false); return; }
-    setLoading(true);
-    setNotice("");
+    if (!silent) { setLoading(true); setNotice(""); }
     const [
       p, seasonsQ, teamsQ, membersQ, divisionsQ, roundsQ, roundPointsQ, finalQ,
       registrationsQ, raceResultsQ, resultEntriesQ, teamProfilesQ, attributesQ,
@@ -158,7 +159,7 @@ export default function Stage5Panel({ session, fallback, isAdmin = false }: Prop
     }
     setMember(ownMember);
     const directoryMembers = (membersQ.data || []) as Row[];
-    const avatarPaths = needsDirectoryAvatars ? [...new Set(directoryMembers.map((m: Row) => String(m.avatar_path || "")).filter(Boolean))] : [];
+    const avatarPaths = needsDirectoryAvatars && detail === "driver-list" ? [...new Set(directoryMembers.map((m: Row) => String(m.avatar_path || "")).filter(Boolean))] : [];
     const avatarUrlByPath = new Map<string, string>();
     if (avatarPaths.length) {
       const { data: signedAvatars, error: avatarError } = await supabase.storage.from("profile-avatars").createSignedUrls(avatarPaths, 3600);
@@ -169,6 +170,8 @@ export default function Stage5Panel({ session, fallback, isAdmin = false }: Prop
     }
     const membersWithAvatars = directoryMembers.map((m: Row) => ({
       ...m,
+      // Chart identity uses the saved avatar artwork only. Never substitute the OAuth/profile photo (avatar_url).
+      driver_avatar_url: m.avatar_path ? supabase.storage.from("profile-avatars").getPublicUrl(m.avatar_path).data?.publicUrl || null : null,
       avatar_url: (m.avatar_path ? avatarUrlByPath.get(m.avatar_path) : null) || m.avatar_url || null,
     }));
     const seasons = (seasonsQ.data || []) as Row[];
@@ -213,6 +216,35 @@ export default function Stage5Panel({ session, fallback, isAdmin = false }: Prop
   }, [session.user.id, queryPlan]);
 
   useEffect(() => { void refresh(); }, [refresh]);
+
+  useEffect(() => {
+    if (!isMainGridPage || !supabase) return;
+    let refreshTimer: number | undefined;
+    let disposed = false;
+    const queueRefresh = () => {
+      if (refreshTimer !== undefined) window.clearTimeout(refreshTimer);
+      refreshTimer = window.setTimeout(() => {
+        if (!disposed) void refresh(true);
+      }, 220);
+    };
+    const channel = supabase.channel("stage5-round-progression-" + tab)
+      .on("postgres_changes", { event: "*", schema: "public", table: "license_round_standings" }, queueRefresh)
+      .on("postgres_changes", { event: "*", schema: "public", table: "caleris_race_result_entries" }, queueRefresh)
+      .on("postgres_changes", { event: "*", schema: "public", table: "caleris_race_results" }, queueRefresh)
+      .on("postgres_changes", { event: "*", schema: "public", table: "license_rounds" }, queueRefresh)
+      .on("postgres_changes", { event: "*", schema: "public", table: "license_season_members" }, queueRefresh)
+      .on("postgres_changes", { event: "*", schema: "public", table: "teams" }, queueRefresh)
+      .on("postgres_changes", { event: "*", schema: "public", table: "caleris_team_profiles" }, queueRefresh)
+      .subscribe();
+    const onFocus = () => { if (document.visibilityState === "visible") queueRefresh(); };
+    window.addEventListener("focus", onFocus);
+    return () => {
+      disposed = true;
+      if (refreshTimer !== undefined) window.clearTimeout(refreshTimer);
+      window.removeEventListener("focus", onFocus);
+      void supabase.removeChannel(channel);
+    };
+  }, [isMainGridPage, refresh, tab]);
 
   const teams = data.teams || [];
   const members = data.members || [];
@@ -522,11 +554,30 @@ export default function Stage5Panel({ session, fallback, isAdmin = false }: Prop
     const resultsDetail = detail === "results";
     const driverListDetail = detail === "driver-list";
     const teamListDetail = detail === "team-list";
+    const progressionByDivision = (data.activeDivisions || [])
+      .filter((division: Row) => !divisionFilter || String(division.division_key || "").toLowerCase().includes(divisionFilter))
+      .map((division: Row) => {
+        const divisionRounds = (data.activeRounds || []).filter((round: Row) => round.season_division_id === division.id)
+          .slice().sort((a: Row, b: Row) => Number(a.round_number) - Number(b.round_number));
+        const progressionInput = {
+          divisionId: String(division.id), divisionKey: String(division.division_key || ""),
+          rounds: data.activeRounds || [], roundPoints: data.roundPoints || [], registrations: data.registrations || [],
+          members: data.members || [], teams: data.teams || [], teamProfiles: data.teamProfiles || [],
+          resultEntries: data.resultEntries || [], raceResults: data.raceResults || [],
+        };
+        return {
+          division, rounds: divisionRounds,
+          drivers: buildDriverProgressionSeries(progressionInput),
+          teams: buildTeamProgressionSeries(progressionInput),
+        };
+      });
     if (driverListDetail) return <section className="workspace s5-workspace">{heading("MAIN EVENT · " + scope, data.activeSeason?.title || "Caleris Masters", "Jelajahi seluruh driver Caleris Masters dalam 3D exhibition hall.")}<DriverExhibition drivers={driverRows} gallery={members.filter((m: Row) => (m.role === "Driver" || m.role === "Owner") && inDivision(m.team_id)).map((m: Row) => ({ ...m, avatar_url: m.avatar_url || null, team: teamOf(m.team_id) }))} scope={tab}/></section>;
     return <section className="workspace s5-workspace">{heading("MAIN EVENT · "+scope, data.activeSeason?.title||"Caleris Masters", "Klasemen, statistik, jadwal, dan performa resmi "+scope.toLowerCase()+".")}<div className="s5-main-tabs"><Link className={detail==="driver-ranking"?"is-active":""} to={"/main-event/"+tab+"/driver-ranking"}>Driver Ranking</Link><Link className={detail==="rookie-of-the-season"?"is-active":""} to={"/main-event/"+tab+"/rookie-of-the-season"}>Rookie of the Season</Link><Link className={detail==="team-ranking"?"is-active":""} to={"/main-event/"+tab+"/team-ranking"}>Team Ranking</Link><Link className={detail==="engine-ranking"?"is-active":""} to={"/main-event/"+tab+"/engine-ranking"}>Engine Ranking</Link><Link className={detail==="statistic"?"is-active":""} to={"/main-event/"+tab+"/statistic"}>Statistics</Link><Link className={detail==="comparison"?"is-active":""} to={"/main-event/"+tab+"/comparison"}>Comparison</Link><Link className={detail==="calendar"?"is-active":""} to={"/main-event/"+tab+"/calendar"}>Schedule</Link><Link className={detail==="results"?"is-active":""} to={"/main-event/"+tab+"/results"}>Results</Link><Link className={detail==="driver-list"?"is-active":""} to={"/main-event/"+tab+"/driver-list"}>Driver List</Link><Link className={detail==="team-list"?"is-active":""} to={"/main-event/"+tab+"/team-list"}>Team List</Link></div>
       {(!detail||driverDetail)&&<Card title="Driver Ranking" eyebrow="OFFICIAL CHAMPIONSHIP STANDINGS"><Table headers={["POS","DRIVER","TEAM / LOGO","POINTS"]} rows={standingsRows}/></Card>}
+      {(!detail||driverDetail)&&progressionByDivision.map(({division,rounds,drivers}: any)=><RoundProgressionChart key={"driver-progression-"+division.id} kind="driver" title={"Driver Position Progression · "+division.division_name} rounds={rounds} series={drivers}/>)}
       {(!detail||rookieDetail)&&<Card title="Rookie of the Season" eyebrow="BEST-PLACED DEBUTANT"><div className="s5-rookie">{currentRookie?<><Medal/><div><span>{(data.finalStandings||[]).some((standing: Row)=>(data.activeDivisions||[]).some((division: Row)=>division.id===standing.season_division_id))?"ROOKIE OF THE SEASON":"PROVISIONAL ROOKIE LEADER"}</span><h3><MemberProfileLink memberId={currentRookie.public_member_id}>{currentRookie.character_name}</MemberProfileLink></h3><p><TeamProfileLink teamId={currentRookie.team?.id}>{currentRookie.team?.name||"Independent"}</TeamProfileLink> · {currentRookie.points} points</p></div></>:<Empty>Belum ada debutant yang memenuhi kriteria pada season ini.</Empty>}</div></Card>}
       {(!detail||teamDetail)&&<Card title="Team Ranking" eyebrow="TEAM CHAMPIONSHIP"><Table headers={["POS","TEAM / LOGO","POINTS"]} rows={teamStandingsRows}/></Card>}
+      {(!detail||teamDetail)&&progressionByDivision.map(({division,rounds,teams:teamSeries}: any)=><RoundProgressionChart key={"team-progression-"+division.id} kind="team" title={"Team Position Progression · "+division.division_name} rounds={rounds} series={teamSeries}/>)}
       {(!detail||engineDetail)&&<Card title="Engine Ranking" eyebrow="SHARED POWER UNIT POINTS"><Table headers={["POS","ENGINE","TEAMS USING IT","POINTS"]} rows={engineRankingRows} empty="Engine belum dipetakan untuk season ini. Admin perlu mengisi engine per tim."/></Card>}
       {(!detail||statsDetail)&&<Card title="Competition Statistics" eyebrow="SEASON TOTALS"><div className="s5-grid s5-grid-4">{statTiles.map(([k,v,Icon])=><div className="s5-stat" key={k}><Icon/><span>{k}</span><strong>{v}</strong></div>)}</div><p className="s5-footnote">Finish dan DNF hanya menghitung klasifikasi yang dicatat FIA. Data yang belum dimasukkan tidak diperkirakan.</p></Card>}
       {(!detail||comparisonDetail)&&<Card title="Comparison" eyebrow="DRIVER / TEAM COMPARISON"><div className="s5-form s5-compare-controls"><Field label="Entity type"><select value={comparisonKind} onChange={e=>{setComparisonKind(e.target.value);setCompareA("");setCompareB("");}}><option value="driver">Driver</option><option value="team">Team</option></select></Field><Field label="First entity"><select value={compareA} onChange={e=>setCompareA(e.target.value)}><option value="">Select</option>{(comparisonKind==="driver"?driverRows:teamRows).map((x: Row)=><option key={x.id} value={x.id}>{x.character_name||x.name}</option>)}</select></Field><Field label="Second entity"><select value={compareB} onChange={e=>setCompareB(e.target.value)}><option value="">Select</option>{(comparisonKind==="driver"?driverRows:teamRows).map((x: Row)=><option key={x.id} value={x.id}>{x.character_name||x.name}</option>)}</select></Field></div>{compareA&&compareB&&compareA!==compareB&&<div className="s5-grid s5-grid-2">{[compareA,compareB].map(id=>{const x=(comparisonKind==="driver"?driverRows:teamRows).find((v: Row)=>v.id===id);return <div className="s5-stat" key={id}><span>{comparisonKind==="driver"?"DRIVER":"TEAM"}</span><strong>{comparisonKind==="driver"?<MemberProfileLink memberId={x?.public_member_id}>{x?.character_name||"Driver"}</MemberProfileLink>:<TeamProfileLink teamId={x?.id}>{x?.name||"Team"}</TeamProfileLink>}</strong><p>{x?.points||0} points · {x?.wins||0} wins · {x?.poles||0} poles</p></div>})}</div>}</Card>}
