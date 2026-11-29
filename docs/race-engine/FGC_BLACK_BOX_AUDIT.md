@@ -50,7 +50,7 @@ PRD constraints relevant to this audit:
   - min SDK: 29; target SDK: 37
   - Split APKs: base, arm64-v8a, English, xxhdpi
   - Permissions include Internet, network state, calendar read/write, wake lock, foreground service, advertising ID and Google Play Billing.
-- The base APK fails CRC-32 verification against the XAPK central-directory checksum. It was not treated as a trustworthy installable binary.
+- The base APK fails CRC-32 verification against the XAPK central-directory checksum. Its own ZIP integrity check also reports a CRC failure in `classes3.dex`. It was not treated as a trustworthy installable binary.
 - The `config.arm64_v8a.apk`, `config.en.apk`, and `config.xxhdpi.apk` split files pass CRC-32 verification.
 - The arm64 split contains `lib/arm64-v8a/libapp.so` and `libflutter.so`. The extracted `libapp.so` SHA-256 is `7c9e78d20992b2bb2b3c6f836c777e300dab5d88ed5c4de045accf54cff1291d`.
 - Flutter/Dart AOT strings were inspected as metadata/identifier evidence only. This is not source code and does not reveal the simulation formulas.
@@ -174,3 +174,50 @@ For every run capture: app version, device/build details, all driver/team attrib
 - Sampled live speed values include 5.0x, 10.0x, 50.0x, 100.0x and 200.0x, with quick-preset buttons visible. Treat these as observed FGC playback/simulation controls; they do not change Caleris' PRD decision for 1x/5x/10x/15x.
 - The run ends with "SIMULATION FINISHED", a Session Log action and "SAVE & FINISH"; a Driver Table view follows. The recording does not expose enough of the table's column headers to reconstruct the complete result schema.
 - The run uses Fixed weather and shows 0% wetness in sampled Q1 and race views. A Safety Car occurs in the same run where the circuit Safety Car Probability was configured to 100%; this is consistent with the setting but does not establish the probability formula or prove causation.
+
+
+## 11. Observed race-order snapshots (single run only)
+
+The following positions are legible in the supplied recording:
+- Race start (lap 0/67): Charles Leclerc P1, Lewis Hamilton P2 (+0.133), Lando Norris P3 (+0.267), George Russell P4 (+0.400).
+- Lap 10/67: Kimi Antonelli P1, Lewis Hamilton P2 (+0.277), Charles Leclerc P3 (+0.546), Lando Norris P4 (+0.815).
+- Lap 19/67: Lando Norris P1, Lewis Hamilton P2 (+1.076), Charles Leclerc P3 (+2.821), George Russell P4 (+4.004); status SAFETY CAR.
+- Lap 52/67: Lando Norris P1, Max Verstappen P2 (+4.282), Oscar Piastri P3 (+5.966); status GREEN.
+- Lap 59/67: the visible leaderboard is scrolled to lower positions and shows Kimi Antonelli as Accident / DNF - Accident. It does not show the complete top order.
+- Lap 67/67: simulation finished; the visible table portion is positions 15–19, so the winner and complete final order cannot be verified from these sampled frames.
+
+Order changes across these snapshots prove that the visible order evolves during the run. They do not identify which specific overtake events occurred, nor whether changes came from pit stops, penalties, incidents, or track position. No final winner is recorded from this evidence.
+
+## 12. AOT event vocabulary inventory
+
+The arm64 Flutter AOT string table exposes the following named Simulation V2 log/state categories:
+- Session lifecycle: simulation init, session started/finished, duration, laps, best lap, flying lap complete.
+- Overtaking: overtake attempt, overtake complete.
+- Pit/tyres: enter pits, exit pits, manual pit stop, tyre change, tyre wear, number of pit stops, zero/one/two stops, undercut, Safety Car cheap stop.
+- Incidents: collision, crash, driver error, gravel run, mechanical failure.
+- Race control: green flag, yellow flag by sector 1/2/3, FCY, VSC, Safety Car, red flag.
+- Weather: initialization, air, wetness, temperature suffix, weather change from/to, weather timeline.
+- Session formats: qualifying Q1/Q2/Q3, sprint shootout Q1/Q2/Q3, sprint race, full race.
+- Tyres: Soft, Medium, Hard, Intermediate, Wet.
+- Circuit map modes: Automatic, Template, Custom Seed.
+
+This is an inventory of identifiers/labels only. It does not establish the internal state machine, event probabilities, formulas, or whether every identifier is active in this particular app build.
+
+## 13. Black-box test execution log
+
+| Test ID | Test performed | Result | Limitation |
+|---|---|---|---|
+| OBS-01 | Inspect team attribute UI and visible values | PASS | One team/input snapshot only |
+| OBS-02 | Inspect circuit setup and read exact values | PASS | UI values only; no causal comparison |
+| OBS-03 | Inspect setup sessions, weather mode and map mode | PASS | No setting changed in a live app |
+| OBS-04 | Observe race progression and leaderboard snapshots | PASS | One recorded run; sampled frames only |
+| OBS-05 | Observe Safety Car and Accident/DNF state | PASS | Event causality/frequency unknown |
+| BIN-01 | Read XAPK manifest and split metadata | PASS | Metadata only |
+| BIN-02 | Verify XAPK split checksums | PARTIAL | Base APK fails CRC; arm64/en/xxhdpi pass |
+| BIN-03 | Inspect arm64 Flutter AOT identifiers | PASS | Identifiers are not source/formulas |
+| CTRL-01 | Install and execute supplied app for new controlled runs | BLOCKED | No Android emulator/ADB available in this environment and base APK integrity failure |
+| CTRL-02 | Same seed, same inputs, repeated run | NOT RUN | Requires working app and controlled run capture |
+| CTRL-03 | Single-attribute and circuit sensitivity | NOT RUN | Requires paired controlled runs |
+| CTRL-04 | Seed distribution / Monte Carlo sample | NOT RUN | Requires working app and repeatable run capture |
+
+No numerical attribute coefficients or incident probabilities are inferred from OBS-01 through OBS-05.
