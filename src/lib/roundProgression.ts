@@ -55,7 +55,6 @@ const isCompletedRound = (round: Row) => String(round.status || "").toLowerCase(
 export function buildDriverProgressionSeries(input: ProgressionInput): RoundProgressionSeries[] {
   const rounds = orderedRounds(input);
   if (!rounds.length) return [];
-  const memberById = new Map(input.members.map((member) => [String(member.id), member]));
   const teamById = new Map(input.teams.map((team) => [String(team.id), team]));
   // Match the official Stage5 Driver table: current division membership determines the displayed roster.
   // Historical Driver points remain attributed to the Driver, independent of their round-by-round Team changes.
