@@ -80,7 +80,7 @@ export function buildDriverProgressionSeries(input: ProgressionInput): RoundProg
       const entry = entryByRoundMemberForIdentity.get(roundId + ":" + memberId);
       const teamId = String(entry?.team_id || row.team_id_snapshot || "");
       if (teamId) latestRoundTeamByDriver.set(memberId, teamId);
-      if (row.driver_name_snapshot) pointNameByDriver.set(memberId, String(row.driver_name_snapshot));
+      if (row.driver_name_snapshot || entry?.driver_name_snapshot) pointNameByDriver.set(memberId, String(row.driver_name_snapshot || entry?.driver_name_snapshot));
     });
   });
   const drivers = [...driverIds].map((id) => {
