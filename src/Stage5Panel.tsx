@@ -235,6 +235,7 @@ export default function Stage5Panel({ session, fallback, isAdmin = false }: Prop
       .on("postgres_changes", { event: "*", schema: "public", table: "caleris_race_results" }, queueRefresh)
       .on("postgres_changes", { event: "*", schema: "public", table: "license_rounds" }, queueRefresh)
       .on("postgres_changes", { event: "*", schema: "public", table: "license_season_members" }, queueRefresh)
+      .on("postgres_changes", { event: "*", schema: "public", table: "members" }, queueRefresh)
       .on("postgres_changes", { event: "*", schema: "public", table: "teams" }, queueRefresh)
       .on("postgres_changes", { event: "*", schema: "public", table: "caleris_team_profiles" }, queueRefresh)
       .subscribe();
