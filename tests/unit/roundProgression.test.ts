@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildDriverProgressionSeries, buildTeamProgressionSeries, buildRoundProgressionSlots } from "../../src/lib/roundProgression";
+import { buildDriverProgressionSeries, buildTeamProgressionSeries, buildRoundProgressionSlots, sortProgressionSeriesByLatestPosition } from "../../src/lib/roundProgression";
 import { buildDriverCharacterInput } from "../../src/lib/driverCharacter";
 
 const rounds = [
@@ -38,6 +38,26 @@ const roundPoints = [
 ];
 
 describe("round progression reconstruction", () => {
+  it("sorts identity labels by latest plotted rank, not source/name order", () => {
+    const unsorted = [
+      { id: "d13", name: "Admin Driver", color: "#111111", imageUrl: null, positions: [13, 13], points: [0, 0] },
+      { id: "d1", name: "Aiden Mercer", color: "#111111", imageUrl: null, positions: [2, 1], points: [10, 20] },
+      { id: "d11", name: "Enzo Moreau", color: "#111111", imageUrl: null, positions: [1, 11], points: [20, 20] },
+      { id: "d2", name: "Bravo", color: "#111111", imageUrl: null, positions: [3, 2], points: [5, 15] },
+      { id: "d-empty", name: "Future Driver", color: "#111111", imageUrl: null, positions: [null, null], points: [null, null] },
+    ];
+    expect(sortProgressionSeriesByLatestPosition(unsorted).map((item) => item.id))
+      .toEqual(["d1", "d2", "d11", "d13", "d-empty"]);
+  });
+
+  it("uses the latest non-null rank when the final round slot is still blank", () => {
+    const unsorted = [
+      { id: "d2", name: "Bravo", color: "#111111", imageUrl: null, positions: [2, null], points: [10, null] },
+      { id: "d1", name: "Alpha", color: "#111111", imageUrl: null, positions: [1, null], points: [20, null] },
+    ];
+    expect(sortProgressionSeriesByLatestPosition(unsorted).map((item) => item.id)).toEqual(["d1", "d2"]);
+  });
+
 
   it("always returns 25 ordered round slots and preserves scheduled rounds", () => {
     const slots = buildRoundProgressionSlots([rounds[0]], "premio");
