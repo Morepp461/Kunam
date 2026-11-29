@@ -6,7 +6,7 @@ import { Activity, CarFront, CheckCircle2, Flag, Medal, Trophy, Wallet } from "l
 import { supabase } from "./lib/supabase";
 import { MemberProfileLink, TeamProfileLink } from "./EntityProfileLink";
 import { createStage5QueryPlan } from "./lib/stage5QueryPlan";
-import { buildDriverProgressionSeries, buildTeamProgressionSeries } from "./lib/roundProgression";
+import { buildDriverProgressionSeries, buildTeamProgressionSeries, buildRoundProgressionSlots } from "./lib/roundProgression";
 import RoundProgressionChart from "./RoundProgressionChart";
 import { broadcastNewsroomArticle } from "./lib/newsroomBroadcast";
 import DriverExhibition from "./DriverExhibition";
@@ -560,8 +560,7 @@ export default function Stage5Panel({ session, fallback, isAdmin = false }: Prop
     const progressionByDivision = (data.activeDivisions || [])
       .filter((division: Row) => !divisionFilter || String(division.division_key || "").toLowerCase().includes(divisionFilter))
       .map((division: Row) => {
-        const divisionRounds = (data.activeRounds || []).filter((round: Row) => round.season_division_id === division.id)
-          .slice().sort((a: Row, b: Row) => Number(a.round_number) - Number(b.round_number));
+        const divisionRounds = buildRoundProgressionSlots(data.activeRounds || [], String(division.id));
         const progressionInput = {
           divisionId: String(division.id), divisionKey: String(division.division_key || ""),
           rounds: data.activeRounds || [], roundPoints: data.roundPoints || [], registrations: data.registrations || [],
