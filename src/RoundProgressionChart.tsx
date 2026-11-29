@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { CartesianGrid, Line, LineChart, Tooltip, XAxis, YAxis } from "recharts";
+import { sortProgressionSeriesByLatestPosition } from "./lib/roundProgression";
 import type { RoundProgressionSeries } from "./lib/roundProgression";
 import { renderDriverCharacterThumbnails } from "./lib/driverCharacter";
 
@@ -48,6 +49,14 @@ export default function RoundProgressionChart({ kind, title, rounds, series }: P
   const plotWidth = Math.max(880, rounds.length * 44);
   const plotHeight = Math.max(260, series.length * 32 + 72);
   const chartSeries = useMemo(() => series.map((item, index) => ({ ...item, dataKey: "series_" + index })), [series]);
+  const rankedLegendSeries = useMemo(() => sortProgressionSeriesByLatestPosition(series).map((item) => {
+    let lastPosition: number | null = null;
+    for (let index = item.positions.length - 1; index >= 0; index--) {
+      const position = item.positions[index];
+      if (position !== null && Number.isFinite(position)) { lastPosition = position; break; }
+    }
+    return { ...item, lastPosition };
+  }), [series]);
   const chartData = useMemo(() => rounds.map((round, roundIndex) => {
     const row: Record<string, string | number | null> = { round: "R" + round.round_number };
     chartSeries.forEach((item) => { row[item.dataKey] = item.positions[roundIndex] ?? null; });
@@ -85,7 +94,7 @@ export default function RoundProgressionChart({ kind, title, rounds, series }: P
                     {kind === "driver" ? <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="#aeb4bd"/><path d="M4 22c.7-5.1 3.3-7.5 8-7.5s7.3 2.4 8 7.5" fill="#aeb4bd"/></svg> : null}
                   </span>}
                 <span className="s5-progression-legend-name" title={item.name}>{item.name}</span>
-                <strong>{lastPosition ? "P" + lastPosition : "—"}</strong>
+                <strong>{item.lastPosition ? "P" + item.lastPosition : "—"}</strong>
               </div>;
             })}
           </div>
