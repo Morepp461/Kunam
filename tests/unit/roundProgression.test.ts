@@ -51,11 +51,12 @@ describe("round progression reconstruction", () => {
       divisionId: "premio", rounds, roundPoints, registrations, members, teams,
       teamProfiles: [], resultEntries, raceResults: [],
     });
-    expect(series.map((item) => item.id)).toEqual(["d1", "d2"]);
+    expect(series.map((item) => item.id)).toEqual(["d1", "d2", "d3"]);
     expect(series.find((item) => item.id === "d1")?.points).toEqual([10, 12]);
     expect(series.find((item) => item.id === "d1")?.imageUrl).toBeNull();
     expect(series.find((item) => item.id === "d1")?.positions).toEqual([1, 2]);
     expect(series.find((item) => item.id === "d2")?.positions).toEqual([2, 1]);
+    expect(series.find((item) => item.id === "d3")?.positions).toEqual([3, 3]);
   });
 
   it("uses the same Driver tie-break ordering as the official standings", () => {
