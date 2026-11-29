@@ -3156,3 +3156,5 @@ Do not make these core infrastructure dependencies. Consider them only if the fr
 - AOT vocabulary confirms identifiers for overtakes, pits/tyre changes/wear, undercut, SC cheap stop, collisions, crash, driver errors, gravel run, mechanical failure, flags, weather transitions, session formats, tyre compounds, and map modes. This remains identifier evidence only.
 - Test execution: OBS-01 through OBS-05 passed as observational checks; BIN-01 and BIN-03 passed; BIN-02 partial due base APK CRC failure; CTRL-01 blocked (no emulator/ADB in environment and base APK integrity failure); repeatability, seed sensitivity, and attribute sensitivity tests not run.
 - No numerical formulas, coefficients, causal relationships, or incident probabilities have been inferred from this single recording.
+
+- Cross-check: all 24 Caleris baseline attribute display labels were found in the valid arm64 Flutter AOT string table with explicit (0–100) range text. This confirms vocabulary presence in the FGC binary, not the internal weighting/effect. Full list is documented in `docs/race-engine/FGC_BLACK_BOX_AUDIT.md`.
