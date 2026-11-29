@@ -4,7 +4,7 @@ import type { AraCharacter } from "ara3d";
 import type { PointerEvent as ReactPointerEvent } from "react";
 import { supabase } from "./lib/supabase";
 import { MemberProfileLink, TeamProfileLink } from "./EntityProfileLink";
-import { buildDriverCharacterInput } from "./lib/driverCharacter";
+import { buildDriverCharacterInput, DRIVER_CHARACTER_MODEL_VERSION } from "./lib/driverCharacter";
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Camera, Crosshair, Gamepad2, Maximize2, Minimize2, Search, UserRound, X } from "lucide-react";
 import "./driver-exhibition.css";
 
@@ -16,7 +16,7 @@ type PersistentCharacterRecord = { key: string; driverId: string; fingerprint: s
 const CHARACTER_CACHE_DB = "caleris-driver-model-cache";
 const CHARACTER_CACHE_STORE = "models";
 const CHARACTER_CACHE_VERSION = 2;
-const CHARACTER_MODEL_VERSION = "race-suit-v4";
+const CHARACTER_MODEL_VERSION = DRIVER_CHARACTER_MODEL_VERSION;
 const characterModelCache = new Map<string, Promise<ArrayBuffer>>();
 
 const openCharacterCache = (): Promise<IDBDatabase> => new Promise((resolve, reject) => {
