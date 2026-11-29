@@ -23,6 +23,27 @@ type ProgressionInput = {
 
 const validColor = (value: unknown): value is string => typeof value === "string" && /^#[0-9a-f]{6}$/i.test(value);
 const numberValue = (value: unknown) => Number.isFinite(Number(value)) ? Number(value) : 0;
+
+export function buildRoundProgressionSlots(rounds: Row[], divisionId: string): Row[] {
+  const actualByNumber = new Map<number, Row>();
+  rounds.forEach((round) => {
+    if (String(round.season_division_id) !== divisionId) return;
+    const roundNumber = numberValue(round.round_number);
+    if (Number.isInteger(roundNumber) && roundNumber >= 1 && roundNumber <= 25) actualByNumber.set(roundNumber, round);
+  });
+  return Array.from({ length: 25 }, (_, index) => {
+    const roundNumber = index + 1;
+    return actualByNumber.get(roundNumber) || {
+      id: "pending-" + divisionId + "-r" + roundNumber,
+      season_division_id: divisionId,
+      round_number: roundNumber,
+      status: "scheduled",
+      race_lifecycle_status: "scheduled",
+      processed_at: null,
+    };
+  });
+}
+
 const orderedRounds = (input: ProgressionInput) => input.rounds
   .filter((round) => String(round.season_division_id) === input.divisionId)
   .slice()
