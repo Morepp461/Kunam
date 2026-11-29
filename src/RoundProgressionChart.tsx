@@ -84,11 +84,17 @@ export default function RoundProgressionChart({ kind, title, rounds, series }: P
             </LineChart>
             {!hasPositions && <div className="s5-progression-empty">Belum ada klasemen round yang dapat divisualisasikan.</div>}
           </div>
-          <div className="s5-progression-legend" aria-label={kind === "driver" ? "Daftar avatar Driver" : "Daftar logo tim"}>
-            {series.map((item) => {
+          <div className="s5-progression-legend" style={{ height: plotHeight }} aria-label={kind === "driver" ? "Daftar avatar Driver, diurutkan berdasarkan posisi terakhir" : "Daftar logo tim, diurutkan berdasarkan posisi terakhir"}>
+            {rankedLegendSeries.map((item, index) => {
               const image = kind === "driver" ? driverAvatars[item.id] || null : item.imageUrl;
-              const lastPosition = [...item.positions].reverse().find((position) => position !== null);
-              return <div className="s5-progression-legend-item" key={item.id}>
+              const plotTop = 20;
+              const plotBottom = 12;
+              const plotRange = Math.max(0, plotHeight - plotTop - plotBottom);
+              const fallbackY = plotTop + (rankedLegendSeries.length > 1 ? index / (rankedLegendSeries.length - 1) : 0) * plotRange;
+              const markerY = item.lastPosition === null
+                ? fallbackY
+                : plotTop + ((item.lastPosition - 1) / Math.max(1, series.length - 1)) * plotRange;
+              return <div className="s5-progression-legend-item" key={item.id} style={{ top: markerY }}>
                 {validImage(image) ? <img className={kind === "driver" ? "is-driver" : "is-team"} src={image!} alt={kind === "driver" ? "Avatar karakter " + item.name : "Logo " + item.name} loading="lazy"/> :
                   <span className={"s5-progression-identity-fallback " + (kind === "driver" ? "is-driver" : "is-team")} style={{ background: kind === "driver" ? "#30343a" : item.color }}>
                     {kind === "driver" ? <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="#aeb4bd"/><path d="M4 22c.7-5.1 3.3-7.5 8-7.5s7.3 2.4 8 7.5" fill="#aeb4bd"/></svg> : null}
