@@ -58,6 +58,16 @@ describe("round progression reconstruction", () => {
     expect(first.params.outfitTint).toBe("#8b202b");
   });
 
+
+  it("calculates Driver positions against all 25 fixed round slots", () => {
+    const slots = buildRoundProgressionSlots([rounds[0]], "premio");
+    const series = buildDriverProgressionSeries({
+      divisionId: "premio", divisionKey: "premio", rounds: slots, roundPoints, registrations, members, teams,
+      teamProfiles: [], resultEntries, raceResults: [],
+    });
+    expect(series.find((item) => item.id === "d1")?.positions).toEqual([1, ...Array(24).fill(null)]);
+  });
+
   it("builds cumulative Driver positions from per-round points and isolates divisions", () => {
     const series = buildDriverProgressionSeries({
       divisionId: "premio", divisionKey: "premio", rounds, roundPoints, registrations, members, teams,
