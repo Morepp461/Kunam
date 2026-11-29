@@ -1,0 +1,90 @@
+import { describe, expect, it } from "vitest";
+import { buildDriverProgressionSeries, buildTeamProgressionSeries } from "../../src/lib/roundProgression";
+
+const rounds = [
+  { id: "p-r1", season_division_id: "premio", round_number: 1 },
+  { id: "p-r2", season_division_id: "premio", round_number: 2 },
+  { id: "z-r1", season_division_id: "zwei", round_number: 1 },
+];
+const registrations = [
+  { season_division_id: "premio", member_id: "d1", is_hiatus: false },
+  { season_division_id: "premio", member_id: "d2", is_hiatus: false },
+  { season_division_id: "premio", member_id: "d3", is_hiatus: true },
+];
+const members = [
+  { id: "d1", role: "Driver", character_name: "Alpha", team_id: "t1", driver_avatar_url: "https://assets.test/alpha.webp" },
+  { id: "d2", role: "Driver", character_name: "Bravo", team_id: "t2" },
+  { id: "d3", role: "Driver", character_name: "Charlie", team_id: "t1" },
+];
+const teams = [
+  { id: "t1", name: "Team One", division_key: "premio", main_color: "#aa0000" },
+  { id: "t2", name: "Team Two", division_key: "premio", main_color: "#0000aa" },
+  { id: "tz", name: "Zwei Team", division_key: "zwei", main_color: "#00aa00" },
+];
+const resultEntries = [
+  { round_id: "p-r1", member_id: "d1", team_id: "t1" },
+  { round_id: "p-r1", member_id: "d2", team_id: "t2" },
+  { round_id: "p-r2", member_id: "d1", team_id: "t2" },
+  { round_id: "p-r2", member_id: "d2", team_id: "t2" },
+];
+const roundPoints = [
+  { round_id: "p-r1", member_id: "d1", points_total: 10 },
+  { round_id: "p-r1", member_id: "d2", points_total: 8 },
+  { round_id: "p-r2", member_id: "d1", points_total: 2 },
+  { round_id: "p-r2", member_id: "d2", points_total: 12 },
+  { round_id: "z-r1", member_id: "d3", points_total: 25 },
+];
+
+describe("round progression reconstruction", () => {
+  it("builds cumulative Driver positions from per-round points and isolates divisions", () => {
+    const series = buildDriverProgressionSeries({
+      divisionId: "premio", rounds, roundPoints, registrations, members, teams,
+      teamProfiles: [], resultEntries, raceResults: [],
+    });
+    expect(series.map((item) => item.id)).toEqual(["d1", "d2"]);
+    expect(series.find((item) => item.id === "d1")?.points).toEqual([10, 12]);
+    expect(series.find((item) => item.id === "d1")?.positions).toEqual([1, 2]);
+    expect(series.find((item) => item.id === "d2")?.positions).toEqual([2, 1]);
+  });
+
+  it("uses the same Driver tie-break ordering as the official standings", () => {
+    const tiedPoints = [
+      { round_id: "p-r1", member_id: "d1", points_total: 10 },
+      { round_id: "p-r1", member_id: "d2", points_total: 10 },
+    ];
+    const series = buildDriverProgressionSeries({
+      divisionId: "premio", rounds: [rounds[0]], roundPoints: tiedPoints, registrations, members, teams,
+      teamProfiles: [], resultEntries, raceResults: [{ round_id: "p-r1", winner_member_id: "d2" }],
+    });
+    expect(series.find((item) => item.id === "d1")?.positions).toEqual([1]);
+    expect(series.find((item) => item.id === "d2")?.positions).toEqual([2]);
+  });
+
+  it("attributes Team points to the historical team on each race entry", () => {
+    const series = buildTeamProgressionSeries({
+      divisionId: "premio", divisionKey: "premio", rounds, roundPoints, registrations, members, teams,
+      teamProfiles: [{ team_id: "t1", logo_url: "https://assets.test/team-one.webp" }], resultEntries, raceResults: [],
+    });
+    expect(series.map((item) => item.id)).toEqual(["t1", "t2"]);
+    expect(series.find((item) => item.id === "t1")?.points).toEqual([10, 10]);
+    expect(series.find((item) => item.id === "t2")?.points).toEqual([8, 22]);
+    expect(series.find((item) => item.id === "t1")?.imageUrl).toBe("https://assets.test/team-one.webp");
+    expect(series.find((item) => item.id === "t1")?.color).toBe("#aa0000");
+  });
+
+  it("does not assign a driver's old points to their current team without a round snapshot", () => {
+    const series = buildTeamProgressionSeries({
+      divisionId: "premio", divisionKey: "premio", rounds: [rounds[0]], roundPoints: [roundPoints[0]],
+      registrations, members, teams, teamProfiles: [], resultEntries: [], raceResults: [],
+    });
+    expect(series.find((item) => item.id === "t1")?.points).toEqual([0]);
+  });
+
+  it("leaves future rounds blank instead of fabricating positions", () => {
+    const series = buildDriverProgressionSeries({
+      divisionId: "premio", rounds, roundPoints: [roundPoints[0]], registrations, members, teams,
+      teamProfiles: [], resultEntries, raceResults: [],
+    });
+    expect(series.find((item) => item.id === "d1")?.positions).toEqual([1, null]);
+  });
+});
