@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { buildDriverProgressionSeries, buildTeamProgressionSeries } from "../../src/lib/roundProgression";
+import { buildDriverCharacterInput } from "../../src/lib/driverCharacter";
 
 const rounds = [
   { id: "p-r1", season_division_id: "premio", round_number: 1 },
@@ -12,7 +13,7 @@ const registrations = [
   { season_division_id: "premio", member_id: "d3", is_hiatus: true },
 ];
 const members = [
-  { id: "d1", role: "Driver", character_name: "Alpha", team_id: "t1", driver_avatar_url: "https://assets.test/alpha.webp" },
+  { id: "d1", role: "Driver", character_name: "Alpha", team_id: "t1", avatar_url: "https://profile.test/alpha.jpg" },
   { id: "d2", role: "Driver", character_name: "Bravo", team_id: "t2" },
   { id: "d3", role: "Driver", character_name: "Charlie", team_id: "t1" },
 ];
@@ -36,6 +37,15 @@ const roundPoints = [
 ];
 
 describe("round progression reconstruction", () => {
+
+  it("builds stable in-game Ara3D character identity without reading profile-photo fields", () => {
+    const first = buildDriverCharacterInput({ id: "d1", name: "Alpha", avatar_url: "https://profile.test/one.jpg" });
+    const second = buildDriverCharacterInput({ id: "d1", name: "Alpha", avatar_url: "https://profile.test/two.jpg" });
+    expect(first).toEqual(second);
+    expect(first.params.name).toBe("Alpha");
+    expect(first.params.outfitTint).toBe("#8b202b");
+  });
+
   it("builds cumulative Driver positions from per-round points and isolates divisions", () => {
     const series = buildDriverProgressionSeries({
       divisionId: "premio", rounds, roundPoints, registrations, members, teams,
@@ -43,6 +53,7 @@ describe("round progression reconstruction", () => {
     });
     expect(series.map((item) => item.id)).toEqual(["d1", "d2"]);
     expect(series.find((item) => item.id === "d1")?.points).toEqual([10, 12]);
+    expect(series.find((item) => item.id === "d1")?.imageUrl).toBeNull();
     expect(series.find((item) => item.id === "d1")?.positions).toEqual([1, 2]);
     expect(series.find((item) => item.id === "d2")?.positions).toEqual([2, 1]);
   });
