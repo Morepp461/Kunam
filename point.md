@@ -3139,7 +3139,7 @@ Do not make these core infrastructure dependencies. Consider them only if the fr
 - Record every inspection, experiment, input, output, limitation, and decision in [FGC_BLACK_BOX_AUDIT.md](docs/race-engine/FGC_BLACK_BOX_AUDIT.md).
 - User-provided evidence: 5m33s screen recording and Formula Game Companion 2.6.2 XAPK.
 - First observational pass confirms the supplied recording exposes Team Properties, Track Properties, Simulation V2 setup/live sessions, qualifying, 67-lap race progression, live timing/map, Safety Car state, an Accident status, and final result view.
-- Track setup values visible in the recording include 67 laps, 2 predicted stops, 22-second average pit loss, track temperature 25°C/34°C, tyre wear factor 50/96, straights 40%, low-speed corners 30%, high-speed corners 30%, grip 70, rain probability 100%, and 2 DRS zones. Treat these as observed UI inputs, not verified formulas/units.
+- Track setup values visible in the recording include 67 laps, 2 predicted stops, lap record 01:12.000, 20-second average pit loss, track temperature 25°C, 2 DRS zones, straights 40%, low-speed corners 30%, high-speed corners 30%, grip 70, and Safety Car Probability 100%. Full-resolution review corrected the earlier rough transcription; no tyre-wear-factor value is confirmed. Treat these as observed UI inputs, not verified formulas/units.
 - APK manifest identifies package `com.luxxel.f1_league`, version 2.6.2 (version code 197), Flutter split APK. Base APK CRC-32 does not match the XAPK central-directory checksum; arm64/en/xxhdpi splits pass. Do not treat this package as a verified installable binary.
 - Valid arm64 split contains Flutter AOT binary; its strings identify Simulation V2 concepts including Custom Seed, weather transitions, manual pit, tyre changes, Safety Car, driver errors, crashes, mechanical failures, overtaking and tyre wear. These are identifier evidence only, not source code or proof of formulas.
 - Controlled repeatability, seed sensitivity, single-attribute sensitivity, circuit/weather/tyre/pit and incident probability tests remain outstanding until a clean installable package or paired controlled run evidence is available.
@@ -3149,3 +3149,5 @@ Do not make these core infrastructure dependencies. Consider them only if the fr
 - [ ] Obtain a clean, integrity-valid APK/XAPK and run controlled paired experiments.
 - [ ] Quantify attribute and circuit/weather/tyre effects; document sample sizes, seed, and confidence/variance.
 - [ ] Produce an independently implementable Simulation V2 behavior specification without copying proprietary implementation.
+
+- Further frame review confirms live controls displaying 5x, 10x, 50x, 100x and 200x in sampled moments; this is recorded as FGC behavior only and does not override Caleris PRD's 1x/5x/10x/15x operator controls.
