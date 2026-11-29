@@ -6,10 +6,13 @@ import { Activity, CarFront, CheckCircle2, Flag, Medal, Trophy, Wallet } from "l
 import { supabase } from "./lib/supabase";
 import { MemberProfileLink, TeamProfileLink } from "./EntityProfileLink";
 import { createStage5QueryPlan } from "./lib/stage5QueryPlan";
+import { buildDriverProgressionSeries, buildTeamProgressionSeries, buildRoundProgressionSlots } from "./lib/roundProgression";
+import RoundProgressionChart from "./RoundProgressionChart";
 import { broadcastNewsroomArticle } from "./lib/newsroomBroadcast";
 import DriverExhibition from "./DriverExhibition";
 import FiaDataExport from "./FiaDataExport";
 import { findCircuitForRound, getScheduleRoundsForPeriod } from "./lib/schedulePresentation";
+import "./stage5-panel.css";
 import "./driver-exhibition.css";
 import "./circuit-pool.css";
 import "./schedule-circuit.css";
@@ -94,10 +97,10 @@ export default function Stage5Panel({ session, fallback, isAdmin = false }: Prop
     needsEngineData, needsJobAdverts, needsAppealData, needsContracts, needsWallets,
     needsFinancialLedger, needsDriverReputation, needsSponsorshipData
   } = queryPlan;
-  const refresh = useCallback(async () => {
-    if (!supabase) { setNotice("Supabase belum dikonfigurasi."); setLoading(false); return; }
-    setLoading(true);
-    setNotice("");
+  const refresh = useCallback(async (silent = false) => {
+    const client = supabase;
+    if (!client) { setNotice("Supabase belum dikonfigurasi."); setLoading(false); return; }
+    if (!silent) { setLoading(true); setNotice(""); }
     const [
       p, seasonsQ, teamsQ, membersQ, divisionsQ, roundsQ, roundPointsQ, finalQ,
       registrationsQ, raceResultsQ, resultEntriesQ, teamProfilesQ, attributesQ,
@@ -105,36 +108,36 @@ export default function Stage5Panel({ session, fallback, isAdmin = false }: Prop
       finesQ, contractsQ, walletsQ, transactionsQ, periodsQ, periodMappingsQ,
       fanPopulationsQ, driverReputationQ, sponsorshipContractsQ, sponsorsQ, circuitsQ
     ] = await Promise.all([
-      needsOwnIdentity ? supabase.from("profiles").select(isDriverCharacterPage ? "user_id,member_id,avatar_url,avatar_path,date_of_birth,nationality,hometown" : "member_id").eq("user_id", session.user.id).maybeSingle() : Promise.resolve(EMPTY_SINGLE),
-      needsSeasonData ? supabase.from("license_seasons").select("id,title,season_key,starts_on,ends_on,status").order("starts_on", { ascending: false }) : Promise.resolve(EMPTY_ROWS),
-      needsTeamData ? supabase.from("caleris_team_directory").select("id,name,division_key,main_color,secondary_color").order("name") : Promise.resolve(EMPTY_ROWS),
-      needsMemberDirectory ? supabase.from("caleris_member_directory").select(needsDirectoryAvatars ? "id,public_member_id,character_name,role,license,team_id,avatar_path,avatar_url,nationality,hometown" : "id,public_member_id,character_name,role,license,team_id").order("character_name") : Promise.resolve(EMPTY_ROWS),
-      needsDivisionData ? supabase.from("license_season_divisions").select("id,season_id,division_key,division_name,status") : Promise.resolve(EMPTY_ROWS),
-      needsRoundData ? supabase.from("license_rounds").select("id,season_division_id,round_number,title,circuit_name,circuit_country_code,race_starts_at,race_duration_minutes,status,processed_at").order("round_number") : Promise.resolve(EMPTY_ROWS),
-      needsRoundPoints ? supabase.from("license_round_standings").select("id,round_id,member_id,points_total,driver_name_snapshot,team_id_snapshot,team_name_snapshot") : Promise.resolve(EMPTY_ROWS),
-      needsFinalStandings ? supabase.from("license_final_standings").select("id,season_division_id,member_id,final_points,final_position,driver_name_snapshot,team_id_snapshot,team_name_snapshot") : Promise.resolve(EMPTY_ROWS),
-      needsRegistrationData ? supabase.from("license_season_members").select("id,season_id,season_division_id,member_id,is_hiatus,preserved_license") : Promise.resolve(EMPTY_ROWS),
-      needsRaceResults ? supabase.from("caleris_race_results").select("id,round_id,winner_member_id,pole_member_id,driver_of_day_member_id,fastest_lap_member_id,fastest_lap_ms,published_at") : Promise.resolve(EMPTY_ROWS),
-      needsResultEntries ? supabase.from("caleris_race_result_entries").select("id,round_id,member_id,team_id,driver_name_snapshot,team_name_snapshot,finish_status,finishing_position,grid_position,fastest_lap_ms") : Promise.resolve(EMPTY_ROWS),
-      needsTeamProfiles ? supabase.from("caleris_team_profiles").select("*") : Promise.resolve(EMPTY_ROWS),
-      needsAttributes ? supabase.from("caleris_driver_attributes").select("*") : Promise.resolve(EMPTY_ROWS),
-      needsAchievements ? supabase.from("caleris_achievements").select("*").order("awarded_at", { ascending: false }) : Promise.resolve(EMPTY_ROWS),
-      needsEngineData ? supabase.from("caleris_engines").select("*").eq("is_active", true).order("name") : Promise.resolve(EMPTY_ROWS),
-      isMainAnnouncementPage ? supabase.from("caleris_announcements").select("*").eq("is_published", true).order("published_at", { ascending: false }) : Promise.resolve(EMPTY_ROWS),
-      isMainRegulationPage ? supabase.from("caleris_regulations").select("*").eq("is_published", true).order("published_at", { ascending: false }) : Promise.resolve(EMPTY_ROWS),
-      needsJobAdverts ? supabase.from("caleris_job_adverts").select("*").eq("status", "published").order("created_at", { ascending: false }) : Promise.resolve(EMPTY_ROWS),
-      needsAppealData ? supabase.from("caleris_appeals").select("*").order("submitted_at", { ascending: false }) : Promise.resolve(EMPTY_ROWS),
-      needsAppealData ? supabase.from("caleris_fines").select("*").order("issued_at", { ascending: false }) : Promise.resolve(EMPTY_ROWS),
-      needsContracts ? supabase.from("economy_driver_contracts").select("*").order("created_at", { ascending: false }) : Promise.resolve(EMPTY_ROWS),
-      needsWallets ? supabase.from("economy_wallet_accounts").select("id,account_kind,member_id,team_id,balance,is_active").eq("is_active", true) : Promise.resolve(EMPTY_ROWS),
-      needsFinancialLedger ? supabase.from("economy_transactions").select("id,event_type,source_account_id,destination_account_id,amount,description,metadata,created_at").order("created_at", { ascending: false }).limit(150) : Promise.resolve(EMPTY_ROWS),
-      isCompetitionSchedulePage ? supabase.from("season_calendar_periods").select("id,season_id,period_type,period_number,title,starts_on,ends_on,sort_order").order("sort_order") : Promise.resolve(EMPTY_ROWS),
-      isCompetitionSchedulePage ? supabase.from("season_period_rounds").select("id,period_id,season_division_id,round_id") : Promise.resolve(EMPTY_ROWS),
-      isDriverCharacterPage ? supabase.from("caleris_fan_populations").select("member_id,population").eq("entity_kind", "driver") : Promise.resolve(EMPTY_ROWS),
-      needsDriverReputation ? supabase.from("caleris_driver_reputation").select("member_id,score,band") : Promise.resolve(EMPTY_ROWS),
-      needsSponsorshipData ? supabase.from("caleris_sponsorship_contracts").select("id,sponsor_id,target_team_id,season_id,contract_amount,annual_contract_amount,duration_seasons,status,started_at,ended_at,renewal_status").eq("target_kind", "team").eq("status", "active").order("started_at", { ascending: false }) : Promise.resolve(EMPTY_ROWS),
-      needsSponsorshipData ? supabase.from("caleris_sponsors").select("id,name,logo_url,industry").order("name") : Promise.resolve(EMPTY_ROWS),
-       isCompetitionSchedulePage ? supabase.from("caleris_circuit_pool").select("*").order("name") : Promise.resolve(EMPTY_ROWS)
+      needsOwnIdentity ? client.from("profiles").select(isDriverCharacterPage ? "user_id,member_id,avatar_url,avatar_path,date_of_birth,nationality,hometown" : "member_id").eq("user_id", session.user.id).maybeSingle() : Promise.resolve(EMPTY_SINGLE),
+      needsSeasonData ? client.from("license_seasons").select("id,title,season_key,starts_on,ends_on,status").order("starts_on", { ascending: false }) : Promise.resolve(EMPTY_ROWS),
+      needsTeamData ? client.from("caleris_team_directory").select("id,name,division_key,main_color,secondary_color").order("name") : Promise.resolve(EMPTY_ROWS),
+      needsMemberDirectory ? client.from("caleris_member_directory").select(needsDirectoryAvatars ? "id,public_member_id,character_name,role,license,team_id,avatar_path,avatar_url,nationality,hometown" : "id,public_member_id,character_name,role,license,team_id").order("character_name") : Promise.resolve(EMPTY_ROWS),
+      needsDivisionData ? client.from("license_season_divisions").select("id,season_id,division_key,division_name,status") : Promise.resolve(EMPTY_ROWS),
+      needsRoundData ? client.from("license_rounds").select("id,season_division_id,round_number,title,circuit_name,circuit_country_code,race_starts_at,race_duration_minutes,status,race_lifecycle_status,processed_at").order("round_number") : Promise.resolve(EMPTY_ROWS),
+      needsRoundPoints ? client.from("license_round_standings").select("id,round_id,member_id,points_total,driver_name_snapshot,team_id_snapshot,team_name_snapshot") : Promise.resolve(EMPTY_ROWS),
+      needsFinalStandings ? client.from("license_final_standings").select("id,season_division_id,member_id,final_points,final_position,driver_name_snapshot,team_id_snapshot,team_name_snapshot") : Promise.resolve(EMPTY_ROWS),
+      needsRegistrationData ? client.from("license_season_members").select("id,season_id,season_division_id,member_id,is_hiatus,preserved_license") : Promise.resolve(EMPTY_ROWS),
+      needsRaceResults ? client.from("caleris_race_results").select("id,round_id,winner_member_id,pole_member_id,driver_of_day_member_id,fastest_lap_member_id,fastest_lap_ms,published_at") : Promise.resolve(EMPTY_ROWS),
+      needsResultEntries ? client.from("caleris_race_result_entries").select("id,round_id,member_id,team_id,driver_name_snapshot,team_name_snapshot,finish_status,finishing_position,grid_position,fastest_lap_ms") : Promise.resolve(EMPTY_ROWS),
+      needsTeamProfiles ? client.from("caleris_team_profiles").select("*") : Promise.resolve(EMPTY_ROWS),
+      needsAttributes ? client.from("caleris_driver_attributes").select("*") : Promise.resolve(EMPTY_ROWS),
+      needsAchievements ? client.from("caleris_achievements").select("*").order("awarded_at", { ascending: false }) : Promise.resolve(EMPTY_ROWS),
+      needsEngineData ? client.from("caleris_engines").select("*").eq("is_active", true).order("name") : Promise.resolve(EMPTY_ROWS),
+      isMainAnnouncementPage ? client.from("caleris_announcements").select("*").eq("is_published", true).order("published_at", { ascending: false }) : Promise.resolve(EMPTY_ROWS),
+      isMainRegulationPage ? client.from("caleris_regulations").select("*").eq("is_published", true).order("published_at", { ascending: false }) : Promise.resolve(EMPTY_ROWS),
+      needsJobAdverts ? client.from("caleris_job_adverts").select("*").eq("status", "published").order("created_at", { ascending: false }) : Promise.resolve(EMPTY_ROWS),
+      needsAppealData ? client.from("caleris_appeals").select("*").order("submitted_at", { ascending: false }) : Promise.resolve(EMPTY_ROWS),
+      needsAppealData ? client.from("caleris_fines").select("*").order("issued_at", { ascending: false }) : Promise.resolve(EMPTY_ROWS),
+      needsContracts ? client.from("economy_driver_contracts").select("*").order("created_at", { ascending: false }) : Promise.resolve(EMPTY_ROWS),
+      needsWallets ? client.from("economy_wallet_accounts").select("id,account_kind,member_id,team_id,balance,is_active").eq("is_active", true) : Promise.resolve(EMPTY_ROWS),
+      needsFinancialLedger ? client.from("economy_transactions").select("id,event_type,source_account_id,destination_account_id,amount,description,metadata,created_at").order("created_at", { ascending: false }).limit(150) : Promise.resolve(EMPTY_ROWS),
+      isCompetitionSchedulePage ? client.from("season_calendar_periods").select("id,season_id,period_type,period_number,title,starts_on,ends_on,sort_order").order("sort_order") : Promise.resolve(EMPTY_ROWS),
+      isCompetitionSchedulePage ? client.from("season_period_rounds").select("id,period_id,season_division_id,round_id") : Promise.resolve(EMPTY_ROWS),
+      isDriverCharacterPage ? client.from("caleris_fan_populations").select("member_id,population").eq("entity_kind", "driver") : Promise.resolve(EMPTY_ROWS),
+      needsDriverReputation ? client.from("caleris_driver_reputation").select("member_id,score,band") : Promise.resolve(EMPTY_ROWS),
+      needsSponsorshipData ? client.from("caleris_sponsorship_contracts").select("id,sponsor_id,target_team_id,season_id,contract_amount,annual_contract_amount,duration_seasons,status,started_at,ended_at,renewal_status").eq("target_kind", "team").eq("status", "active").order("started_at", { ascending: false }) : Promise.resolve(EMPTY_ROWS),
+      needsSponsorshipData ? client.from("caleris_sponsors").select("id,name,logo_url,industry").order("name") : Promise.resolve(EMPTY_ROWS),
+       isCompetitionSchedulePage ? client.from("caleris_circuit_pool").select("*").order("name") : Promise.resolve(EMPTY_ROWS)
     ]);
     const errors = [
       p, seasonsQ, teamsQ, membersQ, divisionsQ, roundsQ, roundPointsQ, finalQ,
@@ -146,22 +149,22 @@ export default function Stage5Panel({ session, fallback, isAdmin = false }: Prop
     if (errors.length && errors[0]) setNotice(errors[0].message);
     let ownProfile = (p.data || null) as Row | null;
     if (isDriverCharacterPage && ownProfile?.avatar_path) {
-      const signed = await supabase.storage.from("profile-avatars").createSignedUrl(ownProfile.avatar_path, 3600);
+      const signed = await client.storage.from("profile-avatars").createSignedUrl(ownProfile.avatar_path, 3600);
       ownProfile = { ...ownProfile, avatar_url: signed.data?.signedUrl || ownProfile.avatar_url };
     }
     setProfile(ownProfile);
     let ownMember: Row | null = null;
     if (ownProfile?.member_id) {
-      const m = await supabase.from("members").select("id,member_code,character_name,role,license,team_id").eq("id", ownProfile.member_id).maybeSingle();
+      const m = await client.from("members").select("id,member_code,character_name,role,license,team_id").eq("id", ownProfile.member_id).maybeSingle();
       if (m.error) setNotice(m.error.message);
       ownMember = m.data as Row | null;
     }
     setMember(ownMember);
     const directoryMembers = (membersQ.data || []) as Row[];
-    const avatarPaths = needsDirectoryAvatars ? [...new Set(directoryMembers.map((m: Row) => String(m.avatar_path || "")).filter(Boolean))] : [];
+    const avatarPaths = needsDirectoryAvatars && detail === "driver-list" ? [...new Set(directoryMembers.map((m: Row) => String(m.avatar_path || "")).filter(Boolean))] : [];
     const avatarUrlByPath = new Map<string, string>();
     if (avatarPaths.length) {
-      const { data: signedAvatars, error: avatarError } = await supabase.storage.from("profile-avatars").createSignedUrls(avatarPaths, 3600);
+      const { data: signedAvatars, error: avatarError } = await client.storage.from("profile-avatars").createSignedUrls(avatarPaths, 3600);
       if (avatarError) setNotice(avatarError.message);
       (signedAvatars || []).forEach((item: Row) => {
         if (item.path && item.signedUrl) avatarUrlByPath.set(item.path, item.signedUrl);
@@ -169,6 +172,7 @@ export default function Stage5Panel({ session, fallback, isAdmin = false }: Prop
     }
     const membersWithAvatars = directoryMembers.map((m: Row) => ({
       ...m,
+      // Chart identity uses the saved avatar artwork only. Never substitute the OAuth/profile photo (avatar_url).
       avatar_url: (m.avatar_path ? avatarUrlByPath.get(m.avatar_path) : null) || m.avatar_url || null,
     }));
     const seasons = (seasonsQ.data || []) as Row[];
@@ -181,7 +185,7 @@ export default function Stage5Panel({ session, fallback, isAdmin = false }: Prop
     const activeRoundIds = activeRounds.map(r => r.id);
     let teamEngines: Row[] = [];
     if ((isMainGridPage || isTeamSummaryPage) && activeSeason?.id) {
-      const te = await supabase.from("caleris_team_engines").select("id,season_id,team_id,engine_id,caleris_engines(name,manufacturer)").eq("season_id", activeSeason.id);
+      const te = await client.from("caleris_team_engines").select("id,season_id,team_id,engine_id,caleris_engines(name,manufacturer)").eq("season_id", activeSeason.id);
       if (te.error) setNotice(te.error.message);
       teamEngines = (te.data || []) as Row[];
     }
@@ -191,7 +195,7 @@ export default function Stage5Panel({ session, fallback, isAdmin = false }: Prop
     const walletIds = [...personalWallets, ...ownTeamWallets].map(w => w.id);
     let ledgerEntries: Row[] = [];
     if (isFinancialPage && walletIds.length) {
-      const le = await supabase.from("economy_entries").select("id,transaction_id,account_id,entry_side,amount,created_at").in("account_id", walletIds).order("created_at", { ascending: false }).limit(150);
+      const le = await client.from("economy_entries").select("id,transaction_id,account_id,entry_side,amount,created_at").in("account_id", walletIds).order("created_at", { ascending: false }).limit(150);
       if (le.error) setNotice(le.error.message);
       ledgerEntries = (le.data || []) as Row[];
     }
@@ -213,6 +217,37 @@ export default function Stage5Panel({ session, fallback, isAdmin = false }: Prop
   }, [session.user.id, queryPlan]);
 
   useEffect(() => { void refresh(); }, [refresh]);
+
+  useEffect(() => {
+    const client = supabase;
+    if (!isMainGridPage || !client) return;
+    let refreshTimer: number | undefined;
+    let disposed = false;
+    const queueRefresh = () => {
+      if (refreshTimer !== undefined) window.clearTimeout(refreshTimer);
+      refreshTimer = window.setTimeout(() => {
+        if (!disposed) void refresh(true);
+      }, 220);
+    };
+    const channel = client.channel("stage5-round-progression-" + tab)
+      .on("postgres_changes", { event: "*", schema: "public", table: "license_round_standings" }, queueRefresh)
+      .on("postgres_changes", { event: "*", schema: "public", table: "caleris_race_result_entries" }, queueRefresh)
+      .on("postgres_changes", { event: "*", schema: "public", table: "caleris_race_results" }, queueRefresh)
+      .on("postgres_changes", { event: "*", schema: "public", table: "license_rounds" }, queueRefresh)
+      .on("postgres_changes", { event: "*", schema: "public", table: "license_season_members" }, queueRefresh)
+      .on("postgres_changes", { event: "*", schema: "public", table: "members" }, queueRefresh)
+      .on("postgres_changes", { event: "*", schema: "public", table: "teams" }, queueRefresh)
+      .on("postgres_changes", { event: "*", schema: "public", table: "caleris_team_profiles" }, queueRefresh)
+      .subscribe();
+    const onFocus = () => { if (document.visibilityState === "visible") queueRefresh(); };
+    window.addEventListener("focus", onFocus);
+    return () => {
+      disposed = true;
+      if (refreshTimer !== undefined) window.clearTimeout(refreshTimer);
+      window.removeEventListener("focus", onFocus);
+      void client.removeChannel(channel);
+    };
+  }, [isMainGridPage, refresh, tab]);
 
   const teams = data.teams || [];
   const members = data.members || [];
@@ -522,11 +557,29 @@ export default function Stage5Panel({ session, fallback, isAdmin = false }: Prop
     const resultsDetail = detail === "results";
     const driverListDetail = detail === "driver-list";
     const teamListDetail = detail === "team-list";
+    const progressionByDivision = (data.activeDivisions || [])
+      .filter((division: Row) => !divisionFilter || String(division.division_key || "").toLowerCase().includes(divisionFilter))
+      .map((division: Row) => {
+        const divisionRounds = buildRoundProgressionSlots(data.activeRounds || [], String(division.id));
+        const progressionInput = {
+          divisionId: String(division.id), divisionKey: String(division.division_key || ""),
+          rounds: divisionRounds, roundPoints: data.roundPoints || [], registrations: data.registrations || [],
+          members: data.members || [], teams: data.teams || [], teamProfiles: data.teamProfiles || [],
+          resultEntries: data.resultEntries || [], raceResults: data.raceResults || [],
+        };
+        return {
+          division, rounds: divisionRounds,
+          drivers: buildDriverProgressionSeries(progressionInput),
+          teams: buildTeamProgressionSeries(progressionInput),
+        };
+      });
     if (driverListDetail) return <section className="workspace s5-workspace">{heading("MAIN EVENT · " + scope, data.activeSeason?.title || "Caleris Masters", "Jelajahi seluruh driver Caleris Masters dalam 3D exhibition hall.")}<DriverExhibition drivers={driverRows} gallery={members.filter((m: Row) => (m.role === "Driver" || m.role === "Owner") && inDivision(m.team_id)).map((m: Row) => ({ ...m, avatar_url: m.avatar_url || null, team: teamOf(m.team_id) }))} scope={tab}/></section>;
     return <section className="workspace s5-workspace">{heading("MAIN EVENT · "+scope, data.activeSeason?.title||"Caleris Masters", "Klasemen, statistik, jadwal, dan performa resmi "+scope.toLowerCase()+".")}<div className="s5-main-tabs"><Link className={detail==="driver-ranking"?"is-active":""} to={"/main-event/"+tab+"/driver-ranking"}>Driver Ranking</Link><Link className={detail==="rookie-of-the-season"?"is-active":""} to={"/main-event/"+tab+"/rookie-of-the-season"}>Rookie of the Season</Link><Link className={detail==="team-ranking"?"is-active":""} to={"/main-event/"+tab+"/team-ranking"}>Team Ranking</Link><Link className={detail==="engine-ranking"?"is-active":""} to={"/main-event/"+tab+"/engine-ranking"}>Engine Ranking</Link><Link className={detail==="statistic"?"is-active":""} to={"/main-event/"+tab+"/statistic"}>Statistics</Link><Link className={detail==="comparison"?"is-active":""} to={"/main-event/"+tab+"/comparison"}>Comparison</Link><Link className={detail==="calendar"?"is-active":""} to={"/main-event/"+tab+"/calendar"}>Schedule</Link><Link className={detail==="results"?"is-active":""} to={"/main-event/"+tab+"/results"}>Results</Link><Link className={detail==="driver-list"?"is-active":""} to={"/main-event/"+tab+"/driver-list"}>Driver List</Link><Link className={detail==="team-list"?"is-active":""} to={"/main-event/"+tab+"/team-list"}>Team List</Link></div>
       {(!detail||driverDetail)&&<Card title="Driver Ranking" eyebrow="OFFICIAL CHAMPIONSHIP STANDINGS"><Table headers={["POS","DRIVER","TEAM / LOGO","POINTS"]} rows={standingsRows}/></Card>}
+      {(!detail||driverDetail)&&progressionByDivision.map(({division,rounds,drivers}: any)=><RoundProgressionChart key={"driver-progression-"+division.id} kind="driver" title={"Driver Position Progression · "+division.division_name} rounds={rounds} series={drivers}/>)}
       {(!detail||rookieDetail)&&<Card title="Rookie of the Season" eyebrow="BEST-PLACED DEBUTANT"><div className="s5-rookie">{currentRookie?<><Medal/><div><span>{(data.finalStandings||[]).some((standing: Row)=>(data.activeDivisions||[]).some((division: Row)=>division.id===standing.season_division_id))?"ROOKIE OF THE SEASON":"PROVISIONAL ROOKIE LEADER"}</span><h3><MemberProfileLink memberId={currentRookie.public_member_id}>{currentRookie.character_name}</MemberProfileLink></h3><p><TeamProfileLink teamId={currentRookie.team?.id}>{currentRookie.team?.name||"Independent"}</TeamProfileLink> · {currentRookie.points} points</p></div></>:<Empty>Belum ada debutant yang memenuhi kriteria pada season ini.</Empty>}</div></Card>}
       {(!detail||teamDetail)&&<Card title="Team Ranking" eyebrow="TEAM CHAMPIONSHIP"><Table headers={["POS","TEAM / LOGO","POINTS"]} rows={teamStandingsRows}/></Card>}
+      {(!detail||teamDetail)&&progressionByDivision.map(({division,rounds,teams:teamSeries}: any)=><RoundProgressionChart key={"team-progression-"+division.id} kind="team" title={"Team Position Progression · "+division.division_name} rounds={rounds} series={teamSeries}/>)}
       {(!detail||engineDetail)&&<Card title="Engine Ranking" eyebrow="SHARED POWER UNIT POINTS"><Table headers={["POS","ENGINE","TEAMS USING IT","POINTS"]} rows={engineRankingRows} empty="Engine belum dipetakan untuk season ini. Admin perlu mengisi engine per tim."/></Card>}
       {(!detail||statsDetail)&&<Card title="Competition Statistics" eyebrow="SEASON TOTALS"><div className="s5-grid s5-grid-4">{statTiles.map(([k,v,Icon])=><div className="s5-stat" key={k}><Icon/><span>{k}</span><strong>{v}</strong></div>)}</div><p className="s5-footnote">Finish dan DNF hanya menghitung klasifikasi yang dicatat FIA. Data yang belum dimasukkan tidak diperkirakan.</p></Card>}
       {(!detail||comparisonDetail)&&<Card title="Comparison" eyebrow="DRIVER / TEAM COMPARISON"><div className="s5-form s5-compare-controls"><Field label="Entity type"><select value={comparisonKind} onChange={e=>{setComparisonKind(e.target.value);setCompareA("");setCompareB("");}}><option value="driver">Driver</option><option value="team">Team</option></select></Field><Field label="First entity"><select value={compareA} onChange={e=>setCompareA(e.target.value)}><option value="">Select</option>{(comparisonKind==="driver"?driverRows:teamRows).map((x: Row)=><option key={x.id} value={x.id}>{x.character_name||x.name}</option>)}</select></Field><Field label="Second entity"><select value={compareB} onChange={e=>setCompareB(e.target.value)}><option value="">Select</option>{(comparisonKind==="driver"?driverRows:teamRows).map((x: Row)=><option key={x.id} value={x.id}>{x.character_name||x.name}</option>)}</select></Field></div>{compareA&&compareB&&compareA!==compareB&&<div className="s5-grid s5-grid-2">{[compareA,compareB].map(id=>{const x=(comparisonKind==="driver"?driverRows:teamRows).find((v: Row)=>v.id===id);return <div className="s5-stat" key={id}><span>{comparisonKind==="driver"?"DRIVER":"TEAM"}</span><strong>{comparisonKind==="driver"?<MemberProfileLink memberId={x?.public_member_id}>{x?.character_name||"Driver"}</MemberProfileLink>:<TeamProfileLink teamId={x?.id}>{x?.name||"Team"}</TeamProfileLink>}</strong><p>{x?.points||0} points · {x?.wins||0} wins · {x?.poles||0} poles</p></div>})}</div>}</Card>}

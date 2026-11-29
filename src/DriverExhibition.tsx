@@ -4,6 +4,7 @@ import type { AraCharacter } from "ara3d";
 import type { PointerEvent as ReactPointerEvent } from "react";
 import { supabase } from "./lib/supabase";
 import { MemberProfileLink, TeamProfileLink } from "./EntityProfileLink";
+import { buildDriverCharacterInput, DRIVER_CHARACTER_MODEL_VERSION } from "./lib/driverCharacter";
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Camera, Crosshair, Gamepad2, Maximize2, Minimize2, Search, UserRound, X } from "lucide-react";
 import "./driver-exhibition.css";
 
@@ -15,7 +16,7 @@ type PersistentCharacterRecord = { key: string; driverId: string; fingerprint: s
 const CHARACTER_CACHE_DB = "caleris-driver-model-cache";
 const CHARACTER_CACHE_STORE = "models";
 const CHARACTER_CACHE_VERSION = 2;
-const CHARACTER_MODEL_VERSION = "race-suit-v4";
+const CHARACTER_MODEL_VERSION = DRIVER_CHARACTER_MODEL_VERSION;
 const characterModelCache = new Map<string, Promise<ArrayBuffer>>();
 
 const openCharacterCache = (): Promise<IDBDatabase> => new Promise((resolve, reject) => {
@@ -366,7 +367,6 @@ export default function DriverExhibition({ drivers, gallery = drivers, scope }: 
 
         // Ara 3D Gen: CC0 MakeHuman anatomy, photo-based skin textures, fitted clothing,
         // facial blendshapes and a game-ready rig with motion clips.
-        const hairStyles = ["short02", "short04", "buzz", "cornrows", "box_braids"];
         const createDriver = async (driver: DriverRow, index: number) => {
           const root = new THREE.Group();
           const column = index % 4;
@@ -382,50 +382,8 @@ export default function DriverExhibition({ drivers, gallery = drivers, scope }: 
           const plaque = mesh(new THREE.PlaneGeometry(1.66, 0.62), createLabel(driver.character_name || "Driver", driver.team?.name || "Independent", numberFor(driver.character_name || "Driver", index)), podium, [0, 0.72, 1.13]);
           plaque.rotation.x = -0.08;
 
-          const genderLabel = String(driver.gender ?? driver.character_gender ?? "").toLowerCase();
-          const isFemale = driver.gender === 0 || /female|woman|perempuan/.test(genderLabel);
           const stableDriverId = String(driver.id || driver.character_name || index);
-          const seed = [...stableDriverId].reduce((hash, char) => (hash * 31 + char.charCodeAt(0)) >>> 0, 7919) % 1000000000;
-          const stableVariant = [...stableDriverId].reduce((hash, char) => (hash * 31 + char.charCodeAt(0)) >>> 0, 7);
-          const ethnicity = stableVariant % 3;
-          const characterInput = {
-            kind: "ara-character",
-            version: 1,
-            preset: isFemale ? "Athletic woman" : "Athletic man",
-            params: {
-              name: driver.character_name || `Caleris Driver ${index + 1}`,
-              seed,
-              age: 0.48 + (stableVariant % 9) * 0.012,
-              gender: isFemale ? 0 : 1,
-              muscle: 0.58 + (stableVariant % 4) * 0.09,
-              weight: 0.38 + (stableVariant % 5) * 0.055,
-              height: 0.42 + (stableVariant % 4) * 0.045,
-              african: ethnicity === 0 ? 0.85 : ethnicity === 1 ? 0.12 : 0.08,
-              asian: ethnicity === 1 ? 0.78 : ethnicity === 2 ? 0.72 : 0.08,
-              caucasian: ethnicity === 2 ? 0.2 : ethnicity === 0 ? 0.07 : 0.1,
-              skin: "auto",
-              hair: hairStyles[stableVariant % hairStyles.length],
-              hairColor: ["#211812", "#34251d", "#171717", "#3b2922"][stableVariant % 4],
-              facialHair: isFemale ? "none" : (stableVariant % 3 === 0 ? "stubble" : "none"),
-              outfit: "none",
-              top: "techwear_jacket",
-              jacket: "none",
-              bottom: "techwear_pants",
-              underwear: true,
-              garmentStyles: {
-                techwear_jacket: { pattern: "solid", color: "#8b202b", color2: "#17191d" },
-                techwear_pants: { pattern: "solid", color: "#24272c", color2: "#8b202b" },
-              },
-              outfitTint: "#8b202b",
-              shoes: "combat_boots",
-              rig: "game",
-              faceBones: true,
-              faceShapes: true,
-              speechShapes: true,
-              restPose: "A",
-              expression: "neutral",
-            },
-          };
+          const characterInput = buildDriverCharacterInput(driver, index);
           const detail = mobile ? "low" : "high";
           const cacheKey = stableDriverId + ":" + detail + ":" + CHARACTER_MODEL_VERSION;
           const fingerprintSource = JSON.stringify({ generator: "ara3d@0.7.4", pipeline: CHARACTER_MODEL_VERSION, detail, characterInput });

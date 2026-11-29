@@ -16,9 +16,10 @@ describe("Stage5 route-scoped data plan", () => {
     expect(createStage5QueryPlan("main-event", "global", "calendar").isCompetitionSchedulePage).toBe(true);
     expect(createStage5QueryPlan("main-event", "global", "driver-ranking").isCompetitionSchedulePage).toBe(false);
   });
-  it("loads avatar paths only for driver exhibition", () => {
+  it("loads profile avatar paths only for the Driver exhibition", () => {
+    expect(createStage5QueryPlan("main-event", "global", "").needsDirectoryAvatars).toBe(false);
+    expect(createStage5QueryPlan("main-event", "caleris-premio", "driver-ranking").needsDirectoryAvatars).toBe(false);
     expect(createStage5QueryPlan("main-event", "global", "driver-list").needsDirectoryAvatars).toBe(true);
-    expect(createStage5QueryPlan("main-event", "global", "team-list").needsDirectoryAvatars).toBe(false);
   });
   it("loads driver profile data without financial transaction history", () => {
     const plan = createStage5QueryPlan("driver-panel", "character", "");
