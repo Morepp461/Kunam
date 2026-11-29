@@ -136,13 +136,13 @@ async function getDriverCharacterGlb(driver: DriverIdentity, index: number): Pro
 
 function disposeScene(root: Three.Object3D) {
   root.traverse((object) => {
-    const mesh = object as THREE.Mesh;
+    const mesh = object as Three.Mesh;
     if (!mesh.isMesh) return;
     mesh.geometry?.dispose();
-    const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+    const materials: Three.Material[] = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
     materials.forEach((material) => {
       Object.values(material).forEach((value) => {
-        if (value && typeof value === "object" && "isTexture" in value && (value as Three.Texture).isTexture) (value as THREE.Texture).dispose();
+        if (value && typeof value === "object" && "isTexture" in value && (value as Three.Texture).isTexture) (value as Three.Texture).dispose();
       });
       material.dispose();
     });
