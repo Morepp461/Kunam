@@ -48,6 +48,9 @@ const pointsByRound = (rows: Row[], rounds: Row[]) => {
   return map;
 };
 const hasRoundPoints = (rows: Map<string, Map<string, Row>>, roundId: string) => (rows.get(roundId)?.size || 0) > 0;
+const isCompletedRound = (round: Row) => String(round.status || "").toLowerCase() === "closed"
+  && String(round.race_lifecycle_status || "").toLowerCase() === "completed"
+  && Boolean(round.processed_at);
 
 export function buildDriverProgressionSeries(input: ProgressionInput): RoundProgressionSeries[] {
   const rounds = orderedRounds(input);
@@ -63,7 +66,7 @@ export function buildDriverProgressionSeries(input: ProgressionInput): RoundProg
       if (rounds.some((round) => String(round.id) === String(row.round_id))) driverIds.add(String(row.member_id));
     });
   }
-  const drivers = [...driverIds].map((id) => memberById.get(id)).filter((member): member is Row => !!member && member.role === "Driver")
+  const drivers = [...driverIds].map((id) => memberById.get(id)).filter((member): member is Row => !!member && String(member.role || "").toLowerCase() === "driver")
     .map((member) => {
       const team = teamById.get(String(member.team_id || ""));
       const name = String(member.character_name || "Driver");
@@ -97,7 +100,7 @@ export function buildDriverProgressionSeries(input: ProgressionInput): RoundProg
   rounds.forEach((round) => {
     const roundId = String(round.id);
     const roundRows = rowsByRound.get(roundId);
-    if (!hasRoundPoints(rowsByRound, roundId)) {
+    if (!isCompletedRound(round) || !hasRoundPoints(rowsByRound, roundId)) {
       drivers.forEach((driver) => {
         positions.get(driver.id)!.push(null);
         pointHistory.get(driver.id)!.push(null);
