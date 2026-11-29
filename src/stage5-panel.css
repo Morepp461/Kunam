@@ -173,3 +173,25 @@
 }
 
 .team-card-quick-view{margin:0 14px 14px;padding:8px 12px;border:1px solid rgba(198,163,58,.3);border-radius:5px;background:rgba(0,0,0,.18);color:#d7bf80;font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;cursor:pointer}.team-card-quick-view:hover{background:rgba(198,163,58,.12)}
+
+/* Round-by-round championship position progression */
+.s5-progression-card{min-width:0;overflow:hidden}
+.s5-progression-card .s5-card-head{align-items:flex-start;gap:12px}
+.s5-progression-card .s5-card-head p{margin:5px 0 0;color:#aeb1b4;font-size:11px;line-height:1.5}
+.s5-progression-count{flex:0 0 auto;padding:6px 9px;border:1px solid rgba(198,163,58,.25);border-radius:4px;color:#d8c184;font-size:9px;font-weight:800;letter-spacing:.08em}
+.s5-progression-scroll{position:relative;overflow-x:auto;overflow-y:hidden;margin:8px -2px 0;padding:4px 2px 10px;scrollbar-width:thin;scrollbar-color:rgba(198,163,58,.45) rgba(255,255,255,.05)}
+.s5-progression-svg{display:block;max-width:none;overflow:visible}
+.s5-progression-axis-title{fill:#858b93;font:800 9px Inter,Arial,sans-serif;letter-spacing:.08em}
+.s5-progression-grid{stroke:rgba(255,255,255,.09);stroke-width:1;stroke-dasharray:3 4}
+.s5-progression-column{stroke:rgba(255,255,255,.045);stroke-width:1}
+.s5-progression-rank{fill:#858b93;font:700 10px Inter,Arial,sans-serif}
+.s5-progression-round{fill:#c8cbd0;font:800 9px Inter,Arial,sans-serif;letter-spacing:.02em}
+.s5-progression-name{fill:#e8e6df;font:700 10px Inter,Arial,sans-serif}
+.s5-progression-last{fill:#c9b477;font:800 10px Inter,Arial,sans-serif}
+.s5-progression-empty{position:sticky;left:0;margin:0;padding:10px 12px;border-top:1px solid rgba(255,255,255,.07);color:#aeb1b4;font-size:11px}
+.s5-progression-note{margin:8px 0 0;color:#858b93;font-size:10px;line-height:1.5}
+@media(max-width:620px){
+ .s5-progression-card .s5-card-head{flex-direction:column}
+ .s5-progression-count{align-self:flex-start}
+ .s5-progression-scroll{margin-left:-8px;margin-right:-8px;padding-left:8px;padding-right:8px}
+}
