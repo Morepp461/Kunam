@@ -3151,3 +3151,8 @@ Do not make these core infrastructure dependencies. Consider them only if the fr
 - [ ] Produce an independently implementable Simulation V2 behavior specification without copying proprietary implementation.
 
 - Further frame review confirms live controls displaying 5x, 10x, 50x, 100x and 200x in sampled moments; this is recorded as FGC behavior only and does not override Caleris PRD's 1x/5x/10x/15x operator controls.
+
+- Observational run snapshots: race start Charles Leclerc P1; lap 10 Kimi Antonelli P1; lap 19 Lando Norris P1 with SAFETY CAR; lap 52 Lando Norris P1; lap 59 Kimi Antonelli shown Accident/DNF. Lap 67 is finished, but sampled view only exposes positions 15–19, so winner/final order are not verified.
+- AOT vocabulary confirms identifiers for overtakes, pits/tyre changes/wear, undercut, SC cheap stop, collisions, crash, driver errors, gravel run, mechanical failure, flags, weather transitions, session formats, tyre compounds, and map modes. This remains identifier evidence only.
+- Test execution: OBS-01 through OBS-05 passed as observational checks; BIN-01 and BIN-03 passed; BIN-02 partial due base APK CRC failure; CTRL-01 blocked (no emulator/ADB in environment and base APK integrity failure); repeatability, seed sensitivity, and attribute sensitivity tests not run.
+- No numerical formulas, coefficients, causal relationships, or incident probabilities have been inferred from this single recording.
