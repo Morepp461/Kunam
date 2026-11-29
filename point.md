@@ -3042,9 +3042,22 @@ Do not make these core infrastructure dependencies. Consider them only if the fr
 
 ---
 
-## Priority — Team & Driver Round Progression Charts (28 November 2026)
+## P0 — Team & Driver Round Progression Charts (29 November 2026)
 
-**Priority: HIGH — next implementation scope.** Build a historical position-progression visualization for each division, visually inspired by the supplied MPL ID Standing Overview reference. This is a separate component placed directly below the existing official standings table; it must not replace, reorder, or alter the official table.
+**Priority: P0 — highest-priority next implementation scope.** Build a historical position-progression visualization for each division, visually inspired by the supplied MPL ID Standing Overview reference. This is a separate component placed directly below the existing official standings table; it must not replace, reorder, or alter the official table.
+
+### Verified repository audit (main, 29 November 2026)
+
+- Existing official UI/data foundations are present: `src/Stage5Panel.tsx` renders the Driver Ranking and Team Ranking tables; `src/CompetitionCharts.tsx` is the existing Recharts visualization surface; Recharts `3.11.1` is already installed. Do not add another chart dependency.
+- `license_round_standings` is queried by `Stage5Panel.tsx` as round-level points rows (`round_id, member_id, points_total`, plus historical name/team snapshots). It is not itself a stored cumulative championship-position history.
+- `caleris_get_season_community_data` currently aggregates round points into current Driver totals and exposes current/final Driver and Team standings, rounds, and race-result entries. The inspected function does not expose per-round cumulative position snapshots.
+- `caleris_race_result_entries` and `license_rounds` provide result entries and round/lifecycle context. Existing community progression triggers handle XP/activity reconciliation on result/round changes; they are not a verified historical championship-position snapshot pipeline.
+- Team identity data already exposes `caleris_team_directory.main_color` and `secondary_color`; the standings UI resolves team logo through its existing team profile data. Verify the exact logo field/read access path before wiring the chart.
+- Driver Exhibition currently generates procedural Ara3D character models in `src/DriverExhibition.tsx`, while its visible portrait/avatar resolver reads `avatar_url` / `avatar_path` from member profile storage (`profile-avatars`). The audit has not confirmed a separate persisted 2D Driver-character avatar field or public read policy. Therefore the chart must not use the profile portrait as a substitute; establish an authoritative character-thumbnail source (or a safe, consistent thumbnail pipeline from the existing character model) before UI integration.
+- No database migration or schema change has been justified by this audit alone. First prove whether the round points + result data can reproduce exact historical standings with the official tie-break rules and historical roster/team assignment. Only then decide whether a minimal versioned snapshot table/reconciliation migration is required.
+- Dependency review found no need to add packages. The chart must remain read-only and isolated from official scoring, race settlement, and final standings.
+
+### Required views
 
 ### Required views
 
