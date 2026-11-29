@@ -182,22 +182,27 @@ async function renderBatch(drivers: DriverIdentity[], onReady: (id: string, imag
       const driver = drivers[index];
       const id = String(driver.id || driver.character_name || driver.name || index);
       if (thumbnailCache.has(id)) continue;
-      const bytes = await getDriverCharacterGlb(driver, index);
-      const gltf = await loader.parseAsync(bytes.slice(0), "");
-      const model = gltf.scene;
-      const bounds = new THREE.Box3().setFromObject(model);
-      const size = bounds.getSize(new THREE.Vector3());
-      const center = bounds.getCenter(new THREE.Vector3());
-      const scale = size.y > 0 ? 1.55 / size.y : 1;
-      model.scale.setScalar(scale);
-      model.position.set(-center.x * scale, -center.y * scale, -center.z * scale);
-      scene.add(model);
-      renderer.render(scene, camera);
-      const image = renderer.domElement.toDataURL("image/webp", 0.84);
-      thumbnailCache.set(id, image);
-      onReady(id, image);
-      scene.remove(model);
-      disposeScene(model);
+      let model: THREE.Object3D | null = null;
+      try {
+        const bytes = await getDriverCharacterGlb(driver, index);
+        const gltf = await loader.parseAsync(bytes.slice(0), "");
+        model = gltf.scene;
+        const bounds = new THREE.Box3().setFromObject(model);
+        const size = bounds.getSize(new THREE.Vector3());
+        const center = bounds.getCenter(new THREE.Vector3());
+        const scale = size.y > 0 ? 1.55 / size.y : 1;
+        model.scale.setScalar(scale);
+        model.position.set(-center.x * scale, -center.y * scale, -center.z * scale);
+        scene.add(model);
+        renderer.render(scene, camera);
+        const image = renderer.domElement.toDataURL("image/webp", 0.84);
+        thumbnailCache.set(id, image);
+        onReady(id, image);
+      } catch (error) {
+        console.warn("Could not render Ara3D Driver avatar:", id, error);
+      } finally {
+        if (model) { scene.remove(model); disposeScene(model); }
+      }
     }
   } finally {
     renderer.dispose();
