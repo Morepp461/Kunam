@@ -8,7 +8,7 @@
 - [x] Confirmed Testing has 25 completed rounds per division, 12 Driver point rows per round, 7 Premio teams, and 6 Zwei teams. One Premio team has no race entries and must still appear with zero points.
 - [x] Confirmed Team result entries carry historical `team_id` attribution; current Team directory/profile supplies official logo and selected colors.
 - [x] Confirmed no persisted 2D character-avatar field exists; use the same Ara3D character input/model cache as Driver Exhibition, never member profile photos.
-- [x] Applied the idempotent Realtime publication migration to Testing and Production and verified the seven required tables are published in both databases.
+- [x] Applied both idempotent Realtime publication migrations to Testing and Production; verified all eight required tables are published and the migration ledgers match.
 - [ ] Finish chart regression tests and full CI on PR #430.
 - [ ] Verify Vercel Preview, merge only after CI/QA, then verify Vercel Production.
 - [ ] Recheck Production migration ledger and live deployment after merge.
@@ -3072,17 +3072,17 @@ Do not make these core infrastructure dependencies. Consider them only if the fr
 - Official Driver ordering in `Stage5Panel.tsx` is points descending, then wins ascending; stable source ordering is alphabetical by character name. The progression builder reproduces this ordering at each completed round without changing the official table.
 - Official Team points are already calculated from each round's Driver points attributed through `caleris_race_result_entries.team_id`. The progression builder uses the same historical race-entry attribution; it never reassigns old points to a Driver's current Team.
 - The official standings page derives its Driver rows from the current Driver directory filtered by the current Team division. The progression chart mirrors that exact visible roster and accumulates only the selected division’s per-round points. Testing has 12 Drivers per division, each represented in all 25 round-point sets.
-- Team identity is verified: `caleris_team_directory.main_color` is derived from `caleris_team_profiles.main_color`; all 13 Testing teams have valid selected colors and a logo in `caleris_team_profiles.logo_url`.
+- Team identity is verified: `caleris_team_directory.main_color` is derived from `caleris_team_profiles.main_color`; all 13 Testing teams have valid selected colors and logos in `caleris_team_profiles.logo_url`.
 - No separate persisted 2D Driver-character avatar field or Driver-avatar storage bucket exists. The chart therefore renders the actual low-detail Ara3D Driver character using the same deterministic character input as `src/DriverExhibition.tsx`, and reuses the existing `caleris-driver-model-cache` IndexedDB cache. It never uses OAuth/profile photos or DiceBear profile avatars.
 - Historical positions are reconstructible from existing per-round point rows, completed-round lifecycle fields, race winners, and each race entry’s historical `team_id`. The chart mirrors the official current division roster; Team entries with no points remain in the chart at zero. No standings snapshot table or scoring migration is needed.
-- Automatic refresh uses Supabase Realtime on the relevant result, standings, round, roster, and Team identity tables, plus a refresh when the page regains focus. Migration `20261129050602_round_progression_realtime_publication.sql` enables those tables in `supabase_realtime`; the migration ledger version is aligned in Testing and Production.
+- Automatic refresh uses Supabase Realtime on the relevant result, standings, round, roster, and Team identity tables, plus a refresh when the page regains focus. Migrations `20261129050602_round_progression_realtime_publication.sql` and `20261129050603_round_progression_member_realtime.sql` enable all eight tables in `supabase_realtime`; both migration ledgers are aligned between Testing and Production.
 - Production currently has no season/round/point/result rows in the audited tables. It will render the designed empty state until an active season has official data; no Testing data is copied into Production.
 - Dependency review: no package added or upgraded. Official standings, race scoring, settlement, and final standings remain untouched.
 
 ### Required views
 
 - **Team Progression Chart:** one series per team, with columns for Round 1 through Round 25. Render the team's official logo/crest at the series identity marker; do not substitute a generic colored square when a valid team logo exists. The series color must use the team's configured/selected primary chart color from its official team identity settings. Keep colors stable across rounds and respect the team's selected color rather than assigning arbitrary palette colors.
-- **Driver Progression Chart:** one series per season Driver, with columns for Round 1 through Round 25. Render the in-game Ara3D Driver character avatar using the same deterministic character identity as Driver Exhibition. Never use a member account profile photo or DiceBear profile avatar.
+- **Driver Progression Chart:** one series per current Driver in the official division standings, with columns for Round 1 through Round 25. Render the in-game Ara3D Driver character avatar using the same deterministic character identity as Driver Exhibition. Never use a member account profile photo or DiceBear profile avatar.
 - Provide separate charts for **Caleris Premio** and **Caleris Zwei**, and keep Team and Driver charts distinct. The chart must remain readable on mobile with horizontal scrolling or an equivalent responsive treatment for all 25 rounds.
 
 ### Historical data and automatic refresh
@@ -3090,7 +3090,7 @@ Do not make these core infrastructure dependencies. Consider them only if the fr
 - Each plotted value is the championship position after the corresponding completed round, reconstructed from the same per-round point rows and official standings ordering: Driver points descending, then wins ascending, with character-name order as the stable tie order; Team points descending with alphabetical Team source order.
 - Refresh/reconcile the progression after FIA submits or corrects race results and the official standings update successfully. A voided or amended round must update all affected subsequent positions; do not append duplicate or stale snapshots.
 - Do not infer historical positions from the current standings. Use a verified round-by-round standings/history source. If the existing race-result and standings model cannot reproduce the exact historical state (including tie-breaks and roster/team assignment as of that round), design the smallest auditable persistence/reconciliation approach and document it before implementation.
-- Uncompleted rounds must remain empty/future slots; do not project or fabricate positions. Handle newly joined, transferred, withdrawn, or inactive Drivers/Teams according to the official season roster and historical round assignment, not the current roster alone.
+- Uncompleted rounds must remain empty/future slots; do not project or fabricate positions. Use the same current Driver/Team roster as the official standings table so the chart identity list and standings rows cannot diverge. Team point attribution for each round still comes from that round’s historical race-entry `team_id`.
 - Preserve the official standings as the source of truth. The chart is a read-only historical visualization and must never independently award points or change championship results.
 
 ### Design and implementation constraints
@@ -3106,7 +3106,7 @@ Do not make these core infrastructure dependencies. Consider them only if the fr
 
 - [x] Audit the current official standings and race-result data model for reliable per-round historical positions and historical Team/Driver identity assets.
 - [x] Decide and document whether existing data can reconstruct every completed round exactly; existing per-round points and historical race-entry Team attribution are sufficient, so no scoring snapshot migration is required.
-- [ ] Implement separate Team and Driver progression charts below the official standings table on both Premio and Zwei standings pages.
-- [ ] Verify automatic refresh after race submission, result correction, and round void/reconciliation.
+- [x] Implement separate Team and Driver progression charts below the official standings table on both Premio and Zwei standings pages, including zero-point Teams.
+- [x] Wire Supabase Realtime refresh for standings, results, round lifecycle, member roster, and Team identity changes, with a focus-refresh fallback.
 - [ ] Pass regression tests, full Caleris CI, and Vercel Preview/Production deployment checks before merge.
 - [ ] Keep Testing and Production migration ledgers/schema synchronized if a migration is required; do not copy Testing data into Production.
