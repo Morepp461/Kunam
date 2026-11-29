@@ -12,6 +12,7 @@ import { broadcastNewsroomArticle } from "./lib/newsroomBroadcast";
 import DriverExhibition from "./DriverExhibition";
 import FiaDataExport from "./FiaDataExport";
 import { findCircuitForRound, getScheduleRoundsForPeriod } from "./lib/schedulePresentation";
+import "./stage5-panel.css";
 import "./driver-exhibition.css";
 import "./circuit-pool.css";
 import "./schedule-circuit.css";
