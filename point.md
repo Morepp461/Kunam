@@ -3126,4 +3126,6 @@ Do not make these core infrastructure dependencies. Consider them only if the fr
 - No scoring, points, official standings, race lifecycle, Supabase schema/data, migrations, or dependencies are changed.
 - [x] Caleris CI passed on implementation commit `6f44334e2e9342f05e312e3a5aba2b918ccf00fc` (run `46231526814`, 50 steps successful, no failures).
 - [x] Vercel Preview deployment `dpl_4q1G8nygpSZgRhCJT7M8ZdL5Fkcm` reached `READY` for the same implementation commit; preview URL `https://calerismastersnewgen-ijymc3tyn-morepp.vercel.app`.
-- [ ] Merge PR #432 and verify Vercel Production on the resulting `main` commit.
+- [x] Merge PR #432 to `main`: squash merge commit `e01d44ee850b59aba8b3a945b087956ac74d8c55`.
+- [x] Post-merge Caleris CI passed on `main` (run `46232016977`, 50 steps successful, no failures).
+- [x] Vercel Production deployment `dpl_A336Ja9ZekJu3RanQm9sDhzhQvrm` reached `READY` on the exact merge commit; aliases include `https://calerismasters.com` and `https://www.calerismasters.com`.
