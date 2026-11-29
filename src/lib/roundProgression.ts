@@ -11,6 +11,7 @@ export type RoundProgressionSeries = {
 type Row = Record<string, any>;
 type ProgressionInput = {
   divisionId: string;
+  divisionKey?: string;
   rounds: Row[];
   roundPoints: Row[];
   members: Row[];
@@ -62,34 +63,19 @@ export function buildDriverProgressionSeries(input: ProgressionInput): RoundProg
   const entryByRoundMember = entryMapForRounds(input.resultEntries, rounds);
   const memberById = new Map(input.members.map((member) => [String(member.id), member]));
   const teamById = new Map(input.teams.map((team) => [String(team.id), team]));
-  const firstSeenRound = new Map<string, number>();
-  const pointNameByDriver = new Map<string, string>();
-  const latestRoundTeamByDriver = new Map<string, string>();
-
-  rounds.forEach((round, roundIndex) => {
-    const roundId = String(round.id);
-    if (!isCompletedRound(round) || !hasRoundPoints(rowsByRound, roundId)) return;
-    rowsByRound.get(roundId)?.forEach((row, memberId) => {
-      if (!firstSeenRound.has(memberId)) firstSeenRound.set(memberId, roundIndex);
-      const entry = entryByRoundMember.get(roundId + ":" + memberId);
-      const teamId = String(entry?.team_id || row.team_id_snapshot || "");
-      if (teamId) latestRoundTeamByDriver.set(memberId, teamId);
-      if (row.driver_name_snapshot || entry?.driver_name_snapshot) {
-        pointNameByDriver.set(memberId, String(row.driver_name_snapshot || entry?.driver_name_snapshot));
-      }
-    });
-  });
-
-  const drivers = [...firstSeenRound.keys()].map((id) => {
-    const member = memberById.get(id);
-    const team = teamById.get(String(member?.team_id || latestRoundTeamByDriver.get(id) || ""));
+  const drivers = input.members.filter((member) => {
+    const team = teamById.get(String(member.team_id || ""));
+    return String(member.role || "").toLowerCase() === "driver" && !!team
+      && (!input.divisionKey || String(team.division_key || "").toLowerCase() === input.divisionKey.toLowerCase());
+  }).map((member) => {
+    const team = teamById.get(String(member.team_id || ""));
     return {
-      id,
-      name: String(member?.character_name || pointNameByDriver.get(id) || "Driver"),
+      id: String(member.id),
+      name: String(member.character_name || "Driver"),
       color: validColor(team?.main_color) ? team.main_color : "#8b929b",
       imageUrl: null,
-      characterGender: member?.gender ?? member?.character_gender ?? null,
-      firstSeen: firstSeenRound.get(id)!,
+      characterGender: member.gender ?? member.character_gender ?? null,
+      firstSeen: 0,
     };
   }).sort((a, b) => a.name.localeCompare(b.name));
   if (!drivers.length) return [];
@@ -155,31 +141,16 @@ export function buildTeamProgressionSeries(input: ProgressionInput): RoundProgre
   const entryByRoundMember = entryMapForRounds(input.resultEntries, rounds);
   const teamById = new Map(input.teams.map((team) => [String(team.id), team]));
   const profileByTeam = new Map(input.teamProfiles.map((profile) => [String(profile.team_id), profile]));
-  const firstSeenRound = new Map<string, number>();
-  const snapshotNameByTeam = new Map<string, string>();
-
-  rounds.forEach((round, roundIndex) => {
-    const roundId = String(round.id);
-    if (!isCompletedRound(round) || !hasRoundPoints(rowsByRound, roundId)) return;
-    rowsByRound.get(roundId)?.forEach((row, memberId) => {
-      const entry = entryByRoundMember.get(roundId + ":" + memberId);
-      const teamId = String(entry?.team_id || row.team_id_snapshot || "");
-      if (!teamId) return;
-      if (!firstSeenRound.has(teamId)) firstSeenRound.set(teamId, roundIndex);
-      const snapshotName = entry?.team_name_snapshot || row.team_name_snapshot;
-      if (snapshotName) snapshotNameByTeam.set(teamId, String(snapshotName));
-    });
-  });
-
-  const teams = [...firstSeenRound.keys()].map((id) => {
-    const team = teamById.get(id);
-    const profile = profileByTeam.get(id);
+  const teams = input.teams.filter((team) =>
+    !input.divisionKey || String(team.division_key || "").toLowerCase() === input.divisionKey.toLowerCase()
+  ).map((team) => {
+    const profile = profileByTeam.get(String(team.id));
     return {
-      id,
-      name: String(team?.name || snapshotNameByTeam.get(id) || "Team"),
-      color: validColor(team?.main_color) ? team.main_color : validColor(profile?.main_color) ? profile.main_color : "#8b929b",
+      id: String(team.id),
+      name: String(team.name || "Team"),
+      color: validColor(team.main_color) ? team.main_color : validColor(profile?.main_color) ? profile.main_color : "#8b929b",
       imageUrl: typeof profile?.logo_url === "string" ? profile.logo_url : null,
-      firstSeen: firstSeenRound.get(id)!,
+      firstSeen: 0,
     };
   }).sort((a, b) => a.name.localeCompare(b.name));
   if (!teams.length) return [];
