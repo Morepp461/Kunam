@@ -137,7 +137,6 @@ export function buildTeamProgressionSeries(input: ProgressionInput): RoundProgre
   if (!rounds.length) return [];
   const rowsByRound = pointsByRound(input.roundPoints, rounds);
   const entryByRoundMember = entryMapForRounds(input.resultEntries, rounds);
-  const teamById = new Map(input.teams.map((team) => [String(team.id), team]));
   const profileByTeam = new Map(input.teamProfiles.map((profile) => [String(profile.team_id), profile]));
   const teams = input.teams.filter((team) =>
     !input.divisionKey || String(team.division_key || "").toLowerCase() === input.divisionKey.toLowerCase()
