@@ -3046,23 +3046,25 @@ Do not make these core infrastructure dependencies. Consider them only if the fr
 
 **Priority: P0 — highest-priority next implementation scope.** Build a historical position-progression visualization for each division, visually inspired by the supplied MPL ID Standing Overview reference. This is a separate component placed directly below the existing official standings table; it must not replace, reorder, or alter the official table.
 
-### Verified repository audit (main, 29 November 2026)
+### Verified repository audit (main + Supabase Testing/Production, 29 November 2026)
 
-- Existing official UI/data foundations are present: `src/Stage5Panel.tsx` renders the Driver Ranking and Team Ranking tables; `src/CompetitionCharts.tsx` is the existing Recharts visualization surface; Recharts `3.11.1` is already installed. Do not add another chart dependency.
-- `license_round_standings` is queried by `Stage5Panel.tsx` as round-level points rows (`round_id, member_id, points_total`, plus historical name/team snapshots). It is not itself a stored cumulative championship-position history.
-- `caleris_get_season_community_data` currently aggregates round points into current Driver totals and exposes current/final Driver and Team standings, rounds, and race-result entries. The inspected function does not expose per-round cumulative position snapshots.
-- `caleris_race_result_entries` and `license_rounds` provide result entries and round/lifecycle context. Existing community progression triggers handle XP/activity reconciliation on result/round changes; they are not a verified historical championship-position snapshot pipeline.
-- Team identity data already exposes `caleris_team_directory.main_color` and `secondary_color`; the standings UI resolves team logo through its existing team profile data. Verify the exact logo field/read access path before wiring the chart.
-- Driver Exhibition currently generates procedural Ara3D character models in `src/DriverExhibition.tsx`, while its visible portrait/avatar resolver reads `avatar_url` / `avatar_path` from member profile storage (`profile-avatars`). The audit has not confirmed a separate persisted 2D Driver-character avatar field or public read policy. Therefore the chart must not use the profile portrait as a substitute; establish an authoritative character-thumbnail source (or a safe, consistent thumbnail pipeline from the existing character model) before UI integration.
-- No database migration or schema change has been justified by this audit alone. First prove whether the round points + result data can reproduce exact historical standings with the official tie-break rules and historical roster/team assignment. Only then decide whether a minimal versioned snapshot table/reconciliation migration is required.
-- Dependency review found no need to add packages. The chart must remain read-only and isolated from official scoring, race settlement, and final standings.
-
-### Required views
+- Existing standings are in `src/Stage5Panel.tsx`; Recharts `3.11.1` is already installed. The new bump chart reuses Recharts and adds no dependency.
+- Testing contains 600 `license_round_standings` rows, 600 `caleris_race_result_entries` rows, and 50 processed rounds across Premio and Zwei (25 per division). All 600 result entries have a historical `team_id`; all 50 race-result rows have a winner.
+- `license_round_standings.points_total` is the points awarded for that round, not a cumulative total. Historical championship totals must be calculated by summing round points through each completed round.
+- Official Driver ordering in `Stage5Panel.tsx` is points descending, then wins ascending; stable source ordering is alphabetical by character name. The progression builder reproduces this ordering at each completed round without changing the official table.
+- Official Team points are already calculated from each round's Driver points attributed through `caleris_race_result_entries.team_id`. The progression builder uses the same historical race-entry attribution; it never reassigns old points to a Driver's current Team.
+- The Testing season roster contains 12 registered Drivers per division. The chart uses season registration and round-point history rather than treating every current directory member as a season participant.
+- Team identity is verified: `caleris_team_directory.main_color` is derived from `caleris_team_profiles.main_color`; all 13 Testing teams have valid selected colors and a logo in `caleris_team_profiles.logo_url`.
+- No separate persisted 2D Driver-character avatar field or Driver-avatar storage bucket exists. The chart therefore renders the actual low-detail Ara3D Driver character using the same deterministic character input as `src/DriverExhibition.tsx`, and reuses the existing `caleris-driver-model-cache` IndexedDB cache. It never uses OAuth/profile photos or DiceBear profile avatars.
+- Historical standings are reconstructible from existing round points, completed-round lifecycle fields, season registrations, race winners, and race-entry Team snapshots. No new standings snapshot table or scoring migration is needed.
+- Automatic refresh uses Supabase Realtime on the relevant result, standings, round, roster, and Team identity tables, plus a refresh when the page regains focus. Migration `20261129050602_round_progression_realtime_publication.sql` enables those tables in `supabase_realtime`; the migration ledger version is aligned in Testing and Production.
+- Production currently has no season/round/point/result rows in the audited tables. It will render the designed empty state until an active season has official data; no Testing data is copied into Production.
+- Dependency review: no package added or upgraded. Official standings, race scoring, settlement, and final standings remain untouched.
 
 ### Required views
 
 - **Team Progression Chart:** one series per team, with columns for Round 1 through Round 25. Render the team's official logo/crest at the series identity marker; do not substitute a generic colored square when a valid team logo exists. The series color must use the team's configured/selected primary chart color from its official team identity settings. Keep colors stable across rounds and respect the team's selected color rather than assigning arbitrary palette colors.
-- **Driver Progression Chart:** one series per driver, with columns for Round 1 through Round 25. Render the driver's in-game Driver avatar/character artwork, not the member account profile photo and not a DiceBear profile avatar. Resolve the correct Driver avatar from the authoritative Driver/season identity data.
+- **Driver Progression Chart:** one series per season Driver, with columns for Round 1 through Round 25. Render the in-game Ara3D Driver character avatar using the same deterministic character identity as Driver Exhibition. Never use a member account profile photo or DiceBear profile avatar.
 - Provide separate charts for **Caleris Premio** and **Caleris Zwei**, and keep Team and Driver charts distinct. The chart must remain readable on mobile with horizontal scrolling or an equivalent responsive treatment for all 25 rounds.
 
 ### Historical data and automatic refresh
@@ -3076,7 +3078,7 @@ Do not make these core infrastructure dependencies. Consider them only if the fr
 ### Design and implementation constraints
 
 - Reuse the already installed Recharts dependency; do not add Chart.js or another chart library.
-- Use the existing official season/division context and established team identity assets/colors and Driver character-avatar source. Verify exact storage fields and access policies before wiring them.
+- Use the existing official season/division context, Team identity logo/color fields, and shared Ara3D Driver character generator/cache. Do not query member profile-avatar storage for this chart.
 - Keep logo/avatar rendering accessible with meaningful alt text and a clear fallback when an asset is genuinely unavailable. Never silently fall back to a member's profile picture for a Driver avatar.
 - Include round labels (R1–R25), position scale, identity markers, connecting progression lines, and a compact legend/identity list. Avoid visual clutter when a division has many entries.
 - Add regression coverage for round corrections/voids, tie-break position changes, team color stability, logo/avatar selection, division isolation, and missing assets/data.
