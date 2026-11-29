@@ -218,3 +218,23 @@ export function buildTeamProgressionSeries(input: ProgressionInput): RoundProgre
     points: pointHistory.get(team.id)!,
   }));
 }
+
+
+/** Sort identity labels by their latest plotted championship position (P1 first). */
+export function sortProgressionSeriesByLatestPosition(series: RoundProgressionSeries[]): RoundProgressionSeries[] {
+  const latestPosition = (item: RoundProgressionSeries) => {
+    for (let index = item.positions.length - 1; index >= 0; index--) {
+      const position = item.positions[index];
+      if (position !== null && Number.isFinite(position)) return position;
+    }
+    return null;
+  };
+  return series.slice().sort((a, b) => {
+    const rankA = latestPosition(a);
+    const rankB = latestPosition(b);
+    if (rankA === null && rankB !== null) return 1;
+    if (rankA !== null && rankB === null) return -1;
+    if (rankA !== null && rankB !== null && rankA !== rankB) return rankA - rankB;
+    return a.name.localeCompare(b.name);
+  });
+}
