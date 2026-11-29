@@ -9,8 +9,9 @@
 - [x] Confirmed Team result entries carry historical `team_id` attribution; current Team directory/profile supplies official logo and selected colors.
 - [x] Confirmed no persisted 2D character-avatar field exists; use the same Ara3D character input/model cache as Driver Exhibition, never member profile photos.
 - [x] Applied both idempotent Realtime publication migrations to Testing and Production; verified all eight required tables are published and the migration ledgers match.
-- [ ] Finish chart regression tests and full CI on PR #430.
-- [ ] Verify Vercel Preview, merge only after CI/QA, then verify Vercel Production.
+- [x] Finish chart regression tests and full CI on PR #430; Caleris CI run `46229042927` passed on commit `48a18654e785f6fdd8c2d1fdc551bb4ce32b75c6`.
+- [x] Verify Vercel Preview: deployment `dpl_7d5RLJLf1APyo34u6oXUR2evVDb3` is `READY` for commit `48a18654e785f6fdd8c2d1fdc551bb4ce32b75c6`.
+- [ ] Merge PR #430 after CI/Preview QA, then verify Vercel Production.
 - [ ] Recheck Production migration ledger and live deployment after merge.
 
 **Implementation contract:** Separate Driver and Team charts remain directly below their respective official standings tables on the overview and corresponding ranking pages. Premio and Zwei stay isolated. Render Round 1–25, keep uncompleted rounds blank, recalculate all later positions after corrections, include zero-point teams, use Team logos/selected primary colors and Ara3D Driver character avatars. The charts are read-only and must not modify official points, race settlement, or standings.
