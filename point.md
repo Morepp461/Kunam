@@ -9,7 +9,7 @@
 - [x] Confirmed Team result entries carry historical `team_id` attribution; current Team directory/profile supplies official logo and selected colors.
 - [x] Confirmed no persisted 2D character-avatar field exists; use the same Ara3D character input/model cache as Driver Exhibition, never member profile photos.
 - [x] Applied both idempotent Realtime publication migrations to Testing and Production; verified all eight required tables are published and the migration ledgers match.
-- [x] Finish chart regression tests and full CI on PR #430; Caleris CI run `46229042927` passed on commit `48a18654e785f6fdd8c2d1fdc551bb4ce32b75c6`.
+- [x] Finish chart regression tests and full CI on PR #430; Caleris CI run `46229508550` passed on final feature commit `8206a761616d308aea438009d97851872ae67f67`.
 - [x] Verify Vercel Preview: deployment `dpl_7d5RLJLf1APyo34u6oXUR2evVDb3` is `READY` for commit `48a18654e785f6fdd8c2d1fdc551bb4ce32b75c6`.
 - [ ] Merge PR #430 after CI/Preview QA, then verify Vercel Production.
 - [ ] Recheck Production migration ledger and live deployment after merge.
@@ -3109,6 +3109,6 @@ Do not make these core infrastructure dependencies. Consider them only if the fr
 - [x] Decide and document whether existing data can reconstruct every completed round exactly; existing per-round points and historical race-entry Team attribution are sufficient, so no scoring snapshot migration is required.
 - [x] Implement separate Team and Driver progression charts below the official standings table on both Premio and Zwei standings pages, including zero-point Teams.
 - [x] Wire Supabase Realtime refresh for standings, results, round lifecycle, member roster, and Team identity changes, with a focus-refresh fallback.
-- [x] Pass regression tests, full Caleris CI, and Vercel Preview checks before merge. CI run `46229042927` passed on commit `48a18654e785f6fdd8c2d1fdc551bb4ce32b75c6`; Vercel Preview `dpl_7d5RLJLf1APyo34u6oXUR2evVDb3` reached `READY`.
+- [x] Pass regression tests, full Caleris CI, and Vercel Preview checks before merge. CI run `46229042927` passed on commit `48a18654e785f6fdd8c2d1fdc551bb4ce32b75c6`; Vercel Preview `dpl_BKTpZngmJWy6ZFUr4R69p8sVXwHy` reached `READY` for the same final feature commit.
 - [x] Keep Testing and Production migration ledgers/schema synchronized; both Realtime migrations and all eight publication tables are verified in both databases. No Testing data was copied to Production.
 - [ ] Merge PR #430 and verify the Vercel Production deployment.
