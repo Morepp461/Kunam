@@ -232,3 +232,61 @@ All 24 baseline display labels were found in the valid arm64 Flutter AOT string 
 **Car/Team (16):** Race Pace, Qualifying Pace, Engine Power, Aero Power, Low-Speed Corners, High-Speed Corners, Traction, Mechanical Grip, Team Tyre Management, Strategy Quality, Team Morale, Reliability, Car Tyre Wear, Pit Stop Efficiency, DRS Efficiency, ERS Efficiency.
 
 The string-table check is a label/schema vocabulary check, not an executable input-output sensitivity test. The user-facing Team Properties screen independently shows a subset of the team labels and values.
+
+
+## 15. Re-audit using the user's re-packaged APK extraction (29 November 2026)
+
+### 15.1 Archive and split integrity
+
+- New user upload: `2.zip`, containing the extracted XAPK directory and its four original split APK files.
+- Outer ZIP verification: PASS; 1,471 entries; `ZipFile.testzip()` returned no corrupt member.
+- XAPK manifest: package `com.luxxel.f1_league`, Formula Game Companion 2.6.2, version code 197, min SDK 29, target SDK 37.
+- Nested split APKs independently opened and passed ZIP CRC verification:
+  - `com.luxxel.f1_league.apk` (base), 72,643,179 bytes.
+  - `config.arm64_v8a.apk`, 28,111,391 bytes.
+  - `config.en.apk`, 94,418 bytes.
+  - `config.xxhdpi.apk`, 70,905 bytes.
+- The base APK includes seven DEX files and Android resources. The arm64 split contains `libapp.so` (16,122,760 bytes), `libflutter.so` (11,763,360 bytes), and supporting native libraries.
+- `libapp.so` SHA-256: `7c9e78d20992b2bb2b3c6f836c777e300dab5d88ed5c4de045accf54cff1291d`.
+- This re-upload resolves the earlier archive/base-APK integrity blocker: the supplied nested APKs now pass ZIP CRC checks. This verifies archive integrity, not app runtime correctness or the authenticity of the publisher's build.
+
+### 15.2 Simulation V2 AOT identifier findings
+
+The arm64 Flutter/Dart AOT binary contains identifiers consistent with a dedicated simulation lifecycle and domain pipeline. Observed identifiers include:
+
+- Session lifecycle: `_startSimulation`, `_startRaceSession`, `_completeLap`, `_finishRaceSession`, `_buildSimulationLog`, `_formatLapTime`.
+- Lap variability and seed handling: `_rollLapVariance`, `_hashSeed`, `_nextSeed`, `_initialSeed`, `activeSeed`, `customSeed`.
+- Race physics and incidents: `_applyRacePhysics`, `_checkForMistakeOrDnf`, `_resolveCollision`, `_getLeaderLap`.
+- Race control: `_deploySafetyCar`, `_applySafetyCarPhysics`, `_updateSafetyCar`; UI/domain identifiers also include SC, VSC, FCY, red flag, green flag and yellow flag by sector.
+- Weather: `_rollNextWeather`, `_updateWeather`, `_applyFixedWeatherForSession`, `WeatherStateV2`, weather timeline and wetness/temperature log identifiers.
+- Strategy and pit/tyres: `_processRaceStrategy`, `_processManualRaceStrategy`, `_handlePitStopStandstill`, `_selectTyresForPitStop`, `_initializeTyrePool`, `_determineBestTyre`, `_applyNewTyreSet`, `_exitPitLane`.
+- Event vocabulary includes overtake attempt/completion, attack defended, collision, crash, lockup, slide, spin, technical DNF, gravel run, mechanical failure, tyre wear/change, manual pit, undercut, and Safety Car cheap stop.
+- Session modes include qualifying Q1/Q2/Q3, sprint shootout Q1/Q2/Q3, sprint race and full race. Tyre labels include Soft, Medium, Hard, Intermediate and Wet.
+
+These are recovered symbol/identifier strings from a compiled AOT binary. They are not source code, control-flow proof, or mathematical formulas. A named method does not by itself prove when it runs or the exact semantics of its implementation.
+
+### 15.3 What this changes in the audit
+
+- Binary integrity test BIN-02 is upgraded from PARTIAL to PASS for the newly supplied archive and all four nested APKs.
+- The earlier blocker that prevented trusting the base APK's archive contents is resolved for this upload.
+- Static inspection is expanded from the prior partial split check to the full base DEX/resource package plus arm64 native Flutter AOT library.
+- Controlled runtime tests remain NOT RUN: this analysis environment has no Android emulator/ADB runtime, and static AOT identifiers cannot substitute for paired app executions.
+- No controlled evidence yet establishes same-seed determinism, attribute effect sizes, weather/tyre/pit causal effects, or event probabilities.
+
+### 15.4 Updated execution log
+
+| Test ID | Test performed | Result | Limitation |
+|---|---|---|---|
+| BIN-04 | Verify newly uploaded outer ZIP | PASS | Archive integrity only |
+| BIN-05 | Verify nested base/arm64/en/xxhdpi APK ZIP integrity | PASS | Does not prove runtime correctness |
+| BIN-06 | Inspect base DEX inventory, manifest and arm64 native library presence | PASS | Static package inspection |
+| BIN-07 | Inventory Simulation V2 AOT identifiers and method names | PASS | Identifiers do not reveal formulas/control flow |
+| CTRL-01 | Install/execute app and capture new runtime session | NOT RUN | No Android emulator/ADB available in this environment |
+| CTRL-02 | Repeat identical input and seed at least three times | NOT RUN | Requires runtime access and controlled capture |
+| CTRL-03 | Single-attribute/circuit/weather/tyre sensitivity | NOT RUN | Requires paired controlled executions |
+
+### 15.5 Next controlled-test capture requirements
+
+Use the verified package on an Android device and preserve the exact same app build. For each run, record the full driver/team property tables, circuit properties, session configuration, seed/map mode, weather, starting grid and tyre allocation. Save the complete simulation log and result table. Start with three identical-seed baseline runs, then vary one input at a time. Do not change multiple variables between paired runs. Record token/usage counters separately from race outcome data.
+
+- 2026-11-29: Re-audited the user's new `2.zip`; outer archive and all four nested split APKs pass CRC verification. Inspected base APK DEX inventory and arm64 Flutter AOT simulation identifiers. Controlled runtime experiments remain outstanding.
