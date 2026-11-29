@@ -3124,4 +3124,6 @@ Do not make these core infrastructure dependencies. Consider them only if the fr
 - Position each identity row at the corresponding Y-axis coordinate using the same chart height, Y-axis domain, and top/bottom plot margins, so its avatar/logo and name sit level with the line's final point.
 - Added unit regression coverage for P1-to-last ordering, unsorted source data, and latest-non-null rank fallback when future round slots remain blank.
 - No scoring, points, official standings, race lifecycle, Supabase schema/data, migrations, or dependencies are changed.
-- Release gates: pending feature-branch Caleris CI and Vercel Preview before merge.
+- [x] Caleris CI passed on implementation commit `6f44334e2e9342f05e312e3a5aba2b918ccf00fc` (run `46231526814`, 50 steps successful, no failures).
+- [x] Vercel Preview deployment `dpl_4q1G8nygpSZgRhCJT7M8ZdL5Fkcm` reached `READY` for the same implementation commit; preview URL `https://calerismastersnewgen-ijymc3tyn-morepp.vercel.app`.
+- [ ] Merge PR #432 and verify Vercel Production on the resulting `main` commit.
