@@ -172,7 +172,6 @@ export default function Stage5Panel({ session, fallback, isAdmin = false }: Prop
     const membersWithAvatars = directoryMembers.map((m: Row) => ({
       ...m,
       // Chart identity uses the saved avatar artwork only. Never substitute the OAuth/profile photo (avatar_url).
-      driver_avatar_url: m.avatar_path ? client.storage.from("profile-avatars").getPublicUrl(m.avatar_path).data?.publicUrl || null : null,
       avatar_url: (m.avatar_path ? avatarUrlByPath.get(m.avatar_path) : null) || m.avatar_url || null,
     }));
     const seasons = (seasonsQ.data || []) as Row[];
