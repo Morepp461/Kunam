@@ -59,6 +59,19 @@ describe("round progression reconstruction", () => {
     expect(series.find((item) => item.id === "d3")?.positions).toEqual([3, 3]);
   });
 
+
+  it("recalculates later positions when an earlier round result is corrected", () => {
+    const correctedPoints = roundPoints.map((row) =>
+      row.round_id === "p-r2" && row.member_id === "d2" ? { ...row, points_total: 1 } : row
+    );
+    const series = buildDriverProgressionSeries({
+      divisionId: "premio", rounds, roundPoints: correctedPoints, registrations, members, teams,
+      teamProfiles: [], resultEntries, raceResults: [],
+    });
+    expect(series.find((item) => item.id === "d1")?.positions).toEqual([1, 1]);
+    expect(series.find((item) => item.id === "d2")?.positions).toEqual([2, 2]);
+  });
+
   it("uses the same Driver tie-break ordering as the official standings", () => {
     const tiedPoints = [
       { round_id: "p-r1", member_id: "d1", points_total: 10 },
