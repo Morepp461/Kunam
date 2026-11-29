@@ -49,7 +49,7 @@ describe("round progression reconstruction", () => {
 
   it("builds cumulative Driver positions from per-round points and isolates divisions", () => {
     const series = buildDriverProgressionSeries({
-      divisionId: "premio", rounds, roundPoints, registrations, members, teams,
+      divisionId: "premio", divisionKey: "premio", rounds, roundPoints, registrations, members, teams,
       teamProfiles: [], resultEntries, raceResults: [],
     });
     expect(series.map((item) => item.id)).toEqual(["d1", "d2", "d3"]);
@@ -66,7 +66,7 @@ describe("round progression reconstruction", () => {
       row.round_id === "p-r2" && row.member_id === "d2" ? { ...row, points_total: 1 } : row
     );
     const series = buildDriverProgressionSeries({
-      divisionId: "premio", rounds, roundPoints: correctedPoints, registrations, members, teams,
+      divisionId: "premio", divisionKey: "premio", rounds, roundPoints: correctedPoints, registrations, members, teams,
       teamProfiles: [], resultEntries, raceResults: [],
     });
     expect(series.find((item) => item.id === "d1")?.positions).toEqual([1, 1]);
@@ -79,7 +79,7 @@ describe("round progression reconstruction", () => {
       { round_id: "p-r1", member_id: "d2", points_total: 10 },
     ];
     const series = buildDriverProgressionSeries({
-      divisionId: "premio", rounds: [rounds[0]], roundPoints: tiedPoints, registrations, members, teams,
+      divisionId: "premio", divisionKey: "premio", rounds: [rounds[0]], roundPoints: tiedPoints, registrations, members, teams,
       teamProfiles: [], resultEntries, raceResults: [{ round_id: "p-r1", winner_member_id: "d2" }],
     });
     expect(series.find((item) => item.id === "d1")?.positions).toEqual([1]);
@@ -90,7 +90,7 @@ describe("round progression reconstruction", () => {
   it("keeps positions blank until the round is officially processed", () => {
     const unprocessed = [{ ...rounds[0], status: "scheduled", race_lifecycle_status: "scheduled", processed_at: null }];
     const series = buildDriverProgressionSeries({
-      divisionId: "premio", rounds: unprocessed, roundPoints: [roundPoints[0]], registrations, members, teams,
+      divisionId: "premio", divisionKey: "premio", rounds: unprocessed, roundPoints: [roundPoints[0]], registrations, members, teams,
       teamProfiles: [], resultEntries, raceResults: [],
     });
     expect(series.find((item) => item.id === "d1")?.positions).toEqual([null]);
@@ -120,7 +120,7 @@ describe("round progression reconstruction", () => {
 
   it("leaves future rounds blank instead of fabricating positions", () => {
     const series = buildDriverProgressionSeries({
-      divisionId: "premio", rounds, roundPoints: [roundPoints[0]], registrations, members, teams,
+      divisionId: "premio", divisionKey: "premio", rounds, roundPoints: [roundPoints[0]], registrations, members, teams,
       teamProfiles: [], resultEntries, raceResults: [],
     });
     expect(series.find((item) => item.id === "d1")?.positions).toEqual([1, null]);
