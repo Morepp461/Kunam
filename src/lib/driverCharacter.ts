@@ -4,7 +4,7 @@ export const DRIVER_CHARACTER_MODEL_VERSION = "race-suit-v4";
 const CHARACTER_CACHE_DB = "caleris-driver-model-cache";
 const CHARACTER_CACHE_STORE = "models";
 type CachedCharacter = { key: string; driverId: string; fingerprint: string; glb?: ArrayBuffer; glbGzip?: ArrayBuffer; originalByteLength?: number; savedAt: number };
-type DriverIdentity = { id?: string; name?: string; character_name?: string; gender?: number | string | null; character_gender?: number | string | null };
+type DriverIdentity = { id?: string; name?: string; character_name?: string; gender?: number | string | null; character_gender?: number | string | null; avatar_url?: string | null; avatar_path?: string | null };
 const thumbnailCache = new Map<string, string>();
 let renderQueue: Promise<void> = Promise.resolve();
 
