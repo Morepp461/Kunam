@@ -56,21 +56,44 @@ export function buildDriverProgressionSeries(input: ProgressionInput): RoundProg
   const rounds = orderedRounds(input);
   if (!rounds.length) return [];
   const teamById = new Map(input.teams.map((team) => [String(team.id), team]));
-  // Match the official Stage5 Driver table: current division membership determines the displayed roster.
-  // Historical Driver points remain attributed to the Driver, independent of their round-by-round Team changes.
-  const drivers = input.members.filter((member) => {
-    const team = teamById.get(String(member.team_id || ""));
-    return String(member.role || "").toLowerCase() === "driver" && !!team
-      && divisionMatches(team.division_key, input.divisionKey || "");
-  }).map((member) => {
-    const team = teamById.get(String(member.team_id || ""));
-    const name = String(member.character_name || "Driver");
+  // Season registrations and round-point rows are the historical Driver roster.
+  // Do not drop a Driver just because their current Team/division assignment changed or they are on hiatus.
+  const driverIds = new Set(input.registrations
+    .filter((registration) => String(registration.season_division_id) === input.divisionId)
+    .map((registration) => String(registration.member_id)));
+  input.roundPoints.forEach((row) => {
+    if (rounds.some((round) => String(round.id) === String(row.round_id)) && row.member_id) driverIds.add(String(row.member_id));
+  });
+  const memberById = new Map(input.members.map((member) => [String(member.id), member]));
+  const latestRoundTeamByDriver = new Map<string, string>();
+  const pointNameByDriver = new Map<string, string>();
+  const rowsByRoundForIdentity = pointsByRound(input.roundPoints, rounds);
+  const entryByRoundMemberForIdentity = new Map<string, Row>();
+  input.resultEntries.forEach((entry) => {
+    if (rounds.some((round) => String(round.id) === String(entry.round_id)) && entry.member_id) {
+      entryByRoundMemberForIdentity.set(String(entry.round_id) + ":" + String(entry.member_id), entry);
+    }
+  });
+  rounds.forEach((round) => {
+    const roundId = String(round.id);
+    rowsByRoundForIdentity.get(roundId)?.forEach((row, memberId) => {
+      const entry = entryByRoundMemberForIdentity.get(roundId + ":" + memberId);
+      const teamId = String(entry?.team_id || row.team_id_snapshot || "");
+      if (teamId) latestRoundTeamByDriver.set(memberId, teamId);
+      if (row.driver_name_snapshot) pointNameByDriver.set(memberId, String(row.driver_name_snapshot));
+    });
+  });
+  const drivers = [...driverIds].map((id) => {
+    const member = memberById.get(id);
+    const teamId = String(member?.team_id || latestRoundTeamByDriver.get(id) || "");
+    const team = teamById.get(teamId);
+    const name = String(member?.character_name || pointNameByDriver.get(id) || "Driver");
     return {
-      id: String(member.id),
+      id,
       name,
       color: validColor(team?.main_color) ? team.main_color : "#8b929b",
       imageUrl: null,
-      characterGender: member.gender ?? member.character_gender ?? null,
+      characterGender: member?.gender ?? member?.character_gender ?? null,
     };
   }).sort((a, b) => a.name.localeCompare(b.name));
   if (!drivers.length) return [];
