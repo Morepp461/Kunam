@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildDriverProgressionSeries, buildTeamProgressionSeries } from "../../src/lib/roundProgression";
+import { buildDriverProgressionSeries, buildTeamProgressionSeries, buildRoundProgressionSlots } from "../../src/lib/roundProgression";
 import { buildDriverCharacterInput } from "../../src/lib/driverCharacter";
 
 const rounds = [
@@ -38,6 +38,17 @@ const roundPoints = [
 ];
 
 describe("round progression reconstruction", () => {
+
+  it("always returns 25 ordered round slots and preserves scheduled rounds", () => {
+    const slots = buildRoundProgressionSlots([rounds[0]], "premio");
+    expect(slots).toHaveLength(25);
+    expect(slots.map((round) => round.round_number)).toEqual(Array.from({ length: 25 }, (_, index) => index + 1));
+    expect(slots[0].id).toBe("p-r1");
+    expect(slots[1].id).toBe("pending-premio-r2");
+    expect(slots[1].status).toBe("scheduled");
+    expect(slots[24].id).toBe("pending-premio-r25");
+  });
+
 
   it("builds stable in-game Ara3D character identity without reading profile-photo fields", () => {
     const first = buildDriverCharacterInput({ id: "d1", name: "Alpha", avatar_url: "https://profile.test/one.jpg" });
