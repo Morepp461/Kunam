@@ -3,9 +3,9 @@ import { buildDriverProgressionSeries, buildTeamProgressionSeries } from "../../
 import { buildDriverCharacterInput } from "../../src/lib/driverCharacter";
 
 const rounds = [
-  { id: "p-r1", season_division_id: "premio", round_number: 1 },
-  { id: "p-r2", season_division_id: "premio", round_number: 2 },
-  { id: "z-r1", season_division_id: "zwei", round_number: 1 },
+  { id: "p-r1", season_division_id: "premio", round_number: 1, status: "closed", race_lifecycle_status: "completed", processed_at: "2026-11-01T00:00:00Z" },
+  { id: "p-r2", season_division_id: "premio", round_number: 2, status: "closed", race_lifecycle_status: "completed", processed_at: "2026-11-02T00:00:00Z" },
+  { id: "z-r1", season_division_id: "zwei", round_number: 1, status: "closed", race_lifecycle_status: "completed", processed_at: "2026-11-01T00:00:00Z" },
 ];
 const registrations = [
   { season_division_id: "premio", member_id: "d1", is_hiatus: false },
