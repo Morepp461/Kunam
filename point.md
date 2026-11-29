@@ -3158,3 +3158,16 @@ Do not make these core infrastructure dependencies. Consider them only if the fr
 - No numerical formulas, coefficients, causal relationships, or incident probabilities have been inferred from this single recording.
 
 - Cross-check: all 24 Caleris baseline attribute display labels were found in the valid arm64 Flutter AOT string table with explicit (0–100) range text. This confirms vocabulary presence in the FGC binary, not the internal weighting/effect. Full list is documented in `docs/race-engine/FGC_BLACK_BOX_AUDIT.md`.
+
+
+### FGC APK re-upload and expanded static audit (29 November 2026)
+
+- New upload `2.zip` resolves the earlier APK archive-integrity blocker: outer ZIP (1,471 entries) and nested base, arm64-v8a, English and xxhdpi split APKs all pass ZIP CRC checks.
+- Manifest confirms Formula Game Companion 2.6.2, package `com.luxxel.f1_league`, version code 197. Base APK contains seven DEX files; arm64 split contains Flutter `libapp.so` and `libflutter.so`.
+- Expanded Flutter AOT identifier inventory includes simulation lifecycle (`_startRaceSession`, `_completeLap`, `_finishRaceSession`), lap variance/seed (`_rollLapVariance`, `_hashSeed`, `_nextSeed`), physics/incidents (`_applyRacePhysics`, `_checkForMistakeOrDnf`, `_resolveCollision`), Safety Car, weather transitions, tyre/pit selection, and manual/automated strategy identifiers.
+- `libapp.so` SHA-256: `7c9e78d20992b2bb2b3c6f836c777e300dab5d88ed5c4de045accf54cff1291d`.
+- These are static AOT identifiers, not source code or proof of formulas/control flow. No proprietary implementation is copied.
+- [x] Re-verify archive integrity and inspect full split package structure.
+- [x] Expand static Simulation V2 identifier inventory.
+- [ ] Run controlled runtime tests: same-seed repeatability, seed sensitivity, attribute sensitivity, circuit/weather/tyre/pit sensitivity and event-frequency sampling. These require actual Android app execution and captured paired results; static analysis cannot replace them.
+- Detailed results and exact test boundaries: [FGC_BLACK_BOX_AUDIT.md](docs/race-engine/FGC_BLACK_BOX_AUDIT.md), section 15.
