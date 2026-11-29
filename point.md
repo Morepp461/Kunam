@@ -3129,3 +3129,45 @@ Do not make these core infrastructure dependencies. Consider them only if the fr
 - [x] Merge PR #432 to `main`: squash merge commit `e01d44ee850b59aba8b3a945b087956ac74d8c55`.
 - [x] Post-merge Caleris CI passed on `main` (run `46232016977`, 50 steps successful, no failures).
 - [x] Vercel Production deployment `dpl_A336Ja9ZekJu3RanQm9sDhzhQvrm` reached `READY` on the exact merge commit; aliases include `https://calerismasters.com` and `https://www.calerismasters.com`.
+
+
+---
+
+## P0 — FGC Simulation V2 Black-Box Audit (29 November 2026)
+
+- Work branch: `docs/fgc-blackbox-audit-20261129`.
+- Record every inspection, experiment, input, output, limitation, and decision in [FGC_BLACK_BOX_AUDIT.md](docs/race-engine/FGC_BLACK_BOX_AUDIT.md).
+- User-provided evidence: 5m33s screen recording and Formula Game Companion 2.6.2 XAPK.
+- First observational pass confirms the supplied recording exposes Team Properties, Track Properties, Simulation V2 setup/live sessions, qualifying, 67-lap race progression, live timing/map, Safety Car state, an Accident status, and final result view.
+- Track setup values visible in the recording include 67 laps, 2 predicted stops, lap record 01:12.000, 20-second average pit loss, track temperature 25°C, 2 DRS zones, straights 40%, low-speed corners 30%, high-speed corners 30%, grip 70, and Safety Car Probability 100%. Full-resolution review corrected the earlier rough transcription; no tyre-wear-factor value is confirmed. Treat these as observed UI inputs, not verified formulas/units.
+- APK manifest identifies package `com.luxxel.f1_league`, version 2.6.2 (version code 197), Flutter split APK. Base APK CRC-32 does not match the XAPK central-directory checksum; arm64/en/xxhdpi splits pass. Do not treat this package as a verified installable binary.
+- Valid arm64 split contains Flutter AOT binary; its strings identify Simulation V2 concepts including Custom Seed, weather transitions, manual pit, tyre changes, Safety Car, driver errors, crashes, mechanical failures, overtaking and tyre wear. These are identifier evidence only, not source code or proof of formulas.
+- Controlled repeatability, seed sensitivity, single-attribute sensitivity, circuit/weather/tyre/pit and incident probability tests remain outstanding until a clean installable package or paired controlled run evidence is available.
+- No Caleris runtime code, dependencies, database schema/data, migrations, environment settings, or deployment changed in this audit.
+- [x] Create audit notes before experiments.
+- [x] Complete initial observational black-box pass from supplied recording and APK metadata.
+- [ ] Obtain a clean, integrity-valid APK/XAPK and run controlled paired experiments.
+- [ ] Quantify attribute and circuit/weather/tyre effects; document sample sizes, seed, and confidence/variance.
+- [ ] Produce an independently implementable Simulation V2 behavior specification without copying proprietary implementation.
+
+- Further frame review confirms live controls displaying 5x, 10x, 50x, 100x and 200x in sampled moments; this is recorded as FGC behavior only and does not override Caleris PRD's 1x/5x/10x/15x operator controls.
+
+- Observational run snapshots: race start Charles Leclerc P1; lap 10 Kimi Antonelli P1; lap 19 Lando Norris P1 with SAFETY CAR; lap 52 Lando Norris P1; lap 59 Kimi Antonelli shown Accident/DNF. Lap 67 is finished, but sampled view only exposes positions 15–19, so winner/final order are not verified.
+- AOT vocabulary confirms identifiers for overtakes, pits/tyre changes/wear, undercut, SC cheap stop, collisions, crash, driver errors, gravel run, mechanical failure, flags, weather transitions, session formats, tyre compounds, and map modes. This remains identifier evidence only.
+- Test execution: OBS-01 through OBS-05 passed as observational checks; BIN-01 and BIN-03 passed; BIN-02 partial due base APK CRC failure; CTRL-01 blocked (no emulator/ADB in environment and base APK integrity failure); repeatability, seed sensitivity, and attribute sensitivity tests not run.
+- No numerical formulas, coefficients, causal relationships, or incident probabilities have been inferred from this single recording.
+
+- Cross-check: all 24 Caleris baseline attribute display labels were found in the valid arm64 Flutter AOT string table with explicit (0–100) range text. This confirms vocabulary presence in the FGC binary, not the internal weighting/effect. Full list is documented in `docs/race-engine/FGC_BLACK_BOX_AUDIT.md`.
+
+
+### FGC APK re-upload and expanded static audit (29 November 2026)
+
+- New upload `2.zip` resolves the earlier APK archive-integrity blocker: outer ZIP (1,471 entries) and nested base, arm64-v8a, English and xxhdpi split APKs all pass ZIP CRC checks.
+- Manifest confirms Formula Game Companion 2.6.2, package `com.luxxel.f1_league`, version code 197. Base APK contains seven DEX files; arm64 split contains Flutter `libapp.so` and `libflutter.so`.
+- Expanded Flutter AOT identifier inventory includes simulation lifecycle (`_startRaceSession`, `_completeLap`, `_finishRaceSession`), lap variance/seed (`_rollLapVariance`, `_hashSeed`, `_nextSeed`), physics/incidents (`_applyRacePhysics`, `_checkForMistakeOrDnf`, `_resolveCollision`), Safety Car, weather transitions, tyre/pit selection, and manual/automated strategy identifiers.
+- `libapp.so` SHA-256: `7c9e78d20992b2bb2b3c6f836c777e300dab5d88ed5c4de045accf54cff1291d`.
+- These are static AOT identifiers, not source code or proof of formulas/control flow. No proprietary implementation is copied.
+- [x] Re-verify archive integrity and inspect full split package structure.
+- [x] Expand static Simulation V2 identifier inventory.
+- [ ] Run controlled runtime tests: same-seed repeatability, seed sensitivity, attribute sensitivity, circuit/weather/tyre/pit sensitivity and event-frequency sampling. These require actual Android app execution and captured paired results; static analysis cannot replace them.
+- Detailed results and exact test boundaries: [FGC_BLACK_BOX_AUDIT.md](docs/race-engine/FGC_BLACK_BOX_AUDIT.md), section 15.
