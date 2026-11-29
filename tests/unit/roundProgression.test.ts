@@ -20,6 +20,7 @@ const members = [
 const teams = [
   { id: "t1", name: "Team One", division_key: "premio", main_color: "#aa0000" },
   { id: "t2", name: "Team Two", division_key: "premio", main_color: "#0000aa" },
+  { id: "t3", name: "Team Three", division_key: "premio", main_color: "#aaaa00" },
   { id: "tz", name: "Zwei Team", division_key: "zwei", main_color: "#00aa00" },
 ];
 const resultEntries = [
@@ -100,9 +101,11 @@ describe("round progression reconstruction", () => {
       divisionId: "premio", divisionKey: "premio", rounds, roundPoints, registrations, members, teams,
       teamProfiles: [{ team_id: "t1", logo_url: "https://assets.test/team-one.webp" }], resultEntries, raceResults: [],
     });
-    expect(series.map((item) => item.id)).toEqual(["t1", "t2"]);
+    expect(series.map((item) => item.id)).toEqual(["t1", "t2", "t3"]);
     expect(series.find((item) => item.id === "t1")?.points).toEqual([10, 10]);
     expect(series.find((item) => item.id === "t2")?.points).toEqual([8, 22]);
+    expect(series.find((item) => item.id === "t3")?.points).toEqual([0, 0]);
+    expect(series.find((item) => item.id === "t3")?.positions).toEqual([3, 3]);
     expect(series.find((item) => item.id === "t1")?.imageUrl).toBe("https://assets.test/team-one.webp");
     expect(series.find((item) => item.id === "t1")?.color).toBe("#aa0000");
   });
