@@ -11,7 +11,8 @@
 - [x] Applied both idempotent Realtime publication migrations to Testing and Production; verified all eight required tables are published and the migration ledgers match.
 - [x] Finish chart regression tests and full CI on PR #430; Caleris CI run `46229508550` passed on final feature commit `8206a761616d308aea438009d97851872ae67f67`.
 - [x] Verify Vercel Preview: deployment `dpl_7d5RLJLf1APyo34u6oXUR2evVDb3` is `READY` for commit `48a18654e785f6fdd8c2d1fdc551bb4ce32b75c6`.
-- [ ] Merge PR #430 after CI/Preview QA, then verify Vercel Production.
+- [x] Merge PR #430 to `main`; squash merge commit `62eb93e19f982987a58f06d4df62b194b50c1ef9`.
+- [x] Verify Vercel Production deployment `dpl_J9WApFQs8i17guoBKWEydtL6SDPz` is `READY` on the merge commit; aliases include `calerismasters.com` and `www.calerismasters.com`.
 - [ ] Recheck Production migration ledger and live deployment after merge.
 
 **Implementation contract:** Separate Driver and Team charts remain directly below their respective official standings tables on the overview and corresponding ranking pages. Premio and Zwei stay isolated. Render Round 1–25, keep uncompleted rounds blank, recalculate all later positions after corrections, include zero-point teams, use Team logos/selected primary colors and Ara3D Driver character avatars. The charts are read-only and must not modify official points, race settlement, or standings.
@@ -3111,4 +3112,4 @@ Do not make these core infrastructure dependencies. Consider them only if the fr
 - [x] Wire Supabase Realtime refresh for standings, results, round lifecycle, member roster, and Team identity changes, with a focus-refresh fallback.
 - [x] Pass regression tests, full Caleris CI, and Vercel Preview checks before merge. CI run `46229042927` passed on commit `48a18654e785f6fdd8c2d1fdc551bb4ce32b75c6`; Vercel Preview `dpl_BKTpZngmJWy6ZFUr4R69p8sVXwHy` reached `READY` for the same final feature commit.
 - [x] Keep Testing and Production migration ledgers/schema synchronized; both Realtime migrations and all eight publication tables are verified in both databases. No Testing data was copied to Production.
-- [ ] Merge PR #430 and verify the Vercel Production deployment.
+- [x] Merge PR #430 and verify Vercel Production: deployment `dpl_J9WApFQs8i17guoBKWEydtL6SDPz` is `READY` on `62eb93e19f982987a58f06d4df62b194b50c1ef9`; aliases include `calerismasters.com` and `www.calerismasters.com`.
