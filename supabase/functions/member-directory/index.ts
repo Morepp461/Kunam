@@ -188,9 +188,14 @@ Deno.serve(async (req: Request) => {
         admin.from("site_admins").select("user_id").eq("user_id", p.user_id).maybeSingle(),
       ]);
       const premiumVerified = Boolean(premium?.id || siteAdmin?.user_id);
+      const { data: cosmetics } = premiumVerified
+        ? await admin.from("caleris_premium_profile_cosmetics").select("frame_key,background_key").eq("user_id",p.user_id).maybeSingle()
+        : { data: null };
       return {
         public_member_id: p.public_member_id,
         premium_verified: premiumVerified,
+        premium_frame_key: cosmetics?.frame_key ?? null,
+        premium_background_key: cosmetics?.background_key ?? null,
         display_name: displayName(p),
         first_name: p.first_name,
         last_name: p.last_name,

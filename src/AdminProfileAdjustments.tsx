@@ -1,4 +1,5 @@
 import {useCallback,useEffect,useState} from "react";
+import {createPortal} from "react-dom";
 import {Pencil,RefreshCw,ShieldCheck,X} from "lucide-react";
 import {supabase} from "./lib/supabase";
 import "./admin-profile-adjustments.css";
@@ -92,7 +93,7 @@ export default function AdminProfileAdjustments({memberId=null,teamId=null,targe
    </div>):<p className="admin-profile-adjustments-empty">Belum ada riwayat penyesuaian.</p>}
   </div>
   {notice&&!open&&<p className="admin-profile-adjustments-notice" role="status">{notice}</p>}
-  {open&&<div className="admin-profile-adjustments-overlay" role="presentation" onClick={()=>{if(!busy)setOpen(false)}}>
+  {open&&createPortal(<div className="admin-profile-adjustments-overlay" role="presentation" onClick={()=>{if(!busy)setOpen(false)}}>
    <section className="workspace-card admin-profile-adjustments-modal" role="dialog" aria-modal="true" aria-labelledby="admin-profile-adjust-title" onClick={event=>event.stopPropagation()}>
     <header><div><span className="section-eyebrow">SITE ADMIN ONLY</span><h2 id="admin-profile-adjust-title">Edit / Adjust · {targetLabel}</h2></div><button type="button" className="icon-button" disabled={busy} onClick={()=>setOpen(false)} aria-label="Close"><X size={18}/></button></header>
     <div className="admin-profile-adjustments-form">
@@ -105,6 +106,6 @@ export default function AdminProfileAdjustments({memberId=null,teamId=null,targe
      <div className="admin-profile-adjustments-actions"><button type="button" className="action primary" disabled={busy||!amount||reason.trim().length<3} onClick={()=>void submit()}>{busy?"Menyimpan...":"Konfirmasi penyesuaian"}</button><button type="button" className="action" disabled={busy} onClick={()=>setOpen(false)}>Batal</button></div>
     </div>
    </section>
-  </div>}
+  </div>,document.body)}
  </section>;
 }
