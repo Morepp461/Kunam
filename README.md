@@ -1432,7 +1432,7 @@ The approved Economy & Competition scope is released. Unrelated backlog work rem
 
 ### Premium Profile Cosmetics — animated component library
 
-- Premium avatar frames and profile backdrops use the vendored React Bits ElectricBorder and SoftAurora components, adapted for CALERIS colours and profile dimensions.
+- Premium avatar frames and profile backdrops use the vendored React Bits ElectricBorder and SoftAurora components, adapted for CALERIS colours and profile dimensions. A visible CSS ring remains as a graceful fallback when WebGL2 is unavailable or reduced motion is enabled.
 - The same live components are used on the private account profile, public member profile, and the selected-cosmetic preview in Account Settings. The preview is no longer a separate static mock.
 - GitHub Actions workflow run [#46402961300](https://github.com/Morepp461/Kunam/actions/runs/46402961300) passed TypeScript checks, production build, unit/schema validation, browser smoke tests, and the Supabase schema parity guard.
 - The animation components are lazy-loaded with the profile/settings experience, use WebGL2 with intersection/visibility lifecycle handling from upstream, and provide a reduced-motion fallback.
