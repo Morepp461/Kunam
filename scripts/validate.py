@@ -101,7 +101,19 @@ def main():
     assert 'path="/privacy-policy"' in app and 'path="/terms-and-conditions"' in app
     assert 'COMMUNITY &amp; SUPPORT' in layout_module and 'Support VREEO' in layout_module
     assert 'path="/about-us"' in app and 'import("./AboutUs")' in app
-    assert 'Meet VREEO &amp; CALERIS' in layout_module
+    administration_start = layout_module.find("const memberAdministrationItems:NavItem[]=")
+    administration_end = layout_module.find("const navigationGroups:NavCategory[]=", administration_start)
+    assert administration_start >= 0 and administration_end > administration_start, "Member Administration navigation group is missing"
+    administration_items = layout_module[administration_start:administration_end]
+    for nav_path in ["/referrals", "/economy-guide", "/support", "/about-us"]:
+        assert f'to:"{nav_path}"' in administration_items, f"{nav_path} must be listed under Administration"
+    quick_access_start = layout_module.find("function groupQuickAccess")
+    quick_access_end = layout_module.find("export default function MainLayout", quick_access_start)
+    quick_access_module = layout_module[quick_access_start:quick_access_end]
+    assert all(nav_path in quick_access_module for nav_path in ["/dashboard", "/community", "/assets", "/shop"])
+    assert all(nav_path not in quick_access_module for nav_path in ["/referrals", "/economy-guide", "/support", "/about-us"])
+    assert 'Meet VREEO &amp; CALERIS' not in layout_module, "About Us must not be linked from the footer"
+    assert 'footer-column footer-vreeo' not in layout_module, "About VREEO footer section must be removed"
     founder_links = [
         ("Muhammad Ovella Ricky Eka Permata Putra", "lllllaaaaa44444"),
         ("Muhammad Alfarel Pratama", "alfredo_owenzaus"),
