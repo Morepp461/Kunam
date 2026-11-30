@@ -3444,3 +3444,28 @@ Do not make these core infrastructure dependencies. Consider them only if the fr
 - Migration ledger note: the catalog seed is recorded once in Testing (`20261130112010`) and twice in Production (`20261130112018`, `20261130112111`) because the idempotent production apply was repeated. Schema parity passed; do not edit `supabase_migrations.schema_migrations` directly. Reconcile the duplicate ledger entry only through a reviewed Supabase migration-repair workflow.
 - Authenticated visual review of the user's own Premium Account Settings/profile on a physical mobile device is not available to CI. Automated Playwright smoke tests passed and the production deployment is live; final account-specific appearance should be checked in the signed-in Premium session.
 - Runtime log inspection was blocked by Vercel API permission (403); deployment build itself completed successfully and is READY.
+
+
+---
+
+## Referral Program — Implementasi CALERIS
+
+**Scope terkunci:**
+- Role referrer yang eligible: Driver, Team Owner (database role `Owner`), dan FIA. FIA hanya dapat ditetapkan melalui undangan Admin; FIA tidak memperoleh bonus member baru.
+- Personal invite link memakai kode unik dan query `?ref=CODE`. Kode ditangkap saat Paddock Access awal, satu akun satu referrer, tidak dapat diganti oleh member, dan akun yang dibuat sebelum program aktif tidak eligible.
+- Qualification Driver: `members.team_id` terhubung ke tim aktif. Qualification Team Owner: tim berhasil dibuat dan member terhubung sebagai `Owner`. Status referral dan reward permanen setelah qualified.
+- Bonus referred member: €2.500.000 setelah qualification, hanya untuk role Driver dan Team Owner.
+- Reward referrer per referral sukses, lifetime: Bronze 1–4 €500.000; Silver 5–9 €1.000.000; Gold 10–19 €1.500.000; Platinum 20+ €2.000.000. Referral yang melewati threshold langsung menggunakan reward tier baru.
+- Bonus Shop referrer: €1.000.000, satu kali per referred user, pada satu transaksi Shop yang sudah dibayar minimal Rp50.000. Nilai memakai `caleris_shop_orders.amount_idr` yang tersimpan pada order saat checkout. Tidak ada mekanisme refund baru.
+- Reward member, reward tier, dan bonus Shop dapat ditumpuk; seluruh payout menggunakan VreeoBank → wallet penerima melalui `private.post_economy_transaction`.
+- Admin Referral Management: seluruh referral, statistik reward, breakdown role/season/period/bulan, audit log, reassign attribution, flag/clear review, invalidate + reversal, dan restore dengan alasan wajib.
+- Nominal, threshold, qualification, dan batas reward ditanam dalam kode. Tidak ada form konfigurasi reward Admin.
+- Database: migration `20261201000000_caleris_referral_program.sql`; tabel private/RLS dan RPC-only. Referral capture menggunakan JWT authenticated, Shop bonus diproses dari `caleris_shop_finalize_order`, dan qualification dipicu perubahan relasi member/profile.
+
+**Checklist delivery:**
+- [ ] Migration diterapkan Testing lalu Production dengan nama dan versi identik.
+- [ ] Schema parity, RLS, grants, trigger, wallet routing, reward ledger, dan idempotency diverifikasi.
+- [ ] Unit tests, TypeScript, production build, Playwright, serta seluruh regression/CI lulus.
+- [ ] PR di-merge ke main setelah seluruh QA/CI lulus.
+- [ ] Vercel Production deployment READY dan alias production terverifikasi.
+- [ ] README dan point.md diperbarui dengan hasil release final.

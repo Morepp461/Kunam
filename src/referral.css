@@ -1,0 +1,41 @@
+.referral-page{display:grid;gap:22px}
+.referral-hero{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(220px,.8fr);gap:18px}
+.referral-intro,.referral-code-card,.referral-stat,.referral-tier-card,.referral-admin-card,.referral-audit-card{border:1px solid var(--border-color,rgba(255,255,255,.12));border-radius:18px;background:var(--card-bg,rgba(255,255,255,.035));padding:20px}
+.referral-intro h2,.referral-code-card h2{margin:6px 0 10px}
+.referral-intro p,.referral-muted{color:var(--muted,#9ca3af);line-height:1.6}
+.referral-code-value{display:flex;gap:9px;align-items:center;margin-top:14px}
+.referral-code-value input{min-width:0;flex:1;border:1px solid var(--border-color,rgba(255,255,255,.15));border-radius:10px;background:rgba(0,0,0,.18);color:inherit;padding:12px;font-size:13px}
+.referral-copy-button,.referral-action{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--border-color,rgba(255,255,255,.16));border-radius:10px;padding:10px 13px;background:rgba(255,255,255,.06);color:inherit;font-weight:700;cursor:pointer}
+.referral-copy-button:hover,.referral-action:hover{background:rgba(255,255,255,.12)}
+.referral-stat-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.referral-stat span,.referral-tier-card span{display:block;color:var(--muted,#9ca3af);font-size:12px}
+.referral-stat strong{display:block;font-size:clamp(19px,3vw,27px);margin-top:9px;overflow-wrap:anywhere}
+.referral-tier-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.referral-tier-card{padding:15px}
+.referral-tier-card strong{display:block;margin:8px 0;font-size:18px}
+.referral-tier-card.active{border-color:rgba(201,155,77,.7);background:rgba(201,155,77,.08)}
+.referral-progress{height:7px;border-radius:20px;background:rgba(255,255,255,.09);overflow:hidden;margin-top:14px}
+.referral-progress>span{display:block;height:100%;background:linear-gradient(90deg,#9a2632,#d1a65c);border-radius:inherit}
+.referral-list{display:grid;gap:10px}
+.referral-row{display:grid;grid-template-columns:minmax(0,1.3fr) repeat(3,minmax(100px,.7fr));gap:12px;align-items:center;padding:14px 16px;border:1px solid var(--border-color,rgba(255,255,255,.1));border-radius:13px}
+.referral-row strong,.referral-row small{display:block}
+.referral-row small{color:var(--muted,#9ca3af);margin-top:4px}
+.referral-status{display:inline-flex;width:max-content;padding:5px 9px;border-radius:20px;background:rgba(255,255,255,.08);font-size:11px;font-weight:800;text-transform:uppercase}
+.referral-status.qualified{color:#78d6a0;background:rgba(43,151,90,.13)}
+.referral-status.pending{color:#e3bd75;background:rgba(201,155,77,.12)}
+.referral-status.invalidated{color:#e58b8b;background:rgba(196,62,62,.12)}
+.referral-admin-toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.referral-admin-toolbar input,.referral-admin-card input,.referral-admin-card select{min-width:0;border:1px solid var(--border-color,rgba(255,255,255,.15));border-radius:9px;background:rgba(0,0,0,.2);color:inherit;padding:10px}
+.referral-admin-toolbar input{flex:1}
+.referral-admin-card{display:grid;gap:12px}
+.referral-admin-head{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.referral-admin-controls{display:grid;grid-template-columns:minmax(180px,1fr) minmax(180px,1fr) auto;gap:9px}
+.referral-admin-actions{display:flex;gap:8px;flex-wrap:wrap}
+.referral-audit-list{display:grid;gap:8px}
+.referral-audit-card{padding:12px 14px}
+.referral-audit-card strong{display:block}
+.referral-notice{padding:12px 14px;border-radius:10px;background:rgba(201,155,77,.12);border:1px solid rgba(201,155,77,.25)}
+.referral-empty{padding:24px;text-align:center;color:var(--muted,#9ca3af);border:1px dashed var(--border-color,rgba(255,255,255,.15));border-radius:14px}
+@media(max-width:760px){.referral-hero{grid-template-columns:1fr}.referral-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.referral-tier-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.referral-row{grid-template-columns:1fr 1fr}.referral-row>div:first-child{grid-column:1/-1}.referral-admin-controls{grid-template-columns:1fr}.referral-code-value{align-items:stretch;flex-direction:column}}
+
+.referral-status.review{color:#e7a4a4;background:rgba(196,62,62,.15);border:1px solid rgba(196,62,62,.25)}

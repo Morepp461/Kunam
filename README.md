@@ -1447,3 +1447,16 @@ The approved Economy & Competition scope is released. Unrelated backlog work rem
 - Account Settings uses the same frame/background keys as the server-controlled catalog and renders actual option previews. The selected cosmetics are shared by private and public profile rendering.
 - Selector thumbnails use static SVG/CSS so browsing the full library does not create multiple WebGL contexts. Animated ElectricBorder/SoftAurora effects remain on the selected live profile preview and rendered profile.
 - Migration `20261130112010_expand_premium_cosmetics_catalog.sql` seeds the additional catalog entries in both Testing and Production without changing existing profile selections or entitlement rules.
+
+
+## Sistem Referral CALERIS
+
+- Personal invite link menggunakan kode unik 12 karakter untuk member ber-role Driver, Owner (Team Owner), dan FIA. FIA hanya memperoleh role melalui undangan Admin.
+- Kode referral ditangkap saat Paddock Access pertama kali dikirim dan dikunci permanen. Akun yang dibuat sebelum program aktif dan akun lama tidak eligible.
+- Qualification Driver: berhasil bergabung dengan tim yang aktif. Qualification Team Owner: tim berhasil dibuat dan aktif. Perubahan role/tim setelah qualification tidak membatalkan reward.
+- Bonus member baru: €2.500.000 setelah qualification, hanya untuk Driver dan Team Owner.
+- Reward referrer per referral sukses: Bronze 1–4 (€500.000), Silver 5–9 (€1.000.000), Gold 10–19 (€1.500.000), Platinum 20+ (€2.000.000). Tier lifetime baru langsung berlaku pada referral yang melewati ambang tier.
+- Bonus Shop referrer: €1.000.000 satu kali per referred user setelah satu transaksi Shop berbayar minimal Rp50.000. Nilai memakai snapshot harga transaksi saat checkout.
+- Reward referral dan bonus Shop diposting melalui VreeoBank dan economy ledger dengan idempotency key. Pembayaran Shop hanya diproses setelah verifikasi webhook Midtrans.
+- Admin dapat melihat seluruh statistik dan audit, termasuk breakdown role/season/period/bulan, mengganti atribusi dengan alasan wajib, menandai referral untuk review, membatalkan referral dengan reversal ledger, dan memulihkan referral dengan alasan wajib.
+- Aturan nominal dan batas tier ditanam dalam kode/migrasi, bukan konfigurasi Admin. Tabel referral dilindungi RLS dan hanya dibaca melalui RPC berotorisasi.
