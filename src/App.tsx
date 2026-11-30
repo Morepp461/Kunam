@@ -78,6 +78,7 @@ const DevelopmentTokens = lazy(() => import("./DevelopmentTokens"));
 const CalerisIntelligence = lazy(() => import("./CalerisIntelligence"));
 const DriverTraining = lazy(() => import("./DriverTraining"));
 const ShopPage = lazy(() => import("./ShopPage"));
+const AdminShop = lazy(() => import("./AdminShop"));
 const PremiumIntelligence = lazy(() => import("./PremiumIntelligence"));
 const AssetsMarketplace = lazy(() => import("./AssetsMarketplace"));
 const AdminTestPersonas = lazy(() => import("./AdminTestPersonas"));
@@ -197,6 +198,7 @@ function Application(){
   <Route path="/admin/support" element={session&&!needsPaddockAccess&&isAdmin?<SupportCenter session={session} isAdmin/>:<Navigate to={session?(needsPaddockAccess?"/paddock-access":"/dashboard"):"/"} replace/>}/>
   <Route path="/admin-workflow" element={session&&!needsPaddockAccess&&isAdmin?<AdminWorkflow session={session}/>:<Navigate to={session?(needsPaddockAccess?"/paddock-access":"/dashboard"):"/"} replace/>}/>
   <Route path="/admin/configuration" element={session&&!needsPaddockAccess&&isAdmin?<AdminConfiguration session={session}/>:<Navigate to={session?(needsPaddockAccess?"/paddock-access":"/dashboard"):"/"} replace/>}/>
+  <Route path="/admin/shop" element={session&&!needsPaddockAccess&&isAdmin?<AdminShop session={session}/>:<Navigate to={session?(needsPaddockAccess?"/paddock-access":"/dashboard"):"/"} replace/>}/>
   <Route path="/admin/prizepool" element={session&&!needsPaddockAccess&&isAdmin?<AdminPrizepool session={session}/>:<Navigate to={session?(needsPaddockAccess?"/paddock-access":"/dashboard"):"/"} replace/>}/>
   <Route path="/admin/license-engine" element={session&&!needsPaddockAccess&&isAdmin?<AdminLicenseEngine session={session}/>:<Navigate to={session?(needsPaddockAccess?"/paddock-access":"/dashboard"):"/"} replace/>}/>
   <Route path="/admin/driver-market-engine" element={session&&!needsPaddockAccess&&isAdmin?<AdminDriverMarketEngine session={session}/>:<Navigate to={session?(needsPaddockAccess?"/paddock-access":"/dashboard"):"/"} replace/>}/>
