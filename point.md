@@ -3257,3 +3257,37 @@ Do not make these core infrastructure dependencies. Consider them only if the fr
 - Assets Marketplace: 40 catalog assets (8 categories × 5 tiers), 1 owned asset and 0 active listings in Testing. Existing owner/driver activity engines already include asset market value/bonus signals; marketplace now exposes the reputation contribution for every member role.
 - Economy Engine: double-entry ledger, atomic posting, idempotency, reversal, payroll and separate Driver Loan behavior were not changed by Cash Loan retirement.
 - Production has no team/member records in this snapshot, so dynamic team products, HQ facilities/projects, quest assignments, sponsor offers and fan populations correctly remain empty; no Testing dummy data was copied to Production.
+
+---
+
+## PRIORITAS P0 — Assets Marketplace & public profile (30 November 2026)
+
+**Approved scope**
+- [x] Retain the original eight asset categories and expand the catalog to 12 categories × 5 tiers (60 assets). New categories: Jewelry, Fashion & Accessories, Mobile Phones, Business & Hospitality. New brands are fictional parody names.
+- [x] Remove member-to-member asset listing and purchase RPC access. The marketplace supports game catalog purchase and game buyback only.
+- [x] Add tier-based purchase XP: T1 25, T2 50, T3 150, T4 450, T5 900. Claim is unique per member and catalog asset code; buyback does not reverse XP and repurchase does not grant the same reward again.
+- [x] Add tier-based reputation: T1 5, T2 10, T3 20, T4 60, T5 180. Reputation contribution is capped by the canonical 9,999 User Reputation view and is reversed when the original rewarded asset is bought back.
+- [x] Add season-aware linear depreciation: 1.5% per completed season after acquisition season, capped at 24%. Buyback valuation is computed server-side.
+- [x] Add game buyback RPC. Tiers 1–3 are capped at the lower of acquisition price and depreciated current value. Tiers 4–5 use a bounded Admin-controlled multiplier (1.00–1.25; default 1.00).
+- [x] Public Digital ID returns User Reputation and total Driver fans. Public Team profile returns Team Reputation and total team fans. Public payloads do not include wallet balances.
+- [ ] Apply the validated migration to Production after CI and final privacy/QA checks.
+- [ ] Complete focused tests, full CI, PR review, merge, Production migration parity, and Vercel Production deployment verification.
+
+**Testing verification (30 November 2026)**
+- Testing migration `20261130150000_asset_collection_rewards_buyback` applied successfully.
+- Catalog verification: 12 categories, five tiers and five items per category (60 total).
+- Authenticated role verification: legacy member listing and listing-purchase RPCs are not executable; game buyback RPC is executable.
+- Economy transaction posting route includes the dedicated `asset_buyback` route to VreeoBank.
+- Member asset rows retain sold-back history; they are not deleted, preserving audit and reward-claim foreign keys.
+
+**Implementation and rollout update (30 November 2026)**
+- [x] Added `20261130150000_asset_collection_rewards_buyback.sql`: 20 new catalog items, reward claims, tier XP/reputation, server-side buyback, depreciation, bounded Tier 4–5 payout config, public Digital ID reputation/fans, and disabled listing RPC grants.
+- [x] Added `20261130151000_asset_reward_idempotency_reputation_dedupe.sql`: subtract legacy market-value reputation from the canonical User Reputation calculation, preserve asset-value display for owned assets only, and make buyback idempotent.
+- [x] Added `20261130152000_disable_asset_member_transfer_surfaces.sql`: cancel any active listings, revoke listing table access and RPCs including service_role, and reject legacy asset_sale postings in the economy gateway.
+- [x] Added `20261130153000_public_reputation_service_read.sql`: explicitly grant Edge Function service-role read access to canonical User Reputation, Team Reputation, and fan population data.
+- [x] Public `/member/:memberId` now displays canonical User Reputation and fan count; public Team profile displays Team Reputation and team fans. Public profile payloads contain no wallet balances.
+- [x] Updated `member-directory` Edge Function and deployed it to Testing and Production (JWT verification remains disabled because the function enforces its own optional-auth/public-origin boundary).
+- [x] Applied all four migrations to both Testing and Production. Migration ledgers contain all four names in both databases; version timestamps differ because Supabase generated them at apply time.
+- [x] Verified both databases have 12 active categories × 5 items = 60 assets. Verified authenticated users cannot execute listing RPCs, service_role cannot execute listing purchase RPC, and authenticated users can execute game buyback.
+- [x] Vercel Preview deployment created for the feature branch; build verification pending.
+- [ ] Final CI/PR checks, merge, and Production deployment verification.

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { ArrowLeft, BadgeCheck, CarFront, Clock3, House, Plane, Ship, ShoppingBag, Tag, Watch } from "lucide-react";
+import { ArrowLeft, BadgeCheck, CarFront, House, Plane, Ship, ShoppingBag, Tag, Watch, Gem, Smartphone, BriefcaseBusiness, Shirt } from "lucide-react";
 import { Link } from "react-router-dom";
 import { supabase } from "./lib/supabase";
 import "./assets-marketplace.css";
@@ -9,26 +9,25 @@ type CatalogItem = {
   price_eur: number; market_value_eur: number;
 };
 type OwnedAsset = CatalogItem & {
-  id: string; acquired_at: string; acquisition_price_eur: number; is_listed: boolean;
-};
-type Listing = CatalogItem & {
-  listing_id: string; asset_id: string; asking_price_eur: number; seller_member_id: string;
-  seller_name: string; seller_member_code: string; created_at: string; is_own_listing: boolean;
+  id: string; acquired_at: string; acquisition_price_eur: number; current_value_eur?: number; completed_seasons?: number;
 };
 type Dashboard = {
   member_id: string; member_role: string; wallet_available: boolean; wallet_balance: number;
   asset_market_value_eur: number; asset_reputation_bonus: number;
-  catalog: CatalogItem[]; owned: OwnedAsset[]; listings: Listing[];
+  catalog: CatalogItem[]; owned: OwnedAsset[];
 };
 
 const categories = [
   ["all", "Semua"], ["motorcycles", "Motorcycles"], ["cars", "Cars"], ["ships", "Ships"],
   ["aircraft_jets", "Aircraft & Jets"], ["houses", "Houses"], ["apartments", "Apartments"],
-  ["hotels", "Hotels"], ["wristwatches", "Wristwatches"],
+  ["hotels", "Hotels"], ["wristwatches", "Wristwatches"], ["jewelry", "Perhiasan"],
+  ["fashion_accessories", "Fashion & Accessories"], ["mobile_phones", "Mobile Phones"],
+  ["business_hospitality", "Bisnis & Hospitality"],
 ] as const;
 const categoryIcon: Record<string, any> = {
   motorcycles: CarFront, cars: CarFront, ships: Ship, aircraft_jets: Plane,
-  houses: House, apartments: House, hotels: House, wristwatches: Watch,
+  houses: House, apartments: House, hotels: House, wristwatches: Watch, jewelry: Gem,
+  fashion_accessories: Shirt, mobile_phones: Smartphone, business_hospitality: BriefcaseBusiness,
 };
 const money = (value: number) => "€ " + Number(value || 0).toLocaleString("id-ID", { maximumFractionDigits: 2 });
 const dateLabel = (value: string) => new Date(value).toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" });
@@ -36,11 +35,11 @@ const dateLabel = (value: string) => new Date(value).toLocaleDateString("id-ID",
 export default function AssetsMarketplace() {
   const [data, setData] = useState<Dashboard | null>(null);
   const [category, setCategory] = useState<string>("all");
-  const [listingPrices, setListingPrices] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState<string>("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [selling, setSelling] = useState<string>("");
 
   const load = useCallback(async () => {
     if (!supabase) { setError("Supabase belum terhubung."); setLoading(false); return; }
@@ -73,43 +72,17 @@ export default function AssetsMarketplace() {
     await load();
   };
 
-  const listAsset = async (asset: OwnedAsset) => {
-    if (!supabase || busy) return;
-    const asking = Number(listingPrices[asset.id]);
-    if (!Number.isFinite(asking) || asking <= 0 || Math.round(asking * 100) !== asking * 100) {
-      setError("Harga listing harus lebih dari €0 dan maksimal dua angka desimal."); return;
-    }
-    setBusy(asset.id); setError(""); setNotice("");
-    const { error: listingError } = await supabase.rpc("caleris_assets_list", {
-      p_asset_id: asset.id, p_asking_price_eur: asking,
+  const sellBack = async (asset: OwnedAsset) => {
+    if (!supabase || busy || selling) return;
+    const estimate = Number(asset.current_value_eur ?? asset.market_value_eur);
+    if (!window.confirm("Jual kembali " + asset.brand_name + " " + asset.asset_class + " ke Caleris? Nilai estimasi saat ini " + money(estimate) + ". Nilai final dihitung server berdasarkan tier dan depresiasi musim.")) return;
+    setSelling(asset.id); setError(""); setNotice("");
+    const { data: result, error: sellError } = await supabase.rpc("caleris_assets_buyback", {
+      p_asset_id: asset.id, p_idempotency_key: crypto.randomUUID(),
     });
-    setBusy("");
-    if (listingError) { setError(listingError.message); return; }
-    setNotice("Aset berhasil dipasang di marketplace.");
-    await load();
-  };
-
-  const cancelListing = async (listing: Listing) => {
-    if (!supabase || busy) return;
-    setBusy(listing.listing_id); setError(""); setNotice("");
-    const { error: cancelError } = await supabase.rpc("caleris_assets_cancel_listing", { p_listing_id: listing.listing_id });
-    setBusy("");
-    if (cancelError) { setError(cancelError.message); return; }
-    setNotice("Listing berhasil ditarik.");
-    await load();
-  };
-
-  const buyListing = async (listing: Listing) => {
-    if (!supabase || busy) return;
-    if (!data?.wallet_available) { setError("Wallet pribadi belum tersedia untuk akun ini."); return; }
-    if (!window.confirm("Beli " + listing.brand_name + " " + listing.asset_class + " dari " + listing.seller_name + " seharga " + money(listing.asking_price_eur) + "?")) return;
-    setBusy(listing.listing_id); setError(""); setNotice("");
-    const { data: result, error: purchaseError } = await supabase.rpc("caleris_assets_buy_listing", {
-      p_listing_id: listing.listing_id, p_idempotency_key: crypto.randomUUID(),
-    });
-    setBusy("");
-    if (purchaseError) { setError(purchaseError.message); return; }
-    setNotice(result?.status === "duplicate" ? "Transaksi ini sudah tercatat." : "Pembelian berhasil. Kepemilikan aset telah berpindah.");
+    setSelling("");
+    if (sellError) { setError(sellError.message); return; }
+    setNotice("Buyback berhasil. Saldo bertambah " + money(Number(result?.payout_eur || 0)) + ".");
     await load();
   };
 
@@ -117,7 +90,7 @@ export default function AssetsMarketplace() {
     <Link className="back-link" to="/dashboard"><ArrowLeft size={16} /> Dashboard</Link>
     <header className="assets-marketplace-header">
       <div><span className="section-eyebrow">CALERIS PRIVATE COLLECTION</span><h1 className="page-title">Assets Marketplace</h1>
-        <p className="page-description">Koleksi pribadi member. Beli menggunakan saldo EUR, simpan sebagai aset, atau pasang listing untuk member lain.</p></div>
+        <p className="page-description">Koleksi pribadi member. Beli menggunakan saldo EUR dan jual kembali aset ke Caleris.</p></div>
       <div className="assets-header-mark"><ShoppingBag size={25} /><span>INDIVIDUAL OWNERSHIP</span></div>
     </header>
 
@@ -162,31 +135,19 @@ export default function AssetsMarketplace() {
           {data.owned.map(asset => <article className="assets-owned-row" key={asset.id}>
             <div><span className="assets-product-category">{asset.category.replace("_", " ")} · Tier {asset.tier}</span><strong>{asset.brand_name} {asset.asset_class}</strong>
               <small>Acquired {dateLabel(asset.acquired_at)} · Market value {money(asset.market_value_eur)}</small></div>
-            {asset.is_listed ? <span className="assets-listing-state"><Clock3 size={14} /> Listed</span> : <div className="assets-listing-form">
-              <input aria-label={"Asking price for " + asset.brand_name} type="number" min="0.01" step="0.01" placeholder="Asking price (€)" value={listingPrices[asset.id] ?? ""} onChange={event => setListingPrices(prev => ({ ...prev, [asset.id]: event.target.value }))} />
-              <button type="button" disabled={busy === asset.id} onClick={() => void listAsset(asset)}>List Asset</button>
-            </div>}
+            <div className="assets-owned-actions">
+              <span className="assets-listing-state">Nilai saat ini {money(asset.current_value_eur ?? asset.market_value_eur)}</span>
+              <small>Depresiasi: {Number(asset.completed_seasons || 0) * 1.5}% · Maks. 24%</small>
+              <button type="button" disabled={!!selling || !!busy} onClick={() => void sellBack(asset)}>
+                {selling === asset.id ? "Processing..." : "Sell Back to Caleris"}
+              </button>
+            </div>
           </article>)}
           {!data.owned.length && <p className="assets-empty">Belum ada aset. Mulai koleksi dari katalog di atas.</p>}
         </div>
       </section>
 
-      <section className="workspace-card assets-market-section">
-        <div className="assets-section-heading"><div><span className="section-eyebrow">MEMBER-TO-MEMBER MARKET</span><h2>Marketplace Listings</h2></div><span className="assets-count">{data.listings.length} listings</span></div>
-        <div className="assets-owned-list">
-          {data.listings.map(listing => <article className="assets-owned-row" key={listing.listing_id}>
-            <div><span className="assets-product-category">{listing.category.replace("_", " ")} · Tier {listing.tier}</span><strong>{listing.brand_name} {listing.asset_class}</strong>
-              <small>Seller: {listing.seller_name} · Market value {money(listing.market_value_eur)} · Listed {dateLabel(listing.created_at)}</small></div>
-            <div className="assets-listing-action"><strong>{money(listing.asking_price_eur)}</strong>
-              {listing.is_own_listing ? <button type="button" className="secondary" disabled={busy === listing.listing_id} onClick={() => void cancelListing(listing)}>Cancel Listing</button>
-                : <button type="button" disabled={!data.wallet_available || busy === listing.listing_id} onClick={() => void buyListing(listing)}>Buy from Member</button>}
-            </div>
-          </article>)}
-          {!data.listings.length && <p className="assets-empty">Belum ada listing dari member lain.</p>}
-        </div>
-      </section>
-
-      <footer className="assets-marketplace-footnote"><BadgeCheck size={15} /> No individual asset tax. Listing prices do not change the asset's authoritative market value or reputation calculation.</footer>
+      <footer className="assets-marketplace-footnote"><BadgeCheck size={15} /> Aset hanya dapat dijual kembali ke game. Perdagangan antar-member tidak tersedia.</footer>
     </>}
   </main>;
 }
