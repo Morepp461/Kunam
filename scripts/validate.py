@@ -244,20 +244,22 @@ def main():
     assert 'path="/fia-panel/license-engine" element={isAdmin?' in app and 'to:"/admin/license-engine"' in layout_module, "License Scoring Engine must be Admin-only"
 
     cash_loan_migration = ROOT / "supabase/migrations/20261112173057_economy_cash_loan_engine.sql"
+    cash_loan_indexes = ROOT / "supabase/migrations/20261112173427_economy_cash_loan_indexes.sql"
+    cash_loan_retirement = ROOT / "supabase/migrations/20261130130000_retire_cash_loan_engine.sql"
     cash_loan_component = ROOT / "src/CashLoanCentre.tsx"
     cash_loan_styles = ROOT / "src/cash-loan.css"
-    cash_loan_indexes = ROOT / "supabase/migrations/20261112173427_economy_cash_loan_indexes.sql"
     cash_loan_edge = ROOT / "supabase/functions/economy-workflows/index.ts"
-    assert cash_loan_migration.is_file() and cash_loan_indexes.is_file() and cash_loan_component.is_file() and cash_loan_styles.is_file() and cash_loan_edge.is_file(), "Missing Cash Loan Engine files"
+    assert cash_loan_migration.is_file() and cash_loan_indexes.is_file() and cash_loan_retirement.is_file() and cash_loan_edge.is_file(), "Missing Cash Loan retirement migration or compatibility gateway"
+    assert not cash_loan_component.exists() and not cash_loan_styles.exists(), "Retired Cash Loan UI must not be shipped"
     cash_loan_sql = cash_loan_migration.read_text(encoding="utf-8")
-    for fragment in ["economy_cash_loan_interest_rates", "economy_cash_loans", "economy_cash_loan_installments", "member_cash_loan_preview", "member_apply_cash_loan", "process_cash_loan_repayments", "loan_disbursement", "loan_repayment", "values(1,5),(2,10),(3,16),(4,24)"]:
-        assert fragment in cash_loan_sql, f"Cash Loan migration missing: {fragment}"
+    for fragment in ["economy_cash_loan_interest_rates", "economy_cash_loans", "economy_cash_loan_installments", "member_cash_loan_preview", "member_apply_cash_loan", "process_cash_loan_repayments"]:
+        assert fragment in cash_loan_sql, f"Legacy Cash Loan schema history missing: {fragment}"
     index_sql = cash_loan_indexes.read_text(encoding="utf-8")
     for fragment in ["economy_cash_loans_profile_user_idx", "economy_cash_loans_wallet_idx", "economy_cash_loans_origin_season_idx", "economy_cash_loan_installments_season_idx", "economy_cash_loan_installments_period_idx"]:
-        assert fragment in index_sql, f"Cash Loan index migration missing: {fragment}"
-    cash_loan_source = cash_loan_component.read_text(encoding="utf-8")
-    for fragment in ["cash_loan_preview", "apply_cash_loan", "interest_rates", "has_open_loan", "race_period_count", "total_interest_rate"]:
-        assert fragment in cash_loan_source, f"Cash Loan UI missing: {fragment}"
+        assert fragment in index_sql, f"Legacy Cash Loan index history missing: {fragment}"
+    retirement_sql = cash_loan_retirement.read_text(encoding="utf-8")
+    for fragment in ["revoke all on function public.member_apply_cash_loan", "revoke all on function public.member_apply_team_cash_loan", "private.process_cash_loan_repayments", "revoke all on public.economy_cash_loans"]:
+        assert fragment in retirement_sql, f"Cash Loan retirement missing: {fragment}"
     cash_loan_gateway = cash_loan_edge.read_text(encoding="utf-8")
     assert "auth.getUser(jwt)" in cash_loan_gateway and '["cash_loan_preview","apply_cash_loan","team_cash_loan_preview","apply_team_cash_loan"].includes(action)' in cash_loan_gateway and "return respond(410" in cash_loan_gateway
     assert 'path="/financial-centre"' in app and 'const CashLoanCentre = lazy(() => import("./CashLoanCentre"));' not in app

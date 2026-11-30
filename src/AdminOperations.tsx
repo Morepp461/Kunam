@@ -11,15 +11,15 @@ import AdminEngineMarket from "./AdminEngineMarket";
 type TaxRule={id:string;tax_type:"wealth";tax_scope:"member"|"team";label:string;minimum_base:number;rate_percent:number;is_active:boolean;sort_order:number};
 type WealthAssessment={id:string;season_id:string;target_kind:"member"|"team";member_id:string|null;team_id:string|null;wallet_balance_snapshot:number;applied_rate:number;tax_amount:number;status:string;assessed_at:string};
 type Division={id:string;season_id:string;division_key:string;division_name:string;season?:{title:string}};
-type Team={id:string;name:string;division_key:string|null};
-type Valuation={id:string;team_id:string;base_valuation:number|null;team_score:number|null;score_breakdown:Record<string,any>|null;debt_penalty:number;overdue_penalty:number;total_valuation:number;assessed_at:string;team?:{name:string}};
+type Team={id:string;name:string;division_key:string|null;base_valuation:number|null};
+type Valuation={id:string;team_id:string;base_valuation:number|null;team_score:number|null;score_breakdown:Record<string,any>|null;total_valuation:number;assessed_at:string;team?:{name:string}};
 type Tab="tax"|"sponsors"|"valuation";
 const money=(n:number)=>"€ "+Number(n||0).toLocaleString("id-ID",{maximumFractionDigits:2});
 const number=(v:string)=>v.trim()===""?0:Number(v);
 export default function AdminOperations({session}:{session:Session}){
  const [tab,setTab]=useState<Tab>("tax"),[loading,setLoading]=useState(false),[saving,setSaving]=useState(false),[notice,setNotice]=useState("");
  const [taxRules,setTaxRules]=useState<TaxRule[]>([]),[divisions,setDivisions]=useState<Division[]>([]),[assessments,setAssessments]=useState<WealthAssessment[]>([]);
- const [teams,setTeams]=useState<Team[]>([]),[valuations,setValuations]=useState<Valuation[]>([]),[valuationTeamId,setValuationTeamId]=useState("");
+ const [teams,setTeams]=useState<Team[]>([]),[valuations,setValuations]=useState<Valuation[]>([]),[valuationTeamId,setValuationTeamId]=useState(""),[valuationBase,setValuationBase]=useState("");
  const [taxType,setTaxType]=useState<"wealth">("wealth"),[taxScope,setTaxScope]=useState<"member"|"team">("member"),[taxLabel,setTaxLabel]=useState(""),[taxMinimum,setTaxMinimum]=useState(""),[taxRate,setTaxRate]=useState(""),[taxActive,setTaxActive]=useState(true),[editingTax,setEditingTax]=useState<string|null>(null),[wealthSeasonId,setWealthSeasonId]=useState("");
 
  const refresh=useCallback(async()=>{
@@ -27,7 +27,7 @@ export default function AdminOperations({session}:{session:Session}){
   const [tax,division,team,valuation,assessment]=await Promise.all([
    supabase.from("caleris_tax_rules").select("*").eq("tax_type","wealth").order("tax_type").order("minimum_base",{ascending:true}),
    supabase.from("license_season_divisions").select("id,season_id,division_key,division_name,license_seasons(title)").order("created_at",{ascending:false}),
-   supabase.from("teams").select("id,name,division_key").order("name"),
+   supabase.from("teams").select("id,name,division_key,base_valuation").order("name"),
    supabase.from("caleris_team_valuations").select("*,teams(name)").order("assessed_at",{ascending:false}).limit(100),
    supabase.from("caleris_wealth_tax_assessments_v2").select("*").order("assessed_at",{ascending:false}).limit(100),
   ]);
@@ -82,6 +82,17 @@ export default function AdminOperations({session}:{session:Session}){
   setNotice(message);
  };
 
+ const selectValuationTeam=(id:string)=>{setValuationTeamId(id);const team=teams.find(item=>item.id===id);setValuationBase(team?.base_valuation==null?"":String(team.base_valuation));};
+ const saveBaseValuation=async()=>{
+  if(!supabase||!valuationTeamId)return;
+  const base=number(valuationBase);
+  if(!Number.isFinite(base)||base<=0||Math.round(base*100)!==base*100){setNotice("Base Valuation harus lebih besar dari nol dan maksimal dua angka desimal.");return;}
+  setSaving(true);setNotice("");
+  const {error}=await supabase.rpc("admin_assess_team_valuation",{p_team_id:valuationTeamId,p_base_valuation:base,p_notes:"Admin-configured team base valuation"});
+  setSaving(false);if(error){setNotice(error.message);return;}
+  setNotice("Base Valuation disimpan dan snapshot terbaru dibuat · "+money(base));
+  await refresh();
+ };
  const recalculateValuation=async()=>{
   if(!supabase||!valuationTeamId)return;
   setSaving(true);setNotice("");
@@ -142,10 +153,10 @@ export default function AdminOperations({session}:{session:Session}){
    </section>
   </div>}
   {tab==="valuation"&&<div className="ops-grid">
-   <section className="economy-panel"><div className="economy-panel-heading"><div><span className="section-eyebrow">SYSTEM VALUATION</span><h2>Base valuation otomatis</h2></div></div><p className="economy-form-hint">Premio €120 juta, Zwei €100 juta, lalu turun €20 juta per tier. Base valuation dihitung sistem dan tidak dapat diedit Admin. Snapshot historis tetap dipertahankan.</p><div className="economy-form"><label>Team<select value={valuationTeamId} onChange={e=>setValuationTeamId(e.target.value)}><option value="">Pilih team</option>{teams.map(t=><option key={t.id} value={t.id}>{t.name} · {t.division_key||"Unassigned"}</option>)}</select></label><button type="button" className="economy-primary-button" disabled={saving||!valuationTeamId} onClick={()=>void recalculateValuation()}>Recalculate system valuation</button></div></section>
+   <section className="economy-panel"><div className="economy-panel-heading"><div><span className="section-eyebrow">SYSTEM VALUATION</span><h2>Base valuation otomatis</h2></div></div><p className="economy-form-hint">Base default Premio €120 juta dan Zwei €45 juta. Admin dapat menetapkan Base Valuation per tim; kalkulasi ulang berikutnya memakai nilai tersimpan. Snapshot historis tidak diubah.</p><div className="economy-form"><label>Team<select value={valuationTeamId} onChange={e=>selectValuationTeam(e.target.value)}><option value="">Pilih team</option>{teams.map(t=><option key={t.id} value={t.id}>{t.name} · {t.division_key||"Unassigned"}</option>)}</select></label><label>Base Valuation (€)<input type="number" min="0.01" step="0.01" value={valuationBase} onChange={e=>setValuationBase(e.target.value)} placeholder="Masukkan base valuation" required/></label><div className="ops-actions"><button type="button" className="economy-primary-button" disabled={saving||!valuationTeamId} onClick={()=>void saveBaseValuation()}>Simpan Base Valuation</button><button type="button" className="economy-secondary-button" disabled={saving||!valuationTeamId} onClick={()=>void recalculateValuation()}>Recalculate saved valuation</button></div></div></section>
    <section className="economy-panel"><div className="economy-panel-heading"><div><span className="section-eyebrow">TEAM TIER MAPPING</span><h2>Penetapan tier tim</h2></div></div><p className="economy-form-hint">Affiliate hanya dapat dibuat antar-tier berbeda. Pilih division key yang sudah dibuat melalui License Scoring Engine. Perubahan tier akan diikuti perhitungan base valuation sistem.</p><div className="ops-record-list">{teams.map(t=><article key={t.id}><div><strong><TeamProfileLink teamId={t.id}>{t.name}</TeamProfileLink></strong><small>Tier saat ini: {t.division_key||"Belum ditetapkan"}</small></div><select value={t.division_key||""} onChange={e=>void assignTeamTier(t.id,e.target.value)} disabled={saving||divisionOptions.length===0}><option value="">Belum ditetapkan</option>{divisionOptions.map(([key,name])=><option key={key} value={key}>{name} · {key}</option>)}</select></article>)}</div></section>
    <section className="economy-panel"><div className="economy-panel-heading"><div><span className="section-eyebrow">VALUATION HISTORY</span><h2>Snapshot valuasi</h2></div></div>
-    {valuations.length===0?<p className="economy-empty">Belum ada penilaian tim.</p>:<div className="ops-record-list">{valuations.map(v=><article key={v.id}><div><strong><TeamProfileLink teamId={v.team_id}>{v.team?.name||"Team"}</TeamProfileLink> · {money(v.total_valuation)}</strong><small>Base {money(Number(v.base_valuation||0))} · Score {Number(v.team_score||0).toFixed(2)}/100 · Penalti hutang {Number(v.debt_penalty||0).toFixed(2)} · Penalti tunggakan {Number(v.overdue_penalty||0).toFixed(2)}</small><small>{v.score_breakdown?"Komponen: "+Object.entries(v.score_breakdown).filter(([k])=>k!=="weights_normalized_from").map(([k,val]:[string,any])=>k.replaceAll("_"," ")+": "+(val?.score!=null?Number(val.score).toFixed(1)+"/100":money(Number(val?.amount||0)))).join(" · "):"Legacy snapshot · data historis dipertahankan"}</small></div><time>{new Date(v.assessed_at).toLocaleDateString("id-ID")}</time></article>)}</div>}
+    {valuations.length===0?<p className="economy-empty">Belum ada penilaian tim.</p>:<div className="ops-record-list">{valuations.map(v=><article key={v.id}><div><strong><TeamProfileLink teamId={v.team_id}>{v.team?.name||"Team"}</TeamProfileLink> · {money(v.total_valuation)}</strong><small>Base {money(Number(v.base_valuation||0))} · Score {Number(v.team_score||0).toFixed(2)}/100</small><small>{v.score_breakdown?"Komponen: "+Object.entries(v.score_breakdown).filter(([k])=>k!=="weights_normalized_from").map(([k,val]:[string,any])=>k.replaceAll("_"," ")+": "+(val?.score!=null?Number(val.score).toFixed(1)+"/100":money(Number(val?.amount||0)))).join(" · "):"Legacy snapshot · data historis dipertahankan"}</small></div><time>{new Date(v.assessed_at).toLocaleDateString("id-ID")}</time></article>)}</div>}
    </section>
   </div>}
   {notice&&<div className="license-notice" role="status">{notice}</div>}

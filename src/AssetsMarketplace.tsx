@@ -128,7 +128,7 @@ export default function AssetsMarketplace() {
       <section className="assets-overview">
         <article><span>Personal Wallet</span><strong>{data.wallet_available ? money(data.wallet_balance) : "Unavailable"}</strong><small>Saldo EUR milik member</small></article>
         <article><span>Owned Asset Value</span><strong>{money(data.asset_market_value_eur)}</strong><small>Nilai pasar aset yang masih dimiliki</small></article>
-        {data.member_role === "Driver" && <article><span>Asset Reputation Bonus</span><strong>+{data.asset_reputation_bonus}</strong><small>Kontribusi pada Driver Reputation</small></article>}
+        <article><span>User Reputation Bonus</span><strong>+{data.asset_reputation_bonus}</strong><small>Kontribusi aset pribadi pada reputasi member</small></article>
       </section>
 
       {!data.wallet_available && <p className="assets-message">Akun ini belum memiliki wallet pribadi yang terhubung. Katalog tetap bisa dilihat, tetapi transaksi belum tersedia.</p>}

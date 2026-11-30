@@ -10,6 +10,9 @@ achievement_migration = read("supabase/migrations/20261127151000_owner_reputatio
 backfill_migration = read("supabase/migrations/20261127152000_owner_reputation_round_scoring_backfill.sql")
 race_source_migration = read("supabase/migrations/20261127153000_owner_reputation_race_result_team_source.sql")
 round_trigger_migration = read("supabase/migrations/20261127154000_owner_reputation_round_trigger_snapshot_fallback.sql")
+user_reputation_migration = read("supabase/migrations/20261130140000_unified_user_reputation_read_model.sql")
+user_reputation_fix = read("supabase/migrations/20261130141000_fix_user_reputation_role_alias.sql")
+user_reputation_bands = read("supabase/migrations/20261130143000_unified_user_reputation_band_mapping.sql")
 profile = read("src/ProfileModule.tsx")
 workflow = read(".github/workflows/ci.yml")
 
@@ -65,11 +68,22 @@ assert "caleris_owner_reputation_read_self" in migration
 assert "member_id=public.caleris_current_member_id()" in migration
 assert "grant select on public.caleris_owner_reputation" in migration
 
-# Profile loads and displays the new owner-only reputation without replacing Driver Reputation.
-assert 'from("caleris_owner_reputation")' in profile
-assert 'info("Owner Reputation"' in profile
-assert 'info("Reputasi"' in profile
-assert "ownerReputation.metrics.team_achievement" in profile
+# Profile exposes one canonical User Reputation entity while retaining role-specific activity inputs internally.
+assert "create or replace view public.caleris_user_reputation" in user_reputation_migration
+assert "create or replace view public.caleris_user_reputation_history" in user_reputation_migration
+assert "greatest(coalesce(dr.score,0),coalesce(orx.score*100,0))" in user_reputation_migration
+assert "m.role as member_role" in user_reputation_fix
+for band in ["'Elite'","'World'","'National'","'Local'","'Junior'"]:
+    assert band in user_reputation_fix
+for source_band in ["'top'","'competitive'","'established'","'respected'"]:
+    assert source_band in user_reputation_bands
+assert "else 'Junior'" in user_reputation_bands
+assert 'from("caleris_user_reputation")' in profile
+assert 'info("User Reputation"' in profile
+assert "userReputation.metrics.driver_activity" in profile
+assert "userReputation.metrics.team_owner_activity" in profile
+assert "Owner Reputation" not in profile
+assert "Driver Reputation" not in profile
 assert "scripts/test_owner_reputation.py" in workflow
 
 print("Owner Reputation engine regression checks passed.")

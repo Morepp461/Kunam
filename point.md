@@ -3189,3 +3189,71 @@ Do not make these core infrastructure dependencies. Consider them only if the fr
 - [ ] Capture same-seed FGC runtime repeats and controlled one-variable tests on Android.
 - [ ] Build evidence-backed calibration profiles; validate with deterministic replay, 1,000+ seeds and 25-entrant/concurrency tests.
 - [ ] Implement official production race lifecycle only after Testing validation and PRD release gates.
+
+
+---
+
+## PRIORITAS P0 — Economy & Brand Engine consolidation (30 November 2026)
+
+**User-approved scope and constraints**
+
+- [x] Retire Cash Loan from member/admin workflows and database/API entry points. Preserve the separate Driver Loan engine; legacy empty tables remain inaccessible for audit compatibility.
+- [x] Add canonical User Reputation read model and profile/admin consumption; normalize legacy Driver and Owner activity records into one role-independent member identity, with Team Reputation remaining separate. Legacy score writers remain compatibility internals.
+- [ ] Preserve existing reputation history and asset-derived reputation contribution when migrating to User Reputation.
+- [ ] Complete Economy Engine gap audit without changing the established double-entry ledger, atomic posting, idempotency, reversal, payroll, or Driver Loan semantics.
+- [ ] Expand Sponsor Engine negotiation realism: sponsor offers, multiple offer revisions, targets, counter-offer responses, sponsor budget/terms, and narrative events. Preserve existing contract/payout settlement.
+- [x] Remove Debt Penalty and Overdue Penalty from new valuation snapshots and Admin UI. Asset Depreciation is explicitly excluded. Review the six agreed valuation dimensions: division base value, Team Reputation, HQ assets, fanbase/brand equity, merchandise profit/net cashflow, and double-counting prevention.
+- [ ] Audit Team HQ facility effects, condition/maintenance, project capacity, slot purchases, and links to reputation/fans/sponsorship/merchandise/valuation.
+- [ ] Expand Quest Engine categories and rewards while preserving the existing assignment, explicit claim, and idempotent payout lifecycle.
+- [ ] Audit Merchandise Engine production, catalog, pricing, demand, FIFO inventory, reviews, round settlement, and ledger idempotency.
+- [ ] Audit Assets Marketplace catalog, purchase ownership, asset-derived User Reputation, and Team Valuation integration.
+
+**Confirmed live database observations (30 November 2026)**
+
+- Production and Testing both contain the Cash Loan tables; both have zero Cash Loan records and zero installment records. The interest-rate table contains four legacy rows in each environment.
+- Testing currently contains 13 Owner Reputation rows, 24 Driver Reputation rows, and 13 Team Reputation rows. Production contains zero rows in those three reputation tables. Testing has one Team Valuation snapshot; Production has none.
+- Existing economy-workflows gateway already returns HTTP 410 for Cash Loan actions, but database mutation RPCs and internal settlement references still exist. A separate Driver Loan implementation exists and must remain untouched.
+- Existing Team Valuation migration already sets debt/overdue penalty values to zero in the current live implementation, but legacy columns and breakdown fields remain. The agreed next pass must remove their active presentation/output without rewriting immutable historical snapshots.
+- Merchandise has a division-aware cost table, production batches, sales runs/items, review templates/reviews, and a catalog. Do not replace these established flows with a second merchandise system.
+
+**Execution log**
+
+- [x] Created feature branch feat/economy-reputation-sponsor-hq-quest-merch-valuation from current main.
+- [x] Added 20261130130000_retire_cash_loan_engine.sql: revokes all API/service-role access to Cash Loan RPCs and legacy tables, disables internal Cash Loan repayment posting, and removes Cash Loan debt from the legacy owner-financial-health signal. Legacy empty tables are retained as inaccessible audit residue; Driver Loan is not changed.
+- [x] Apply all current feature migrations to Testing and Production; align migration ledger names/versions to repository filenames and verify parity.
+- [x] Create unified User Reputation and history views. Existing activity history remains preserved; role changes do not delete either role's legacy history.
+- [ ] Finish approved valuation reduction-factor calculation and complete remaining Sponsor, HQ, Quest, Merchandise, and Assets Marketplace gap closures.
+- [ ] Run focused SQL regression tests, TypeScript checks, unit/e2e tests, full CI, and Vercel Preview QA.
+- [ ] Merge only after all checks pass; verify Vercel Production deployment and both database migration ledgers after merge.
+
+
+**Additional execution log (30 November 2026)**
+
+- [x] Removed the unused CashLoanCentre UI and stylesheet. Cash Loan RPCs and legacy tables are inaccessible to authenticated, anon, public, and service_role; internal repayment worker is a no-op. Existing Driver Loan RPCs and settlement remain untouched.
+- [x] Corrected Team Valuation defaults to Premio €120m / Zwei €45m. Admin can now edit Base Valuation per team; system recalculation preserves the saved override.
+- [x] New valuation snapshots have Debt Penalty and Overdue Penalty fields stripped from score_breakdown and stored as zero. Existing snapshots are unchanged. No Asset Depreciation factor is introduced.
+- [x] Added canonical caleris_user_reputation and caleris_user_reputation_history read models. User score is normalized to 0–9,999 and band labels are Junior, Local, National, World, Elite. Role-specific source metrics remain available under one User entity; Team Reputation remains separate.
+- [x] Profile and Brand Ecosystem member view now read the canonical User Reputation model. Assets Marketplace displays asset reputation contribution for all member roles.
+- [x] Verified Testing merchandise catalog: exact eight products (T-Shirt, Polo Shirt, Cap, Fan Card, Jacket, Sticker, Flag, Scarf), 16 division cost rows, 143 team product rows, 18 review templates. Production has the same eight catalog entries and 18 review templates; no active teams, team products, or division costs exist there, so no dummy merchandise data was copied.
+- [x] Validate all five approved valuation reducers against existing live formulas: Performance Decline (two-season trend), Reputation Decline (10% Team Reputation component), Fanbase Decline (Team Reputation fanbase metric), Operating Loss (season net cashflow score), and Sponsor Instability (active-contract count in commercial credibility). No duplicate penalty layer or Asset Depreciation is added.
+
+
+**Team Valuation reducer audit**
+
+- Performance Decline is represented by the existing two-season points/position trend (latest season 65%, previous season 35%; points and average position are each split 50/50).
+- Reputation Decline is represented by the 10% Team Reputation valuation component.
+- Fanbase Decline is represented by Team Reputation's fanbase metric, calculated as sqrt(team fans / 20,000) × 100, capped at 100; the Brand Equity snapshot records the raw population. It is not added a second time as a separate asset, preventing double counting.
+- Operating Loss is reflected by the Season Net Cashflow component; negative cashflow is clamped to zero positive score.
+- Sponsor Instability is reflected by commercial credibility in Team Reputation: active sponsorship contracts raise the metric by 12.5 points each from a 50-point baseline, capped at 100. The sponsor trust engine separately evaluates target achievement, consistency, fan growth, exposure, and partnership conduct.
+- Asset Depreciation remains excluded.
+
+
+**Cross-engine audit (Testing dataset, 30 November 2026)**
+
+- Sponsor Engine: 103 sponsor records, 143 offers, 150 revisions, 3 sponsor targets, and 1 story event. Existing implementation enforces at most three member counter-offers, ordered revisions, sponsor budgets, target tracking, and contract/payout scheduling. Production has 100 sponsor seed records and no teams/offers yet.
+- Team HQ: 9 facility configurations, 117 team facilities, and 1 active project in Testing. Existing migrations cover facility condition/maintenance, operational effects, project/slot capacity, purchase ledger compatibility, and integrations with fan growth, reputation, sponsorship attraction, and merchandise demand/capacity.
+- Quest Engine: 55 quest definitions across 8 categories (Car Development, Development, Merchandise, Partnership, Race, Recruitment, Sponsorship, Training), 33 Testing assignments. Verified rewards: Easy €100,000; Normal €200,000; Hard €400,000; Elite €750,000. Existing explicit claim and idempotent payout flow is preserved.
+- Merchandise: exact catalog is T-Shirt, Polo Shirt, Cap, Fan Card, Jacket, Sticker, Flag, Scarf. Testing has 16 division-cost rows, 143 team products, 18 review templates, and no production batches/sales yet. Existing FIFO batches, price elasticity, price-sensitive demand, reviews, round-level idempotency, and double-entry settlement remain intact.
+- Assets Marketplace: 40 catalog assets (8 categories × 5 tiers), 1 owned asset and 0 active listings in Testing. Existing owner/driver activity engines already include asset market value/bonus signals; marketplace now exposes the reputation contribution for every member role.
+- Economy Engine: double-entry ledger, atomic posting, idempotency, reversal, payroll and separate Driver Loan behavior were not changed by Cash Loan retirement.
+- Production has no team/member records in this snapshot, so dynamic team products, HQ facilities/projects, quest assignments, sponsor offers and fan populations correctly remain empty; no Testing dummy data was copied to Production.
