@@ -1,9 +1,10 @@
 import { useEffect, useRef } from "react";
+import "./adsense.css";
 
 type Props = { slot: string; label: string };
 
 export default function AdSenseUnit({ slot, label }: Props) {
-  const adRef = useRef<HTMLElement | null>(null);
+  const adRef = useRef<HTMLModElement | null>(null);
 
   useEffect(() => {
     const element = adRef.current;
@@ -23,7 +24,7 @@ export default function AdSenseUnit({ slot, label }: Props) {
     <section className="cal-adsense-placement" aria-label={label}>
       <span className="cal-adsense-label">ADVERTISEMENT</span>
       <ins
-        ref={adRef as React.RefObject<HTMLModElement>}
+        ref={adRef}
         className="adsbygoogle cal-adsense-unit"
         style={{ display: "block" }}
         data-ad-client="ca-pub-9534343314074858"
