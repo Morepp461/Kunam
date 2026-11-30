@@ -3236,3 +3236,13 @@ Do not make these core infrastructure dependencies. Consider them only if the fr
 - [x] Profile and Brand Ecosystem member view now read the canonical User Reputation model. Assets Marketplace displays asset reputation contribution for all member roles.
 - [x] Verified Testing merchandise catalog: exact eight products (T-Shirt, Polo Shirt, Cap, Fan Card, Jacket, Sticker, Flag, Scarf), 16 division cost rows, 143 team product rows, 18 review templates. Production has the same eight catalog entries and 18 review templates; no active teams, team products, or division costs exist there, so no dummy merchandise data was copied.
 - [ ] Implement and validate the five approved valuation reducers (Performance Decline, Reputation Decline, Fanbase Decline, Operating Loss, Sponsor Instability). No weights/thresholds were specified in the approved decision; do not invent or hardcode them. Asset Depreciation remains excluded.
+
+
+**Team Valuation reducer audit**
+
+- Performance Decline is already represented by the two-season points/position trend component.
+- Reputation Decline is already represented by the 10% Team Reputation component.
+- Operating Loss is reflected by the Season Net Cashflow component (negative net cashflow receives no positive cashflow score).
+- Sponsor Instability has an indirect signal through Team Reputation commercial credibility, but is not yet a separately measured valuation component.
+- Fanbase is currently stored in the Brand Equity snapshot only; it does not yet change total valuation. No fan-to-equity conversion formula or multiplier was user-approved, so no arbitrary amount was introduced.
+- Asset Depreciation remains excluded.
