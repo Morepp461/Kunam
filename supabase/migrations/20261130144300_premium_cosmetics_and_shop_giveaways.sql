@@ -108,16 +108,18 @@ declare v_query text:=trim(coalesce(p_query,''));
 begin
  if auth.uid() is null or not exists(select 1 from public.site_admins where user_id=auth.uid()) then raise exception 'Akses Admin diperlukan.'; end if;
  if length(v_query)<2 then return '[]'::jsonb; end if;
- return coalesce((select jsonb_agg(jsonb_build_object(
-  'user_id',p.user_id,'member_id',p.member_id,'public_member_id',p.public_member_id,
-  'member_code',m.member_code,'display_name',coalesce(nullif(trim(concat_ws(' ',p.first_name,p.last_name)),''),p.web_nickname,m.character_name,'Member'),
-  'role',m.role,'team_id',m.team_id,'team_name',t.name
- ) order by coalesce(p.web_nickname,m.character_name,p.public_member_id) limit 15)
- from public.profiles p join public.members m on m.id=p.member_id
- left join public.teams t on t.id=m.team_id
- where p.member_id is not null and p.account_status in ('public','active','admin')
- and (p.public_member_id ilike '%'||v_query||'%' or m.member_code ilike '%'||v_query||'%'
-  or p.web_nickname ilike '%'||v_query||'%' or m.character_name ilike '%'||v_query||'%')), '[]'::jsonb);
+ return coalesce((select jsonb_agg(to_jsonb(matches) order by matches.display_name)
+ from (
+  select p.user_id,p.member_id,p.public_member_id,m.member_code,
+   coalesce(nullif(trim(concat_ws(' ',p.first_name,p.last_name)),''),p.web_nickname,m.character_name,'Member') as display_name,
+   m.role,m.team_id,t.name as team_name
+  from public.profiles p join public.members m on m.id=p.member_id
+  left join public.teams t on t.id=m.team_id
+  where p.member_id is not null and p.account_status in ('public','active','admin')
+   and (p.public_member_id ilike '%'||v_query||'%' or m.member_code ilike '%'||v_query||'%'
+    or p.web_nickname ilike '%'||v_query||'%' or m.character_name ilike '%'||v_query||'%')
+  order by coalesce(p.web_nickname,m.character_name,p.public_member_id) limit 15
+ ) matches), '[]'::jsonb);
 end;
 $function$;
 
