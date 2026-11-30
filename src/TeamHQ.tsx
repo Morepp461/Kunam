@@ -18,6 +18,7 @@ type Facility = { id: string; team_id: string; facility_key: string; level: numb
 type Project = { id: string; facility_key: string; target_level: number; status: string; cost: number; started_at: string | null; completes_at: string | null; completed_at: string | null; created_at: string };
 type Team = { id: string; name: string; division_key: string | null };
 type ProjectCapacity = { base_limit: number; factory_bonus: number; shop_bonus: number; active_projects: number; max_projects: number; shop_item_owned: boolean };
+type InventoryUnit = { id: string; product_key: string; created_at: string };
 
 const money = (value: number) => new Intl.NumberFormat("id-ID", { maximumFractionDigits: 0 }).format(value);
 const divisionMax = (division: string | null) => division?.toLowerCase().includes("zwei") ? 6 : 8;
@@ -49,6 +50,7 @@ export default function TeamHQ() {
   const [configs, setConfigs] = useState<FacilityConfig[]>([]);
   const [facilities, setFacilities] = useState<Facility[]>([]);
   const [projects, setProjects] = useState<Project[]>([]);
+  const [shopInventory, setShopInventory] = useState<InventoryUnit[]>([]);
   const [projectCapacity, setProjectCapacity] = useState<ProjectCapacity | null>(null);
   const [auditLogs, setAuditLogs] = useState<any[]>([]);
   const [isFia, setIsFia] = useState(false);
@@ -81,7 +83,7 @@ export default function TeamHQ() {
     if (configResult.error) setError(configResult.error.message);
     else setConfigs((configResult.data ?? []) as FacilityConfig[]);
     const memberId = profileResult.data?.member_id;
-    if (!memberId) { setTeam(null); setFacilities([]); setProjects([]); setProjectCapacity(null); setAuditLogs([]); setIsFia(Boolean(adminResult.data?.user_id)); setIsAdmin(Boolean(adminResult.data?.user_id)); setIsOwner(false); setIsDemolitionOwner(false); setIsMerchOwner(false); setLoading(false); return; }
+    if (!memberId) { setTeam(null); setFacilities([]); setProjects([]); setShopInventory([]); setProjectCapacity(null); setAuditLogs([]); setIsFia(Boolean(adminResult.data?.user_id)); setIsAdmin(Boolean(adminResult.data?.user_id)); setIsOwner(false); setIsDemolitionOwner(false); setIsMerchOwner(false); setLoading(false); return; }
     const { data: member, error: memberError } = await supabase.from("members").select("id,team_id,role").eq("id", memberId).maybeSingle();
     if (memberError) setError(memberError.message);
     const role = String(member?.role ?? "");
@@ -103,6 +105,9 @@ export default function TeamHQ() {
     else setFacilities((facilityResult.data ?? []) as Facility[]);
     if (projectResult.error) setError(projectResult.error.message);
     else setProjects((projectResult.data ?? []) as Project[]);
+    const { data: shopUnits, error: shopUnitsError } = await supabase.rpc("caleris_shop_my_unused_units");
+    if (shopUnitsError) setError(shopUnitsError.message);
+    else setShopInventory(Array.isArray(shopUnits) ? shopUnits as InventoryUnit[] : []);
     if (auditResult.error) setError(auditResult.error.message);
     else setAuditLogs(auditResult.data ?? []);
     const { data: capacityData, error: capacityError } = await supabase.rpc("member_get_team_hq_project_capacity");
@@ -110,6 +115,19 @@ export default function TeamHQ() {
     else setProjectCapacity(capacityData as ProjectCapacity);
     setLoading(false);
   }, []);
+
+  const applyHQMultiplier = async (projectId: string) => {
+    if (!supabase || !isOwner || submittingUpgrade) return;
+    const unit = shopInventory.find(item => item.product_key === "hq_building_multiplier");
+    if (!unit) { setNotice("Tidak ada Multiplier HQ Building yang tersedia."); return; }
+    setSubmittingUpgrade(true); setNotice("");
+    const { error: applyError } = await supabase.rpc("member_apply_shop_multiplier", {
+      p_inventory_unit_id: unit.id, p_target_type: "hq_project", p_target_id: projectId
+    });
+    setSubmittingUpgrade(false);
+    if (applyError) { setError(applyError.message); return; }
+    await load(); setNotice("Multiplier HQ Building berhasil digunakan. Sisa durasi proyek dipangkas 50%.");
+  };
 
   useEffect(() => { void load(); }, [load]);
   useEffect(() => { const timer = window.setInterval(() => setClock(Date.now()), 1000); return () => window.clearInterval(timer); }, []);
@@ -295,7 +313,7 @@ export default function TeamHQ() {
       </div>}
     </section>}
     <TeamMerchandise teamId={team?.id ?? null} isOwner={isMerchOwner} isAdmin={isAdmin} />
-    {team && <section className="team-hq-projects"><div className="team-hq-section-title"><div><span className="section-eyebrow">CONSTRUCTION PIPELINE</span><h2>Project History</h2></div><span className="empty-tag">LATEST 10</span></div>{projects.length ? projects.map(project => <div className="team-hq-project-row" key={project.id}><strong>{configs.find(c => c.facility_key === project.facility_key)?.title ?? project.facility_key}</strong><span>Target level {project.target_level}</span><span>{project.status.replaceAll("_"," ")}</span><span>€{money(project.cost)}</span></div>) : <p className="team-hq-empty">Belum ada proyek pembangunan atau upgrade.</p>}</section>}
+    {team && <section className="team-hq-projects"><div className="team-hq-section-title"><div><span className="section-eyebrow">CONSTRUCTION PIPELINE</span><h2>Project History</h2></div><span className="empty-tag">LATEST 10</span></div>{projects.length ? projects.map(project => <div className="team-hq-project-row" key={project.id}><strong>{configs.find(c => c.facility_key === project.facility_key)?.title ?? project.facility_key}</strong><span>Target level {project.target_level}</span><span>{project.status.replaceAll("_"," ")}</span><span>€{money(project.cost)}</span>{project.status === "in_progress" && project.completes_at && <><span>Selesai: {new Date(project.completes_at).toLocaleString("id-ID",{dateStyle:"short",timeStyle:"short"})}</span>{isOwner && shopInventory.some(item=>item.product_key==="hq_building_multiplier") && <button type="button" className="economy-secondary-button" disabled={submittingUpgrade} onClick={()=>void applyHQMultiplier(project.id)}>Gunakan Multiplier HQ · −50%</button>}</>}</div>) : <p className="team-hq-empty">Belum ada proyek pembangunan atau upgrade.</p>}</section>}
     {team && <section className="team-hq-projects"><div className="team-hq-section-title"><div><span className="section-eyebrow">OPERATIONAL RECORDS</span><h2>HQ Activity History</h2></div><span className="empty-tag">CURRENT SEASON · LATEST 30</span></div>{auditLogs.length ? auditLogs.map(log => <div className="team-hq-project-row" key={log.id}><strong>{configs.find(c => c.facility_key === log.facility_key)?.title ?? log.facility_key}</strong><span>{({facility_created:"Fasilitas dibuat",condition_decay:"Condition turun",level_degraded:"Level menurun",maintenance:"Maintenance dibayar",project_started:"Proyek dimulai",project_completed:"Proyek selesai",demolition:"Fasilitas dibongkar"} as Record<string,string>)[log.event_type] ?? log.event_type}</span><span>{log.previous_condition != null ? `${log.previous_condition}% → ${log.new_condition}%` : log.metadata?.target_level ? `Target LV ${log.metadata.target_level}` : "—"}</span><span>{new Date(log.created_at).toLocaleString("id-ID")}</span></div>) : <p className="team-hq-empty">Belum ada aktivitas HQ pada season ini.</p>}</section>}
     {confirmDemolition && team && <div className="team-hq-modal-backdrop" role="presentation" onClick={() => !submittingDemolition && setConfirmDemolition(null)}><section className="team-hq-confirm" role="dialog" aria-modal="true" aria-labelledby="team-hq-demolish-title" onClick={e => e.stopPropagation()}><span className="section-eyebrow">KONFIRMASI PEMBONGKARAN</span><h2 id="team-hq-demolish-title">{confirmDemolition.title}</h2><p>Pembongkaran menghapus level fasilitas dan nilai aset HQ dari valuasi tim. Biaya pembangunan sebelumnya tidak dikembalikan.</p><div className="team-hq-confirm-row"><span>Level saat ini</span><strong>{facilityMap.get(confirmDemolition.facility_key)?.level ?? 0}</strong></div><div className="team-hq-confirm-row"><span>Asset value dihapus</span><strong>€{money(Number(facilityMap.get(confirmDemolition.facility_key)?.asset_value ?? 0))}</strong></div><div className="team-hq-actions"><button className="team-hq-cancel" disabled={submittingDemolition} onClick={() => setConfirmDemolition(null)}>Batal</button><button className="team-hq-demolish-confirm" disabled={submittingDemolition} onClick={() => void demolishFacility()}>{submittingDemolition ? "Memproses..." : "Konfirmasi pembongkaran"}</button></div></section></div>}
     {confirmConfig && team && <div className="team-hq-modal-backdrop" role="presentation" onClick={() => !submittingUpgrade && setConfirmConfig(null)}><section className="team-hq-confirm" role="dialog" aria-modal="true" aria-labelledby="team-hq-confirm-title" onClick={e => e.stopPropagation()}><span className="section-eyebrow">KONFIRMASI UPGRADE</span><h2 id="team-hq-confirm-title">{confirmConfig.title}</h2><p>Pastikan rincian pembangunan fasilitas berikut sudah benar.</p><div className="team-hq-confirm-row"><span>Level</span><strong>{(facilityMap.get(confirmConfig.facility_key)?.level ?? 0)} → {(facilityMap.get(confirmConfig.facility_key)?.level ?? 0) + 1}</strong></div><div className="team-hq-confirm-row"><span>Biaya</span><strong>€{money(Number(confirmConfig.construction_cost_by_level?.[String((facilityMap.get(confirmConfig.facility_key)?.level ?? 0) + 1)] ?? 0))}</strong></div><div className="team-hq-confirm-row"><span>Durasi</span><strong>{confirmConfig.construction_days_by_level?.[String((facilityMap.get(confirmConfig.facility_key)?.level ?? 0) + 1)] ?? 0} hari</strong></div><div className="team-hq-confirm-row"><span>Pembayaran</span><strong>Team Wallet → VreeoBank</strong></div><p className="team-hq-confirm-note">Pembayaran dilakukan langsung saat proyek dimulai dan tidak dapat dibatalkan melalui halaman ini.</p><div className="team-hq-actions"><button className="team-hq-cancel" disabled={submittingUpgrade} onClick={() => setConfirmConfig(null)}>Kembali</button><button className="team-hq-save" disabled={submittingUpgrade} onClick={() => void startUpgrade()}>{submittingUpgrade ? "Memproses..." : "Konfirmasi & mulai upgrade"}</button></div></section></div>}
