@@ -9,7 +9,7 @@ type CatalogItem = {
   price_eur: number; market_value_eur: number;
 };
 type OwnedAsset = CatalogItem & {
-  id: string; acquired_at: string; acquisition_price_eur: number; current_value_eur?: number;
+  id: string; acquired_at: string; acquisition_price_eur: number; current_value_eur?: number; completed_seasons?: number;
 };
 type Dashboard = {
   member_id: string; member_role: string; wallet_available: boolean; wallet_balance: number;
