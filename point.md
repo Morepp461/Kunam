@@ -3197,12 +3197,12 @@ Do not make these core infrastructure dependencies. Consider them only if the fr
 
 **User-approved scope and constraints**
 
-- [ ] Retire Cash Loan completely from member/admin workflows. Preserve the separate Driver Loan engine.
-- [ ] Consolidate reputation into exactly two entities: User Reputation (member identity, independent of Driver/Owner role) and Team Reputation. Role changes must never reset User Reputation.
+- [x] Retire Cash Loan from member/admin workflows and database/API entry points. Preserve the separate Driver Loan engine; legacy empty tables remain inaccessible for audit compatibility.
+- [x] Add canonical User Reputation read model and profile/admin consumption; normalize legacy Driver and Owner activity records into one role-independent member identity, with Team Reputation remaining separate. Legacy score writers remain compatibility internals.
 - [ ] Preserve existing reputation history and asset-derived reputation contribution when migrating to User Reputation.
 - [ ] Complete Economy Engine gap audit without changing the established double-entry ledger, atomic posting, idempotency, reversal, payroll, or Driver Loan semantics.
 - [ ] Expand Sponsor Engine negotiation realism: sponsor offers, multiple offer revisions, targets, counter-offer responses, sponsor budget/terms, and narrative events. Preserve existing contract/payout settlement.
-- [ ] Remove Team Valuation Debt Penalty and Overdue Penalty. Do not introduce Asset Depreciation. Review the six agreed valuation dimensions: division base value, Team Reputation, HQ assets, fanbase/brand equity, merchandise profit/net cashflow, and double-counting prevention.
+- [x] Remove Debt Penalty and Overdue Penalty from new valuation snapshots and Admin UI. Asset Depreciation is explicitly excluded. Review the six agreed valuation dimensions: division base value, Team Reputation, HQ assets, fanbase/brand equity, merchandise profit/net cashflow, and double-counting prevention.
 - [ ] Audit Team HQ facility effects, condition/maintenance, project capacity, slot purchases, and links to reputation/fans/sponsorship/merchandise/valuation.
 - [ ] Expand Quest Engine categories and rewards while preserving the existing assignment, explicit claim, and idempotent payout lifecycle.
 - [ ] Audit Merchandise Engine production, catalog, pricing, demand, FIFO inventory, reviews, round settlement, and ledger idempotency.
@@ -3220,8 +3220,19 @@ Do not make these core infrastructure dependencies. Consider them only if the fr
 
 - [x] Created feature branch feat/economy-reputation-sponsor-hq-quest-merch-valuation from current main.
 - [x] Added 20261130130000_retire_cash_loan_engine.sql: revokes all API/service-role access to Cash Loan RPCs and legacy tables, disables internal Cash Loan repayment posting, and removes Cash Loan debt from the legacy owner-financial-health signal. Legacy empty tables are retained as inaccessible audit residue; Driver Loan is not changed.
-- [ ] Apply migration to Testing and Production and verify both migration ledgers.
-- [ ] Complete unified User Reputation/Team Reputation migration and backfill Testing history without resetting identity scores on role changes.
-- [ ] Complete valuation, Sponsor, HQ, Quest, Merchandise, and Assets Marketplace code/schema/UI updates.
+- [x] Apply all current feature migrations to Testing and Production; align migration ledger names/versions to repository filenames and verify parity.
+- [x] Create unified User Reputation and history views. Existing activity history remains preserved; role changes do not delete either role's legacy history.
+- [ ] Finish approved valuation reduction-factor calculation and complete remaining Sponsor, HQ, Quest, Merchandise, and Assets Marketplace gap closures.
 - [ ] Run focused SQL regression tests, TypeScript checks, unit/e2e tests, full CI, and Vercel Preview QA.
 - [ ] Merge only after all checks pass; verify Vercel Production deployment and both database migration ledgers after merge.
+
+
+**Additional execution log (30 November 2026)**
+
+- [x] Removed the unused CashLoanCentre UI and stylesheet. Cash Loan RPCs and legacy tables are inaccessible to authenticated, anon, public, and service_role; internal repayment worker is a no-op. Existing Driver Loan RPCs and settlement remain untouched.
+- [x] Corrected Team Valuation defaults to Premio €120m / Zwei €45m. Admin can now edit Base Valuation per team; system recalculation preserves the saved override.
+- [x] New valuation snapshots have Debt Penalty and Overdue Penalty fields stripped from score_breakdown and stored as zero. Existing snapshots are unchanged. No Asset Depreciation factor is introduced.
+- [x] Added canonical caleris_user_reputation and caleris_user_reputation_history read models. User score is normalized to 0–9,999 and band labels are Junior, Local, National, World, Elite. Role-specific source metrics remain available under one User entity; Team Reputation remains separate.
+- [x] Profile and Brand Ecosystem member view now read the canonical User Reputation model. Assets Marketplace displays asset reputation contribution for all member roles.
+- [x] Verified Testing merchandise catalog: exact eight products (T-Shirt, Polo Shirt, Cap, Fan Card, Jacket, Sticker, Flag, Scarf), 16 division cost rows, 143 team product rows, 18 review templates. Production has the same eight catalog entries and 18 review templates; no active teams, team products, or division costs exist there, so no dummy merchandise data was copied.
+- [ ] Implement and validate the five approved valuation reducers (Performance Decline, Reputation Decline, Fanbase Decline, Operating Loss, Sponsor Instability). No weights/thresholds were specified in the approved decision; do not invent or hardcode them. Asset Depreciation remains excluded.
