@@ -3506,6 +3506,17 @@ Do not make these core infrastructure dependencies. Consider them only if the fr
 - [ ] Verifikasi Vercel Production deployment READY dan alias calerismasters.com.
 
 
+## Race Weekend Input — Scoring correction and confirmation integration audit (1 December 2026)
+
+- [x] Removed Sprint Pole Position bonus. Sprint P1 remains 6 points; Sprint positions P2–P6 remain 5, 4, 3, 2, 1. Every Sprint `pole_bonus` is now 0 in Testing and Production.
+- [x] Preserved Race Pole Position bonus at 2 points; Race points remain 25, 18, 15, 12, 10, 8, 6, 4, 2, 1.
+- [x] Added migration `20261201110000_remove_sprint_pole_bonus.sql` on branch `fix/race-sprint-scoring-confirmation-20261201`; applied and verified in Testing (`vxwvhyyvoipjwucbrvlu`) and Production (`asltczqrmoxnayusvjta`).
+- [ ] Race Weekend Input currently only persists `caleris_race_input_sessions` as JSON draft. It does not yet invoke official result confirmation/scoring.
+- [ ] Confirmation integration must first reconcile the new division/season/round/session key with `license_rounds` and the existing FIA confirmation RPC. The official RPC requires a valid open round, circuit metadata, pole lap time, full driver metadata, timing, tyre stints, pit stops, penalties, and Driver of the Day. It also closes/processes the license round, including payroll/repayment workflows. Do not call it from the new input page until the mapping and side effects are explicitly validated.
+- [ ] Live audit: Testing has historical `license_rounds` only, all currently closed; Production has no rounds under an active season. A direct confirmation button without a schedule/round mapping would be unsafe and could incorrectly close/process a round.
+- [ ] Next implementation scope: add a real review/confirm stage to Race Weekend Input, bind each session to its authoritative scheduled round, collect/validate all fields required by the official confirmation RPC, and ensure Qualification confirmation only seeds the Race grid without awarding race points. Sprint and Race confirmation must use their own configured scoring rules. Preserve the old Race Engine tables/RPCs and legacy RaceControl workflow.
+
+
 ## FIA Race Input — restore official confirmation path (1 December 2026)
 
 - Root cause: PR #459 routed `/fia-panel/race-input` to `RaceWeekendInput.tsx`, which only upserts draft JSON into `caleris_race_input_sessions` and never invokes the official result confirmation workflow.
