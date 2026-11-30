@@ -3388,3 +3388,15 @@ Do not make these core infrastructure dependencies. Consider them only if the fr
 
 
 - [x] Lazy-load DiceBear definitions per visible preview and reveal avatar choices in batches to avoid loading the full style catalog on first render.
+
+
+## Premium Cosmetics — animated library integration (30 November 2026)
+
+- [x] Audited the current implementation and the supplied Discord reference recording. The previous CSS-only rings/gradients did not provide a real animated decoration asset and the selected profile rendering did not share the selector preview.
+- [x] Evaluated DecoProfile: its component code is MIT, but the catalog points to Discord Shop asset hashes and externally hosted image/video files without a separate reusable-artwork license. Do not ship those Discord assets in CALERIS.
+- [x] Vendored React Bits ElectricBorder and SoftAurora source components. Upstream source: https://github.com/DavidHDev/react-bits. License: MIT + Commons Clause; third-party notice is stored at src/REACT_BITS_THIRD_PARTY_NOTICES.md.
+- [x] Added six CALERIS colour presets for animated avatar frames and six muted animated backdrop palettes. The component source is reused; no external animation CDN or new npm dependency is required.
+- [x] Use the same live renderer in private profile, public member profile, and Account Settings live preview.
+- [x] Added lazy loading for profile cosmetics components and retained reduced-motion handling. React Bits components stop their render loops when not visible/page hidden and handle WebGL context lifecycle.
+- [x] Caleris CI #6520 passed: TypeScript check, production build, unit/schema validation, and browser smoke tests. Manual visual verification on the production domain remains after merge/deploy.
+- [ ] Do not claim exact Discord Shop asset parity: Discord's original artwork is not included because the available library does not provide an explicit separate asset reuse license.

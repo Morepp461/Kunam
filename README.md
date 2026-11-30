@@ -1428,3 +1428,13 @@ The approved Economy & Competition scope is released. Unrelated backlog work rem
 
 - Production deployment for main commit `5b63ccff52c6bdcd5b3fa01ab57f6400a7418888` is READY: `dpl_4i7xPTFvWkNpyr8C3yY9Tj2aHjt7`. Production aliases include `calerismasters.com` and `www.calerismasters.com`. No Vercel environment variables were changed.
 - The DiceBear library now lazy-loads individual style definitions. The previous 1.4 MB avatar-library chunk was split into a 163.6 kB component chunk plus per-style chunks; the largest style files load only when their preview is requested.
+
+
+### Premium Profile Cosmetics — animated component library
+
+- Premium avatar frames and profile backdrops use the vendored React Bits ElectricBorder and SoftAurora components, adapted for CALERIS colours and profile dimensions.
+- The same live components are used on the private account profile, public member profile, and the selected-cosmetic preview in Account Settings. The preview is no longer a separate static mock.
+- Caleris CI run #6520 passed TypeScript, production build, unit/schema validation, and browser smoke tests for this implementation.
+- The animation components are lazy-loaded with the profile/settings experience, use WebGL2 with intersection/visibility lifecycle handling from upstream, and provide a reduced-motion fallback.
+- No Discord Shop artwork is bundled. The DecoProfile repository was evaluated, but its MIT code license does not establish reuse rights for the referenced Discord Shop artwork; its asset data points to Discord-style asset hashes and externally hosted files. CALERIS uses the separately licensed React Bits components instead.
+- Third-party source and license notice: [React Bits notice](src/REACT_BITS_THIRD_PARTY_NOTICES.md). Upstream: https://github.com/DavidHDev/react-bits.
