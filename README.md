@@ -1425,3 +1425,6 @@ The approved Economy & Competition scope is released. Unrelated backlog work rem
 - Production site-admin profile is not linked to a `members` row. Admin Custom Member ID remains unavailable until the intended identifier is clarified; do not conflate `profiles.public_member_id` with `members.member_code`.
 
 - Avatar style definitions are loaded on demand. The library initially renders six previews and reveals further styles in batches, avoiding the previous 1.4 MB all-styles avatar chunk on initial profile settings load.
+
+- Production deployment for main commit `5b63ccff52c6bdcd5b3fa01ab57f6400a7418888` is READY: `dpl_4i7xPTFvWkNpyr8C3yY9Tj2aHjt7`. Production aliases include `calerismasters.com` and `www.calerismasters.com`. No Vercel environment variables were changed.
+- The DiceBear library now lazy-loads individual style definitions. The previous 1.4 MB avatar-library chunk was split into a 163.6 kB component chunk plus per-style chunks; the largest style files load only when their preview is requested.
