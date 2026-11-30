@@ -79,12 +79,19 @@ export default function DiceBearAvatarLibrary({ seed, onSeedChange, onApply, app
       <label className="dicebear-seed-field">Nama atau seed avatar
         <input value={seed} onChange={(event) => onSeedChange(event.target.value)} maxLength={64} placeholder="Masukkan nama atau seed"/>
       </label>
+      <div className="dicebear-library-tools">
+        <div className="dicebear-category-tabs" role="group" aria-label="Kategori avatar">
+          {categories.map((item) => <button type="button" key={item} className={category===item?"is-active":""} onClick={()=>setCategory(item)}>{item}</button>)}
+        </div>
+        <input className="dicebear-style-search" value={search} onChange={event=>setSearch(event.target.value)} placeholder="Cari gaya avatar..." aria-label="Cari gaya avatar"/>
+      </div>
       <div className="dicebear-avatar-grid">
-        {avatars.map((avatar) => <button key={avatar.id} type="button" className="dicebear-avatar-option" aria-pressed={selectedStyle===avatar.id} onClick={()=>setSelectedStyle(avatar.id)} disabled={applying}>
+        {visibleAvatars.map((avatar) => <button key={avatar.id} type="button" className="dicebear-avatar-option" aria-pressed={selectedStyle===avatar.id} onClick={()=>setSelectedStyle(avatar.id)} disabled={applying}>
           <img src={avatar.dataUri} alt={avatar.label+" avatar preview"} loading="lazy"/><span>{avatar.label}</span>
         </button>)}
       </div>
-      {visibleAvatars.length===0&&<p className="dicebear-empty">Tidak ada gaya yang cocok dengan pencarian.</p>}\n      <div className="dicebear-apply-row"><small>26 gaya avatar berlisensi CC0 1.0. File disimpan sebagai WebP di penyimpanan profil privat.</small>
+      {visibleAvatars.length===0&&<p className="dicebear-empty">Tidak ada gaya yang cocok dengan pencarian.</p>}\n      {visibleAvatars.length===0&&<p className="dicebear-empty">Tidak ada gaya yang cocok dengan pencarian.</p>}
+      <div className="dicebear-apply-row"><small>26 gaya avatar berlisensi CC0 1.0. File disimpan sebagai WebP di penyimpanan profil privat.</small>
         <button type="button" className="action primary" onClick={()=>selected&&void onApply(selected.dataUri,selected.id)} disabled={applying||!selected}>{applying?"Menyimpan avatar...":"Gunakan avatar"}</button>
       </div>
     </section>
