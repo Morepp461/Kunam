@@ -3279,3 +3279,15 @@ Do not make these core infrastructure dependencies. Consider them only if the fr
 - Authenticated role verification: legacy member listing and listing-purchase RPCs are not executable; game buyback RPC is executable.
 - Economy transaction posting route includes the dedicated `asset_buyback` route to VreeoBank.
 - Member asset rows retain sold-back history; they are not deleted, preserving audit and reward-claim foreign keys.
+
+**Implementation and rollout update (30 November 2026)**
+- [x] Added `20261130150000_asset_collection_rewards_buyback.sql`: 20 new catalog items, reward claims, tier XP/reputation, server-side buyback, depreciation, bounded Tier 4–5 payout config, public Digital ID reputation/fans, and disabled listing RPC grants.
+- [x] Added `20261130151000_asset_reward_idempotency_reputation_dedupe.sql`: subtract legacy market-value reputation from the canonical User Reputation calculation, preserve asset-value display for owned assets only, and make buyback idempotent.
+- [x] Added `20261130152000_disable_asset_member_transfer_surfaces.sql`: cancel any active listings, revoke listing table access and RPCs including service_role, and reject legacy asset_sale postings in the economy gateway.
+- [x] Added `20261130153000_public_reputation_service_read.sql`: explicitly grant Edge Function service-role read access to canonical User Reputation, Team Reputation, and fan population data.
+- [x] Public `/member/:memberId` now displays canonical User Reputation and fan count; public Team profile displays Team Reputation and team fans. Public profile payloads contain no wallet balances.
+- [x] Updated `member-directory` Edge Function and deployed it to Testing and Production (JWT verification remains disabled because the function enforces its own optional-auth/public-origin boundary).
+- [x] Applied all four migrations to both Testing and Production. Migration ledgers contain all four names in both databases; version timestamps differ because Supabase generated them at apply time.
+- [x] Verified both databases have 12 active categories × 5 items = 60 assets. Verified authenticated users cannot execute listing RPCs, service_role cannot execute listing purchase RPC, and authenticated users can execute game buyback.
+- [x] Vercel Preview deployment created for the feature branch; build verification pending.
+- [ ] Final CI/PR checks, merge, and Production deployment verification.
