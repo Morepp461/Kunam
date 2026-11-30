@@ -3504,3 +3504,14 @@ Do not make these core infrastructure dependencies. Consider them only if the fr
 - [ ] TypeScript, unit tests, production build, dan CI.
 - [ ] Merge setelah QA/CI lulus.
 - [ ] Verifikasi Vercel Production deployment READY dan alias calerismasters.com.
+
+
+## FIA Race Input — restore official confirmation path (1 December 2026)
+
+- Root cause: PR #459 routed `/fia-panel/race-input` to `RaceWeekendInput.tsx`, which only upserts draft JSON into `caleris_race_input_sessions` and never invokes the official result confirmation workflow.
+- The existing `RaceControl.tsx` already implements the authoritative draft and confirmation sequence using `fia_save_race_result_draft` and `fia_confirm_race_result_draft`. Confirmation delegates to the existing secured scoring/round-processing engine.
+- PR #461 restores `/fia-panel/race-input` to `RaceControl` and preserves the Monoposto-style workspace at `/fia-panel/race-input-workspace` so the official Race/Sprint confirmation route is not replaced.
+- No schema/data migration is required for this route restoration. No Race Engine tables/RPCs, standings, payroll, or Vercel environment variables are modified.
+- Sprint pole bonus removal remains tracked in PR #460; the migration was already applied and verified in Testing and Production.
+- Important remaining work: Qualification needs a first-class authoritative session workflow. Its confirmation must save the classification and feed the Race grid, without invoking Race/Sprint scoring, rewards, payroll, or round settlement. Sprint and Race must be bound to their scheduled `license_rounds` rows. Do not treat numeric round input as an authoritative round identifier.
+- CI for PR #461 was not yet reported by GitHub at the time of this note; do not merge or deploy until checks pass.
