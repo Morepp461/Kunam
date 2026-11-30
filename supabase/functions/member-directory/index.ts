@@ -19,6 +19,7 @@ const cors = (origin: string) => ({
 });
 
 type ProfileRow = {
+  user_id: string;
   public_member_id: string;
   first_name: string | null;
   last_name: string | null;
@@ -178,13 +179,15 @@ Deno.serve(async (req: Request) => {
         const { data } = await admin.storage.from("profile-avatars").createSignedUrl(p.avatar_path, 900);
         avatarUrl = data?.signedUrl ?? null;
       }
-      let premiumVerified = false;
-      if (p.member_id) {
-        const { data: premium } = await admin.from("caleris_premium_subscriptions")
-          .select("id").eq("member_id", p.member_id).eq("status", "active")
-          .gt("ends_at", new Date().toISOString()).order("ends_at", { ascending: false }).limit(1).maybeSingle();
-        premiumVerified = Boolean(premium?.id);
-      }
+      const [{ data: premium }, { data: siteAdmin }] = await Promise.all([
+        p.member_id
+          ? admin.from("caleris_premium_subscriptions").select("id").eq("member_id", p.member_id)
+            .eq("status", "active").gt("ends_at", new Date().toISOString())
+            .order("ends_at", { ascending: false }).limit(1).maybeSingle()
+          : Promise.resolve({ data: null }),
+        admin.from("site_admins").select("user_id").eq("user_id", p.user_id).maybeSingle(),
+      ]);
+      const premiumVerified = Boolean(premium?.id || siteAdmin?.user_id);
       return {
         public_member_id: p.public_member_id,
         premium_verified: premiumVerified,
@@ -203,7 +206,7 @@ Deno.serve(async (req: Request) => {
       const isPublicMemberId = /^[A-Z0-9]{12,16}$/.test(memberId.toUpperCase());
       if (!isInternalMemberUuid && !isPublicMemberId) return respond(400, { error: "Member ID tidak valid." });
       let profileQuery = admin.from("profiles")
-        .select("public_member_id,first_name,last_name,web_nickname,driver_nickname,avatar_path,member_id")
+        .select("user_id,public_member_id,first_name,last_name,web_nickname,driver_nickname,avatar_path,member_id")
         .in("account_status", ["public", "active", "admin"]);
       const { data: p, error } = isInternalMemberUuid
         ? await profileQuery.eq("member_id", memberId).maybeSingle()
@@ -269,7 +272,7 @@ Deno.serve(async (req: Request) => {
       if (rosterError) return respond(500, { error: "Roster tim gagal dimuat." });
       const memberIds = (roster || []).map((member) => member.id);
       const { data: profiles, error: profilesError } = memberIds.length
-        ? await admin.from("profiles").select("public_member_id,first_name,last_name,web_nickname,driver_nickname,avatar_path,member_id")
+        ? await admin.from("profiles").select("user_id,public_member_id,first_name,last_name,web_nickname,driver_nickname,avatar_path,member_id")
             .in("member_id", memberIds).in("account_status", ["public","active","admin"])
         : { data: [], error: null };
       if (profilesError) return respond(500, { error: "Identitas publik roster gagal dimuat." });
@@ -328,7 +331,7 @@ Deno.serve(async (req: Request) => {
 
       const [profileMatches, memberMatches, teamMatches] = await Promise.all([
         admin.from("profiles")
-          .select("public_member_id,first_name,last_name,web_nickname,driver_nickname,avatar_path,member_id")
+          .select("user_id,public_member_id,first_name,last_name,web_nickname,driver_nickname,avatar_path,member_id")
           .in("account_status", ["public", "active", "admin"])
           .or([
             `public_member_id.ilike.${pattern}`,
@@ -372,7 +375,7 @@ Deno.serve(async (req: Request) => {
       let linkedProfiles: ProfileRow[] = [];
       if (searchMemberIds.length) {
         const { data: matches, error: linkedError } = await admin.from("profiles")
-          .select("public_member_id,first_name,last_name,web_nickname,driver_nickname,avatar_path,member_id")
+          .select("user_id,public_member_id,first_name,last_name,web_nickname,driver_nickname,avatar_path,member_id")
           .in("account_status", ["public", "active", "admin"])
           .in("member_id", searchMemberIds);
         if (linkedError) {
