@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { BadgeDollarSign, Banknote, Coins, Gauge, ShieldCheck, Trophy, Wallet, Eye, X } from "lucide-react";
 import { supabase } from "./lib/supabase";
+import AdSenseUnit from "./AdSenseUnit";
 import "./economy-guide.css";
 
 type TaxRule = { id:string; tax_scope:"member"|"team"; label:string; minimum_base:number|string; rate_percent:number|string; is_active:boolean; sort_order:number };
@@ -121,6 +122,7 @@ export default function EconomyGuide() {
       </article>
     </section>
 
+    <AdSenseUnit slot="1739338407" label="Economy Guide"/>
     <section className="economy-guide-prize-section">
       <header><div><span className="section-eyebrow">SEASON FINALE · PRIZEPOOL</span><h2>Hadiah Akhir Season</h2><p>Prizepool dibayarkan setelah standings divisi difinalisasi. Nominal mengikuti konfigurasi aktif Admin.</p></div></header>
       {prizeLoading?<p className="economy-guide-muted">Memuat Prizepool...</p>:prizeError?<p className="economy-guide-error">{prizeError}</p>:<div className="economy-guide-grid economy-guide-prize-grid">
