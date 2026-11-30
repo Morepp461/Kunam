@@ -3381,8 +3381,8 @@ Do not make these core infrastructure dependencies. Consider them only if the fr
 - [x] Upgrade CALERIS Intelligence with economic distribution, competition and market coverage insights, and historical trend visualizations. Predictive output remains unavailable until a validated model and source data exist.
 - [ ] Resolve lifetime Admin Custom Member ID eligibility. Audit confirmed the connected site-admin profile has no `profiles.member_id`; the existing benefit targets `members.member_code`, while `profiles.public_member_id` is a different identifier. Confirm which identifier the Admin wants to customize before extending the data model. Do not create a fake member/subscription or bypass review.
 - [x] Apply both new idempotent migrations to Testing and Production; reconcile their migration ledger versions to `20261130150000` and `20261130151000`. Existing historical Testing-only migrations remain untouched; no testing-only data was copied.
-- [ ] Run TypeScript, production build, unit/schema tests, browser smoke tests, and Supabase schema parity before merge.
-- [ ] Deploy the verified main commit to Vercel Production and confirm READY.
+- [x] Run TypeScript, production build, unit/schema tests, browser smoke tests, regression suite, and Supabase schema parity before merge. Caleris CI run #6481 passed.
+- [ ] Merge after review, deploy the verified main commit to Vercel Production, and confirm READY.
 
 **Implementation contract:** Reuse installed `@dicebear/core` and `@dicebear/styles`; only include styles verified as CC0 1.0. Avatar generation stays local and files remain in the existing private storage bucket. Premium cosmetics are presentation-only and must not affect economy, XP, reputation, or entitlements. Intelligence remains aggregate-only, uses server-authorized Premium access, and never publishes predictive claims without a validated model. Admin lifetime Custom ID requests use a nullable subscription reference only for lifetime entitlement and are constrained to one request per member.
 
