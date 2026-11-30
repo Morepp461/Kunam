@@ -122,7 +122,7 @@ assert "window.location.assign(data.redirect_url)" in shop_page
 assert "notifikasi pembayaran" in shop_page.lower()
 assert "member_purchase_team_hq_project_slot" not in shop_page
 
-new_catalog_rows = re.findall(r"\\('([a-z_]+_tier_([1-5]))','(jewelry|fashion_accessories|mobile_phones|business_hospitality)',([1-5]),'([^']+)','([^']+)',([0-9]+),([0-9]+)\\)", asset_upgrade_sql)
+new_catalog_rows = re.findall(r"\('([a-z_]+_tier_([1-5]))','(jewelry|fashion_accessories|mobile_phones|business_hospitality)',([1-5]),'([^']+)','([^']+)',([0-9]+),([0-9]+)\)", asset_upgrade_sql)
 assert len(new_catalog_rows) == 20, f"Expected 20 new assets, got {len(new_catalog_rows)}"
 assert len({row[2] for row in new_catalog_rows}) == 4
 assert "create or replace view public.caleris_user_reputation" in asset_dedupe_sql
