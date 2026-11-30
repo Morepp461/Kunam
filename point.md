@@ -3515,3 +3515,14 @@ Do not make these core infrastructure dependencies. Consider them only if the fr
 - Sprint pole bonus removal remains tracked in PR #460; the migration was already applied and verified in Testing and Production.
 - Important remaining work: Qualification needs a first-class authoritative session workflow. Its confirmation must save the classification and feed the Race grid, without invoking Race/Sprint scoring, rewards, payroll, or round settlement. Sprint and Race must be bound to their scheduled `license_rounds` rows. Do not treat numeric round input as an authoritative round identifier.
 - CI for PR #461 was not yet reported by GitHub at the time of this note; do not merge or deploy until checks pass.
+
+
+## FIA Race Input — Qualification confirmation and Race grid integration (1 December 2026)
+
+- Added migration `20261201130000_fia_qualification_confirmation.sql` with secured RPC `fia_confirm_qualification_input`. Only FIA/Admin can confirm; the selected division+season+round must map to a scheduled, non-closed Race row; the classification must contain every active registered Driver exactly once with contiguous positions; confirmed Qualification is locked against reconfirmation.
+- Qualification confirmation stores status `confirmed` in `caleris_race_input_sessions`. Saving a draft does not unlock Race. The UI now exposes separate Save draft and Confirm Qualification actions and loads Race grid only from confirmed Qualification.
+- Official RaceControl now reads the confirmed Qualification classification and seeds the official grid. The authoritative `fia_confirm_race_result_draft` RPC now rejects Sprint/Race confirmation unless the matching Qualification is confirmed. Existing official Race scoring and round processing remain the only scoring path; Qualification itself never awards points or triggers settlement.
+- Restored route: `/fia-panel/race-input` => RaceControl (official draft/review/confirm + scoring); Monoposto-style workspace remains at `/fia-panel/race-input-workspace` for Qualification draft/confirmation and grid preview.
+- Migration `fia_qualification_confirmation` and RPC guard migration `require_confirmed_qualification_for_race` applied to Testing. Production application is pending final QA and merge.
+- Preview deployment for commit `e6aa596479ba495244b52f53c2d8d827dd7facdb` is being built. Earlier preview found and fixed TypeScript errors (escaped newline source, missing status selection, unused RPC data). Do not merge until the latest preview reaches READY and final CI checks are verified.
+- No dummy data copied. No legacy Race Engine table/RPC changes. No Vercel environment variables changed.
