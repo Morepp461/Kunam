@@ -186,7 +186,8 @@ function Application(){
   <Route path="/shop" element={session&&!needsPaddockAccess?<ShopPage session={session}/>:<Navigate to={session?(needsPaddockAccess?"/paddock-access":"/dashboard"):"/"} replace/>}/>
   <Route path="/financial-centre" element={<Navigate to={session?(needsPaddockAccess?"/paddock-access":"/dashboard"):"/"} replace/>}/>
   <Route path="/race-checkin" element={session&&!needsPaddockAccess?<MemberRaceCheckIn session={session}/>:<Navigate to={session?(needsPaddockAccess?"/paddock-access":"/dashboard"):"/"} replace/>}/>
-  <Route path="/economy-guide" element={<EconomyGuide/>}/>\n  <Route path="/help-center" element={<HelpCenter/>}/>
+  <Route path="/economy-guide" element={<EconomyGuide/>}/>
+  <Route path="/help-center" element={<HelpCenter/>}/>
   <Route path="/transactions" element={<Navigate to="/economy-guide" replace/>}/>
   <Route path="/support" element={session&&!needsPaddockAccess?<SupportCenter session={session} isAdmin={false}/>:<Navigate to={session?(needsPaddockAccess?"/paddock-access":"/dashboard"):"/"} replace/>}/>
   <Route path="/admin/support" element={session&&!needsPaddockAccess&&isAdmin?<SupportCenter session={session} isAdmin/>:<Navigate to={session?(needsPaddockAccess?"/paddock-access":"/dashboard"):"/"} replace/>}/>
