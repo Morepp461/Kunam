@@ -62,7 +62,8 @@ export default function ProfilePage({session,profile,profileReady,toast}:{sessio
   }else{setMember(null);setTeam(null);setContract(null);setUserReputation(null);}
   if(active){setWallets(nextWallets);setBusy(false);}
  }void load();return()=>{active=false}},[profile?.member_id,profileReady,session.user.id,toast]);
- useEffect(()=>{if(!supabase||!profileReady)return;supabase.rpc("member_get_premium_cosmetics").then(({data})=>{if(data)setPremiumCosmetics(data as typeof premiumCosmetics);});},[profileReady,session.user.id]);\n const avatar=profile?.avatar_url||session.user.user_metadata?.avatar_url||session.user.user_metadata?.picture||"";
+ useEffect(()=>{if(!supabase||!profileReady)return;supabase.rpc("member_get_premium_cosmetics").then(({data})=>{if(data)setPremiumCosmetics(data as typeof premiumCosmetics);});},[profileReady,session.user.id]);
+ const avatar=profile?.avatar_url||session.user.user_metadata?.avatar_url||session.user.user_metadata?.picture||"";
  const webName=profile?.web_nickname||session.user.user_metadata?.full_name||session.user.user_metadata?.name||"Member";
  const info=(label:string,value:ReactNode)=><div className="profile-info-item"><span>{label}</span><strong>{value||"Belum tersedia"}</strong></div>;
  const balanceText=(value:number|null)=>value===null?"Belum tersedia":"¢p "+Number(value).toLocaleString("id-ID");
