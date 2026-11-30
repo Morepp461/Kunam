@@ -1,5 +1,5 @@
 import {useCallback,useEffect,useState} from "react";
-import {ArrowLeft,ShoppingBag,Lock,CheckCircle2,RefreshCw,Crown,Zap,Wallet,Users,ShieldCheck} from "lucide-react";
+import {ArrowLeft,ShoppingBag,Lock,CheckCircle2,RefreshCw,Crown,Zap,Wallet,Users,ShieldCheck,Minus,Plus} from "lucide-react";
 import {Link} from "react-router-dom";
 import type {Session} from "@supabase/supabase-js";
 import {supabase} from "./lib/supabase";
@@ -52,7 +52,7 @@ export default function ShopPage({session}:{session:Session}){
     <div className="premium-product-top"><span className="premium-product-icon"><Icon size={21}/></span><span className="section-eyebrow">{categoryLabel[product.category]||"CALERIS ITEM"}</span></div>
     <h2>{product.product_name}</h2><p>{product.description}</p><div className="premium-product-price">{rupiah(product.price_idr)}{product.category==="premium"&&<small>/ bulan</small>}</div>
     {product.category==="premium"&&<label className="premium-billing-mode">Perpanjangan<select value={billingMode} onChange={event=>setBillingMode(event.target.value as "manual"|"auto")}><option value="manual">Manual renewal</option><option value="auto" disabled>Auto-renew · menunggu recurring Midtrans</option></select></label>}
-    {product.category==="multiplier"&&<label className="premium-billing-mode">Jumlah unit<input type="number" min="1" max="20" step="1" value={quantities[product.product_key]||1} onChange={event=>setQuantities(value=>({...value,[product.product_key]:Math.max(1,Math.min(20,Number(event.target.value)||1))}))}/></label>}
+    {product.category==="multiplier"&&<div className="premium-billing-mode"><span>Jumlah unit</span><div className="premium-quantity-stepper"><button type="button" aria-label={"Kurangi "+product.product_name} disabled={(quantities[product.product_key]||1)<=1} onClick={()=>setQuantities(value=>({...value,[product.product_key]:Math.max(1,(value[product.product_key]||1)-1)}))}><Minus size={16}/></button><output aria-live="polite">{quantities[product.product_key]||1}</output><button type="button" aria-label={"Tambah "+product.product_name} disabled={(quantities[product.product_key]||1)>=20} onClick={()=>setQuantities(value=>({...value,[product.product_key]:Math.min(20,(value[product.product_key]||1)+1)}))}><Plus size={16}/></button></div></div>}
     <button type="button" className="premium-product-button" disabled={!product.checkout_enabled||saving||(product.category==="team_cash"&&(!isOwner||!teamId))} onClick={()=>void purchase(product)}>{saving?"Memproses...":product.checkout_enabled?"Beli sekarang":"Segera tersedia"}</button>
     {!product.checkout_enabled&&<small className="premium-product-lock"><Lock size={12}/> Menunggu aktivasi pembayaran Midtrans.</small>}
    </article>})}</section>
