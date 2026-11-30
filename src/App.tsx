@@ -30,6 +30,7 @@ import "./admin-quest-engine.css";
 import "./admin-operations.css";
 import "./fia-operations.css";
 import "./race-control.css";
+import "./race-weekend-input.css";
 import "./member-race-checkin.css";
 import "./team-affiliate.css";
 import "./driver-transfer-market.css";
@@ -92,6 +93,7 @@ const PublicTeamProfile = lazy(() => import("./PublicTeamProfile"));
 const FIAEventControlCenter = lazy(() => import("./FIAEventControlCenter"));
 const AdminSeasonCalendar = lazy(() => import("./AdminSeasonCalendar"));
 const RaceControl = lazy(() => import("./RaceControl"));
+const RaceWeekendInput = lazy(() => import("./RaceWeekendInput"));
 const LocationSelectors = lazy(() => import("./LocationSelectors"));
 const TeamDriverContracts = lazy(() => import("./TeamDriverContracts"));
 const JobSearch = lazy(() => import("./JobSearch"));
@@ -226,7 +228,8 @@ function Application(){
   <Route path="/fia-panel/event-control" element={session&&!needsPaddockAccess&&(isAdmin||panelAccess.fia_panel)?<FIAEventControlCenter session={session} isAdmin={isAdmin}/>:<Navigate to={session?(needsPaddockAccess?"/paddock-access":"/dashboard"):"/"} replace/>}/>
   <Route path="/fia-panel/season-calendar" element={session&&!needsPaddockAccess&&(isAdmin||panelAccess.fia_panel)?<AdminSeasonCalendar/>:<Navigate to={session?(needsPaddockAccess?"/paddock-access":"/dashboard"):"/"} replace/>}/>
   <Route path="/fia-panel/punishment-input" element={session&&!needsPaddockAccess&&(isAdmin||panelAccess.fia_panel)?<Navigate to="/fia-panel/event-control" replace/>:<Navigate to={session?(needsPaddockAccess?"/paddock-access":"/dashboard"):"/"} replace/>}/>
-  <Route path="/fia-panel/race-input" element={session&&!needsPaddockAccess&&(isAdmin||panelAccess.fia_panel)?<RaceControl/>:<Navigate to={session?(needsPaddockAccess?"/paddock-access":"/dashboard"):"/"} replace/>}/>
+  <Route path="/fia-panel/race-input" element={session&&!needsPaddockAccess&&(isAdmin||panelAccess.fia_panel)?<RaceWeekendInput/>:<Navigate to={session?(needsPaddockAccess?"/paddock-access":"/dashboard"):"/"} replace/>}/>
+  <Route path="/fia-panel/race-input-legacy" element={session&&!needsPaddockAccess&&(isAdmin||panelAccess.fia_panel)?<RaceControl/>:<Navigate to={session?(needsPaddockAccess?"/paddock-access":"/dashboard"):"/"} replace/>}/>
   <Route path="/team-panel/driver-contracts" element={session&&!needsPaddockAccess&&(isAdmin||panelAccess.team_panel)?<TeamDriverContracts session={session} isAdmin={isAdmin}/>:<Navigate to={session?(needsPaddockAccess?"/paddock-access":"/dashboard"):"/"} replace/>}/>
   <Route path="/team-panel/budget-guard" element={session&&!needsPaddockAccess&&panelAccess.member_role==="Owner"?<CalerisIntelligence session={session} scope="budget"/>:<Navigate to={session?(needsPaddockAccess?"/paddock-access":"/dashboard"):"/"} replace/>}/>
   <Route path="/team-panel/contract-renewals" element={session&&!needsPaddockAccess&&(isAdmin||panelAccess.member_role==="Owner")?<CalerisIntelligence session={session} scope="renewals"/>:<Navigate to={session?(needsPaddockAccess?"/paddock-access":"/dashboard"):"/"} replace/>}/>
