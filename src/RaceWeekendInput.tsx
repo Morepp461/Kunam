@@ -52,7 +52,7 @@ export default function RaceWeekendInput(){
    const {data:q}=await supabase.from("caleris_race_input_sessions").select("id,status").eq("division_id",division.id).eq("season_id",division.season_id).eq("round_number",Number(round)).eq("session_type","qualification").maybeSingle();
    setHasQualification(Boolean(q));
   }
-  const {data:saved}=await supabase.from("caleris_race_input_sessions").select("entries,metadata").eq("division_id",division.id).eq("season_id",division.season_id).eq("round_number",Number(round)).eq("session_type",sessionType).maybeSingle();
+  const {data:saved}=await supabase.from("caleris_race_input_sessions").select("entries,metadata,status").eq("division_id",division.id).eq("season_id",division.season_id).eq("round_number",Number(round)).eq("session_type",sessionType).maybeSingle();
   if(saved&&Array.isArray(saved.entries))initial=saved.entries as Entry[];
   setEntries(initial);setConfirmed(saved?.status==="confirmed");const meta=(saved?.metadata||{}) as any;setPoleTime(meta.poleTime||"");setFastestDriver(meta.fastestDriver||"");setDotd(meta.dotd||"");setPointsPercent(String(meta.pointsPercent??100));
   setLoading(false);
@@ -78,7 +78,7 @@ export default function RaceWeekendInput(){
   if(positions.some(x=>!Number.isInteger(x)||x<1)||new Set(positions).size!==ordered.length||Math.min(...positions)!==1||Math.max(...positions)!==ordered.length){setError("Posisi Qualification wajib lengkap, unik, dan berurutan mulai P1.");return}
   setSaving(true);setError("");setMessage("");
   const payload=ordered.map(x=>({...x,position:String(Number(x.position))}));
-  const {data,error}=await supabase.rpc("fia_confirm_qualification_input",{p_division_id:division.id,p_season_id:division.season_id,p_round_number:Number(round),p_entries:payload,p_metadata:{poleTime,fastestDriver,updatedAt:new Date().toISOString()}});
+  const {error}=await supabase.rpc("fia_confirm_qualification_input",{p_division_id:division.id,p_season_id:division.season_id,p_round_number:Number(round),p_entries:payload,p_metadata:{poleTime,fastestDriver,updatedAt:new Date().toISOString()}});
   setSaving(false);if(error){setError(error.message);return}
   setConfirmed(true);setHasQualification(true);setMessage("Qualification resmi dikonfirmasi. Hasil terkunci dan starting grid Race diperbarui.");
  };
