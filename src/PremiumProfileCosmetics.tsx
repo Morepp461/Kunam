@@ -105,6 +105,22 @@ export function PremiumProfileBackdrop({ backgroundKey, children, className = ""
   );
 }
 
+export function PremiumProfileCard({ frameKey, backgroundKey, avatarUrl, alt = "Foto profil", fallback, children }: {
+  frameKey: string | null | undefined;
+  backgroundKey: string | null | undefined;
+  avatarUrl?: string | null;
+  alt?: string;
+  fallback?: ReactNode;
+  children: ReactNode;
+}) {
+  return (
+    <PremiumProfileBackdrop backgroundKey={backgroundKey}>
+      <PremiumAvatarFrame frameKey={frameKey} avatarUrl={avatarUrl} alt={alt} fallback={fallback} size={82} />
+      {children}
+    </PremiumProfileBackdrop>
+  );
+}
+
 export function PremiumCosmeticsPreview({ frameKey, backgroundKey, avatarUrl, displayName = "CALERIS MEMBER" }: {
   frameKey: string | null | undefined;
   backgroundKey: string | null | undefined;
