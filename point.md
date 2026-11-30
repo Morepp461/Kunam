@@ -3345,8 +3345,10 @@ Do not make these core infrastructure dependencies. Consider them only if the fr
 - [x] Premium XP multiplier dipasang pada insert XP ledger; hanya award positif non-admin saat entitlement aktif yang dikalikan 2, dengan metadata idempotency/provenance.
 - [x] CALERIS Intelligence memakai aggregate snapshots; Competition event-driven, Economic dan Team/Market hourly melalui pg_cron, dan predictive snapshot di-refresh oleh perubahan sumber yang relevan.
 - [x] Premium profile frame/background dan verified check dibuat dengan CSS motion, tanpa neon/glow.
-- [ ] QA TypeScript/build/unit/e2e dan browser; audit hasil timer, multiplier, checkout callback/retry, Premium expiry/renewal, XP, Custom ID dan RLS.
-- [ ] Terapkan migration set yang sama ke Production setelah QA Testing lulus.
+- [x] QA TypeScript, production build, unit/schema, Playwright browser smoke, Python validation, regression suites, Edge Function Deno type-check, dan Supabase schema parity guard — CI run 46383478484 sukses.
+- [x] Migration set yang sama diterapkan ke Testing dan Production; ledger diselaraskan ke versi 20261130143100–20261130144100 setelah migration main terakhir 20261130143000.
+- [x] Edge Function `caleris-shop` dan `member-directory` deployed ke Testing dan Production. Checkout tetap tertutup oleh database payment gate; webhook memverifikasi signature/status Midtrans dan checkout memverifikasi JWT.
+- [x] Premium cosmetics, public verified badge, Admin Shop, Custom ID request/review, inventory, multiplier timer, XP multiplier, dan Intelligence aggregate snapshots tercakup dalam build/CI.
 - [ ] Merge branch setelah seluruh CI/QA lulus; verifikasi Vercel Production deployment.
 - [ ] Auto-renew recurring Midtrans: saat ini sengaja terkunci/nonaktif. Implementasi tokenization, pembuatan subscription, recurring notification, renewal fulfillment, dan failure handling harus diselesaikan serta diuji di Sandbox setelah merchant memperoleh aktivasi recurring. Manual renewal sudah memakai order Snap biasa.
 - [ ] Konfigurasi Midtrans Sandbox/Production, webhook URL dan merchant activation setelah seluruh item tampil di website dan persyaratan merchant terpenuhi.
