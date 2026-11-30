@@ -397,8 +397,7 @@ Supabase migrations aligned to the production Supabase history: `20261112123648_
 ### Race-day attendance and lifetime WDC correction
 
 - Attendance is per scheduled race, not daily. The check-in button is available only on the Jakarta calendar date of a configured round and only within that round's configured opening/closing time. A non-race day has no check-in button and is not counted as an absence.
-- Each attendance row references one round. A driver can check in once per round, including separate rounds scheduled on different dates. Database triggers validate the race date, time window, active season/division registration, and Driver role.- WDC recognition is lifetime and cross-season, but its score follows the driver's highest division title. The configured tier priority determines promotion: a Zwei champion receives the current Zwei WDC value; after winning Premio, the same single WDC score is replaced by the current Premio value, never added together. Lower/equal-tier titles do not downgrade or stack the score.
-- The WDC score remains linked to the highest division achieved and automatically synchronizes when Admin changes that division's WDC points configuration. For example, changing Premio's configured value from 35 to 40 updates existing Premio WDC awards from 35 to 40, including awards from earlier seasons.
+- Each attendance row references one round. A driver can check in once per round, including separate rounds scheduled on different dates. Database triggers validate the race date, time window, active season/division registration, and Driver role.- WDC recognition is lifetime and cross-season, but its score follows the driver's highest division title. The configured tier priority determines promotion: a Zwei champion receives the current Zwei WDC value; after winning Premio, the same single WDC score is replaced by the current Premio value, never added together. Lower/equal-tier titles do not downgrade or stack the score.- The WDC score remains linked to the highest division achieved and automatically synchronizes when Admin changes that division's WDC points configuration. For example, changing Premio's configured value from 35 to 40 updates existing Premio WDC awards from 35 to 40, including awards from earlier seasons.
 - Each member has one WDC ledger row across all seasons. Its award identity and original provenance remain protected; only the score value and highest-achievement metadata can be revised by the validated championship or configuration-sync database workflows. Seasonal scoring and inactivity calculations continue to exclude WDC points.
 - Premio and Zwei tier priorities are stored in their WDC configuration payloads, not hardcoded into the scoring engine.
 - Migration: `20261112130133_wdc_highest_division_dynamic_points.sql`.
@@ -797,8 +796,7 @@ Migrations:
 
 ### Team Official Sponsors
 - Team Summary memuat daftar sponsor yang sudah resmi deal melalui kontrak sponsorship berstatus aktif.
-- Setiap partner menampilkan logo (jika tersedia), nama brand, industri, nilai kontrak per season, durasi kontrak, dan status partnership.
-- Data bersumber dari `caleris_sponsorship_contracts` dan `caleris_sponsors`; tidak ada daftar sponsor manual atau data dummy.
+- Setiap partner menampilkan logo (jika tersedia), nama brand, industri, nilai kontrak per season, durasi kontrak, dan status partnership.- Data bersumber dari `caleris_sponsorship_contracts` dan `caleris_sponsors`; tidak ada daftar sponsor manual atau data dummy.
 - Sponsor yang sudah memiliki kontrak aktif tetap ditampilkan meskipun status sponsor di pool sudah nonaktif, selama kebijakan akses peserta kontrak mengizinkan.
 - Tampilan menggunakan kartu responsif dan menyediakan empty state jika tim belum memiliki sponsor aktif.
 
@@ -1198,7 +1196,6 @@ The profile route `/member/:memberId` expects the public member identifier, not 
 - `admin-user-management` Edge Function is ACTIVE in Testing v8 and Production v7; both have `verify_jwt=true` and identical source hash `10b32d612208fe1ed681ea5ac93e5f72a215e78654ef724ca689478d509e4d34`.- CORS allow-list explicitly includes `https://calerismasters.com` and `https://www.calerismasters.com`.
 - `caleris_member_directory.public_member_id` and sponsorship contract/sponsor columns used by the livery editor were verified in both databases.
 - No new migration was required for this follow-up; livery design additions are stored in the existing JSONB document.
-
 ## Scope status
 - Scope 01: Transfer Market native dropdowns replaced with custom dropdown controls; CI passed. Android manual verification still required.
 - Scope 02: “Mempersiapkan Data” shared loading copy remains integrated from previous PR.
@@ -1597,8 +1594,7 @@ No Production schema, wallet data, or Edge Function was modified by these profil
 
 ## Cale 57-pose artwork source received — 24 November 2026
 
-- Received the user-provided `Cale Fiks.zip` and inspected both nested archives directly.
-- Verified **57 unique pose artworks**, each supplied as a matching PNG and WebP pair: 114 image files total. All are 1024×1024 RGBA with transparent alpha; both formats are present for every pose.
+- Received the user-provided `Cale Fiks.zip` and inspected both nested archives directly.- Verified **57 unique pose artworks**, each supplied as a matching PNG and WebP pair: 114 image files total. All are 1024×1024 RGBA with transparent alpha; both formats are present for every pose.
 - The archive contains 8 specifically named racing-suit poses and 49 formal-suit poses across the batch sheets. The 49+8 split matches the existing 57-state manifest categories (49 formal states and 8 motorsport states).
 - The supplied source files are valid and no artwork regeneration is needed. However, the 114 binary files have not yet been committed to `public/assets/cale/poses/` or connected to `CaleMascot`; the deployed app still uses its three existing wardrobe master assets. Do not mark 57-pose runtime integration complete until the binary assets are transferred into the repository, mapped to the 57 IDs, and verified in Production.
 - This environment can inspect the uploaded ZIP but the available GitHub repository write action accepts UTF-8 text, not the local binary attachment. No false claim of repository upload or live integration is made.
@@ -1997,8 +1993,7 @@ Status awal: scope disetujui dan branch kerja dibuat. Setiap temuan, implementas
    - Kunci Base Value Tier 1 pada **€18.000.000**.
    - Keputusan ini menggantikan angka €10 juta pada bagian keputusan MV sebelumnya. Nilai tetap immutable/hard-coded di backend dan tampilan Admin read-only harus ikut diperbarui. Migrasi harus memperbarui konstanta secara aman tanpa menghapus histori/snapshot.
 6. **Notification tanggal 20**
-   - Telusuri sumber notifikasi/reminder tanggal 20 yang masih muncul setelah dihapus. Hapus/disable sumber aktifnya di database/scheduler dan cegah notifikasi lama muncul kembali akibat cache, job berulang, atau sinkronisasi. Jangan menghapus notifikasi lain yang masih valid.
-7. **Pilihan bahasa aplikasi**
+   - Telusuri sumber notifikasi/reminder tanggal 20 yang masih muncul setelah dihapus. Hapus/disable sumber aktifnya di database/scheduler dan cegah notifikasi lama muncul kembali akibat cache, job berulang, atau sinkronisasi. Jangan menghapus notifikasi lain yang masih valid.7. **Pilihan bahasa aplikasi**
    - Tambahkan pilihan Bahasa Indonesia dan English pada Pengaturan Profil.
    - Simpan preferensi bahasa per pengguna dan terapkan konsisten pada seluruh UI aplikasi, termasuk navigasi, tombol, label, validasi, toast, modal, empty/loading/error states, dan notifikasi yang dibuat aplikasi.
    - Bahasa default: Bahasa Indonesia. Pilihan English menerjemahkan UI aplikasi.
@@ -2397,8 +2392,7 @@ User-approved exception to the no-deduction rule:
 - Never silently overwrite balances or XP totals. Record immutable adjustment ledger entries with actor Admin ID, target user/team ID, adjustment type, signed amount, before/after values, reason, timestamp, and unique idempotency/reference ID.
 - Keep XP adjustment entries distinct from automatic quest/race/check-in/achievement awards and from race-result correction entries, while including all valid XP entries in the same authoritative cumulative XP and Community Progression calculation.
 - Wallet adjustments must use the existing authoritative wallet/transaction ledger and preserve the existing wallet ownership and accounting rules. Do not directly edit cached/display balance fields if the project uses ledger-derived balances.
-- Do not allow adjustment of VreeoBank or other system wallets unless separately specified and approved.
-- Add an audit history view or accessible adjustment history for authorized Admins. Ordinary users may see their updated totals according to existing profile privacy rules, but must not gain access to internal Admin reasons or actor details unless explicitly allowed by current policy.
+- Do not allow adjustment of VreeoBank or other system wallets unless separately specified and approved.- Add an audit history view or accessible adjustment history for authorized Admins. Ordinary users may see their updated totals according to existing profile privacy rules, but must not gain access to internal Admin reasons or actor details unless explicitly allowed by current policy.
 - Record every adjustment and failure safely; never log secrets or service-role credentials.
 
 #### QA acceptance criteria
@@ -2797,8 +2791,7 @@ Each cell is shown as **fictional brand-style name (asset class) — initial pri
 - Reputation templates map to the existing five database reputation bands: `developing`, `established`, `competitive`, `top`, and `elite`.
 - Division templates represent five tier positions. Only the current two divisions, Caleris Premio and Caleris Zwei, are selectable now; the remaining three designs are future-ready. Division identity/rank must remain data-driven rather than hardcoded to only two division names.
 - Templates must differ in composition, framing, depth, graphics, and supporting elements, not merely color.
-- Every template displays the CALERIS MASTERS logo at top-right and the member's profile photo.
-- A member may select only a template unlocked by their own license, reputation band, or division tier. Members cannot edit the template design.
+- Every template displays the CALERIS MASTERS logo at top-right and the member's profile photo.- A member may select only a template unlocked by their own license, reputation band, or division tier. Members cannot edit the template design.
 - Customization remains limited to a tagline and up to three earned badges, displayed in one compact horizontal row at upper-left.
 - Preserve private-by-default Digital ID visibility, explicit public opt-in, the canonical verification URL, and QR verification behavior.
 
@@ -3197,8 +3190,7 @@ Do not make these core infrastructure dependencies. Consider them only if the fr
 - [x] Remove Debt Penalty and Overdue Penalty from new valuation snapshots and Admin UI. Asset Depreciation is explicitly excluded. Review the six agreed valuation dimensions: division base value, Team Reputation, HQ assets, fanbase/brand equity, merchandise profit/net cashflow, and double-counting prevention.
 - [ ] Audit Team HQ facility effects, condition/maintenance, project capacity, slot purchases, and links to reputation/fans/sponsorship/merchandise/valuation.
 - [ ] Expand Quest Engine categories and rewards while preserving the existing assignment, explicit claim, and idempotent payout lifecycle.
-- [ ] Audit Merchandise Engine production, catalog, pricing, demand, FIFO inventory, reviews, round settlement, and ledger idempotency.
-- [ ] Audit Assets Marketplace catalog, purchase ownership, asset-derived User Reputation, and Team Valuation integration.
+- [ ] Audit Merchandise Engine production, catalog, pricing, demand, FIFO inventory, reviews, round settlement, and ledger idempotency.- [ ] Audit Assets Marketplace catalog, purchase ownership, asset-derived User Reputation, and Team Valuation integration.
 
 **Confirmed live database observations (30 November 2026)**
 
@@ -3354,7 +3346,8 @@ General inventory rules:
 
 - Price: Rp19.999 per unit.
 - One unit reduces the total duration of one eligible HQ construction/upgrade project by **50%**.
-- Each purchased unit may be applied only once to a given project. A consumed unit cannot be applied to another project.
+- Each purchased unit may be applied only once to a given project. A consumed unit cannot be reused on another project or applied a second time to the same project.
+- Multiple separately purchased units may each be applied once to the same project. Apply each 50% reduction sequentially to the current project duration/remaining duration (for example, 10 days → 5 days → 2.5 days after two distinct units).
 - The owner may buy multiple units. Unit inventory is independent; do not silently reuse one unit or allow duplicate application of the same unit.
 - Example: a 10-day HQ project becomes 5 days after one unit is applied.
 - Preserve the existing HQ project lifecycle, completion worker, facility condition/effects, wallet charging, and audit history. The multiplier changes the eligible project's duration only; it does not bypass project eligibility, costs, or completion validation.
@@ -3372,7 +3365,7 @@ General inventory rules:
   - 10 points = 30 hours.
 - Example: upgrading Tyre Wear by 5 points takes 15 hours; upgrading Race Pace by 3 points takes 9 hours.
 - One Multiplier Team Development unit removes **1 hour** from the remaining duration of an eligible active Team Development project.
-- Each unit is single-use. Multiple purchased units provide multiple separate one-hour reductions; each must be consumed once and recorded independently.
+- Each unit is single-use. Multiple purchased units may be applied to the same eligible active project; each provides a separate one-hour reduction and must be consumed and recorded independently.
 - Build a proper development project lifecycle with queued/in-progress/completed states as needed by the existing architecture. Store authoritative start/due/completion timestamps and calculate remaining time from server time, not a client countdown.
 - Preserve existing Development validation, token/cost rules, attribute caps, Team HQ modifiers, and authoritative wallet/token ledgers. A timer must not allow an upgrade to exceed its allowed attribute cap or bypass its required cost.
 - Do not begin implementation until the current Team Development Engine, Driver Training timer, Team HQ effects, and all relevant RPC/Edge Function consumers have been traced for compatibility.
@@ -3381,7 +3374,7 @@ General inventory rules:
 
 - Price: Rp9.999 per unit.
 - One unit removes **1 hour** from the remaining duration of one eligible Driver Training session.
-- A unit can only be consumed once. Additional purchased units are additional one-hour consumables.
+- A unit can only be consumed once. Multiple purchased units may be applied to the same eligible session; each unit provides one separate one-hour reduction and is permanently consumed.
 - Apply the change immediately to the authoritative training session, preserving its existing progression, validation, and completion/reward logic.
 - If multiple units are applied, each unit must be consumed and recorded separately. Do not allow a unit to be reused across sessions after consumption.
 - Never grant training completion or training rewards twice when the timer reaches zero or callbacks/retries repeat.
@@ -3537,11 +3530,8 @@ Reuse stable existing infrastructure where compatible. Do not add a parallel pay
 ### 8. Decisions still required before implementation
 
 1. **Custom ID standalone item:** price, quantity behavior, and Premium/non-Premium purchase eligibility.
-2. **HQ multiplier stacking:** the approved rule states one unit can be used once per project. Confirm whether multiple separately purchased units may each be applied to the same project, producing repeated 50% reductions, or whether a project may receive only one HQ multiplier in total.
-3. **Team Development multiplier stacking:** confirm whether multiple one-hour units may be applied to the same active upgrade project, or whether each project is limited to one unit.
-4. **Training multiplier stacking:** confirm whether multiple one-hour units may be applied to the same training session, or whether each session is limited to one unit.
-5. **Premium billing behavior:** confirm whether monthly renewal is automatic or requires a new manual purchase each month, and the cancellation/refund policy.
-6. **Intelligence refresh cadence:** define refresh intervals and any premium-only historical retention requirements per module.
-7. **Prediction model acceptance:** define which prediction models/data are approved for initial release. Existing Championship Predictor probabilities are estimates and must retain their documented limitations unless a verified performance model is added.
+2. **Premium billing behavior:** confirm whether monthly renewal is automatic or requires a new manual purchase each month, and the cancellation/refund policy.
+3. **Intelligence refresh cadence:** define refresh intervals and any premium-only historical retention requirements per module.
+4. **Prediction model acceptance:** define which prediction models/data are approved for initial release. Existing Championship Predictor probabilities are estimates and must retain their documented limitations unless a verified performance model is added.
 
 **Implementation status: NOT STARTED.** This section records the owner-approved product direction and explicitly unresolved decisions. No code, dependency, database migration, payment configuration, Supabase environment, or Vercel setting is changed by this checkpoint.
