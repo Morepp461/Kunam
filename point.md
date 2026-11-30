@@ -3422,3 +3422,14 @@ Do not make these core infrastructure dependencies. Consider them only if the fr
 - [ ] No Supabase migration, production/testing data mutation, or Vercel environment change is part of this frontend-only scope.
 
 **Important limitation:** CALERIS must use original frame artwork and not redistribute Discord Shop artwork without explicit asset rights. Visual parity means comparable richness and presentation quality, not copying Discord's proprietary artwork.
+
+
+## Premium Cosmetics Library Expansion — 30 November 2026
+
+- Expanded the Premium cosmetic catalog from 6 to 24 avatar frames and from 6 to 24 profile backgrounds (48 selectable designs total).
+- Added 18 new original frame designs and 18 new paddock/motorsport atmosphere presets. All 48 options are catalog-driven and selectable through the existing authenticated Premium RPCs; no separate cosmetic purchase is introduced.
+- Account Settings now renders actual frame ornament previews and distinct background swatches rather than generic CM rings/flat tiles. The selected combination continues to use the shared live renderer on account and public profiles.
+- Kept the 48-item selector lightweight: static SVG/CSS thumbnails do not create 24 simultaneous WebGL contexts. ElectricBorder and SoftAurora remain limited to the live selected preview/profile rendering; reduced-motion and WebGL fallback behavior are retained.
+- Added idempotent migration `20261130112010_expand_premium_cosmetics_catalog.sql`; applied to Testing and Production. Existing selected cosmetics and Premium entitlements are preserved. No table/function/permission structure was changed.
+- No package dependency or Vercel environment change.
+- QA pending: TypeScript, production build, unit/schema tests, Playwright, migration parity, authenticated mobile/desktop visual checks, Vercel Preview, and Production deployment.
