@@ -1439,3 +1439,11 @@ The approved Economy & Competition scope is released. Unrelated backlog work rem
 - Production deployment is READY on `main` commit `0c28cb2509e6d762b7153594c9829bd8e969acea`: `dpl_GNxzD6XbLPBzsTYJu3pXsmo1UFXT`. Production aliases include `calerismasters.com` and `www.calerismasters.com`. Runtime error/fatal log scan returned no entries for the first 30 minutes after deployment. No Vercel environment variables were changed.
 - No Discord Shop artwork is bundled. The DecoProfile repository was evaluated, but its MIT code license does not establish reuse rights for the referenced Discord Shop artwork; its asset data points to Discord-style asset hashes and externally hosted files. CALERIS uses the separately licensed React Bits components instead.
 - Third-party source and license notice: [React Bits notice](src/REACT_BITS_THIRD_PARTY_NOTICES.md). Upstream: https://github.com/DavidHDev/react-bits.
+
+
+### Premium cosmetics library expansion — 30 November 2026
+
+- Premium members can choose from 24 avatar frames and 24 profile backgrounds (48 designs total), included in the Premium entitlement with no separate cosmetic charge.
+- Account Settings uses the same frame/background keys as the server-controlled catalog and renders actual option previews. The selected cosmetics are shared by private and public profile rendering.
+- Selector thumbnails use static SVG/CSS so browsing the full library does not create multiple WebGL contexts. Animated ElectricBorder/SoftAurora effects remain on the selected live profile preview and rendered profile.
+- Migration `20261130112010_expand_premium_cosmetics_catalog.sql` seeds the additional catalog entries in both Testing and Production without changing existing profile selections or entitlement rules.

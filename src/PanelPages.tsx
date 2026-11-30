@@ -1,9 +1,9 @@
-import TeamJobAdvert from "./TeamJobAdvert";
-import TeamHQ from "./TeamHQ";
-import DiscordBroadcastPanel from "./DiscordBroadcastPanel";
-import CalerisEcosystem from "./CalerisEcosystem";
-import TeamSummary from "./TeamSummary";
 import { lazy, Suspense, useEffect, useMemo, useState } from "react";
+const TeamJobAdvert = lazy(() => import("./TeamJobAdvert"));
+const TeamHQ = lazy(() => import("./TeamHQ"));
+const DiscordBroadcastPanel = lazy(() => import("./DiscordBroadcastPanel"));
+const CalerisEcosystem = lazy(() => import("./CalerisEcosystem"));
+const TeamSummary = lazy(() => import("./TeamSummary"));
 import { Link, useLocation } from "react-router-dom";
 import { supabase } from "./lib/supabase";
 import type { CompetitionChartMode } from "./CompetitionCharts";
