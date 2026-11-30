@@ -12,6 +12,7 @@ race_source_migration = read("supabase/migrations/20261127153000_owner_reputatio
 round_trigger_migration = read("supabase/migrations/20261127154000_owner_reputation_round_trigger_snapshot_fallback.sql")
 user_reputation_migration = read("supabase/migrations/20261130140000_unified_user_reputation_read_model.sql")
 user_reputation_fix = read("supabase/migrations/20261130141000_fix_user_reputation_role_alias.sql")
+user_reputation_bands = read("supabase/migrations/20261130143000_unified_user_reputation_band_mapping.sql")
 profile = read("src/ProfileModule.tsx")
 workflow = read(".github/workflows/ci.yml")
 
@@ -74,6 +75,8 @@ assert "greatest(coalesce(dr.score,0),coalesce(orx.score*100,0))" in user_reputa
 assert "m.role as member_role" in user_reputation_fix
 for band in ["'Elite'","'World'","'National'","'Local'","'Junior'"]:
     assert band in user_reputation_fix
+for source_band in ["'top'","'competitive'","'established'","'respected'","'unproven'"]:
+    assert source_band in user_reputation_bands
 assert 'from("caleris_user_reputation")' in profile
 assert 'info("User Reputation"' in profile
 assert "userReputation.metrics.driver_activity" in profile
