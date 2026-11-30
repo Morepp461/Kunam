@@ -47,3 +47,12 @@
 .admin-profile-adjustments-overlay{z-index:2147483000!important}
 .admin-profile-adjustments-modal{position:relative;z-index:2147483001}
 @media(max-width:560px){.premium-giveaway-fields{grid-template-columns:1fr 100px}}
+
+
+/* Ensure selected backdrop wins over the default animated Premium hero treatment. */
+.caleris-premium-active .profile-hero-card.premium-profile-background--background_midnight_garage{background-image:linear-gradient(120deg,rgba(8,12,18,.96),rgba(32,38,46,.9),rgba(8,12,18,.96)),linear-gradient(115deg,#80602e,#d6b56f,#6f2429)!important}
+.caleris-premium-active .profile-hero-card.premium-profile-background--background_golden_hour{background-image:linear-gradient(120deg,rgba(58,40,17,.94),rgba(150,111,43,.55),rgba(26,22,17,.95)),linear-gradient(115deg,#80602e,#d6b56f,#6f2429)!important}
+.caleris-premium-active .profile-hero-card.premium-profile-background--background_crimson_grid{background-image:repeating-linear-gradient(135deg,rgba(164,37,46,.14) 0 2px,transparent 2px 18px),linear-gradient(120deg,#1b1014,#3d171d,#101014),linear-gradient(115deg,#80602e,#d6b56f,#6f2429)!important}
+.caleris-premium-active .profile-hero-card.premium-profile-background--background_ice_storm{background-image:radial-gradient(circle at 20% 20%,rgba(107,190,232,.2),transparent 35%),linear-gradient(120deg,#101b25,#203b4a,#10131b),linear-gradient(115deg,#80602e,#d6b56f,#6f2429)!important}
+.caleris-premium-active .profile-hero-card.premium-profile-background--background_emerald_track{background-image:radial-gradient(circle at 80% 10%,rgba(71,169,116,.18),transparent 38%),linear-gradient(120deg,#0e1c17,#1c382a,#101512),linear-gradient(115deg,#80602e,#d6b56f,#6f2429)!important}
+.caleris-premium-active .profile-hero-card.premium-profile-background--background_violet_nebula{background-image:radial-gradient(circle at 70% 20%,rgba(153,108,220,.2),transparent 40%),linear-gradient(120deg,#17101f,#30203f,#101017),linear-gradient(115deg,#80602e,#d6b56f,#6f2429)!important}
