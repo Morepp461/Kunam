@@ -67,7 +67,7 @@ export default function PrivacyPolicy(){
    <article className="privacy-content">
     <div className="privacy-intro"><Lock size={19}/><p>Privasi dan keamanan informasi merupakan bagian penting dari pengelolaan platform. Kebijakan ini menjelaskan kategori data yang digunakan, tujuan pemrosesan, layanan pihak ketiga, serta cara mengajukan permintaan terkait data pribadi.</p></div>
     {sections.map(s=><section className="privacy-section" id={s.id} key={s.id}><h2>{s.title}</h2>{s.body.map((entry,i)=>typeof entry==="string"?<p key={i}>{entry}</p>:<div className="privacy-subsection" key={entry[0]}><h3>{entry[0]}</h3><p>{entry[1]}</p></div>)}</section>)}
-    <section className="privacy-contact"><Mail size={21}/><div><h2>Kontak dan Permintaan Privasi</h2><p>Untuk pertanyaan atau permintaan terkait data pribadi, gunakan kanal Community &amp; Support resmi yang tercantum pada footer CALERIS MASTERS. Sertakan informasi yang cukup agar permintaan dapat diverifikasi. Jangan mengirimkan kata sandi atau kredensial akun.</p></div></section>
+    <section className="privacy-contact"><Mail size={21}/><div><h2>Kontak dan Permintaan Privasi</h2><p>Untuk pertanyaan atau permintaan terkait data pribadi, hubungi <a href="mailto:support@calerismasters.com">support@calerismasters.com</a>. Sertakan informasi yang cukup agar permintaan dapat diverifikasi. Jangan mengirimkan kata sandi atau kredensial akun.</p></div></section>
     <footer className="privacy-footnote">Dengan menggunakan CALERIS MASTERS, kamu dapat membaca kebijakan ini untuk memahami praktik pemrosesan data pada platform. Kebijakan ini bukan pengganti ketentuan hukum yang berlaku.</footer>
    </article>
   </div>
