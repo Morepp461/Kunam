@@ -31,14 +31,14 @@ export default function RaceWeekendInput(){
  const loadRoster=useCallback(async()=>{
   if(!supabase||!division){setEntries([]);return}
   setLoading(true);setError("");setMessage("");
-  const {data:teamRows,error:teamError}=await supabase.from("teams").select("id,name,division_key,main_color,secondary_color").eq("division_key",division.division_key).order("name");
+  const {data:teamRows,error:teamError}=await supabase.from("teams").select("id,name,division_key").eq("division_key",division.division_key).order("name");
   if(teamError){setError(teamError.message);setLoading(false);return}
   const teamIds=(teamRows||[]).map((x:any)=>x.id);
   if(!teamIds.length){setEntries([]);setDrivers([]);setTeams([]);setLoading(false);setError("Belum ada tim pada divisi ini.");return}
-  const {data:memberRows,error:memberError}=await supabase.from("members").select("id,character_name,team_id,nationality,role").in("team_id",teamIds).eq("role","Driver").order("character_name");
+  const [{data:memberRows,error:memberError},{data:profileRows}]=await Promise.all([supabase.from("members").select("id,character_name,team_id,role").in("team_id",teamIds).eq("role","Driver").order("character_name"),supabase.from("profiles").select("member_id,nationality").in("member_id",(await supabase.from("members").select("id").in("team_id",teamIds).eq("role","Driver")).data?.map((x:any)=>x.id)||[])]);
   if(memberError){setError(memberError.message);setLoading(false);return}
   const teamMap=new Map((teamRows||[]).map((t:any)=>[t.id,t]));
-  const roster:Driver[]=(memberRows||[]).map((m:any)=>{const t=teamMap.get(m.team_id) as any;return {id:m.id,character_name:m.character_name,team_id:m.team_id,nationality:m.nationality,teamId:m.team_id,teamName:t?.name||"Unassigned",teamColor:t?.main_color||t?.secondary_color||"#777"}})
+  const profileMap=new Map((profileRows||[]).map((p:any)=>[p.member_id,p.nationality]));\n  const {data:teamProfiles}=await supabase.from("caleris_team_profiles").select("team_id,main_color,secondary_color").in("team_id",teamIds);\n  const colorMap=new Map((teamProfiles||[]).map((p:any)=>[p.team_id,p.main_color||p.secondary_color||"#777"]));\n  const roster:Driver[]=(memberRows||[]).map((m:any)=>{const t=teamMap.get(m.team_id) as any;return {id:m.id,character_name:m.character_name,team_id:m.team_id,nationality:(profileMap.get(m.id) as string)||null,teamId:m.team_id,teamName:t?.name||"Unassigned",teamColor:(colorMap.get(m.team_id) as string)||"#777"}})
   setDrivers(roster);setTeams((teamRows||[]).map((t:any)=>({id:t.id,name:t.name})));
   let initial=roster.map(emptyEntry);
   if(sessionType==="race"){
