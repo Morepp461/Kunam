@@ -3270,8 +3270,8 @@ Do not make these core infrastructure dependencies. Consider them only if the fr
 - [x] Add season-aware linear depreciation: 1.5% per completed season after acquisition season, capped at 24%. Buyback valuation is computed server-side.
 - [x] Add game buyback RPC. Tiers 1–3 are capped at the lower of acquisition price and depreciated current value. Tiers 4–5 use a bounded Admin-controlled multiplier (1.00–1.25; default 1.00).
 - [x] Public Digital ID returns User Reputation and total Driver fans. Public Team profile returns Team Reputation and total team fans. Public payloads do not include wallet balances.
-- [ ] Apply the validated migration to Production after CI and final privacy/QA checks.
-- [ ] Complete focused tests, full CI, PR review, merge, Production migration parity, and Vercel Production deployment verification.
+- [x] Apply all approved asset migrations to Production and Testing after schema validation.
+- [x] Complete focused tests, full CI, PR review, merge, Production migration parity, and Vercel Production deployment verification.
 
 **Testing verification (30 November 2026)**
 - Testing migration `20261130150000_asset_collection_rewards_buyback` applied successfully.
@@ -3291,3 +3291,11 @@ Do not make these core infrastructure dependencies. Consider them only if the fr
 - [x] Verified both databases have 12 active categories × 5 items = 60 assets. Verified authenticated users cannot execute listing RPCs, service_role cannot execute listing purchase RPC, and authenticated users can execute game buyback.
 - [x] Vercel Preview deployment created for the feature branch; build verification pending.
 - [ ] Final CI/PR checks, merge, and Production deployment verification.
+
+**Final release verification (30 November 2026)**
+- [x] Added the final public Team Owner fanbase mapping: Driver profiles show Driver fans; Team Owner profiles show their associated Team fanbase; Team profiles show Team fans.
+- [x] Applied the fifth migration, `20261130154000_public_owner_team_fans.sql`, to Testing and Production.
+- [x] Deployed `member-directory` Edge Function versions 18 (Testing) and 22 (Production), both ACTIVE.
+- [x] PR #439 merged to main at `ae07097986eb42a662278a014cf57f0a354fe695`. Latest PR and push CI runs #6311 and #6310 passed.
+- [x] Vercel Production deployment `dpl_EM7XcNyNHhSJGwrrhpZKwtZ5bBxK` is READY and aliases `calerismasters.com`, `www.calerismasters.com`, and `calerismastersnewgen-mu.vercel.app`.
+- [x] Vercel environment variables were not changed.
