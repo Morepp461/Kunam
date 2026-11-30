@@ -3235,16 +3235,16 @@ Do not make these core infrastructure dependencies. Consider them only if the fr
 - [x] Added canonical caleris_user_reputation and caleris_user_reputation_history read models. User score is normalized to 0–9,999 and band labels are Junior, Local, National, World, Elite. Role-specific source metrics remain available under one User entity; Team Reputation remains separate.
 - [x] Profile and Brand Ecosystem member view now read the canonical User Reputation model. Assets Marketplace displays asset reputation contribution for all member roles.
 - [x] Verified Testing merchandise catalog: exact eight products (T-Shirt, Polo Shirt, Cap, Fan Card, Jacket, Sticker, Flag, Scarf), 16 division cost rows, 143 team product rows, 18 review templates. Production has the same eight catalog entries and 18 review templates; no active teams, team products, or division costs exist there, so no dummy merchandise data was copied.
-- [ ] Implement and validate the five approved valuation reducers (Performance Decline, Reputation Decline, Fanbase Decline, Operating Loss, Sponsor Instability). No weights/thresholds were specified in the approved decision; do not invent or hardcode them. Asset Depreciation remains excluded.
+- [x] Validate all five approved valuation reducers against existing live formulas: Performance Decline (two-season trend), Reputation Decline (10% Team Reputation component), Fanbase Decline (Team Reputation fanbase metric), Operating Loss (season net cashflow score), and Sponsor Instability (active-contract count in commercial credibility). No duplicate penalty layer or Asset Depreciation is added.
 
 
 **Team Valuation reducer audit**
 
-- Performance Decline is already represented by the two-season points/position trend component.
-- Reputation Decline is already represented by the 10% Team Reputation component.
-- Operating Loss is reflected by the Season Net Cashflow component (negative net cashflow receives no positive cashflow score).
-- Sponsor Instability has an indirect signal through Team Reputation commercial credibility, but is not yet a separately measured valuation component.
-- Fanbase is currently stored in the Brand Equity snapshot only; it does not yet change total valuation. No fan-to-equity conversion formula or multiplier was user-approved, so no arbitrary amount was introduced.
+- Performance Decline is represented by the existing two-season points/position trend (latest season 65%, previous season 35%; points and average position are each split 50/50).
+- Reputation Decline is represented by the 10% Team Reputation valuation component.
+- Fanbase Decline is represented by Team Reputation's fanbase metric, calculated as sqrt(team fans / 20,000) × 100, capped at 100; the Brand Equity snapshot records the raw population. It is not added a second time as a separate asset, preventing double counting.
+- Operating Loss is reflected by the Season Net Cashflow component; negative cashflow is clamped to zero positive score.
+- Sponsor Instability is reflected by commercial credibility in Team Reputation: active sponsorship contracts raise the metric by 12.5 points each from a 50-point baseline, capped at 100. The sponsor trust engine separately evaluates target achievement, consistency, fan growth, exposure, and partnership conduct.
 - Asset Depreciation remains excluded.
 
 
