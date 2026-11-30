@@ -3382,7 +3382,7 @@ Do not make these core infrastructure dependencies. Consider them only if the fr
 - [ ] Resolve lifetime Admin Custom Member ID eligibility. Audit confirmed the connected site-admin profile has no `profiles.member_id`; the existing benefit targets `members.member_code`, while `profiles.public_member_id` is a different identifier. Confirm which identifier the Admin wants to customize before extending the data model. Do not create a fake member/subscription or bypass review.
 - [x] Apply both new idempotent migrations to Testing and Production; reconcile their migration ledger versions to `20261130235958` and `20261130235959`. Existing historical Testing-only migrations remain untouched; no testing-only data was copied.
 - [x] Run TypeScript, production build, unit/schema tests, browser smoke tests, regression suite, and Supabase schema parity before merge. Caleris CI run #6481 passed.
-- [ ] Merge after review, deploy the verified main commit to Vercel Production, and confirm READY.
+- [x] Merge to main and deploy to Vercel Production. Deployment `dpl_4i7xPTFvWkNpyr8C3yY9Tj2aHjt7` is READY on `calerismasters.com` and `www.calerismasters.com`.
 
 **Implementation contract:** Reuse installed `@dicebear/core` and `@dicebear/styles`; only include styles verified as CC0 1.0. Avatar generation stays local and files remain in the existing private storage bucket. Premium cosmetics are presentation-only and must not affect economy, XP, reputation, or entitlements. Intelligence remains aggregate-only, uses server-authorized Premium access, and never publishes predictive claims without a validated model. Admin lifetime Custom ID requests use a nullable subscription reference only for lifetime entitlement and are constrained to one request per member.
 
