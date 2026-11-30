@@ -59,7 +59,7 @@ export default function ProfilePage({session,profile,profileReady,toast}:{sessio
      if(!active)return;setTeam(t as TeamRecord|null);if(teamWalletError)toast("error","Wallet tim gagal dimuat",teamWalletError.message);nextWallets.team=teamWallet?Number(teamWallet.balance):null;if(contractError)toast("error","Kontrak gagal dimuat",contractError.message);setContract(c as ContractRecord|null);
     }else{setTeam(null);const {data:c,error:contractError}=await supabase.from("contracts").select("id,duration_label,starts_on,ends_on,salary,target,release_clause,status").eq("member_id",profile.member_id).eq("status","active").order("created_at",{ascending:false}).limit(1).maybeSingle();if(!active)return;if(contractError)toast("error","Kontrak gagal dimuat",contractError.message);setContract(c as ContractRecord|null);}
    }else{setTeam(null);setContract(null);}
-  }else{setMember(null);setTeam(null);setContract(null);setOwnerReputation(null);}
+  }else{setMember(null);setTeam(null);setContract(null);setUserReputation(null);}
   if(active){setWallets(nextWallets);setBusy(false);}
  }void load();return()=>{active=false}},[profile?.member_id,profileReady,session.user.id,toast]);
  const avatar=profile?.avatar_url||session.user.user_metadata?.avatar_url||session.user.user_metadata?.picture||"";
