@@ -228,7 +228,17 @@ Deno.serve(async (req: Request) => {
           character = { character_name: m.character_name, role: m.role, license: m.license, team_name: teamName, team_id: m.team_id, market_value_eur: marketValueEur };
         }
       }
-      return respond(200, { profile: publicProfile, character });
+      let publicReputation: { score: number; band: string } | null = null;
+      let totalFans = 0;
+      if (p.member_id) {
+        const [{ data: reputation }, { data: fans }] = await Promise.all([
+          admin.from("caleris_user_reputation").select("score,band").eq("member_id", p.member_id).maybeSingle(),
+          admin.from("caleris_fan_populations").select("population").eq("entity_kind", "driver").eq("member_id", p.member_id),
+        ]);
+        publicReputation = reputation ? { score: Number(reputation.score), band: String(reputation.band) } : null;
+        totalFans = (fans ?? []).reduce((sum, row) => sum + Number(row.population ?? 0), 0);
+      }
+      return respond(200, { profile: publicProfile, character, reputation: publicReputation, total_fans: totalFans });
     }
 
     if (action === "team_profile") {
@@ -283,8 +293,15 @@ Deno.serve(async (req: Request) => {
         console.error("Public team sponsor lookup failed:", sponsorsError.message);
         return respond(500, { error: "Sponsor tim gagal dimuat." });
       }
+      const [{ data: teamReputation }, { data: teamFans }] = await Promise.all([
+        admin.from("caleris_team_reputation").select("score,band").eq("team_id", teamId).maybeSingle(),
+        admin.from("caleris_fan_populations").select("population").eq("entity_kind", "team").eq("team_id", teamId),
+      ]);
+      const totalFans = (teamFans ?? []).reduce((sum, row) => sum + Number(row.population ?? 0), 0);
       return respond(200, {
         team,
+        reputation: teamReputation ? { score: Number(teamReputation.score), band: String(teamReputation.band) } : null,
+        total_fans: totalFans,
         roster: publicRoster,
         livery: liveryRow?.livery_data ?? null,
         sponsors: sponsors ?? [],
