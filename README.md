@@ -1410,3 +1410,12 @@ The approved Economy & Competition scope is released. Unrelated backlog work rem
 - All stored layers are preserved and rendered, with a bounded maximum of 50 decals. Old decal geometry and textures are disposed before rebuilding after design changes.
 - Projection uses the actual 2026 mesh geometry and does not change the persisted V1 livery schema or require a database migration.
 - Browser CI validates mapping and build. Final GPU/frame-pacing acceptance on physical Android devices remains a manual device test.
+
+
+## Premium Member Experience — November 2026
+
+- Account Settings includes a 26-style DiceBear avatar library, grouped by category and searchable. The selected avatar is generated locally, converted to WebP, and saved to the private profile avatar bucket. The selected collection is limited to CC0 1.0 styles; no hosted avatar API or external image upload is required.
+- Premium profile cosmetics remain included in Premium entitlement with no separate cosmetic charge. Profile frames use layered animated rings, and selected profile backgrounds use subtle animated paddock-style overlays. Motion is disabled when the operating system requests reduced motion.
+- CALERIS Intelligence uses the existing server-validated Premium entitlement and aggregate-only economic, competition, and team-market snapshots. Historical module snapshots are retained for trend visualization; no individual wallet balance or transaction is exposed.
+- Site-admin lifetime Premium entitlement supports one lifetime Custom Member ID request when the admin account is linked to a member. Requests remain pending for administrative review and are recorded in the existing request history.
+- No new runtime dependency is introduced for these improvements. Existing React, DiceBear, Supabase, and CSS capabilities are reused.
