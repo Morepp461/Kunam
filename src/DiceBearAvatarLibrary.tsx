@@ -2,13 +2,13 @@ import { useMemo, useState } from "react";
 import { Avatar } from "@dicebear/core";
 import blobs from "@dicebear/styles/blobs.json" with { type: "json" };
 import cameo from "@dicebear/styles/cameo.json" with { type: "json" };
-import cats from "@dicebear/styles/cats.json" with { type: "json" };
+import shadows from "@dicebear/styles/shadows.json" with { type: "json" };
 import clay from "@dicebear/styles/clay.json" with { type: "json" };
 import constellation from "@dicebear/styles/constellation.json" with { type: "json" };
 import critters from "@dicebear/styles/critters.json" with { type: "json" };
 import cutouts from "@dicebear/styles/cutouts.json" with { type: "json" };
 import disco from "@dicebear/styles/disco.json" with { type: "json" };
-import dogs from "@dicebear/styles/dogs.json" with { type: "json" };
+import slice from "@dicebear/styles/slice.json" with { type: "json" };
 import gaze from "@dicebear/styles/gaze.json" with { type: "json" };
 import glass from "@dicebear/styles/glass.json" with { type: "json" };
 import initialFace from "@dicebear/styles/initial-face.json" with { type: "json" };
@@ -36,13 +36,13 @@ const AVATAR_STYLES = [
   { id: "thumbs", label: "Thumbs", category: "Characters", definition: thumbs },
   { id: "blobs", label: "Blobs", category: "Abstract", definition: blobs },
   { id: "cameo", label: "Cameo", category: "People", definition: cameo },
-  { id: "cats", label: "Cats", category: "Characters", definition: cats },
+  { id: "shadows", label: "Shadows", category: "Abstract", definition: shadows },
   { id: "clay", label: "Clay", category: "Characters", definition: clay },
   { id: "constellation", label: "Constellation", category: "Abstract", definition: constellation },
   { id: "critters", label: "Critters", category: "Characters", definition: critters },
   { id: "cutouts", label: "Cutouts", category: "People", definition: cutouts },
   { id: "disco", label: "Disco", category: "Abstract", definition: disco },
-  { id: "dogs", label: "Dogs", category: "Characters", definition: dogs },
+  { id: "slice", label: "Slice", category: "Abstract", definition: slice },
   { id: "gaze", label: "Gaze", category: "Abstract", definition: gaze },
   { id: "glass", label: "Glass", category: "Abstract", definition: glass },
   { id: "initial-face", label: "Initial Face", category: "Minimal", definition: initialFace },
@@ -66,7 +66,7 @@ export default function DiceBearAvatarLibrary({ seed, onSeedChange, onApply, app
   const categories = ["All", "People", "Characters", "Pixel", "Abstract", "Minimal"];
   const avatars = useMemo(() => AVATAR_STYLES.map((style) => ({
     ...style,
-    dataUri: new Avatar(style.definition, { seed: seed.trim() || "CALERIS", size: 128 }).toDataUri(),
+    dataUri: new Avatar(style.definition as any, { seed: seed.trim() || "CALERIS", size: 128 } as any).toDataUri(),
   })), [seed]);
   const selected = avatars.find((avatar) => avatar.id === selectedStyle);
   const visibleAvatars = avatars.filter((avatar) =>
@@ -84,7 +84,7 @@ export default function DiceBearAvatarLibrary({ seed, onSeedChange, onApply, app
           <img src={avatar.dataUri} alt={avatar.label+" avatar preview"} loading="lazy"/><span>{avatar.label}</span>
         </button>)}
       </div>
-      <div className="dicebear-apply-row"><small>26 gaya avatar berlisensi CC0 1.0. File disimpan sebagai WebP di penyimpanan profil privat.</small>
+      {visibleAvatars.length===0&&<p className="dicebear-empty">Tidak ada gaya yang cocok dengan pencarian.</p>}\n      <div className="dicebear-apply-row"><small>26 gaya avatar berlisensi CC0 1.0. File disimpan sebagai WebP di penyimpanan profil privat.</small>
         <button type="button" className="action primary" onClick={()=>selected&&void onApply(selected.dataUri,selected.id)} disabled={applying||!selected}>{applying?"Menyimpan avatar...":"Gunakan avatar"}</button>
       </div>
     </section>
