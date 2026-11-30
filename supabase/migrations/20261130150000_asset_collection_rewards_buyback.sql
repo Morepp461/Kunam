@@ -84,9 +84,8 @@ begin
  new_guard:='''asset_purchase'',''asset_sale'',''asset_buyback'') then raise exception ''Jenis transaksi tidak dikenal.''; end if;';
  if position(old_guard in d)=0 then raise exception 'Economy event allow-list changed; aborting migration.'; end if;
  d:=replace(d,old_guard,new_guard);
- old_route:='elsif p_event_type=''asset_sale'' and (v_source.account_kind not in (''driver'',''team_owner'',''public_member'') or v_destination.account_kind not in (''driver'',''team_owner'',''public_member'')) then';
- new_route:=old_route||chr(10)||'  raise exception ''Rute penjualan aset tidak valid.'';'||chr(10)||
- ' elsif p_event_type=''asset_buyback'' and (v_source.account_kind not in (''driver'',''team_owner'',''public_member'') or v_destination.account_kind<>''vreeo_bank'') then';
+ old_route:='elsif p_event_type=''asset_sale'' and (v_source.account_kind not in (''driver'',''team_owner'',''public_member'') or v_destination.account_kind not in (''driver'',''team_owner'',''public_member'')) then'||chr(10)||'  raise exception ''Rute penjualan aset tidak valid.'';';
+ new_route:=old_route||chr(10)||' elsif p_event_type=''asset_buyback'' and (v_source.account_kind not in (''driver'',''team_owner'',''public_member'') or v_destination.account_kind<>''vreeo_bank'') then';
  if position(old_route in d)=0 then raise exception 'Economy asset sale route changed; aborting migration.'; end if;
  d:=replace(d,old_route,new_route);
  execute d;
@@ -215,6 +214,39 @@ begin
  return v_payload;
 end;
 $function$;
+
+create or replace view public.caleris_user_reputation
+with (security_invoker=true) as
+select
+ m.id as member_id,
+ m.role as member_role,
+ least(9999,greatest(coalesce(dr.score,0),coalesce(orx.score*100,0))
+   +coalesce((select sum(rc.reputation_awarded) from public.caleris_asset_reward_claims rc
+     where rc.member_id=m.id and rc.reputation_active),0))::integer as score,
+ case
+  when least(9999,greatest(coalesce(dr.score,0),coalesce(orx.score*100,0))
+   +coalesce((select sum(rc.reputation_awarded) from public.caleris_asset_reward_claims rc
+     where rc.member_id=m.id and rc.reputation_active),0))>=7000 then 'Elite'
+  when least(9999,greatest(coalesce(dr.score,0),coalesce(orx.score*100,0))
+   +coalesce((select sum(rc.reputation_awarded) from public.caleris_asset_reward_claims rc
+     where rc.member_id=m.id and rc.reputation_active),0))>=4500 then 'World'
+  when least(9999,greatest(coalesce(dr.score,0),coalesce(orx.score*100,0))
+   +coalesce((select sum(rc.reputation_awarded) from public.caleris_asset_reward_claims rc
+     where rc.member_id=m.id and rc.reputation_active),0))>=2500 then 'National'
+  when least(9999,greatest(coalesce(dr.score,0),coalesce(orx.score*100,0))
+   +coalesce((select sum(rc.reputation_awarded) from public.caleris_asset_reward_claims rc
+     where rc.member_id=m.id and rc.reputation_active),0))>=1000 then 'Local'
+  else 'Junior'
+ end as band,
+ jsonb_build_object('driver_activity',coalesce(dr.metrics,'{}'::jsonb),
+  'team_owner_activity',coalesce(orx.metrics,'{}'::jsonb),
+  'driver_score',coalesce(dr.score,0),'team_owner_score',coalesce(orx.score*100,0),
+  'asset_reputation',coalesce((select sum(rc.reputation_awarded) from public.caleris_asset_reward_claims rc
+    where rc.member_id=m.id and rc.reputation_active),0)) as metrics,
+ greatest(coalesce(dr.calculated_at,'epoch'::timestamptz),coalesce(orx.calculated_at,'epoch'::timestamptz)) as calculated_at
+from public.members m
+left join public.caleris_driver_reputation dr on dr.member_id=m.id
+left join public.caleris_owner_reputation orx on orx.member_id=m.id;
 
 revoke all on function public.caleris_assets_list(uuid,numeric) from public,anon,authenticated;
 revoke all on function public.caleris_assets_cancel_listing(uuid) from public,anon,authenticated;
