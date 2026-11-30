@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { Avatar } from "@dicebear/core";
 import "./dicebear-avatar-library.css";
 
-type StyleLoader = () => Promise<any>;
 const AVATAR_STYLES = [
   { id: "lorelei", label: "Lorelei", category: "People", load: () => import("@dicebear/styles/lorelei.json", { with: { type: "json" } }).then((module) => module.default) },
   { id: "notionists", label: "Notionists", category: "People", load: () => import("@dicebear/styles/notionists.json", { with: { type: "json" } }).then((module) => module.default) },
