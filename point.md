@@ -3460,7 +3460,7 @@ Do not make these core infrastructure dependencies. Consider them only if the fr
 - Reward member, reward tier, dan bonus Shop dapat ditumpuk; seluruh payout menggunakan VreeoBank → wallet penerima melalui `private.post_economy_transaction`.
 - Admin Referral Management: seluruh referral, statistik reward, breakdown role/season/period/bulan, audit log, reassign attribution, flag/clear review, invalidate + reversal, dan restore dengan alasan wajib.
 - Nominal, threshold, qualification, dan batas reward ditanam dalam kode. Tidak ada form konfigurasi reward Admin.
-- Database: migration `20261201000000_caleris_referral_program.sql`; tabel private/RLS dan RPC-only. Referral capture menggunakan JWT authenticated, Shop bonus diproses dari `caleris_shop_finalize_order`, dan qualification dipicu perubahan relasi member/profile.
+- Database: migration `20261130135402_caleris_referral_program.sql`; tabel private/RLS dan RPC-only. Referral capture menggunakan JWT authenticated, Shop bonus diproses dari `caleris_shop_finalize_order`, dan qualification dipicu perubahan relasi member/profile.
 
 **Checklist delivery:**
 - [ ] Migration diterapkan Testing lalu Production dengan nama dan versi identik.
@@ -3469,3 +3469,6 @@ Do not make these core infrastructure dependencies. Consider them only if the fr
 - [ ] PR di-merge ke main setelah seluruh QA/CI lulus.
 - [ ] Vercel Production deployment READY dan alias production terverifikasi.
 - [ ] README dan point.md diperbarui dengan hasil release final.
+
+
+**Database rollout note:** Supabase memberi version ledger secara otomatis per project saat `apply_migration` dijalankan. Testing mencatat `20261130135402:caleris_referral_program`, Production mencatat `20261130135435:caleris_referral_program`. Schema fingerprint keduanya identik; migration ledger tidak diedit manual karena riwayat historis project memang memiliki version drift.
