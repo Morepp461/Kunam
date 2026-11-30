@@ -3375,12 +3375,12 @@ Do not make these core infrastructure dependencies. Consider them only if the fr
 
 ## PRIORITAS P1 — Premium Member Experience & CALERIS Intelligence
 
-- [ ] Expand DiceBear Avatar Library from 6 to 26 locally rendered CC0 1.0 styles, with category filters and search. Preserve browser-side rendering, WebP conversion, and private profile storage.
-- [ ] Upgrade Premium profile cosmetics with layered animated avatar decorations and animated paddock-style profile backdrops. Keep all cosmetics included in Premium without separate purchase; respect `prefers-reduced-motion`.
-- [ ] Add historical aggregate snapshots for Economic, Competition, and Team Market Intelligence; retain current snapshot RPC as the single read entry point and expose trend data without exposing individual wallets or transactions.
-- [ ] Upgrade CALERIS Intelligence with economic distribution, competition and market coverage insights, and historical trend visualizations. Predictive output remains unavailable until a validated model and source data exist.
-- [ ] Fix lifetime Admin Custom Member ID eligibility: one request per linked admin member for the lifetime entitlement, with request history retained. Do not create fake subscription rows or allow an Admin to bypass the normal review process.
-- [ ] Keep Testing and Production database schemas synchronized through the same migration. Do not copy testing-only data.
+- [x] Expand DiceBear Avatar Library from 6 to 26 locally rendered CC0 1.0 styles, with category filters and search. Preserve browser-side rendering, WebP conversion, and private profile storage.
+- [x] Upgrade Premium profile cosmetics with layered animated avatar decorations and animated paddock-style profile backdrops. Keep all cosmetics included in Premium without separate purchase; respect `prefers-reduced-motion`.
+- [x] Add historical aggregate snapshots for Economic, Competition, and Team Market Intelligence; retain current snapshot RPC as the single read entry point and expose trend data without exposing individual wallets or transactions. Retention is bounded to 90 days.
+- [x] Upgrade CALERIS Intelligence with economic distribution, competition and market coverage insights, and historical trend visualizations. Predictive output remains unavailable until a validated model and source data exist.
+- [ ] Resolve lifetime Admin Custom Member ID eligibility. Audit confirmed the connected site-admin profile has no `profiles.member_id`; the existing benefit targets `members.member_code`, while `profiles.public_member_id` is a different identifier. Confirm which identifier the Admin wants to customize before extending the data model. Do not create a fake member/subscription or bypass review.
+- [x] Apply both new idempotent migrations to Testing and Production; reconcile their migration ledger versions to `20261130150000` and `20261130151000`. Existing historical Testing-only migrations remain untouched; no testing-only data was copied.
 - [ ] Run TypeScript, production build, unit/schema tests, browser smoke tests, and Supabase schema parity before merge.
 - [ ] Deploy the verified main commit to Vercel Production and confirm READY.
 
