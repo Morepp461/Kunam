@@ -249,19 +249,45 @@ left join public.caleris_driver_reputation dr on dr.member_id=m.id
 left join public.caleris_owner_reputation orx on orx.member_id=m.id;
 
 
-do $public_profile_patch$
-declare d text; old text; replacement text;
-begin
- d:=pg_get_functiondef('public.caleris_get_public_digital_id(text)'::regprocedure);
- old:=$old$'market_value_eur',case when m.role='Driver' then (
-   select v.market_value_eur from public.caleris_driver_market_values v where v.member_id=m.id
- ) else null end$old$;
- replacement:=old||', ''user_reputation'',(select jsonb_build_object(''score'',r.score,''band'',r.band) from public.caleris_user_reputation r where r.member_id=m.id), ''total_fans'',coalesce((select sum(f.population) from public.caleris_fan_populations f where f.entity_kind=''driver'' and f.member_id=m.id),0)';
- if position(old in d)=0 then raise exception 'Public Digital ID member payload changed; aborting migration.'; end if;
- d:=replace(d,old,replacement);
- execute d;
-end
-$public_profile_patch$;
+create or replace function public.caleris_get_public_digital_id(p_member_code text)
+returns jsonb language sql stable security definer set search_path='pg_catalog','public'
+as $function$
+ select jsonb_build_object(
+  'card',jsonb_build_object('theme',card.theme,'accent_color',template.accent_color,'tagline',card.tagline,
+   'template_key',card.template_key,'template_title',template.title,'layout_variant',template.layout_variant,
+   'selected_badges',card.selected_badges,'updated_at',card.updated_at),
+  'member',jsonb_build_object(
+   'member_code',m.member_code,'character_name',m.character_name,'role',m.role,
+   'license',m.license,'team_name',team.name,'avatar_path',profile.avatar_path,
+   'market_value_eur',case when m.role='Driver' then
+    (select v.market_value_eur from public.caleris_driver_market_values v where v.member_id=m.id) else null end,
+   'user_reputation',(select jsonb_build_object('score',r.score,'band',r.band) from public.caleris_user_reputation r where r.member_id=m.id),
+   'total_fans',coalesce((select sum(f.population) from public.caleris_fan_populations f
+    where f.entity_kind='driver' and f.member_id=m.id),0)
+  ),
+  'progression',jsonb_build_object(
+   'xp',coalesce((select sum(x.amount) from public.caleris_xp_ledger x where x.member_id=m.id),0),
+   'level',public.caleris_xp_level(coalesce((select sum(x.amount) from public.caleris_xp_ledger x where x.member_id=m.id),0))),
+  'milestones',coalesce((select jsonb_agg(jsonb_build_object('code',d.code,'title',d.title,
+   'description',d.description,'completed_at',mp.completed_at) order by mp.completed_at desc)
+   from public.caleris_milestone_progress mp join public.caleris_milestone_definitions d
+    on d.id=mp.milestone_id and d.active=true where mp.member_id=m.id and mp.completed_at is not null),'[]'::jsonb),
+  'badges',coalesce((select jsonb_agg(jsonb_build_object('code',earned.code,'title',earned.title,
+   'description',earned.description,'icon',earned.icon,'rarity',earned.rarity,'category',earned.category,
+   'awarded_at',earned.awarded_at) order by earned.awarded_at)
+   from (select distinct on (b.code) b.code,b.title,b.description,b.icon,b.rarity,b.category,mb.awarded_at
+    from public.caleris_member_badges mb join public.caleris_achievement_badges b
+     on b.code=mb.badge_code and b.active=true where mb.member_id=m.id order by b.code,mb.awarded_at asc) earned),'[]'::jsonb)
+ )
+ from public.members m
+ join public.caleris_digital_id_cards card on card.member_id=m.id and card.public_visible=true and card.template_key is not null
+ join public.caleris_digital_id_templates template on template.template_key=card.template_key and template.active=true
+ left join public.teams team on team.id=m.team_id
+ left join public.profiles profile on profile.member_id=m.id
+ where p_member_code is not null and length(trim(p_member_code)) between 1 and 32
+  and upper(m.member_code)=upper(trim(p_member_code))
+ limit 1;
+$function$;
 
 create or replace function public.admin_update_asset_buyback_cap(p_tier smallint,p_multiplier numeric)
 returns jsonb language plpgsql security definer set search_path=''
