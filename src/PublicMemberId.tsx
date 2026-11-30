@@ -71,6 +71,8 @@ export default function PublicMemberId() {
         <h1>{member.character_name}</h1>
         <p>{member.role} · {member.license || "UNLICENSED"}</p>
         <p>{member.team_name || "Independent"} · {member.member_code}</p>
+        <p><strong>User Reputation:</strong> {member.user_reputation ? Number(member.user_reputation.score).toLocaleString("id-ID") + " / 9.999 · " + member.user_reputation.band : "Belum dihitung"}</p>
+        <p><strong>Total Fans:</strong> {Number(member.total_fans || 0).toLocaleString("id-ID")}</p>
         {member.role === "Driver" && <p><strong>Market Value:</strong> {member.market_value_eur == null ? "Belum tersedia" : "€ " + Number(member.market_value_eur).toLocaleString("id-ID")}</p>}
         <div className="cp-id-level"><strong>LV {Number(progression.level ?? 0)}</strong><span>{Number(progression.xp ?? 0).toLocaleString("id-ID")} XP</span></div>
       </div>
@@ -82,6 +84,8 @@ export default function PublicMemberId() {
         <article><span>Account Level</span><strong>LV {Number(progression.level ?? 0)}</strong></article>
         <article><span>Cumulative XP</span><strong>{Number(progression.xp ?? 0).toLocaleString("id-ID")}</strong></article>
         <article><span>Milestones</span><strong>{milestones.length}</strong></article>
+        <article><span>User Reputation</span><strong>{Number(member.user_reputation?.score || 0).toLocaleString("id-ID")}</strong></article>
+        <article><span>Total Fans</span><strong>{Number(member.total_fans || 0).toLocaleString("id-ID")}</strong></article>
       </div>
       <h3>Completed Career Milestones</h3>
       <div className="cp-grid cp-milestone-grid">
