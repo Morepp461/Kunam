@@ -253,50 +253,15 @@ do $public_profile_patch$
 declare d text; old text; replacement text;
 begin
  d:=pg_get_functiondef('public.caleris_get_public_digital_id(text)'::regprocedure);
- old:=$old
+ old:=$old$'market_value_eur',case when m.role='Driver' then (
+   select v.market_value_eur from public.caleris_driver_market_values v where v.member_id=m.id
+ ) else null end$old$;
  replacement:=old||', ''user_reputation'',(select jsonb_build_object(''score'',r.score,''band'',r.band) from public.caleris_user_reputation r where r.member_id=m.id), ''total_fans'',coalesce((select sum(f.population) from public.caleris_fan_populations f where f.entity_kind=''driver'' and f.member_id=m.id),0)';
  if position(old in d)=0 then raise exception 'Public Digital ID member payload changed; aborting migration.'; end if;
  d:=replace(d,old,replacement);
  execute d;
 end
 $public_profile_patch$;
-
-
-create or replace function public.admin_update_asset_buyback_cap(p_tier smallint,p_multiplier numeric)
-returns jsonb language plpgsql security definer set search_path=''
-as $function$
-begin
- if auth.uid() is null or not exists(select 1 from public.site_admins where user_id=auth.uid()) then
-  raise exception 'Admin access required.';
- end if;
- if p_tier not between 4 and 5 or p_multiplier is null or p_multiplier<1 or p_multiplier>1.25 then
-  raise exception 'Tier 4-5 multiplier must be between 1.00 and 1.25.';
- end if;
- update public.caleris_asset_buyback_config set payout_cap_multiplier=p_multiplier,updated_at=now(),updated_by=auth.uid()
- where tier=p_tier;
- return jsonb_build_object('tier',p_tier,'payout_cap_multiplier',p_multiplier);
-end;
-$function$;
-revoke all on function public.admin_update_asset_buyback_cap(smallint,numeric) from public,anon,service_role;
-grant execute on function public.admin_update_asset_buyback_cap(smallint,numeric) to authenticated;
-
-revoke all on function public.caleris_assets_list(uuid,numeric) from public,anon,authenticated;
-revoke all on function public.caleris_assets_cancel_listing(uuid) from public,anon,authenticated;
-revoke all on function public.caleris_assets_buy_listing(uuid,text) from public,anon,authenticated;
-revoke all on function public.caleris_assets_buyback(uuid,text) from public,anon;
-grant execute on function public.caleris_assets_get_dashboard() to authenticated;
-grant execute on function public.caleris_assets_buy(text,text) to authenticated;
-grant execute on function public.caleris_assets_buyback(uuid,text) to authenticated;
-
-commit;
-market_value_eur',case when m.role='Driver' then (select v.market_value_eur from public.caleris_driver_market_values v where v.member_id=m.id) else null end$old$;
- replacement:=old||', ''user_reputation'',(select jsonb_build_object(''score'',r.score,''band'',r.band) from public.caleris_user_reputation r where r.member_id=m.id), ''total_fans'',coalesce((select sum(f.population) from public.caleris_fan_populations f where f.entity_kind=''driver'' and f.member_id=m.id),0)';
- if position(old in d)=0 then raise exception 'Public Digital ID member payload changed; aborting migration.'; end if;
- d:=replace(d,old,replacement);
- execute d;
-end
-$public_profile_patch$;
-
 
 create or replace function public.admin_update_asset_buyback_cap(p_tier smallint,p_multiplier numeric)
 returns jsonb language plpgsql security definer set search_path=''
