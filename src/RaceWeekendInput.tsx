@@ -46,11 +46,11 @@ export default function RaceWeekendInput(){
   let initial=roster.map(emptyEntry);
   if(sessionType==="race"){
    const {data:q}=await supabase.from("caleris_race_input_sessions").select("entries,status").eq("division_id",division.id).eq("season_id",division.season_id).eq("round_number",Number(round)).eq("session_type","qualification").maybeSingle();
-   setHasQualification(Boolean(q));
-   if(q&&Array.isArray(q.entries)){const qRows=q.entries as Entry[];initial=initial.map(row=>{const qualified=qRows.find(x=>x.memberId===row.memberId);return qualified?{...row,gridPosition:qualified.position||qualified.gridPosition}:row}).sort(sortGrid).map((row,i)=>({...row,gridPosition:String(i+1)}))}
+   setHasQualification(Boolean(q&&q.status==="confirmed"));
+   if(q&&q.status==="confirmed"&&Array.isArray(q.entries)){const qRows=q.entries as Entry[];initial=initial.map(row=>{const qualified=qRows.find(x=>x.memberId===row.memberId);return qualified?{...row,gridPosition:qualified.position||qualified.gridPosition}:row}).sort(sortGrid).map((row,i)=>({...row,gridPosition:String(i+1)}))}
   }else{
    const {data:q}=await supabase.from("caleris_race_input_sessions").select("id,status").eq("division_id",division.id).eq("season_id",division.season_id).eq("round_number",Number(round)).eq("session_type","qualification").maybeSingle();
-   setHasQualification(Boolean(q));
+   setHasQualification(Boolean(q&&q.status==="confirmed"));
   }
   const {data:saved}=await supabase.from("caleris_race_input_sessions").select("entries,metadata,status").eq("division_id",division.id).eq("season_id",division.season_id).eq("round_number",Number(round)).eq("session_type",sessionType).maybeSingle();
   if(saved&&Array.isArray(saved.entries))initial=saved.entries as Entry[];
