@@ -1460,3 +1460,13 @@ The approved Economy & Competition scope is released. Unrelated backlog work rem
 - Reward referral dan bonus Shop diposting melalui VreeoBank dan economy ledger dengan idempotency key. Pembayaran Shop hanya diproses setelah verifikasi webhook Midtrans.
 - Admin dapat melihat seluruh statistik dan audit, termasuk breakdown role/season/period/bulan, mengganti atribusi dengan alasan wajib, menandai referral untuk review, membatalkan referral dengan reversal ledger, dan memulihkan referral dengan alasan wajib.
 - Aturan nominal dan batas tier ditanam dalam kode/migrasi, bukan konfigurasi Admin. Tabel referral dilindungi RLS dan hanya dibaca melalui RPC berotorisasi.
+
+
+### Status rilis Referral (30 November 2026)
+
+- PR #454 telah di-merge ke `main` pada commit `d6d81c7902dafaa16888d49394dfffd14a39c0d7`.
+- Supabase Testing dan Production memiliki schema fingerprint identik: `9c0b527406dd9fde915eb47e5462ef44`.
+- CI lulus, termasuk TypeScript, build, unit tests, Deno checks, regression referral, dan schema parity.
+- Vercel Production deployment `dpl_4Eo5GDP13nsAN1hmWWwvzwJb6ck5` berstatus **READY**. Alias aktif: `https://calerismasters.com` dan `https://www.calerismasters.com`.
+- Vercel masih menampilkan peringatan ukuran beberapa bundle di atas 500 kB. Ini tidak menggagalkan build; optimasi bundle tidak dimasukkan ke scope referral dan tidak ada dependency baru.
+- Migration ledger version dibuat otomatis oleh Supabase per project: Testing `20261130135402`, Production `20261130135435`. Schema parity terverifikasi; ledger tidak diedit manual.

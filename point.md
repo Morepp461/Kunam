@@ -3463,7 +3463,7 @@ Do not make these core infrastructure dependencies. Consider them only if the fr
 - Database: migration `20261130135402_caleris_referral_program.sql`; tabel private/RLS dan RPC-only. Referral capture menggunakan JWT authenticated, Shop bonus diproses dari `caleris_shop_finalize_order`, dan qualification dipicu perubahan relasi member/profile.
 
 **Checklist delivery:**
-- [ ] Migration diterapkan Testing lalu Production dengan nama dan versi identik.
+- [x] Migration diterapkan Testing lalu Production dengan nama dan versi identik.
 - [ ] Schema parity, RLS, grants, trigger, wallet routing, reward ledger, dan idempotency diverifikasi.
 - [ ] Unit tests, TypeScript, production build, Playwright, serta seluruh regression/CI lulus.
 - [ ] PR di-merge ke main setelah seluruh QA/CI lulus.
@@ -3472,3 +3472,11 @@ Do not make these core infrastructure dependencies. Consider them only if the fr
 
 
 **Database rollout note:** Supabase memberi version ledger secara otomatis per project saat `apply_migration` dijalankan. Testing mencatat `20261130135402:caleris_referral_program`, Production mencatat `20261130135435:caleris_referral_program`. Schema fingerprint keduanya identik; migration ledger tidak diedit manual karena riwayat historis project memang memiliki version drift.
+
+
+**Release verification (30 November 2026):**
+- PR #454 merged ke `main`, commit `d6d81c7902dafaa16888d49394dfffd14a39c0d7`.
+- CI seluruhnya lulus.
+- Production deployment `dpl_4Eo5GDP13nsAN1hmWWwvzwJb6ck5` READY, alias `calerismasters.com` dan `www.calerismasters.com`.
+- Production dan Testing schema fingerprint sama: `9c0b527406dd9fde915eb47e5462ef44`.
+- Vercel build menampilkan warning ukuran bundle yang sudah ada; tidak memengaruhi status READY.
