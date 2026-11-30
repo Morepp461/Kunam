@@ -85,7 +85,7 @@ begin
  if position(old_guard in d)=0 then raise exception 'Economy event allow-list changed; aborting migration.'; end if;
  d:=replace(d,old_guard,new_guard);
  old_route:='elsif p_event_type=''asset_sale'' and (v_source.account_kind not in (''driver'',''team_owner'',''public_member'') or v_destination.account_kind not in (''driver'',''team_owner'',''public_member'')) then'||chr(10)||'  raise exception ''Rute penjualan aset tidak valid.'';';
- new_route:=old_route||chr(10)||' elsif p_event_type=''asset_buyback'' and (v_source.account_kind not in (''driver'',''team_owner'',''public_member'') or v_destination.account_kind<>''vreeo_bank'') then';
+ new_route:=old_route||chr(10)||' elsif p_event_type=''asset_buyback'' and (v_source.account_kind not in (''driver'',''team_owner'',''public_member'') or v_destination.account_kind<>''vreeo_bank'') then raise exception ''Rute buyback aset tidak valid.'';';
  if position(old_route in d)=0 then raise exception 'Economy asset sale route changed; aborting migration.'; end if;
  d:=replace(d,old_route,new_route);
  execute d;
@@ -102,7 +102,7 @@ declare
 begin
  if v_uid is null or v_member is null then raise exception 'member_profile_required'; end if;
  if p_idempotency_key is null or length(trim(p_idempotency_key)) not between 8 and 150 then raise exception 'invalid_idempotency_key'; end if;
- select * into v_asset from public.caleris_member_assets where id=p_asset_id and member_id=v_member for update;
+ select * into v_asset from public.caleris_member_assets where id=p_asset_id and member_id=v_member and ownership_status='owned' for update;
  if not found then raise exception 'asset_not_owned'; end if;
  select * into v_catalog from public.caleris_assets_catalog where asset_code=v_asset.asset_code;
  if not found then raise exception 'asset_catalog_missing'; end if;
@@ -183,7 +183,7 @@ begin
   values(v_member_id,v_asset.asset_code,v_asset_id,v_xp,v_rep)
   on conflict(member_id,asset_code) do nothing;
   get diagnostics v_claimed=row_count;
-  if v_claimed then
+  if v_claimed=1 then
    insert into public.caleris_xp_ledger(member_id,amount,source_type,source_id,description,metadata)
    values(v_member_id,v_xp,'shop_purchase','asset:'||v_member_id::text||':'||v_asset.asset_code,
     'Pembelian aset Tier '||v_asset.tier,jsonb_build_object('asset_id',v_asset_id,'asset_code',v_asset.asset_code,'tier',v_asset.tier))
@@ -260,6 +260,25 @@ begin
  execute d;
 end
 $public_profile_patch$;
+
+
+create or replace function public.admin_update_asset_buyback_cap(p_tier smallint,p_multiplier numeric)
+returns jsonb language plpgsql security definer set search_path=''
+as $function$
+begin
+ if auth.uid() is null or not exists(select 1 from public.site_admins where user_id=auth.uid()) then
+  raise exception 'Admin access required.';
+ end if;
+ if p_tier not between 4 and 5 or p_multiplier is null or p_multiplier<1 or p_multiplier>1.25 then
+  raise exception 'Tier 4-5 multiplier must be between 1.00 and 1.25.';
+ end if;
+ update public.caleris_asset_buyback_config set payout_cap_multiplier=p_multiplier,updated_at=now(),updated_by=auth.uid()
+ where tier=p_tier;
+ return jsonb_build_object('tier',p_tier,'payout_cap_multiplier',p_multiplier);
+end;
+$function$;
+revoke all on function public.admin_update_asset_buyback_cap(smallint,numeric) from public,anon,service_role;
+grant execute on function public.admin_update_asset_buyback_cap(smallint,numeric) to authenticated;
 
 revoke all on function public.caleris_assets_list(uuid,numeric) from public,anon,authenticated;
 revoke all on function public.caleris_assets_cancel_listing(uuid) from public,anon,authenticated;
