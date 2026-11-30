@@ -1470,3 +1470,10 @@ The approved Economy & Competition scope is released. Unrelated backlog work rem
 - Vercel Production deployment `dpl_4Eo5GDP13nsAN1hmWWwvzwJb6ck5` berstatus **READY**. Alias aktif: `https://calerismasters.com` dan `https://www.calerismasters.com`.
 - Vercel masih menampilkan peringatan ukuran beberapa bundle di atas 500 kB. Ini tidak menggagalkan build; optimasi bundle tidak dimasukkan ke scope referral dan tidak ada dependency baru.
 - Migration ledger version dibuat otomatis oleh Supabase per project: Testing `20261130135402`, Production `20261130135435`. Schema parity terverifikasi; ledger tidak diedit manual.
+
+
+### Referral dashboard hotfix — 30 November 2026
+
+- Fixed PostgreSQL error `missing FROM-clause entry for table "qs"` in `caleris_referral_my_dashboard()`. The referral history selected `qs.title` without joining `public.license_seasons qs`.
+- Added migration `20261130211500_fix_referral_dashboard_season_join.sql` with a guarded function-definition patch. It fails safely if the reviewed source anchor differs or the join is already present.
+- This restores the member Referral Program dashboard query; no referral rules, rewards, roles, or wallet behavior are changed.
