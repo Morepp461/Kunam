@@ -248,6 +248,19 @@ from public.members m
 left join public.caleris_driver_reputation dr on dr.member_id=m.id
 left join public.caleris_owner_reputation orx on orx.member_id=m.id;
 
+
+do $public_profile_patch$
+declare d text; old text; replacement text;
+begin
+ d:=pg_get_functiondef('public.caleris_get_public_digital_id(text)'::regprocedure);
+ old:=''market_value_eur'',case when m.role=''Driver'' then (select v.market_value_eur from public.caleris_driver_market_values v where v.member_id=m.id) else null end';
+ replacement:=old||', ''user_reputation'',(select jsonb_build_object(''score'',r.score,''band'',r.band) from public.caleris_user_reputation r where r.member_id=m.id), ''total_fans'',coalesce((select sum(f.population) from public.caleris_fan_populations f where f.entity_kind=''driver'' and f.member_id=m.id),0)';
+ if position(old in d)=0 then raise exception 'Public Digital ID member payload changed; aborting migration.'; end if;
+ d:=replace(d,old,replacement);
+ execute d;
+end
+$public_profile_patch$;
+
 revoke all on function public.caleris_assets_list(uuid,numeric) from public,anon,authenticated;
 revoke all on function public.caleris_assets_cancel_listing(uuid) from public,anon,authenticated;
 revoke all on function public.caleris_assets_buy_listing(uuid,text) from public,anon,authenticated;
