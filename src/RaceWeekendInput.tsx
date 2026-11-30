@@ -1,5 +1,5 @@
 import {useCallback,useEffect,useMemo,useState} from "react";
-import {ArrowDown,ArrowUp,Check,ChevronDown,ChevronUp,Flag,LoaderCircle,Plus,Save,Trash2,Upload} from "lucide-react";
+import {ArrowDown,ArrowUp,Check,ChevronDown,ChevronUp,Flag,LoaderCircle,Save,Upload} from "lucide-react";
 import {supabase} from "./lib/supabase";
 import RaceOCR from "./RaceOCR";
 import type {RaceOCREntry,RaceOCRDriver,RaceOCRTeam} from "./lib/race-result-ocr";
