@@ -178,7 +178,7 @@ export function PremiumProfileBackdrop({ backgroundKey, children, className = ""
   );
 }
 
-export function PremiumFrameSwatch({ frameKey, avatarUrl }: { frameKey: string; avatarUrl?: string | null }) { return <span className="premium-frame-swatch-render"><PremiumAvatarFrame frameKey={frameKey} avatarUrl={avatarUrl} size={58} fallback={<span className="premium-frame-swatch-fallback">CM</span>} /></span>; }
+export function PremiumFrameSwatch({ frameKey, avatarUrl }: { frameKey: string; avatarUrl?: string | null }) { return <span className={"premium-frame-swatch-render premium-avatar-frame-shell--" + frameKey}><span className="premium-frame-swatch-core">{avatarUrl ? <img src={avatarUrl} alt="" loading="lazy"/> : "CM"}</span><FrameOrnament frameKey={frameKey}/></span>; }
 
 export function PremiumBackgroundSwatch({ backgroundKey }: { backgroundKey: string }) { const preset = backgroundPreset(backgroundKey); return <span className={"premium-cosmetic-background-swatch premium-profile-background--" + backgroundKey} style={{ background: preset.base, "--background-accent": preset.color1 } as CSSProperties} />; }
 
