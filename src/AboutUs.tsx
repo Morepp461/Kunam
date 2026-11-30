@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { ArrowDown, ArrowUpRight, CalendarDays, Compass, Flag, Gamepad2, Globe2, Instagram, Mail, Rocket, Users } from "lucide-react";
 import "./about-us.css";
 
@@ -74,6 +75,16 @@ const experience = [
 ];
 
 export default function AboutUs() {
+  useEffect(() => {
+    try {
+      const adsWindow = window as typeof window & { adsbygoogle?: unknown[] };
+      adsWindow.adsbygoogle = adsWindow.adsbygoogle || [];
+      adsWindow.adsbygoogle.push({});
+    } catch (error) {
+      console.warn("AdSense About Us unit could not be initialized.", error);
+    }
+  }, []);
+
   return (
     <main className="about-page">
       <section className="about-hero">
@@ -198,6 +209,17 @@ export default function AboutUs() {
             <Mail size={18} /> support@calerismasters.com <ArrowUpRight size={16}/>
           </a>
         </div>
+      </section>
+      <section className="about-ad-section" aria-label="Advertisement">
+        <span className="about-eyebrow">ADVERTISEMENT</span>
+        <ins
+          className="adsbygoogle about-ad-unit"
+          style={{ display: "block" }}
+          data-ad-client="ca-pub-9534343314074858"
+          data-ad-slot="1235555430"
+          data-ad-format="auto"
+          data-full-width-responsive="true"
+        />
       </section>
       <div className="about-footnote"><CalendarDays size={15}/> VREEO.ID · ESTABLISHED 22 MAY 2026 <span/><Globe2 size={15}/> MADE FOR THE COMMUNITY</div>
     </main>
