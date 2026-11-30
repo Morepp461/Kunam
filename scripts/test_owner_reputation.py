@@ -75,8 +75,9 @@ assert "greatest(coalesce(dr.score,0),coalesce(orx.score*100,0))" in user_reputa
 assert "m.role as member_role" in user_reputation_fix
 for band in ["'Elite'","'World'","'National'","'Local'","'Junior'"]:
     assert band in user_reputation_fix
-for source_band in ["'top'","'competitive'","'established'","'respected'","'unproven'"]:
+for source_band in ["'top'","'competitive'","'established'","'respected'"]:
     assert source_band in user_reputation_bands
+assert "else 'Junior'" in user_reputation_bands
 assert 'from("caleris_user_reputation")' in profile
 assert 'info("User Reputation"' in profile
 assert "userReputation.metrics.driver_activity" in profile
