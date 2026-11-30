@@ -797,7 +797,6 @@ Migrations:
 
 
 ### Team Official Sponsors
-
 - Team Summary memuat daftar sponsor yang sudah resmi deal melalui kontrak sponsorship berstatus aktif.
 - Setiap partner menampilkan logo (jika tersedia), nama brand, industri, nilai kontrak per season, durasi kontrak, dan status partnership.
 - Data bersumber dari `caleris_sponsorship_contracts` dan `caleris_sponsors`; tidak ada daftar sponsor manual atau data dummy.
@@ -1597,7 +1596,6 @@ No Production schema, wallet data, or Edge Function was modified by these profil
 - Added `tests/unit/app-route-lazy-loading.test.ts` to guard lazy boundaries and fallback behavior.
 - Dependency review: uses the existing React 19 `lazy` / `Suspense` APIs; no package or lockfile change. No database migration, Edge Function, wallet, or production-data change.
 - **Release:** PR #340 merged to `main` as `4cfc6da4dcc33ffafb19c71dbe704da27bf0f757` after all Caleris CI checks passed, including type-check, production build, unit/schema tests, browser smoke, dropdown/navigation regression, Cale regression, and remaining suite checks. Vercel Production deployment was triggered from this commit; verify READY before calling it live. No measured bundle-size percentage is claimed.
-
 
 ## Cale 57-pose artwork source received — 24 November 2026
 
@@ -2798,7 +2796,6 @@ Each cell is shown as **fictional brand-style name (asset class) — initial pri
 - Achievement difficulty must determine XP reward: harder achievements grant more XP. Preserve the existing code-owned achievement/milestone XP range of **5–20 XP** and route awards through the existing append-only `caleris_xp_ledger`, with deterministic idempotency. Do not create a second XP balance or allow client-selected reward amounts.
 
 ### Digital ID — 14-template system
-
 - Implement exactly **14 distinct templates**: 4 license-based, 5 reputation-based, and 5 division-tier-based.
 - License templates map to the existing four license tiers: Bronze, Silver, Gold, and Super License.
 - Reputation templates map to the existing five database reputation bands: `developing`, `established`, `competitive`, `top`, and `elite`.
@@ -3309,3 +3306,245 @@ Do not make these core infrastructure dependencies. Consider them only if the fr
 - [x] First purchase continues to award the tier XP and reputation once. Subsequent purchases never award XP again; active reputation contribution returns after repurchase and is removed again on buyback.
 - [x] Applied migration `20261130170000_asset_single_active_copy_repurchase_rewards` to Testing and Production.
 - [ ] Run focused regression QA, CI, merge, and verify Production deployment.
+
+---
+
+## Shop & Premium Experience — approved product and feature specification (30 November 2026)
+
+**Document status:** Owner-approved requirements and design direction. This is a planning/handoff record only. It does not mean the Shop, payment flow, Premium entitlements, timers, or CALERIS Intelligence have been implemented, migrated, QA-tested, merged, or deployed.
+
+### 1. Shop catalogue
+
+All prices below are Indonesian Rupiah (IDR). Cash amounts are credited in the stated in-game Euro currency (EUR). Shop payment and fulfillment must be server-authoritative and auditable.
+
+| Product | Price | Purchase scope / fulfillment |
+|---|---:|---|
+| Premium Account | Rp49.999 / month | Recurring monthly subscription |
+| Multiplier HQ Building | Rp19.999 / unit | Single-use consumable; reduces one eligible HQ project duration by 50% |
+| Multiplier Team Development | Rp9.999 / unit | Single-use consumable; removes 1 hour from eligible Team Development work |
+| Multiplier Training Progress | Rp9.999 / unit | Single-use consumable; removes 1 hour from one eligible Driver Training session |
+| Cash Lite Pack | Rp19.999 | €5.000.000 credited to buyer's Personal Wallet |
+| Cash Medium Pack | Rp54.999 | €15.000.000 credited to buyer's Personal Wallet |
+| Cash Large Pack | Rp99.999 | €50.000.000 credited to buyer's Personal Wallet |
+| Team Cash Lite Pack | Rp24.999 | €20.000.000 credited to the selected/owned Team Wallet |
+| Team Cash Medium Pack | Rp54.999 | €50.000.000 credited to the selected/owned Team Wallet |
+| Team Cash Large Pack | Rp99.999 | €100.000.000 credited to the selected/owned Team Wallet |
+| CALERIS BUNDLING MEGA PACK | Rp89.999 | Premium Account + €15.000.000 Personal Wallet cash |
+
+#### Purchase eligibility and fulfillment
+
+- Personal Cash packs are available to all eligible signed-in members and are credited automatically to the purchaser's Personal Wallet after verified payment.
+- Team Cash packs may only be purchased by an authorized Team Owner for a Team they own/control under the authoritative ownership model. Credit the Team Wallet, never the owner's Personal Wallet.
+- Shop catalog prices, product availability, subscription duration, payment status, and fulfillment must be validated on the server. Never trust a client-submitted price, wallet target, role, or payment-success flag.
+- Each successful payment/order must have a stable unique reference and idempotent fulfillment. Repeated callbacks, retries, refreshes, or duplicate requests must not credit cash or consumables twice.
+- Keep payment records, order state transitions, wallet ledger entries, subscription entitlement changes, and consumable inventory/usage history auditable.
+- Do not activate real payments or production catalog availability until payment-provider credentials, webhook verification, merchant configuration, and Admin-controlled catalog activation have been verified. Existing Midtrans foundations must be audited and reused where compatible rather than duplicated.
+
+#### Bundling arithmetic clarification
+
+The standalone value of Premium Account for one month (Rp49.999) plus Cash Medium Pack (Rp54.999) is **Rp104.998**. At a bundle price of Rp89.999, the exact saving is **Rp14.999** (approximately Rp15.000). Do not display an exact Rp15.000 saving unless the standalone prices or bundle price are changed.
+
+### 2. Consumable and multiplier rules
+
+General inventory rules:
+
+- Consumables are purchased as quantity-bearing units. Buying multiple units creates the corresponding number of independently consumable units.
+- Each unit can be consumed only once. A consumed unit is permanently marked used and cannot be restored by refreshing, repeating a request, reopening a project/session, or manipulating the client.
+- Additional purchases add new unused units; they do not reactivate previously consumed units.
+- Consumption and the resulting timer adjustment must happen atomically on the server/database. Prevent concurrent double-use and duplicate application with transaction-safe locking and idempotency.
+- Show owned quantity, unused quantity, used history, eligible target, and the exact time reduction before confirmation.
+- Reject use against completed, cancelled, ineligible, or otherwise invalid projects/sessions. Never allow remaining time to become negative; if the reduction reaches or exceeds remaining time, clamp to zero and run the normal completion lifecycle exactly once.
+
+#### 2.1 Multiplier HQ Building
+
+- Price: Rp19.999 per unit.
+- One unit reduces the total duration of one eligible HQ construction/upgrade project by **50%**.
+- Each purchased unit may be applied only once to a given project. A consumed unit cannot be reused on another project or applied a second time to the same project.
+- Multiple separately purchased units may each be applied once to the same project. Apply each 50% reduction sequentially to the current project duration/remaining duration (for example, 10 days → 5 days → 2.5 days after two distinct units).
+- The owner may buy multiple units. Unit inventory is independent; do not silently reuse one unit or allow duplicate application of the same unit.
+- Example: a 10-day HQ project becomes 5 days after one unit is applied.
+- Preserve the existing HQ project lifecycle, completion worker, facility condition/effects, wallet charging, and audit history. The multiplier changes the eligible project's duration only; it does not bypass project eligibility, costs, or completion validation.
+- Record original duration, applied multiplier unit, reduction, adjusted duration/remaining duration, actor, project, and timestamp.
+
+#### 2.2 Multiplier Team Development
+
+- Price: Rp9.999 per unit.
+- Team Development must use a server-authoritative timer measured in minutes/hours, consistent with the existing Driver Training timer model. Do not use whole-day durations.
+- **Base duration: 3 hours for each attribute point upgraded on each car part/attribute.**
+- Formula: `duration_hours = upgraded_points × 3`.
+  - 1 point = 3 hours.
+  - 3 points = 9 hours.
+  - 5 points = 15 hours.
+  - 10 points = 30 hours.
+- Example: upgrading Tyre Wear by 5 points takes 15 hours; upgrading Race Pace by 3 points takes 9 hours.
+- One Multiplier Team Development unit removes **1 hour** from the remaining duration of an eligible active Team Development project.
+- Each unit is single-use. Multiple purchased units may be applied to the same eligible active project; each provides a separate one-hour reduction and must be consumed and recorded independently.
+- Build a proper development project lifecycle with queued/in-progress/completed states as needed by the existing architecture. Store authoritative start/due/completion timestamps and calculate remaining time from server time, not a client countdown.
+- Preserve existing Development validation, token/cost rules, attribute caps, Team HQ modifiers, and authoritative wallet/token ledgers. A timer must not allow an upgrade to exceed its allowed attribute cap or bypass its required cost.
+- Do not begin implementation until the current Team Development Engine, Driver Training timer, Team HQ effects, and all relevant RPC/Edge Function consumers have been traced for compatibility.
+
+#### 2.3 Multiplier Training Progress
+
+- Price: Rp9.999 per unit.
+- One unit removes **1 hour** from the remaining duration of one eligible Driver Training session.
+- A unit can only be consumed once. Multiple purchased units may be applied to the same eligible session; each unit provides one separate one-hour reduction and is permanently consumed.
+- Apply the change immediately to the authoritative training session, preserving its existing progression, validation, and completion/reward logic.
+- If multiple units are applied, each unit must be consumed and recorded separately. Do not allow a unit to be reused across sessions after consumption.
+- Never grant training completion or training rewards twice when the timer reaches zero or callbacks/retries repeat.
+
+### 3. Premium Account subscription
+
+- Price: Rp49.999 per month.
+- Subscription entitlement must have authoritative start, expiry, active/cancelled/expired state, payment reference, and renewal history. Premium access is based on a verified active entitlement, not a client flag.
+- While Premium is active, the member receives:
+  1. Exclusive profile frames.
+  2. Animated profile background.
+  3. Premium achievement display.
+  4. Custom Member ID request capability, subject to the approval and lifetime rules below.
+  5. 2× XP multiplier.
+  6. Blue verified check.
+  7. Access to the dedicated confidential **CALERIS Intelligence** experience.
+- XP multiplier applies only while the Premium entitlement is active. Award calculations must remain server-authoritative and idempotent. Define and test how the 2× modifier interacts with each eligible XP source before enabling it; do not multiply the same award twice through retries or overlapping event handlers.
+- Premium benefits must not silently grant administrative roles, FIA permissions, wallet privileges, or access to personal/admin-only data.
+
+#### 3.1 Expiration behavior
+
+When Premium expires or is otherwise no longer active:
+
+- Blue verification check is removed immediately according to the authoritative entitlement state.
+- Premium profile frame and animated background are disabled.
+- 2× XP multiplier stops applying to new eligible awards. Previously earned XP remains unchanged.
+- CALERIS Intelligence access is denied while the account has no active Premium entitlement.
+- An already approved Custom Member ID remains assigned and publicly/privately behaves according to the existing Member ID visibility rules; it is not automatically reset on subscription expiry.
+- The retained Custom Member ID becomes locked against member-initiated edits while Premium is inactive. It remains the member's current ID until a new eligible Custom ID purchase/request is approved.
+- Do not delete Premium purchase history, achievement history, or previously earned XP when the subscription expires.
+
+#### 3.2 Custom Member ID request and approval
+
+- During an active Premium entitlement, the member may submit **one Custom Member ID request per active Premium entitlement period**.
+- Every request must be reviewed and explicitly approved by an authorized Admin before the custom ID becomes active. Submission alone must not reserve or publish an unapproved ID.
+- Validate uniqueness, allowed characters/format, prohibited terms, collisions with existing member IDs, and any existing project identity constraints on the server.
+- Preserve an immutable request/decision history with requester, requested value, review status, reviewer, decision timestamp, and rejection reason where applicable.
+- After Premium expires, the approved Custom Member ID remains in force but is not editable by the member.
+- To change the ID after the included Premium request has been used, the member must purchase a separate **Custom ID item**. That item must create a new request and still require Admin approval. A purchase does not bypass uniqueness checks or Admin review.
+- **Open catalog decision:** the Custom ID item is required by this approved behavior, but its standalone price, quantity rules, and whether it is also available to non-Premium members have not yet been specified. Do not invent a price or activate this item until the owner approves those details.
+- Admin must be able to approve/reject requests through a permission-checked workflow. A member must never be able to approve their own request or edit the authoritative ID directly.
+
+### 4. CALERIS Intelligence — confidential Premium-only area
+
+**Product intent:** CALERIS Intelligence is a genuinely exclusive information and analysis area for active Premium members. It is not an enhanced public profile, a cosmetic page, or a duplicate of public dashboards with a lock icon.
+
+Access is restricted to members with an authoritative active Premium entitlement. The page must deliver additional analysis/information that is not displayed to ordinary members.
+
+#### 4.1 Intelligence domains
+
+**A. Economic Intelligence**
+- Aggregate internal CALERIS economic activity and money circulation.
+- Aggregate wealth/balance distribution and economic concentration.
+- Aggregate Personal Wallet and Team Wallet trends.
+- Economic conditions and comparisons across divisions.
+- Asset price/ownership trends and market activity.
+- Inflation/price movement indicators where supported by actual historical data.
+- Economic health indicators and explainable trends.
+- Do not expose raw private wallet balances, private transaction details, payment credentials, or personally identifying financial records of individual members.
+
+**B. Competition Intelligence**
+- Deeper Driver and Team performance statistics not shown on ordinary public pages.
+- Cross-team and cross-Driver performance comparisons.
+- Championship contention and standings progression analysis.
+- Consistency, form, and historical competition trends.
+- Season/round performance breakdowns using authoritative published race data.
+- Do not invent qualifying, telemetry, or performance values that are absent from authoritative source data. Clearly identify incomplete datasets and unsupported metrics.
+
+**C. Team & Market Intelligence**
+- Team valuation trends and explainable valuation movement.
+- Team reputation and fanbase development trends.
+- Transfer-market activity and price trends.
+- Asset ownership, availability, and price movement at an appropriately aggregated/publicly permitted level.
+- Sponsor-market trends and team commercial development.
+- Team competitiveness and development progress.
+- Do not disclose confidential contract terms, private negotiations, individual owner/member wallet balances, or Admin-only notes.
+
+**D. Predictive Intelligence**
+- WDC and WCC probability estimates.
+- Team valuation and development projections.
+- Asset-market trend forecasts.
+- Driver performance projections when a verified model/data source exists.
+- Economic trend projections.
+- Explanatory insights based on historical data, simulation, and documented assumptions.
+- Every prediction must show its data timestamp, model/method, assumptions, confidence/uncertainty, and limitations. Estimates must never be presented as guaranteed outcomes or official FIA results.
+- If a verified model or sufficient source data does not exist, show the feature as unavailable/planned rather than fabricate an insight.
+
+#### 4.2 Data confidentiality and access control
+
+- All Premium access checks must be enforced server-side. Frontend route guards are for user experience only and are not a security boundary.
+- Supabase RLS, RPC authorization, Edge Function authorization, and any server-side data aggregation must independently enforce the active Premium entitlement where applicable.
+- Ordinary members must not receive confidential Intelligence payloads in page props, API responses, hidden DOM, cached browser state, preloaded queries, or public endpoints.
+- Prefer purpose-built aggregate/read-model queries and least-privilege views/RPCs over exposing underlying financial, contract, or administrative tables.
+- Never expose passwords, access tokens, payment credentials, service-role secrets, raw private transaction records, private member information, or Admin-only operational notes.
+- Separate Premium Intelligence access from Admin/FIA authorization. Premium must never imply elevated operational permissions.
+- Apply appropriate rate limits, audit access to sensitive analytical endpoints, and ensure private responses are not stored in shared/public caches.
+- Clearly label the classification and freshness of information. Each dashboard module must disclose source category and last updated time.
+- Build only from verified CALERIS data. Document each metric's source, formula, aggregation, refresh cadence, and known limitations before presenting it as factual.
+
+#### 4.3 Experience and product quality
+
+- The area should feel like a confidential motorsport/business intelligence terminal, consistent with CALERIS visual identity.
+- Provide separate navigation/modules for Economic, Competition, Team & Market, and Predictive Intelligence.
+- Prioritize clear analysis, comparisons, historical context, and actionable insight over decorative charts.
+- Each chart/table must have a clear metric definition, time window, source, and update timestamp.
+- Provide useful empty/unavailable states when data is missing; do not fabricate values to fill visual gaps.
+- Access should be visibly differentiated from public member experiences without leaking the confidential data to non-Premium users.
+
+### 5. Admin and operational configuration
+
+- Admin must be able to manage Shop product availability and approved catalog values through a permission-checked configuration workflow, with auditable changes.
+- Subscription status, expiry, renewals, payment references, consumable inventory, use history, Custom ID requests, and order fulfillment must be inspectable by authorized Admins.
+- Admin catalog controls must not allow client-side price overrides or unlogged changes.
+- Keep Premium entitlement, consumable ownership, payment order, and wallet credit as distinct concepts with explicit references between them.
+- Any manual correction/refund/reversal must use a documented, audited workflow and must not silently erase payment, wallet, or item-use history.
+
+### 6. Required technical discovery before implementation
+
+Before changing code or schema, inspect the current implementation and dependency paths for:
+
+- Existing Shop catalog/configuration, Midtrans order preparation, Snap order storage, webhook verification, payment status, and finalization RPCs.
+- Existing wallet ledger and Personal Wallet / Team Wallet ownership and crediting functions.
+- Existing Premium/subscription or membership entitlement tables/functions, if any.
+- Existing XP event sources, XP ledger, idempotency keys, and Community Progression calculations.
+- Existing Digital ID / Member ID generation, uniqueness constraints, privacy/verification routes, and Admin authorization.
+- Existing Driver Training timer, completion worker, and reward lifecycle.
+- Existing Team Development Engine and all attribute/token/cost validation paths.
+- Existing Team HQ project duration and completion worker.
+- Existing Supabase RLS policies, RPC grants, Edge Function JWT verification, and server-side authorization patterns.
+- Existing CI tests, schema-parity checks, migration conventions, and Vercel deployment workflow.
+
+Reuse stable existing infrastructure where compatible. Do not add a parallel payment, wallet, XP, timer, or identity engine without proving the existing one cannot support the approved requirements. Check dependency compatibility before introducing or upgrading packages. If a proposed change risks breaking established architecture, stop and document the concrete conflict before implementation.
+
+### 7. QA and release acceptance criteria
+
+- Test every product's eligibility, price validation, payment verification, idempotent fulfillment, and correct wallet/entitlement destination.
+- Test duplicate payment callbacks, repeated order finalization, concurrent requests, failed/cancelled payments, and retries.
+- Test consumable inventory quantities, single-use enforcement, duplicate-use rejection, concurrent consumption, and purchase of additional units.
+- Verify HQ multiplier reduces the eligible project duration by 50% exactly once per consumed unit/project according to the approved rule.
+- Verify Team Development duration is exactly 3 hours per upgraded point, and each Team Development multiplier removes exactly 1 hour from remaining time.
+- Verify Training Progress multiplier removes exactly 1 hour from one eligible session and cannot be reused.
+- Test zero/near-zero remaining-time boundaries and ensure normal completion/reward lifecycle runs exactly once.
+- Test Premium activation, renewal, expiry, failed renewal, cancellation, and immediate benefit/access changes.
+- Test Custom ID request limits, Admin approval/rejection, uniqueness collisions, retention after expiry, locked edits, and separately purchased change requests.
+- Verify 2× XP applies only to eligible awards during active Premium and cannot double-award through retries.
+- Verify non-Premium users cannot retrieve CALERIS Intelligence data by direct route, RPC, Edge Function, API request, cached response, or manipulated client state.
+- Verify Premium users can access only the approved analytical aggregates and cannot access Admin/FIA functions or confidential individual financial/contract data.
+- Test prediction provenance, timestamps, uncertainty, insufficient-data states, and the absence of fabricated metrics.
+- Run TypeScript checks, production build, unit/schema tests, relevant Playwright tests, dependency/security checks, and Supabase schema parity.
+- Apply versioned migrations to Testing first, perform QA, then apply the same migration set to Production. Preserve environment-specific business data; do not copy Testing dummy data into Production.
+- Create a dedicated branch, merge only after required CI/QA passes, and verify the resulting Vercel Production deployment. Do not change Vercel environment settings without explicit approval.
+
+### 8. Decisions still required before implementation
+
+1. **Custom ID standalone item:** price, quantity behavior, and Premium/non-Premium purchase eligibility.
+2. **Premium billing behavior:** confirm whether monthly renewal is automatic or requires a new manual purchase each month, and the cancellation/refund policy.
+3. **Intelligence refresh cadence:** define refresh intervals and any premium-only historical retention requirements per module.
+4. **Prediction model acceptance:** define which prediction models/data are approved for initial release. Existing Championship Predictor probabilities are estimates and must retain their documented limitations unless a verified performance model is added.
+
+**Implementation status: NOT STARTED.** This section records the owner-approved product direction and explicitly unresolved decisions. No code, dependency, database migration, payment configuration, Supabase environment, or Vercel setting is changed by this checkpoint.
