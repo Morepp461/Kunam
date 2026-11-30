@@ -1,5 +1,5 @@
 import {useCallback,useEffect,useState} from "react";
-import {ArrowLeft,Check,RefreshCw,Save,ShieldCheck,X,ShoppingBag,ReceiptText,IdCard} from "lucide-react";
+import {ArrowLeft,Check,RefreshCw,Save,X,ShoppingBag,Receipt,IdCard} from "lucide-react";
 import {Link} from "react-router-dom";
 import type {Session} from "@supabase/supabase-js";
 import {supabase} from "./lib/supabase";
@@ -36,7 +36,7 @@ export default function AdminShop({session}:{session:Session}){
    <section className="premium-admin-section"><div className="premium-intel-section-title"><span><IdCard size={18}/></span><div><span className="section-eyebrow">02 · CUSTOM MEMBER ID</span><h2>Review pengajuan</h2><p>Satu pengajuan per pembelian Premium. Approval Admin wajib.</p></div></div>
     {requests.length===0?<p className="muted">Belum ada pengajuan Custom Member ID.</p>:<div className="premium-admin-list">{requests.map(request=><article className="workspace-card premium-admin-request" key={request.id}><div><strong>{request.requested_member_id}</strong><small>{request.member_name||request.member_id} · ID sekarang: {request.current_member_code}</small><small>{new Date(request.created_at).toLocaleString("id-ID")}</small></div><span className={"premium-admin-status "+request.status}>{request.status.toUpperCase()}</span>{request.status==="pending"&&<div className="premium-admin-actions"><button className="economy-primary-button" disabled={saving===request.id} onClick={()=>void review(request,true)}><Check size={14}/> Approve</button><button className="economy-secondary-button" disabled={saving===request.id} onClick={()=>void review(request,false)}><X size={14}/> Reject</button></div>}</article>)}</div>}
    </section>
-   <section className="premium-admin-section"><div className="premium-intel-section-title"><span><ReceiptText size={18}/></span><div><span className="section-eyebrow">03 · ORDER MONITOR</span><h2>Order terakhir</h2></div><button className="economy-secondary-button" onClick={()=>void load()}><RefreshCw size={14}/> Refresh</button></div>
+   <section className="premium-admin-section"><div className="premium-intel-section-title"><span><Receipt size={18}/></span><div><span className="section-eyebrow">03 · ORDER MONITOR</span><h2>Order terakhir</h2></div><button className="economy-secondary-button" onClick={()=>void load()}><RefreshCw size={14}/> Refresh</button></div>
     {orders.length===0?<p className="muted">Belum ada transaksi Shop.</p>:<div className="premium-admin-list">{orders.slice(0,40).map(order=><article className="workspace-card premium-admin-order" key={order.order_id}><div><strong>{order.product_key}</strong><small>{order.member_name||"Member"} · {order.order_id}</small></div><strong>{money(order.amount_idr)}</strong><span className={"premium-admin-status "+order.status}>{order.status.toUpperCase()}</span></article>)}</div>}
    </section>
   </>}
