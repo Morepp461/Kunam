@@ -68,6 +68,8 @@ assert "jewelry" in assets_page and "fashion_accessories" in assets_page
 assert "mobile_phones" in assets_page and "business_hospitality" in assets_page
 assert "user_reputation" in asset_upgrade_sql and "total_fans" in asset_upgrade_sql
 assert "caleris_team_reputation" in member_directory and "total_fans" in member_directory
+assert "profile.reputation" in app and "profile.total_fans" in app
+assert 'info("User Reputation"' in app and 'info("Total Fans"' in app
 assert "member_purchase_team_hq_project_slot" not in shop_page
 assert "caleris_assets_catalog" not in shop_page
 
