@@ -3257,3 +3257,25 @@ Do not make these core infrastructure dependencies. Consider them only if the fr
 - Assets Marketplace: 40 catalog assets (8 categories × 5 tiers), 1 owned asset and 0 active listings in Testing. Existing owner/driver activity engines already include asset market value/bonus signals; marketplace now exposes the reputation contribution for every member role.
 - Economy Engine: double-entry ledger, atomic posting, idempotency, reversal, payroll and separate Driver Loan behavior were not changed by Cash Loan retirement.
 - Production has no team/member records in this snapshot, so dynamic team products, HQ facilities/projects, quest assignments, sponsor offers and fan populations correctly remain empty; no Testing dummy data was copied to Production.
+
+---
+
+## PRIORITAS P0 — Assets Marketplace & public profile (30 November 2026)
+
+**Approved scope**
+- [x] Retain the original eight asset categories and expand the catalog to 12 categories × 5 tiers (60 assets). New categories: Jewelry, Fashion & Accessories, Mobile Phones, Business & Hospitality. New brands are fictional parody names.
+- [x] Remove member-to-member asset listing and purchase RPC access. The marketplace supports game catalog purchase and game buyback only.
+- [x] Add tier-based purchase XP: T1 25, T2 50, T3 150, T4 450, T5 900. Claim is unique per member and catalog asset code; buyback does not reverse XP and repurchase does not grant the same reward again.
+- [x] Add tier-based reputation: T1 5, T2 10, T3 20, T4 60, T5 180. Reputation contribution is capped by the canonical 9,999 User Reputation view and is reversed when the original rewarded asset is bought back.
+- [x] Add season-aware linear depreciation: 1.5% per completed season after acquisition season, capped at 24%. Buyback valuation is computed server-side.
+- [x] Add game buyback RPC. Tiers 1–3 are capped at the lower of acquisition price and depreciated current value. Tiers 4–5 use a bounded Admin-controlled multiplier (1.00–1.25; default 1.00).
+- [x] Public Digital ID returns User Reputation and total Driver fans. Public Team profile returns Team Reputation and total team fans. Public payloads do not include wallet balances.
+- [ ] Apply the validated migration to Production after CI and final privacy/QA checks.
+- [ ] Complete focused tests, full CI, PR review, merge, Production migration parity, and Vercel Production deployment verification.
+
+**Testing verification (30 November 2026)**
+- Testing migration `20261130150000_asset_collection_rewards_buyback` applied successfully.
+- Catalog verification: 12 categories, five tiers and five items per category (60 total).
+- Authenticated role verification: legacy member listing and listing-purchase RPCs are not executable; game buyback RPC is executable.
+- Economy transaction posting route includes the dedicated `asset_buyback` route to VreeoBank.
+- Member asset rows retain sold-back history; they are not deleted, preserving audit and reward-claim foreign keys.
