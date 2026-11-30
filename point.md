@@ -3380,7 +3380,7 @@ Do not make these core infrastructure dependencies. Consider them only if the fr
 - [x] Add historical aggregate snapshots for Economic, Competition, and Team Market Intelligence; retain current snapshot RPC as the single read entry point and expose trend data without exposing individual wallets or transactions. Retention is bounded to 90 days.
 - [x] Upgrade CALERIS Intelligence with economic distribution, competition and market coverage insights, and historical trend visualizations. Predictive output remains unavailable until a validated model and source data exist.
 - [ ] Resolve lifetime Admin Custom Member ID eligibility. Audit confirmed the connected site-admin profile has no `profiles.member_id`; the existing benefit targets `members.member_code`, while `profiles.public_member_id` is a different identifier. Confirm which identifier the Admin wants to customize before extending the data model. Do not create a fake member/subscription or bypass review.
-- [x] Apply both new idempotent migrations to Testing and Production; reconcile their migration ledger versions to `20261130150000` and `20261130151000`. Existing historical Testing-only migrations remain untouched; no testing-only data was copied.
+- [x] Apply both new idempotent migrations to Testing and Production; reconcile their migration ledger versions to `20261130235958` and `20261130235959`. Existing historical Testing-only migrations remain untouched; no testing-only data was copied.
 - [x] Run TypeScript, production build, unit/schema tests, browser smoke tests, regression suite, and Supabase schema parity before merge. Caleris CI run #6481 passed.
 - [ ] Merge after review, deploy the verified main commit to Vercel Production, and confirm READY.
 
