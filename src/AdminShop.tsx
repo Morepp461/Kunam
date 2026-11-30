@@ -7,7 +7,8 @@ import "./premium-experience.css";
 type Product={product_key:string;product_name:string;description:string;category:string;price_idr:number;is_listed:boolean;checkout_enabled:boolean;sort_order:number};
 type Request={id:string;member_id:string;member_name:string|null;current_member_code:string;requested_member_id:string;status:string;created_at:string;reviewed_at:string|null;rejection_reason:string|null};
 type Order={order_id:string;member_name:string|null;product_key:string;amount_idr:number;quantity:number;status:string;billing_mode:string|null;created_at:string;paid_at:string|null;source?:string};
-type PaymentSettings={provider:string;environment:string;is_configured:boolean;webhook_verified:boolean;recurring_enabled:boolean;updated_at:string};\ntype GiveawayTarget={user_id:string;member_id:string;public_member_id:string;member_code:string|null;display_name:string;role:string;team_id:string|null;team_name:string|null};
+type PaymentSettings={provider:string;environment:string;is_configured:boolean;webhook_verified:boolean;recurring_enabled:boolean;updated_at:string};
+type GiveawayTarget={user_id:string;member_id:string;public_member_id:string;member_code:string|null;display_name:string;role:string;team_id:string|null;team_name:string|null};
 const money=(v:number)=>"Rp "+Number(v||0).toLocaleString("id-ID");
 export default function AdminShop({session}:{session:Session}){
  const [products,setProducts]=useState<Product[]>([]),[requests,setRequests]=useState<Request[]>([]),[orders,setOrders]=useState<Order[]>([]),[paymentSettings,setPaymentSettings]=useState<PaymentSettings|null>(null);
