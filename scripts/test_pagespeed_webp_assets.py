@@ -11,7 +11,6 @@ REFERENCES = {
     "src/about-us.css": ["/assets/Background%203.webp"],
     "src/MainLayout.tsx": [
         "/assets/Background%203.webp",
-        "/assets/VREEO.ID.webp",
     ],
     "src/AboutUs.tsx": ["/assets/VREEO.ID.webp"],
 }

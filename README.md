@@ -1477,3 +1477,11 @@ The approved Economy & Competition scope is released. Unrelated backlog work rem
 - Fixed PostgreSQL error `missing FROM-clause entry for table "qs"` in `caleris_referral_my_dashboard()`. The referral history selected `qs.title` without joining `public.license_seasons qs`.
 - Added migration `20261130211500_fix_referral_dashboard_season_join.sql` with a guarded function-definition patch. It fails safely if the reviewed source anchor differs or the join is already present.
 - This restores the member Referral Program dashboard query; no referral rules, rewards, roles, or wallet behavior are changed.
+
+
+### Navbar information architecture
+
+- Quick Access hanya memuat Dashboard, Community Hub, Assets, dan Shop.
+- Referral Program, Economy Guide, Support Center, dan About Us berada di kategori Administration pada sidebar untuk seluruh member yang login.
+- Link About Us di footer dihapus; informasi dan akses About Us tersedia melalui Administration.
+- Route halaman tidak berubah, sehingga deep link dan guard akses yang sudah ada tetap digunakan.
