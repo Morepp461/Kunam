@@ -17,7 +17,7 @@ export default function RaceWeekendInput(){
  const [entries,setEntries]=useState<Entry[]>([]),[drivers,setDrivers]=useState<Driver[]>([]),[teams,setTeams]=useState<RaceOCRTeam[]>([]);
  const [loading,setLoading]=useState(false),[saving,setSaving]=useState(false),[message,setMessage]=useState(""),[error,setError]=useState("");
  const [poleTime,setPoleTime]=useState(""),[fastestDriver,setFastestDriver]=useState(""),[dotd,setDotd]=useState(""),[pointsPercent,setPointsPercent]=useState("100");
- const [expanded,setExpanded]=useState<string|null>(null),[hasQualification,setHasQualification]=useState(false);
+ const [expanded,setExpanded]=useState<string|null>(null),[hasQualification,setHasQualification]=useState(false),[confirmed,setConfirmed]=useState(false);
  const division=divisions.find(x=>x.id===divisionId);
  const ordered=useMemo(()=>[...entries].sort(sortGrid),[entries]);
  const update=(id:string,patch:Partial<Entry>)=>setEntries(rows=>rows.map(row=>row.memberId===id?{...row,...patch}:row));
@@ -45,16 +45,16 @@ export default function RaceWeekendInput(){
     setDrivers(roster);setTeams((teamRows||[]).map((t:any)=>({id:t.id,name:t.name})));
   let initial=roster.map(emptyEntry);
   if(sessionType==="race"){
-   const {data:q}=await supabase.from("caleris_race_input_sessions").select("entries").eq("division_id",division.id).eq("season_id",division.season_id).eq("round_number",Number(round)).eq("session_type","qualification").maybeSingle();
+   const {data:q}=await supabase.from("caleris_race_input_sessions").select("entries,status").eq("division_id",division.id).eq("season_id",division.season_id).eq("round_number",Number(round)).eq("session_type","qualification").maybeSingle();
    setHasQualification(Boolean(q));
    if(q&&Array.isArray(q.entries)){const qRows=q.entries as Entry[];initial=initial.map(row=>{const qualified=qRows.find(x=>x.memberId===row.memberId);return qualified?{...row,gridPosition:qualified.position||qualified.gridPosition}:row}).sort(sortGrid).map((row,i)=>({...row,gridPosition:String(i+1)}))}
   }else{
-   const {data:q}=await supabase.from("caleris_race_input_sessions").select("id").eq("division_id",division.id).eq("season_id",division.season_id).eq("round_number",Number(round)).eq("session_type","qualification").maybeSingle();
+   const {data:q}=await supabase.from("caleris_race_input_sessions").select("id,status").eq("division_id",division.id).eq("season_id",division.season_id).eq("round_number",Number(round)).eq("session_type","qualification").maybeSingle();
    setHasQualification(Boolean(q));
   }
   const {data:saved}=await supabase.from("caleris_race_input_sessions").select("entries,metadata").eq("division_id",division.id).eq("season_id",division.season_id).eq("round_number",Number(round)).eq("session_type",sessionType).maybeSingle();
   if(saved&&Array.isArray(saved.entries))initial=saved.entries as Entry[];
-  setEntries(initial);const meta=(saved?.metadata||{}) as any;setPoleTime(meta.poleTime||"");setFastestDriver(meta.fastestDriver||"");setDotd(meta.dotd||"");setPointsPercent(String(meta.pointsPercent??100));
+  setEntries(initial);setConfirmed(saved?.status==="confirmed");const meta=(saved?.metadata||{}) as any;setPoleTime(meta.poleTime||"");setFastestDriver(meta.fastestDriver||"");setDotd(meta.dotd||"");setPointsPercent(String(meta.pointsPercent??100));
   setLoading(false);
  },[division,round,sessionType]);
  useEffect(()=>{void loadRoster()},[loadRoster]);
@@ -71,7 +71,7 @@ export default function RaceWeekendInput(){
   if(sessionType==="qualification"&&!poleTime.trim())return "Pole laptime wajib diisi untuk Qualification.";
   return "";
  };
- const save=async()=>{
+ const confirmQualification=async()=>{\n  if(!supabase||!division||sessionType!=="qualification")return;\n  const invalid=validate();if(invalid){setError(invalid);return}\n  const positions=ordered.map(x=>Number(x.position));\n  if(positions.some(x=>!Number.isInteger(x)||x<1)||new Set(positions).size!==ordered.length||Math.min(...positions)!==1||Math.max(...positions)!==ordered.length){setError("Posisi Qualification wajib lengkap, unik, dan berurutan mulai P1.");return}\n  setSaving(true);setError("");setMessage("");\n  const payload=ordered.map(x=>({...x,position:String(Number(x.position))}));\n  const {data,error}=await supabase.rpc("fia_confirm_qualification_input",{p_division_id:division.id,p_season_id:division.season_id,p_round_number:Number(round),p_entries:payload,p_metadata:{poleTime,fastestDriver,updatedAt:new Date().toISOString()}});\n  setSaving(false);if(error){setError(error.message);return}\n  setConfirmed(true);setHasQualification(true);setMessage("Qualification resmi dikonfirmasi. Hasil terkunci dan starting grid Race diperbarui.");\n };\n const save=async()=>{
   if(!supabase||!division)return;const invalid=validate();if(invalid){setError(invalid);return}
   setSaving(true);setError("");setMessage("");
   const payload={division_id:division.id,season_id:division.season_id,round_number:Number(round),session_type:sessionType,status:"draft",entries:ordered,metadata:{poleTime,fastestDriver,dotd,pointsPercent,updatedAt:new Date().toISOString()},updated_at:new Date().toISOString()};
@@ -81,14 +81,14 @@ export default function RaceWeekendInput(){
   setMessage(SESSION_LABEL[sessionType]+" berhasil disimpan sebagai draft.");
  };
  return <main className="race-weekend-input">
-  <header className="race-weekend-heading"><div><span className="section-eyebrow">FIA · RACE WEEKEND CONTROL</span><h1>Race Input</h1><p>Roster divisi dimuat otomatis. Isi klasifikasi, status, waktu, dan penalti pada setiap sesi.</p></div><span className="race-weekend-live"><i/> DRAFT WORKSPACE</span></header>
+  <header className="race-weekend-heading"><div><span className="section-eyebrow">FIA · RACE WEEKEND CONTROL</span><h1>Race Input</h1><p>Roster divisi dimuat otomatis. Isi klasifikasi, status, waktu, dan penalti pada setiap sesi.</p></div><span className="race-weekend-live"><i/> {confirmed?"OFFICIAL · CONFIRMED":"DRAFT WORKSPACE"}</span></header>
   <section className="race-weekend-selector">
    <label>DIVISION<select value={divisionId} onChange={e=>setDivisionId(e.target.value)}><option value="">Pilih divisi aktif</option>{divisions.map(d=><option key={d.id} value={d.id}>{d.division_name}</option>)}</select></label>
    <label>ROUND<input type="number" min="1" value={round} onChange={e=>setRound(e.target.value)}/></label>
    <label>SESSION<select value={sessionType} onChange={e=>setSessionType(e.target.value as SessionType)}><option value="qualification">Qualification</option><option value="sprint">Sprint (Optional)</option><option value="race">Race</option></select></label>
    <div className="race-weekend-season"><small>SEASON</small><strong>{division?.season_title||"Select division"}</strong></div>
   </section>
-  {sessionType==="race"&&!hasQualification&&<div className="race-weekend-alert">Qualification wajib disimpan sebelum Race. Sprint tetap opsional.</div>}
+  {sessionType==="race"&&!hasQualification&&<div className="race-weekend-alert">Qualification wajib dikonfirmasi sebelum Race. Menyimpan draft belum mengesahkan hasil.</div>}{sessionType==="qualification"&&confirmed&&<div className="race-weekend-success">Qualification telah dikonfirmasi dan dikunci untuk Round {round}.</div>}
   {error&&<div className="race-weekend-alert" role="alert">{error}</div>}{message&&<div className="race-weekend-success"><Check size={16}/>{message}</div>}
   {division&&<><section className="race-weekend-summary">
    <label><small>POLE LAPT TIME</small><input value={poleTime} onChange={e=>setPoleTime(e.target.value)} placeholder="1:04.321"/></label>
@@ -102,6 +102,6 @@ export default function RaceWeekendInput(){
    <div className="race-weekend-fields"><label>POSITION<input type="number" min="1" value={row.position} onChange={e=>update(row.memberId,{position:e.target.value})}/></label><label>TIME / LAPS<input value={row.timeOrLaps} onChange={e=>update(row.memberId,{timeOrLaps:e.target.value})} placeholder="1:24.500 / +2 Laps"/></label><label>GAP<input value={row.gap} onChange={e=>update(row.memberId,{gap:e.target.value})} placeholder="+1.250"/></label><label>STATUS<select value={row.status} onChange={e=>update(row.memberId,{status:e.target.value as Entry["status"],out:e.target.value!=="finished"})}><option value="finished">Finished</option><option value="dnf">DNF</option><option value="dns">DNS</option><option value="dsq">DSQ</option></select></label><label className="race-weekend-out"><input type="checkbox" checked={row.out} onChange={e=>update(row.memberId,{out:e.target.checked,status:e.target.checked?"dnf":"finished"})}/> OUT</label></div>
    {expanded===row.memberId&&<div className="race-weekend-details"><label>CAR #<input value={row.driverNumber} onChange={e=>update(row.memberId,{driverNumber:e.target.value})}/></label><label>FASTEST LAP<input value={row.fastestLap} onChange={e=>update(row.memberId,{fastestLap:e.target.value})} placeholder="1:24.500"/></label><label>PIT STOPS<input type="number" min="0" value={row.pitStops} onChange={e=>update(row.memberId,{pitStops:e.target.value})}/></label><label>PENALTY SEC<input type="number" min="0" step=".1" value={row.penaltySeconds} onChange={e=>update(row.memberId,{penaltySeconds:e.target.value})}/></label><label>PENALTY COUNT<input type="number" min="0" value={row.penaltyCount} onChange={e=>update(row.memberId,{penaltyCount:e.target.value})}/></label><label>PENALTY POINTS<input type="number" min="0" value={row.penaltyPoints} onChange={e=>update(row.memberId,{penaltyPoints:e.target.value})}/></label><label>WARNINGS<input type="number" min="0" value={row.warnings} onChange={e=>update(row.memberId,{warnings:e.target.value})}/></label><label>POINTS DEDUCTION<input type="number" min="0" value={row.pointsDeduction} onChange={e=>update(row.memberId,{pointsDeduction:e.target.value})}/></label><label>TYRE STINTS<select value={row.stints[0]||""} onChange={e=>update(row.memberId,{stints:e.target.value?[e.target.value as RaceOCREntry["stints"][number]]:[]})}><option value="">No stint</option><option value="soft">Soft</option><option value="medium">Medium</option><option value="hard">Hard</option><option value="intermediate">Intermediate</option><option value="wet">Wet</option></select></label><label>FLAG<input value={row.flag} onChange={e=>update(row.memberId,{flag:e.target.value})} placeholder="🇮🇩"/></label></div>}
   </article>)}</section>
-  <footer className="race-weekend-footer"><span><Flag size={15}/> {division.division_name} · {SESSION_LABEL[sessionType]} · {entries.length} entries</span><button type="button" onClick={()=>void save()} disabled={saving||loading||!entries.length}><Save size={16}/>{saving?"Saving…":"Save draft"}</button></footer></>}
+  <footer className="race-weekend-footer"><span><Flag size={15}/> {division.division_name} · {SESSION_LABEL[sessionType]} · {entries.length} entries</span><button type="button" onClick={()=>void save()} disabled={saving||loading||!entries.length||confirmed}><Save size={16}/>{saving?"Saving…":"Save draft"}</button>{sessionType==="qualification"&&<button type="button" onClick={()=>void confirmQualification()} disabled={saving||loading||!entries.length||confirmed}><Check size={16}/>{saving?"Confirming…":"Confirm Qualification"}</button>}{confirmed&&<span className="race-weekend-roster-lock">Confirmed · read only</span>}</footer></>}
  </main>;
 }
