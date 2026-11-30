@@ -198,3 +198,9 @@
 .about-contact-email{display:inline-flex;align-items:center;gap:12px;padding:14px 18px;border:1px solid #765a3b;background:#211d19;color:#e5d4b4;text-decoration:none;font-size:14px;font-weight:700;overflow-wrap:anywhere}
 .about-contact-email:hover{background:#30251c;border-color:#c6a56a;color:#fff}
 @media(max-width:760px){.about-contact{grid-template-columns:minmax(0,1fr);gap:24px}}
+
+
+/* AdSense: About Us only */
+.about-ad-section{width:min(100% - 48px,1100px);margin:0 auto;padding:36px 0 48px;border-top:1px solid rgba(198,165,106,.18);display:grid;gap:14px}
+.about-ad-unit{width:100%;min-height:100px;overflow:hidden}
+@media(max-width:600px){.about-ad-section{width:calc(100% - 32px);padding:28px 0 36px}}
