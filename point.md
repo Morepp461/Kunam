@@ -3189,3 +3189,39 @@ Do not make these core infrastructure dependencies. Consider them only if the fr
 - [ ] Capture same-seed FGC runtime repeats and controlled one-variable tests on Android.
 - [ ] Build evidence-backed calibration profiles; validate with deterministic replay, 1,000+ seeds and 25-entrant/concurrency tests.
 - [ ] Implement official production race lifecycle only after Testing validation and PRD release gates.
+
+
+---
+
+## PRIORITAS P0 — Economy & Brand Engine consolidation (30 November 2026)
+
+**User-approved scope and constraints**
+
+- [ ] Retire Cash Loan completely from member/admin workflows. Preserve the separate Driver Loan engine.
+- [ ] Consolidate reputation into exactly two entities: User Reputation (member identity, independent of Driver/Owner role) and Team Reputation. Role changes must never reset User Reputation.
+- [ ] Preserve existing reputation history and asset-derived reputation contribution when migrating to User Reputation.
+- [ ] Complete Economy Engine gap audit without changing the established double-entry ledger, atomic posting, idempotency, reversal, payroll, or Driver Loan semantics.
+- [ ] Expand Sponsor Engine negotiation realism: sponsor offers, multiple offer revisions, targets, counter-offer responses, sponsor budget/terms, and narrative events. Preserve existing contract/payout settlement.
+- [ ] Remove Team Valuation Debt Penalty and Overdue Penalty. Do not introduce Asset Depreciation. Review the six agreed valuation dimensions: division base value, Team Reputation, HQ assets, fanbase/brand equity, merchandise profit/net cashflow, and double-counting prevention.
+- [ ] Audit Team HQ facility effects, condition/maintenance, project capacity, slot purchases, and links to reputation/fans/sponsorship/merchandise/valuation.
+- [ ] Expand Quest Engine categories and rewards while preserving the existing assignment, explicit claim, and idempotent payout lifecycle.
+- [ ] Audit Merchandise Engine production, catalog, pricing, demand, FIFO inventory, reviews, round settlement, and ledger idempotency.
+- [ ] Audit Assets Marketplace catalog, purchase ownership, asset-derived User Reputation, and Team Valuation integration.
+
+**Confirmed live database observations (30 November 2026)**
+
+- Production and Testing both contain the Cash Loan tables; both have zero Cash Loan records and zero installment records. The interest-rate table contains four legacy rows in each environment.
+- Testing currently contains 13 Owner Reputation rows, 24 Driver Reputation rows, and 13 Team Reputation rows. Production contains zero rows in those three reputation tables. Testing has one Team Valuation snapshot; Production has none.
+- Existing economy-workflows gateway already returns HTTP 410 for Cash Loan actions, but database mutation RPCs and internal settlement references still exist. A separate Driver Loan implementation exists and must remain untouched.
+- Existing Team Valuation migration already sets debt/overdue penalty values to zero in the current live implementation, but legacy columns and breakdown fields remain. The agreed next pass must remove their active presentation/output without rewriting immutable historical snapshots.
+- Merchandise has a division-aware cost table, production batches, sales runs/items, review templates/reviews, and a catalog. Do not replace these established flows with a second merchandise system.
+
+**Execution log**
+
+- [x] Created feature branch feat/economy-reputation-sponsor-hq-quest-merch-valuation from current main.
+- [x] Added 20261130130000_retire_cash_loan_engine.sql: revokes all API/service-role access to Cash Loan RPCs and legacy tables, disables internal Cash Loan repayment posting, and removes Cash Loan debt from the legacy owner-financial-health signal. Legacy empty tables are retained as inaccessible audit residue; Driver Loan is not changed.
+- [ ] Apply migration to Testing and Production and verify both migration ledgers.
+- [ ] Complete unified User Reputation/Team Reputation migration and backfill Testing history without resetting identity scores on role changes.
+- [ ] Complete valuation, Sponsor, HQ, Quest, Merchandise, and Assets Marketplace code/schema/UI updates.
+- [ ] Run focused SQL regression tests, TypeScript checks, unit/e2e tests, full CI, and Vercel Preview QA.
+- [ ] Merge only after all checks pass; verify Vercel Production deployment and both database migration ledgers after merge.
