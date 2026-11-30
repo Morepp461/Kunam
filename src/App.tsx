@@ -45,6 +45,7 @@ import "./admin-users.css";
 import "./caleris-controls.css";
 import "./support-center.css";
 import "./economy-guide.css";
+import "./premium-experience.css";
 
 const PrivacyPolicy = lazy(() => import("./PrivacyPolicy"));
 const TermsAndConditions = lazy(() => import("./TermsAndConditions"));
@@ -77,6 +78,7 @@ const DevelopmentTokens = lazy(() => import("./DevelopmentTokens"));
 const CalerisIntelligence = lazy(() => import("./CalerisIntelligence"));
 const DriverTraining = lazy(() => import("./DriverTraining"));
 const ShopPage = lazy(() => import("./ShopPage"));
+const PremiumIntelligence = lazy(() => import("./PremiumIntelligence"));
 const AssetsMarketplace = lazy(() => import("./AssetsMarketplace"));
 const AdminTestPersonas = lazy(() => import("./AdminTestPersonas"));
 const AdminUsers = lazy(() => import("./AdminUsers"));
@@ -171,6 +173,7 @@ function Application(){
  useEffect(()=>{const markBackground=()=>document.body.classList.toggle("app-backgrounded",document.visibilityState==="hidden");const onPageShow=()=>document.body.classList.remove("app-backgrounded");const onPageHide=()=>document.body.classList.add("app-backgrounded");document.addEventListener("visibilitychange",markBackground);window.addEventListener("pageshow",onPageShow);window.addEventListener("pagehide",onPageHide);markBackground();return()=>{document.removeEventListener("visibilitychange",markBackground);window.removeEventListener("pageshow",onPageShow);window.removeEventListener("pagehide",onPageHide);document.body.classList.remove("app-backgrounded")}},[]);
  useEffect(()=>{if(!supabase){setAuthReady(true);return;}supabase.auth.getSession().then(({data,error})=>{if(error)toast("error","Session gagal dimuat",error.message);sessionUserIdRef.current=data.session?.user.id??null;setSession(data.session);setAuthReady(true)});const {data}=supabase.auth.onAuthStateChange((event,s)=>{const nextUserId=s?.user.id??null;const identityChanged=sessionUserIdRef.current!==nextUserId;sessionUserIdRef.current=nextUserId;setSession(s);if(identityChanged||event==="USER_UPDATED")setProfileReady(false);setAuthReady(true)});return()=>data.subscription.unsubscribe()},[toast]);
  useEffect(()=>{if(authReady)void refreshProfile()},[authReady,refreshProfile]);
+ useEffect(()=>{let active=true;if(!supabase||!session){document.body.classList.remove("caleris-premium-active");return()=>{active=false}}void supabase.rpc("caleris_premium_my_status").then(({data,error})=>{if(!active)return;document.body.classList.toggle("caleris-premium-active",!error&&Boolean((data as any)?.is_active))});return()=>{active=false;document.body.classList.remove("caleris-premium-active")}},[session?.user.id,profileReady]);
  useEffect(()=>{if(!supabase||!session)return;supabase.from("profiles").select("account_status").eq("user_id",session.user.id).maybeSingle().then(({data})=>{if(data?.account_status==="suspended")void refreshProfile()})},[location.pathname,session?.user.id,refreshProfile]);
  useEffect(()=>{window.scrollTo(0,0);loading(true);const timer=window.setTimeout(()=>loading(false),560);return()=>window.clearTimeout(timer)},[location.pathname,loading]);
  if(!authReady)return <GlobalLoading />;
@@ -184,6 +187,7 @@ function Application(){
   <Route path="/community" element={session&&!needsPaddockAccess?<CommunityProgression session={session} profile={profile} toast={toast}/>:<Navigate to={session?"/paddock-access":"/"} replace/>}/>
   <Route path="/assets" element={session&&!needsPaddockAccess?<AssetsMarketplace/>:<Navigate to={session?(needsPaddockAccess?"/paddock-access":"/dashboard"):"/"} replace/>}/>
   <Route path="/shop" element={session&&!needsPaddockAccess?<ShopPage session={session}/>:<Navigate to={session?(needsPaddockAccess?"/paddock-access":"/dashboard"):"/"} replace/>}/>
+  <Route path="/caleris-intelligence" element={session&&!needsPaddockAccess?<PremiumIntelligence session={session}/>:<Navigate to={session?(needsPaddockAccess?"/paddock-access":"/dashboard"):"/"} replace/>}/>
   <Route path="/financial-centre" element={<Navigate to={session?(needsPaddockAccess?"/paddock-access":"/dashboard"):"/"} replace/>}/>
   <Route path="/race-checkin" element={session&&!needsPaddockAccess?<MemberRaceCheckIn session={session}/>:<Navigate to={session?(needsPaddockAccess?"/paddock-access":"/dashboard"):"/"} replace/>}/>
   <Route path="/economy-guide" element={<EconomyGuide/>}/>
