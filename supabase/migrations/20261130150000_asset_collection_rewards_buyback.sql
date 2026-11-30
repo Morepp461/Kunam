@@ -29,7 +29,8 @@ on conflict(asset_code) do update set category=excluded.category,tier=excluded.t
  asset_class=excluded.asset_class,price_eur=excluded.price_eur,market_value_eur=excluded.market_value_eur,active=true;
 
 alter table public.caleris_member_assets
- add column if not exists acquisition_season_id uuid references public.license_seasons(id) on delete restrict;
+ add column if not exists acquisition_season_id uuid references public.license_seasons(id) on delete restrict,
+ add column if not exists ownership_status text not null default 'owned' check(ownership_status in ('owned','sold_back'));
 update public.caleris_member_assets a set acquisition_season_id=s.id
 from public.license_seasons s
 where a.acquisition_season_id is null and s.status='active';
@@ -132,7 +133,7 @@ begin
    'current_value_eur',v_current_value,'payout_eur',v_payout),null,false);
  v_tx_id:=(v_tx->>'transaction_id')::uuid;
  if v_tx->>'status'='posted' then
-  delete from public.caleris_member_assets where id=v_asset.id;
+  update public.caleris_member_assets set ownership_status='sold_back' where id=v_asset.id;
   update public.caleris_asset_reward_claims set reputation_active=false,updated_at=now()
    where member_id=v_member and asset_code=v_asset.asset_code and first_asset_id=v_asset.id;
   insert into public.caleris_asset_audit_events(asset_id,event_type,actor_member_id,from_member_id,amount_eur,transaction_id,metadata)
@@ -151,7 +152,7 @@ declare
  v_uid uuid:=auth.uid(); v_member_id uuid:=public.caleris_current_member_id();
  v_asset public.caleris_assets_catalog%rowtype; v_wallet_id uuid; v_bank_id uuid;
  v_asset_id uuid:=gen_random_uuid(); v_tx jsonb; v_tx_id uuid; v_status text; v_metadata jsonb;
- v_xp integer; v_rep integer; v_claimed boolean:=false;
+ v_xp integer; v_rep integer; v_claimed integer:=0;
 begin
  if v_uid is null or v_member_id is null then raise exception 'member_profile_required'; end if;
  if p_idempotency_key is null or length(trim(p_idempotency_key)) not between 8 and 150 then raise exception 'invalid_idempotency_key'; end if;
@@ -206,10 +207,10 @@ begin
  select jsonb_build_object(
   'member_id',v_member,'member_role',v_role,'wallet_available',v_wallet is not null,'wallet_balance',coalesce(v_balance,0),
   'asset_market_value_eur',coalesce((select sum(round(c.market_value_eur*(1-least(0.24,coalesce((select count(*) from public.license_seasons s join public.license_seasons acq on acq.id=a.acquisition_season_id where s.status='completed' and s.starts_on>acq.starts_on),0)*0.015)),2))
-    from public.caleris_member_assets a join public.caleris_assets_catalog c on c.asset_code=a.asset_code where a.member_id=v_member),0),
+    from public.caleris_member_assets a join public.caleris_assets_catalog c on c.asset_code=a.asset_code where a.member_id=v_member and a.ownership_status='owned'),0),
   'asset_reputation_bonus',coalesce((select sum(r.reputation_awarded) from public.caleris_asset_reward_claims r where r.member_id=v_member and r.reputation_active),0),
   'catalog',coalesce((select jsonb_agg(jsonb_build_object('asset_code',c.asset_code,'category',c.category,'tier',c.tier,'brand_name',c.brand_name,'asset_class',c.asset_class,'price_eur',c.price_eur,'market_value_eur',c.market_value_eur) order by c.category,c.tier) from public.caleris_assets_catalog c where c.active),'[]'::jsonb),
-  'owned',coalesce((select jsonb_agg(jsonb_build_object('id',a.id,'asset_code',a.asset_code,'category',c.category,'tier',c.tier,'brand_name',c.brand_name,'asset_class',c.asset_class,'market_value_eur',c.market_value_eur,'current_value_eur',round(c.market_value_eur*(1-least(0.24,coalesce((select count(*) from public.license_seasons s join public.license_seasons acq on acq.id=a.acquisition_season_id where s.status='completed' and s.starts_on>acq.starts_on),0)*0.015)),2),'acquired_at',a.acquired_at,'acquisition_price_eur',a.acquisition_price_eur,'completed_seasons',coalesce((select count(*) from public.license_seasons s join public.license_seasons acq on acq.id=a.acquisition_season_id where s.status='completed' and s.starts_on>acq.starts_on),0)) order by a.acquired_at desc) from public.caleris_member_assets a join public.caleris_assets_catalog c on c.asset_code=a.asset_code where a.member_id=v_member),'[]'::jsonb)
+  'owned',coalesce((select jsonb_agg(jsonb_build_object('id',a.id,'asset_code',a.asset_code,'category',c.category,'tier',c.tier,'brand_name',c.brand_name,'asset_class',c.asset_class,'market_value_eur',c.market_value_eur,'current_value_eur',round(c.market_value_eur*(1-least(0.24,coalesce((select count(*) from public.license_seasons s join public.license_seasons acq on acq.id=a.acquisition_season_id where s.status='completed' and s.starts_on>acq.starts_on),0)*0.015)),2),'acquired_at',a.acquired_at,'acquisition_price_eur',a.acquisition_price_eur,'completed_seasons',coalesce((select count(*) from public.license_seasons s join public.license_seasons acq on acq.id=a.acquisition_season_id where s.status='completed' and s.starts_on>acq.starts_on),0)) order by a.acquired_at desc) from public.caleris_member_assets a join public.caleris_assets_catalog c on c.asset_code=a.asset_code where a.member_id=v_member and a.ownership_status='owned'),'[]'::jsonb)
  ) into v_payload;
  return v_payload;
 end;
