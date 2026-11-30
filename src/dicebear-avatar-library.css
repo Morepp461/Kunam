@@ -24,3 +24,10 @@
 .dicebear-avatar-option{min-width:0}
 .dicebear-avatar-option img{width:68px;height:68px;object-fit:contain}
 @media(max-width:560px){.dicebear-avatar-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.dicebear-avatar-option{padding:9px 5px}.dicebear-avatar-option img{width:58px;height:58px}.dicebear-library-heading{align-items:center}}
+
+.dicebear-avatar-preview{display:grid;place-items:center;width:68px;height:68px;margin:0 auto 7px;border-radius:50%;background:rgba(255,255,255,.035)}
+.dicebear-avatar-preview img{display:block;width:68px;height:68px;object-fit:contain}
+.dicebear-avatar-loading{display:grid;place-items:center;width:36px;height:36px;border:1px solid rgba(201,164,94,.25);border-radius:50%;color:#c9a45e;font-size:12px;animation:dicebear-preview-pulse 1.2s ease-in-out infinite}
+.dicebear-show-more{width:100%;padding:10px;border:1px solid rgba(201,164,94,.35);border-radius:8px;background:rgba(201,164,94,.07);color:#e4c77f;font-size:11px;font-weight:700}
+@keyframes dicebear-preview-pulse{50%{opacity:.35;transform:scale(.92)}}
+@media(prefers-reduced-motion:reduce){.dicebear-avatar-loading{animation:none}}
