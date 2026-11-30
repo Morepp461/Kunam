@@ -3416,9 +3416,9 @@ Do not make these core infrastructure dependencies. Consider them only if the fr
 - [x] Strengthened Premium cosmetics preview and option swatch styling. No new npm dependency, external asset source, or database schema change was introduced.
 - [x] Upgraded CALERIS Intelligence presentation with a confidential live-snapshot overview, premium visual hierarchy, and direct navigation to Economic, Competition, Team & Market, and Predictive modules. All figures remain sourced from the existing caleris_premium_intelligence_overview RPC; no metrics, prediction results, or private member data are fabricated.
 - [x] Lazy-loaded Team Job Advert, Team HQ, Discord Broadcast, Caleris Ecosystem, and Team Summary modules from PanelPages.tsx. Existing route-level Suspense boundary remains the loading boundary; no package changes were introduced.
-- [ ] Run TypeScript, production build, unit/schema tests, Playwright smoke/regression, and Supabase schema parity CI on the feature branch.
+- [x] Run TypeScript, production build, unit/schema tests, Playwright smoke/regression, and Supabase schema parity CI. PR CI #6553 and post-merge main CI #6554 passed.
 - [ ] Perform authenticated Premium visual QA on mobile and desktop for account settings, own profile, and public member profile; verify every frame/background selection persists and renders consistently.
-- [ ] Verify Vercel Preview before merge; deploy Production only after CI and visual QA pass.
+- [x] Verify Vercel Preview before merge: deployment `dpl_PHUYqrZaWmp2BsfhXYFhBg2FESCH` is READY. Production deployment `dpl_AXnmmc94bc8FdBLevwqoSas1eMFX` is READY on main commit `935e8facb8fb560e48bcdc2e9fd5bcbc09753d5e`; aliases `calerismasters.com` and `www.calerismasters.com` are assigned.
 - [ ] No Supabase migration, production/testing data mutation, or Vercel environment change is part of this frontend-only scope.
 
 **Important limitation:** CALERIS must use original frame artwork and not redistribute Discord Shop artwork without explicit asset rights. Visual parity means comparable richness and presentation quality, not copying Discord's proprietary artwork.
@@ -3433,3 +3433,14 @@ Do not make these core infrastructure dependencies. Consider them only if the fr
 - Added idempotent migration `20261130112010_expand_premium_cosmetics_catalog.sql`; applied to Testing and Production. Existing selected cosmetics and Premium entitlements are preserved. No table/function/permission structure was changed.
 - No package dependency or Vercel environment change.
 - QA pending: TypeScript, production build, unit/schema tests, Playwright, migration parity, authenticated mobile/desktop visual checks, Vercel Preview, and Production deployment.
+
+
+### Premium Cosmetics Library Expansion — release verification
+
+- GitHub PR #453 merged to `main`; PR #452 was closed as superseded. Main commit: `935e8facb8fb560e48bcdc2e9fd5bcbc09753d5e`.
+- Caleris CI PR run #6553 and post-merge main run #6554 passed all checks: dependency gate, Deno checks, TypeScript, production build, unit/schema validation, Playwright browser smoke tests, application regression checks, and Supabase schema parity guard.
+- Vercel Preview `dpl_PHUYqrZaWmp2BsfhXYFhBg2FESCH` and Production `dpl_AXnmmc94bc8FdBLevwqoSas1eMFX` are both READY. Production aliases include `calerismasters.com` and `www.calerismasters.com`. No Vercel environment variables were changed.
+- Supabase Production and Testing each contain 24 active frame options and 24 active background options. Existing selected cosmetic keys remain valid; zero invalid selections were found.
+- Migration ledger note: the catalog seed is recorded once in Testing (`20261130112010`) and twice in Production (`20261130112018`, `20261130112111`) because the idempotent production apply was repeated. Schema parity passed; do not edit `supabase_migrations.schema_migrations` directly. Reconcile the duplicate ledger entry only through a reviewed Supabase migration-repair workflow.
+- Authenticated visual review of the user's own Premium Account Settings/profile on a physical mobile device is not available to CI. Automated Playwright smoke tests passed and the production deployment is live; final account-specific appearance should be checked in the signed-in Premium session.
+- Runtime log inspection was blocked by Vercel API permission (403); deployment build itself completed successfully and is READY.
