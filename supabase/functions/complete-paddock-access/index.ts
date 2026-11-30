@@ -74,6 +74,7 @@ Deno.serve(async (req: Request) => {
     const nationality = typeof body.nationality === "string" ? body.nationality.trim() : "";
     const hometown = typeof body.hometown === "string" ? body.hometown.trim() : "";
     const privacyAccepted = body.privacyAccepted === true;
+    const referralCode = typeof body.referralCode === "string" ? body.referralCode.trim().toUpperCase() : "";
 
     if (!avatarPath || !nickname || nickname.length > 32 || !dateOfBirth || !nationality || !hometown) {
       return respond(400, { error: "Complete all required Paddock Access fields." });
@@ -95,6 +96,13 @@ Deno.serve(async (req: Request) => {
     const registrationPayload = body.registrationPayload;
     if (!registrationPayload || typeof registrationPayload !== "object" || Array.isArray(registrationPayload)) {
       return respond(400, { error: "Role registration details are required." });
+    }
+
+    if (referralCode) {
+      const { error: referralError } = await authClient.rpc("caleris_referral_capture", {
+        p_referral_code: referralCode,
+      });
+      if (referralError) return respond(400, { error: referralError.message });
     }
 
     const adminClient = createClient(supabaseUrl, adminKey, {
