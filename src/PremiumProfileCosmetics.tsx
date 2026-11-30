@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import ElectricBorder from "./ReactBitsElectricBorder";
 import SoftAurora from "./ReactBitsSoftAurora";
 import "./premium-profile-cosmetics.css";
@@ -40,7 +40,7 @@ export function PremiumAvatarFrame({ frameKey, avatarUrl, alt = "Foto profil", f
 }) {
   const preset = framePreset(frameKey);
   return (
-    <div className="premium-avatar-frame-shell profile-avatar-large" style={{ width: size, height: size }}>
+    <div className="premium-avatar-frame-shell profile-avatar-large" style={{ width: size, height: size, "--premium-frame-color": preset.color } as CSSProperties}>
       <ElectricBorder
         color={preset.color}
         glowColor={preset.glowColor}
