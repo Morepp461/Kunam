@@ -39,6 +39,7 @@ export default function AssetsMarketplace() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [selling, setSelling] = useState<string>("");
 
   const load = useCallback(async () => {
     if (!supabase) { setError("Supabase belum terhubung."); setLoading(false); return; }
@@ -68,6 +69,20 @@ export default function AssetsMarketplace() {
     setBusy("");
     if (purchaseError) { setError(purchaseError.message); return; }
     setNotice(result?.status === "duplicate" ? "Pembelian ini sudah tercatat sebelumnya." : item.brand_name + " berhasil ditambahkan ke garasi asetmu.");
+    await load();
+  };
+
+  const sellBack = async (asset: OwnedAsset) => {
+    if (!supabase || busy || selling) return;
+    const estimate = Number(asset.current_value_eur ?? asset.market_value_eur);
+    if (!window.confirm("Jual kembali " + asset.brand_name + " " + asset.asset_class + " ke Caleris? Nilai estimasi saat ini " + money(estimate) + ". Nilai final dihitung server berdasarkan tier dan depresiasi musim.")) return;
+    setSelling(asset.id); setError(""); setNotice("");
+    const { data: result, error: sellError } = await supabase.rpc("caleris_assets_buyback", {
+      p_asset_id: asset.id, p_idempotency_key: crypto.randomUUID(),
+    });
+    setSelling("");
+    if (sellError) { setError(sellError.message); return; }
+    setNotice("Buyback berhasil. Saldo bertambah " + money(Number(result?.payout_eur || 0)) + ".");
     await load();
   };
 
@@ -120,7 +135,13 @@ export default function AssetsMarketplace() {
           {data.owned.map(asset => <article className="assets-owned-row" key={asset.id}>
             <div><span className="assets-product-category">{asset.category.replace("_", " ")} · Tier {asset.tier}</span><strong>{asset.brand_name} {asset.asset_class}</strong>
               <small>Acquired {dateLabel(asset.acquired_at)} · Market value {money(asset.market_value_eur)}</small></div>
-            <span className="assets-listing-state">Nilai saat ini {money(asset.current_value_eur ?? asset.market_value_eur)}</span>
+            <div className="assets-owned-actions">
+              <span className="assets-listing-state">Nilai saat ini {money(asset.current_value_eur ?? asset.market_value_eur)}</span>
+              <small>Depresiasi: {Number(asset.completed_seasons || 0) * 1.5}% · Maks. 24%</small>
+              <button type="button" disabled={!!selling || !!busy} onClick={() => void sellBack(asset)}>
+                {selling === asset.id ? "Processing..." : "Sell Back to Caleris"}
+              </button>
+            </div>
           </article>)}
           {!data.owned.length && <p className="assets-empty">Belum ada aset. Mulai koleksi dari katalog di atas.</p>}
         </div>
