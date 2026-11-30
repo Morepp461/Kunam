@@ -23,7 +23,7 @@ export default function RaceWeekendInput(){
  const update=(id:string,patch:Partial<Entry>)=>setEntries(rows=>rows.map(row=>row.memberId===id?{...row,...patch}:row));
  const loadDivisions=useCallback(async()=>{
   if(!supabase)return;
-  const {data,error}=await supabase.from("license_season_divisions").select("id,season_id,division_key,division_name,license_seasons!inner(title,status)").eq("license_seasons.status","active").eq("status","active").order("division_name");
+  const {data,error}=await supabase.from("license_season_divisions").select("id,season_id,division_key,division_name,license_seasons!inner(title,status)").eq("license_seasons.status","active").order("division_name");
   if(error){setError(error.message);return}
   setDivisions((data||[]).map((x:any)=>({id:x.id,season_id:x.season_id,division_key:x.division_key,division_name:x.division_name,season_title:x.license_seasons?.title||"Active Season"})));
  },[]);
