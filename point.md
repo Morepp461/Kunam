@@ -3491,3 +3491,16 @@ Do not make these core infrastructure dependencies. Consider them only if the fr
 - [ ] Run referral regression, full CI, and schema parity checks.
 - [ ] Apply the exact migration to Supabase Production after Testing passes.
 - [ ] Merge to `main` only after QA/CI pass, then verify Vercel Production deployment.
+
+
+### Navbar restructure
+
+- [x] Quick Access dibatasi ke Dashboard, Community Hub, Assets, dan Shop.
+- [x] Referral Program dipindahkan ke kategori Administration.
+- [x] Economy Guide dipindahkan ke kategori Administration.
+- [x] Support Center dipindahkan ke kategori Administration.
+- [x] About Us dipindahkan dari footer ke kategori Administration.
+- [x] Kategori Administration tersedia untuk seluruh member login; tool admin tetap hanya dirender untuk Admin.
+- [ ] TypeScript, unit tests, production build, dan CI.
+- [ ] Merge setelah QA/CI lulus.
+- [ ] Verifikasi Vercel Production deployment READY dan alias calerismasters.com.
