@@ -25,7 +25,7 @@ export default function RaceControl(){
  const [loading,setLoading]=useState(false),[saving,setSaving]=useState(false),[draftSaving,setDraftSaving]=useState(false),[draftId,setDraftId]=useState<string|null>(null),[draftState,setDraftState]=useState<"unsaved"|"draft"|"confirmed">("unsaved"),[rawOcrText,setRawOcrText]=useState(""),[sourceImageName,setSourceImageName]=useState(""),[notice,setNotice]=useState<{kind:"error"|"success";text:string}|null>(null);
  const refresh=useCallback(async()=>{if(!supabase)return;setLoading(true);setNotice(null);
   const [r,m,t,reg,c]=await Promise.all([
-   supabase.from("license_rounds").select("id,round_number,title,season_division_id,status,session_type,checkin_closes_at,circuit_name,circuit_country_code,license_season_divisions(division_name,license_seasons(title))").neq("status","closed").order("round_number"),
+   supabase.from("license_rounds").select("id,round_number,title,season_division_id,status,session_type,checkin_closes_at,circuit_name,circuit_country_code,license_season_divisions(division_name,season_id,license_seasons(title))").neq("status","closed").order("round_number"),
    supabase.from("caleris_member_directory").select("id,public_member_id,character_name,role,team_id,nationality").eq("role","Driver").order("character_name"),
    supabase.from("caleris_team_directory").select("id,name").order("name"),
    supabase.from("license_season_members").select("member_id,season_division_id").eq("is_hiatus",false),
@@ -66,6 +66,15 @@ export default function RaceControl(){
   let active=true;
   const restore=async()=>{
    if(!supabase)return;
+   const {data:divisionData}=await supabase.from("license_season_divisions").select("season_id").eq("id",round.season_division_id).maybeSingle();
+   if(divisionData?.season_id){
+    const {data:qualification}=await supabase.from("caleris_race_input_sessions").select("entries,status").eq("division_id",round.season_division_id).eq("season_id",divisionData.season_id).eq("round_number",round.round_number).eq("session_type","qualification").maybeSingle();
+    if(qualification?.status==="confirmed"&&Array.isArray(qualification.entries)){
+     const classified=qualification.entries as Array<{memberId:string;position:string|number}>;
+     const seeded=initial.map(row=>{const result=classified.find(item=>item.memberId===row.memberId);return result?{...row,gridPosition:String(result.position)}:row;}).sort((a,b)=>Number(a.gridPosition)-Number(b.gridPosition));
+     if(classified.length===initial.length)setEntries(seeded);
+    }
+   }
    const {data,error}=await supabase.rpc("fia_get_race_result_draft",{p_round_id:round.id});
    if(!active||error||!data)return;
    const saved=data as {id?:string;draft_payload?:Record<string,unknown>;raw_ocr_text?:string|null;source_image_name?:string|null};
