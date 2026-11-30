@@ -3401,3 +3401,24 @@ Do not make these core infrastructure dependencies. Consider them only if the fr
 - [x] Added a preset-colour CSS avatar ring fallback so the frame remains visible if WebGL2 is unavailable or reduced motion is enabled.
 - [x] GitHub Actions run #46402961300 passed: TypeScript check, production build, unit/schema validation, browser smoke tests, and Supabase schema parity guard. Production deployment is READY: `dpl_GNxzD6XbLPBzsTYJu3pXsmo1UFXT` on main commit `0c28cb2509e6d762b7153594c9829bd8e969acea`. Runtime error/fatal log scan returned no entries for the first 30 minutes after deployment. No schema migration was required because this change only adds frontend rendering and documentation; production/testing databases remain unchanged. Manual visual verification with an authenticated Premium account remains pending.
 - [ ] Do not claim exact Discord Shop asset parity: Discord's original artwork is not included because the available library does not provide an explicit separate asset reuse license.
+
+
+---
+
+## P0 — Premium Cosmetics, Intelligence UX, and Frontend Loading Optimization (30 November 2026)
+
+**Scope:** Resolve the gap between the previous Premium cosmetics implementation and its actual rendered experience; improve the Premium Intelligence presentation without inventing data or changing its authoritative read models; reduce eager loading of large panel modules.
+
+- [x] Inspected the supplied mobile recordings: Account Settings displayed generic CM ring swatches and plain background tiles; the profile result did not visually communicate a rich, distinctive frame/background system comparable in polish to the Discord Shop reference.
+- [x] Confirmed the previous implementation used React Bits ElectricBorder and SoftAurora but depended heavily on WebGL rendering and a minimal CSS ring fallback. This did not provide the layered, decorative frame artwork shown in the reference.
+- [x] Added six distinct always-visible SVG ornament designs for Royal Gold, Crimson Race, Ice Circuit, Carbon Fiber, Emerald Paddock, and Violet Pulse. ElectricBorder remains an animated accent; the decorative frame no longer depends on WebGL being available.
+- [x] Added distinct layered backdrop treatments for all six profile background presets while retaining SoftAurora as the animated layer and respecting reduced-motion behavior.
+- [x] Strengthened Premium cosmetics preview and option swatch styling. No new npm dependency, external asset source, or database schema change was introduced.
+- [x] Upgraded CALERIS Intelligence presentation with a confidential live-snapshot overview, premium visual hierarchy, and direct navigation to Economic, Competition, Team & Market, and Predictive modules. All figures remain sourced from the existing caleris_premium_intelligence_overview RPC; no metrics, prediction results, or private member data are fabricated.
+- [x] Lazy-loaded Team Job Advert, Team HQ, Discord Broadcast, Caleris Ecosystem, and Team Summary modules from PanelPages.tsx. Existing route-level Suspense boundary remains the loading boundary; no package changes were introduced.
+- [ ] Run TypeScript, production build, unit/schema tests, Playwright smoke/regression, and Supabase schema parity CI on the feature branch.
+- [ ] Perform authenticated Premium visual QA on mobile and desktop for account settings, own profile, and public member profile; verify every frame/background selection persists and renders consistently.
+- [ ] Verify Vercel Preview before merge; deploy Production only after CI and visual QA pass.
+- [ ] No Supabase migration, production/testing data mutation, or Vercel environment change is part of this frontend-only scope.
+
+**Important limitation:** CALERIS must use original frame artwork and not redistribute Discord Shop artwork without explicit asset rights. Visual parity means comparable richness and presentation quality, not copying Discord's proprietary artwork.
