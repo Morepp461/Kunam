@@ -10,6 +10,7 @@ import "./workspace.css";
 import "./stage5-panel.css";
 import PanelPage,{panelGroups} from "./PanelPages";
 import MainLayout from "./MainLayout";
+import AdSenseUnit from "./AdSenseUnit";
 import UiLanguageBridge from "./UiLanguageBridge";
 
 import { TeamProfileLink } from "./EntityProfileLink";
@@ -99,7 +100,6 @@ const CircuitPoolInput = lazy(() => import("./CircuitPool").then((module) => ({ 
 const SupportCenter = lazy(() => import("./SupportCenter"));
 const EconomyGuide = lazy(() => import("./EconomyGuide"));
 const HelpCenter = lazy(() => import("./HelpCenter"));
-import AdSenseUnit from "./AdSenseUnit";
 
 type Kind="success"|"error"|"warning"|"info";
 type Notice={id:number;kind:Kind;title:string;message?:string};
