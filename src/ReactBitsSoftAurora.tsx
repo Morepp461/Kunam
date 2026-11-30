@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
-import './SoftAurora.css';
+import './reactbits-soft-aurora.css';
 
 export interface SoftAuroraProps {
   speed?: number;
