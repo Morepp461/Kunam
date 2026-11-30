@@ -103,7 +103,7 @@ Deno.serve(async (req: Request) => {
         headers: { Authorization: basicAuth(serverKey), Accept: "application/json", "Content-Type": "application/json" },
         body: JSON.stringify({
           transaction_details: { order_id: prepared.order_id, gross_amount: amount },
-          item_details: [{ id: productKey, price: amount, quantity: 1, name: String(prepared.product_name || productKey).slice(0, 50) }],
+          item_details: [{ id: productKey, price: Number(prepared.unit_price_idr), quantity: Number(prepared.quantity), name: String(prepared.product_name || productKey).slice(0, 50) }],
           customer_details: { first_name: String(prepared.buyer_name || "CALERIS Member").slice(0, 40), email: userData.user.email || undefined },
           callbacks: { finish: origin + "/shop?payment=processing" },
           credit_card: { secure: true },
