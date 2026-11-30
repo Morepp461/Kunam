@@ -3354,3 +3354,18 @@ Do not make these core infrastructure dependencies. Consider them only if the fr
 - [ ] Konfigurasi Midtrans Sandbox/Production, webhook URL dan merchant activation setelah seluruh item tampil di website dan persyaratan merchant terpenuhi.
 
 **Status:** Implementasi berjalan di branch fitur dan database Testing. Jangan mengaktifkan checkout atau mengubah credential Midtrans sebelum QA, Sandbox verification, dan persetujuan aktivasi katalog.
+
+
+## Premium Profile Cosmetics & Shop Giveaways — 30 November 2026
+
+- Premium-only profile cosmetics are included in Premium; there is no separate cosmetic purchase or fee.
+- Cosmetic selector is available in Account Settings and saves the selected frame/background to Supabase.
+- Six avatar frame choices: Royal Gold, Crimson Race, Ice Circuit, Carbon Fiber, Emerald Paddock, Violet Pulse.
+- Six animated profile background choices: Midnight Garage, Golden Hour, Crimson Grid, Ice Storm, Emerald Track, Violet Nebula.
+- Selected cosmetics render on the account profile and public member profile. Public member-directory output exposes selections only while Premium is active; expired Premium cosmetics are not rendered.
+- Cosmetic catalog is centrally controlled in Supabase. Selection is constrained to active catalog keys and protected by server-side Premium entitlement checks.
+- Admin Profile Adjustments modal is rendered through a document-level portal so it remains above page cards and stacking contexts.
+- Admin Shop includes a member search and direct Shop-item giveaway flow. Admin chooses one linked member, one listed catalog item, quantity 1–20, and a required audit reason.
+- Giveaway creates a paid-state zero-charge grant order with an audit record; multiplier items enter member inventory, Premium/bundle extends Premium entitlement, and cash packs post a VreeoBank-to-target wallet ledger transaction. Team Cash is restricted to target members with Owner role and an active team.
+- Giveaway ledger includes source kind and source reference fields so a future event workflow can call the same fulfillment path with an event reference. Current UI exposes Admin-origin grants only.
+- Database migration: `20261130144300_premium_cosmetics_and_shop_giveaways.sql`, applied Testing first then Production.
