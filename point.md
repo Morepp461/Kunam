@@ -3348,6 +3348,7 @@ Do not make these core infrastructure dependencies. Consider them only if the fr
 - [ ] QA TypeScript/build/unit/e2e dan browser; audit hasil timer, multiplier, checkout callback/retry, Premium expiry/renewal, XP, Custom ID dan RLS.
 - [ ] Terapkan migration set yang sama ke Production setelah QA Testing lulus.
 - [ ] Merge branch setelah seluruh CI/QA lulus; verifikasi Vercel Production deployment.
-- [ ] Konfigurasi Midtrans Sandbox/Production, recurring subscription, webhook URL dan merchant activation setelah seluruh item tampil di website dan persyaratan merchant terpenuhi.
+- [ ] Auto-renew recurring Midtrans: saat ini sengaja terkunci/nonaktif. Implementasi tokenization, pembuatan subscription, recurring notification, renewal fulfillment, dan failure handling harus diselesaikan serta diuji di Sandbox setelah merchant memperoleh aktivasi recurring. Manual renewal sudah memakai order Snap biasa.
+- [ ] Konfigurasi Midtrans Sandbox/Production, webhook URL dan merchant activation setelah seluruh item tampil di website dan persyaratan merchant terpenuhi.
 
 **Status:** Implementasi berjalan di branch fitur dan database Testing. Jangan mengaktifkan checkout atau mengubah credential Midtrans sebelum QA, Sandbox verification, dan persetujuan aktivasi katalog.
