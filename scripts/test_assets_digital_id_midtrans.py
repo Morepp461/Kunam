@@ -10,6 +10,9 @@ assets_sql = read("supabase/migrations/20261127140000_assets_marketplace_core.sq
 achievement_sql = read("supabase/migrations/20261127141000_achievement_expansion_digital_id_templates.sql")
 midtrans_sql = read("supabase/migrations/20261127142000_midtrans_hq_shop_foundation.sql")
 assets_page = read("src/AssetsMarketplace.tsx")
+asset_upgrade_sql = read("supabase/migrations/20261130150000_asset_collection_rewards_buyback.sql")
+asset_dedupe_sql = read("supabase/migrations/20261130151000_asset_reward_idempotency_reputation_dedupe.sql")
+member_directory = read("supabase/functions/member-directory/index.ts")
 shop_page = read("src/ShopPage.tsx")
 app = read("src/App.tsx")
 layout = read("src/MainLayout.tsx")
@@ -39,17 +42,32 @@ for fragment in [
     assert fragment in assets_sql, f"Missing approved Cars catalog row: {fragment}"
 
 assert "private.caleris_assets_reputation_bonus" in assets_sql
-assert "ln(1+(private.caleris_assets_market_value(p_member_id)/10000000))/ln(2)" in assets_sql
-assert "least(10" in assets_sql.lower()
+assert "private.caleris_assets_reputation_bonus" in asset_dedupe_sql
+assert "select 0" in asset_dedupe_sql
 assert "'asset_reputation_bonus'" in assets_sql
 assert "tax_eur',0" in assets_sql and "individual_asset_tax" not in assets_sql.lower()
 assert "caleris_assets_buy_listing" in assets_sql and "sale_transfer" in assets_sql
-assert "private.post_economy_transaction" in assets_sql
-assert "'asset_purchase'" in assets_sql and "Rute pembelian aset tidak valid." in assets_sql
+assert "revoke all on function public.caleris_assets_buy_listing" in asset_upgrade_sql
+assert "revoke all on function public.caleris_assets_list" in asset_upgrade_sql
+assert "caleris_assets_buyback" in asset_upgrade_sql
+assert "asset_buyback" in asset_upgrade_sql and "v_destination.account_kind<>''vreeo_bank''" in asset_upgrade_sql
+assert "payout_cap_multiplier between 0.50 and 1.25" in asset_upgrade_sql
+assert "ownership_status='sold_back'" in asset_upgrade_sql
+assert "least(0.24,v_completed*0.015)" in asset_upgrade_sql
+assert "when 1 then 25 when 2 then 50 when 3 then 150 when 4 then 450 else 900" in asset_upgrade_sql
+assert "when 1 then 5 when 2 then 10 when 3 then 20 when 4 then 60 else 180" in asset_upgrade_sql
+assert "primary key(member_id,asset_code)" in asset_upgrade_sql
+assert "reputation_active" in asset_upgrade_sql
 assert 'path="/assets"' in app
 assert 'to:"/assets"' in layout
-assert 'caleris_assets_buy' in assets_page and 'caleris_assets_buy_listing' in assets_page
-assert 'caleris_assets_list' in assets_page and 'caleris_assets_cancel_listing' in assets_page
+assert 'caleris_assets_buy' in assets_page and 'caleris_assets_buyback' in assets_page
+assert "caleris_assets_buy_listing" not in assets_page
+assert "caleris_assets_list" not in assets_page and "caleris_assets_cancel_listing" not in assets_page
+assert "Sell Back to Caleris" in assets_page
+assert "jewelry" in assets_page and "fashion_accessories" in assets_page
+assert "mobile_phones" in assets_page and "business_hospitality" in assets_page
+assert "user_reputation" in asset_upgrade_sql and "total_fans" in asset_upgrade_sql
+assert "caleris_team_reputation" in member_directory and "total_fans" in member_directory
 assert "member_purchase_team_hq_project_slot" not in shop_page
 assert "caleris_assets_catalog" not in shop_page
 
@@ -104,4 +122,9 @@ assert "window.location.assign(data.redirect_url)" in shop_page
 assert "notifikasi pembayaran" in shop_page.lower()
 assert "member_purchase_team_hq_project_slot" not in shop_page
 
-print("Assets Marketplace, achievement, Digital ID, and Midtrans Shop static checks passed.")
+new_catalog_rows = re.findall(r"\\('([a-z_]+_tier_([1-5]))','(jewelry|fashion_accessories|mobile_phones|business_hospitality)',([1-5]),'([^']+)','([^']+)',([0-9]+),([0-9]+)\\)", asset_upgrade_sql)
+assert len(new_catalog_rows) == 20, f"Expected 20 new assets, got {len(new_catalog_rows)}"
+assert len({row[2] for row in new_catalog_rows}) == 4
+assert "create or replace view public.caleris_user_reputation" in asset_dedupe_sql
+assert "asset_reputation" in asset_dedupe_sql
+print("Assets Marketplace, game-only buyback, asset rewards, public reputation, achievement, Digital ID, and Midtrans checks passed.")
