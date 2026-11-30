@@ -1423,3 +1423,5 @@ The approved Economy & Competition scope is released. Unrelated backlog work rem
 - Migration versions `20261130235958` and `20261130235959` are applied to both Supabase environments. The migration ledger records match the repository filenames; the history table is RLS-enabled and the snapshot-capture trigger is present in both databases.
 - Caleris CI run #6481 passed: Deno checks, TypeScript, production build, unit/schema validation, Playwright browser smoke tests, regression suite, and Supabase migration parity.
 - Production site-admin profile is not linked to a `members` row. Admin Custom Member ID remains unavailable until the intended identifier is clarified; do not conflate `profiles.public_member_id` with `members.member_code`.
+
+- Avatar style definitions are loaded on demand. The library initially renders six previews and reveals further styles in batches, avoiding the previous 1.4 MB all-styles avatar chunk on initial profile settings load.
