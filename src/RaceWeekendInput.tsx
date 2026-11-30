@@ -1,5 +1,5 @@
 import {useCallback,useEffect,useMemo,useState} from "react";
-import {ArrowDown,ArrowUp,Check,ChevronDown,ChevronUp,Flag,LoaderCircle,Save,Upload} from "lucide-react";
+import {ArrowDown,ArrowUp,Check,ChevronDown,ChevronUp,Flag,LoaderCircle,Save} from "lucide-react";
 import {supabase} from "./lib/supabase";
 import RaceOCR from "./RaceOCR";
 import type {RaceOCREntry,RaceOCRDriver,RaceOCRTeam} from "./lib/race-result-ocr";
@@ -23,7 +23,7 @@ export default function RaceWeekendInput(){
  const update=(id:string,patch:Partial<Entry>)=>setEntries(rows=>rows.map(row=>row.memberId===id?{...row,...patch}:row));
  const loadDivisions=useCallback(async()=>{
   if(!supabase)return;
-  const {data,error}=await supabase.from("license_season_divisions").select("id,season_id,division_key,division_name,undefined").eq("license_seasons.status","active").eq("status","active").order("division_name");
+  const {data,error}=await supabase.from("license_season_divisions").select("id,season_id,division_key,division_name,license_seasons!inner(title,status)").eq("license_seasons.status","active").eq("status","active").order("division_name");
   if(error){setError(error.message);return}
   setDivisions((data||[]).map((x:any)=>({id:x.id,season_id:x.season_id,division_key:x.division_key,division_name:x.division_name,season_title:x.license_seasons?.title||"Active Season"})));
  },[]);
@@ -81,7 +81,6 @@ export default function RaceWeekendInput(){
   if(sessionType==="qualification")setHasQualification(true);
   setMessage(SESSION_LABEL[sessionType]+" berhasil disimpan sebagai draft.");
  };
- const addRow=()=>{const next=entries.length+1;setEntries(rows=>[...rows,{memberId:"manual-"+crypto.randomUUID(),driverName:"Guest Driver",teamName:"Unassigned",teamId:"",teamColor:"#777",driverNumber:"",country:"",flag:"",gridPosition:String(next),status:"finished",position:"",timeOrLaps:"",gap:"",fastestLap:"",stints:[],penaltySeconds:"0",penaltyCount:"0",penaltyPoints:"0",warnings:"0",pointsDeduction:"0",pitStops:"0",out:false}])};
  return <main className="race-weekend-input">
   <header className="race-weekend-heading"><div><span className="section-eyebrow">FIA · RACE WEEKEND CONTROL</span><h1>Race Input</h1><p>Roster divisi dimuat otomatis. Isi klasifikasi, status, waktu, dan penalti pada setiap sesi.</p></div><span className="race-weekend-live"><i/> DRAFT WORKSPACE</span></header>
   <section className="race-weekend-selector">
