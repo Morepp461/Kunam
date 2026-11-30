@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowUpRight, CalendarDays, Compass, Flag, Gamepad2, Globe2, Instagram, Rocket, Users } from "lucide-react";
+import { ArrowDown, ArrowUpRight, CalendarDays, Compass, Flag, Gamepad2, Globe2, Instagram, Mail, Rocket, Users } from "lucide-react";
 import "./about-us.css";
 
 const founders = [
@@ -186,6 +186,17 @@ export default function AboutUs() {
           <h2>Still building.<br /><em>Still racing forward.</em></h2>
           <p>We're working towards a more complete CALERIS experience, including our own Race Engine and a stronger community ecosystem. No overnight promises. Just a team that keeps showing up, listening to members, and making the next season better than the last.</p>
           <a href="https://discord.gg/yat2qWuyy" target="_blank" rel="noopener noreferrer" className="about-join-link">JOIN THE COMMUNITY <ArrowUpRight size={16}/></a>
+        </div>
+      </section>
+      <section className="about-contact about-section" id="contact">
+        <div className="about-section-label"><span>07</span> CONTACT & SUPPORT</div>
+        <div className="about-contact-content">
+          <span className="about-eyebrow">NEED A HAND?</span>
+          <h2>Let's keep<br /><em>in touch.</em></h2>
+          <p>For questions about CALERIS MASTERS, account assistance, or general enquiries, reach our team by email. Include enough context for us to understand your request, but never send passwords or login credentials.</p>
+          <a className="about-contact-email" href="mailto:support@calerismasters.com">
+            <Mail size={18} /> support@calerismasters.com <ArrowUpRight size={16}/>
+          </a>
         </div>
       </section>
       <div className="about-footnote"><CalendarDays size={15}/> VREEO.ID · ESTABLISHED 22 MAY 2026 <span/><Globe2 size={15}/> MADE FOR THE COMMUNITY</div>
