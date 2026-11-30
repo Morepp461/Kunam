@@ -1410,3 +1410,16 @@ The approved Economy & Competition scope is released. Unrelated backlog work rem
 - All stored layers are preserved and rendered, with a bounded maximum of 50 decals. Old decal geometry and textures are disposed before rebuilding after design changes.
 - Projection uses the actual 2026 mesh geometry and does not change the persisted V1 livery schema or require a database migration.
 - Browser CI validates mapping and build. Final GPU/frame-pacing acceptance on physical Android devices remains a manual device test.
+
+
+## Premium Member Experience — November 2026
+
+- Account Settings includes a 26-style DiceBear avatar library, grouped by category and searchable. The selected avatar is generated locally, converted to WebP, and saved to the private profile avatar bucket. The selected collection is limited to CC0 1.0 styles; no hosted avatar API or external image upload is required.
+- Premium profile cosmetics remain included in Premium entitlement with no separate cosmetic charge. Profile frames use layered animated rings, and selected profile backgrounds use subtle animated paddock-style overlays. Motion is disabled when the operating system requests reduced motion.
+- CALERIS Intelligence uses the existing server-validated Premium entitlement and aggregate-only economic, competition, and team-market snapshots. Historical module snapshots are retained for trend visualization; no individual wallet balance or transaction is exposed.
+- Site-admin accounts receive lifetime Premium entitlement. A Custom Member ID request is available only when the admin account is linked to a `members` record. The currently connected site-admin profile has no `member_id`, so the request is intentionally not enabled for that account until the intended identifier is confirmed. `profiles.public_member_id` and `members.member_code` are separate identifiers and must not be silently conflated. No fake member or subscription record is created.
+- No new runtime dependency is introduced for these improvements. Existing React, DiceBear, Supabase, and CSS capabilities are reused.
+
+- Migration versions `20261130235958` and `20261130235959` are applied to both Supabase environments. The migration ledger records match the repository filenames; the history table is RLS-enabled and the snapshot-capture trigger is present in both databases.
+- Caleris CI run #6481 passed: Deno checks, TypeScript, production build, unit/schema validation, Playwright browser smoke tests, regression suite, and Supabase migration parity.
+- Production site-admin profile is not linked to a `members` row. Admin Custom Member ID remains unavailable until the intended identifier is clarified; do not conflate `profiles.public_member_id` with `members.member_code`.

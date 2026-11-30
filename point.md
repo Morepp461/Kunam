@@ -3369,3 +3369,20 @@ Do not make these core infrastructure dependencies. Consider them only if the fr
 - Giveaway creates a paid-state zero-charge grant order with an audit record; multiplier items enter member inventory, Premium/bundle extends Premium entitlement, and cash packs post a VreeoBank-to-target wallet ledger transaction. Team Cash is restricted to target members with Owner role and an active team.
 - Giveaway ledger includes source kind and source reference fields so a future event workflow can call the same fulfillment path with an event reference. Current UI exposes Admin-origin grants only.
 - Database migration: `20261130144300_premium_cosmetics_and_shop_giveaways.sql`, applied Testing first then Production.
+
+
+---
+
+## PRIORITAS P1 — Premium Member Experience & CALERIS Intelligence
+
+- [x] Expand DiceBear Avatar Library from 6 to 26 locally rendered CC0 1.0 styles, with category filters and search. Preserve browser-side rendering, WebP conversion, and private profile storage.
+- [x] Upgrade Premium profile cosmetics with layered animated avatar decorations and animated paddock-style profile backdrops. Keep all cosmetics included in Premium without separate purchase; respect `prefers-reduced-motion`.
+- [x] Add historical aggregate snapshots for Economic, Competition, and Team Market Intelligence; retain current snapshot RPC as the single read entry point and expose trend data without exposing individual wallets or transactions. Retention is bounded to 90 days.
+- [x] Upgrade CALERIS Intelligence with economic distribution, competition and market coverage insights, and historical trend visualizations. Predictive output remains unavailable until a validated model and source data exist.
+- [ ] Resolve lifetime Admin Custom Member ID eligibility. Audit confirmed the connected site-admin profile has no `profiles.member_id`; the existing benefit targets `members.member_code`, while `profiles.public_member_id` is a different identifier. Confirm which identifier the Admin wants to customize before extending the data model. Do not create a fake member/subscription or bypass review.
+- [x] Apply both new idempotent migrations to Testing and Production; reconcile their migration ledger versions to `20261130235958` and `20261130235959`. Existing historical Testing-only migrations remain untouched; no testing-only data was copied.
+- [x] Run TypeScript, production build, unit/schema tests, browser smoke tests, regression suite, and Supabase schema parity before merge. Caleris CI run #6481 passed.
+- [ ] Merge after review, deploy the verified main commit to Vercel Production, and confirm READY.
+
+**Implementation contract:** Reuse installed `@dicebear/core` and `@dicebear/styles`; only include styles verified as CC0 1.0. Avatar generation stays local and files remain in the existing private storage bucket. Premium cosmetics are presentation-only and must not affect economy, XP, reputation, or entitlements. Intelligence remains aggregate-only, uses server-authorized Premium access, and never publishes predictive claims without a validated model. Admin lifetime Custom ID requests use a nullable subscription reference only for lifetime entitlement and are constrained to one request per member.
+
