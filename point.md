@@ -3480,3 +3480,14 @@ Do not make these core infrastructure dependencies. Consider them only if the fr
 - Production deployment `dpl_4Eo5GDP13nsAN1hmWWwvzwJb6ck5` READY, alias `calerismasters.com` dan `www.calerismasters.com`.
 - Production dan Testing schema fingerprint sama: `9c0b527406dd9fde915eb47e5462ef44`.
 - Vercel build menampilkan warning ukuran bundle yang sudah ada; tidak memengaruhi status READY.
+
+
+### Referral dashboard hotfix — 30 November 2026
+
+- [x] Root cause identified in `caleris_referral_my_dashboard()`: `qs.title` referenced without `LEFT JOIN public.license_seasons qs`.
+- [x] Created isolated branch `fix/referral-dashboard-season-join`.
+- [x] Added guarded migration `20261130211500_fix_referral_dashboard_season_join.sql`; no existing migration or ledger history edited.
+- [ ] Apply migration to Supabase Testing and verify the authenticated member dashboard RPC.
+- [ ] Run referral regression, full CI, and schema parity checks.
+- [ ] Apply the exact migration to Supabase Production after Testing passes.
+- [ ] Merge to `main` only after QA/CI pass, then verify Vercel Production deployment.
