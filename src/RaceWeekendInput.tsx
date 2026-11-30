@@ -35,14 +35,14 @@ export default function RaceWeekendInput(){
   if(seasonError){setError(seasonError.message);setLoading(false);return}
   const memberIds=(seasonRows||[]).map((x:any)=>x.member_id);
   if(!memberIds.length){setEntries([]);setDrivers([]);setTeams([]);setLoading(false);setError("Belum ada Driver terdaftar pada divisi dan season ini.");return}
-  const {data:memberRows,error:memberError}=await supabase.from("members").select("id,character_name,team_id,role").in("id",memberIds).eq("role","Driver").order("character_name");
+  const {data:memberRows,error:memberError}=await supabase.from("caleris_member_directory").select("id,character_name,team_id,role,nationality").in("id",memberIds).eq("role","Driver").order("character_name");
   if(memberError){setError(memberError.message);setLoading(false);return}
   const teamIds=[...new Set((memberRows||[]).map((x:any)=>x.team_id).filter(Boolean))];
-  const [{data:teamRows,error:teamError},{data:teamProfiles}]=await Promise.all([supabase.from("teams").select("id,name").in("id",teamIds).order("name"),supabase.from("caleris_team_profiles").select("team_id,main_color,secondary_color").in("team_id",teamIds)]);
+  const [{data:teamRows,error:teamError},{data:teamProfiles}]=await Promise.all([supabase.from("caleris_team_directory").select("id,name,main_color,secondary_color").in("id",teamIds).order("name")]);
   if(teamError){setError(teamError.message);setLoading(false);return}
   const teamMap=new Map((teamRows||[]).map((t:any)=>[t.id,t]));
   const colorMap=new Map((teamProfiles||[]).map((p:any)=>[p.team_id,p.main_color||p.secondary_color||"#777"]));
-  const roster:Driver[]=(memberRows||[]).map((m:any)=>{const t=teamMap.get(m.team_id) as any;return {id:m.id,character_name:m.character_name,team_id:m.team_id,nationality:null,teamId:m.team_id,teamName:t?.name||"Unassigned",teamColor:(colorMap.get(m.team_id) as string)||"#777"}});
+  const roster:Driver[]=(memberRows||[]).map((m:any)=>{const t=teamMap.get(m.team_id) as any;return {id:m.id,character_name:m.character_name,team_id:m.team_id,nationality:m.nationality||null,teamId:m.team_id,teamName:t?.name||"Unassigned",teamColor:t?.main_color||t?.secondary_color||"#777"}});
     setDrivers(roster);setTeams((teamRows||[]).map((t:any)=>({id:t.id,name:t.name})));
   let initial=roster.map(emptyEntry);
   if(sessionType==="race"){
