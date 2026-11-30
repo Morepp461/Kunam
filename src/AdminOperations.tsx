@@ -88,7 +88,7 @@ export default function AdminOperations({session}:{session:Session}){
   const base=number(valuationBase);
   if(!Number.isFinite(base)||base<=0||Math.round(base*100)!==base*100){setNotice("Base Valuation harus lebih besar dari nol dan maksimal dua angka desimal.");return;}
   setSaving(true);setNotice("");
-  const {data,error}=await supabase.rpc("admin_assess_team_valuation",{p_team_id:valuationTeamId,p_base_valuation:base,p_notes:"Admin-configured team base valuation"});
+  const {error}=await supabase.rpc("admin_assess_team_valuation",{p_team_id:valuationTeamId,p_base_valuation:base,p_notes:"Admin-configured team base valuation"});
   setSaving(false);if(error){setNotice(error.message);return;}
   setNotice("Base Valuation disimpan dan snapshot terbaru dibuat · "+money(base));
   await refresh();
