@@ -231,11 +231,15 @@ Deno.serve(async (req: Request) => {
       let publicReputation: { score: number; band: string } | null = null;
       let totalFans = 0;
       if (p.member_id) {
-        const [{ data: reputation }, { data: fans }] = await Promise.all([
+        const [{ data: reputation }, { data: identity }] = await Promise.all([
           admin.from("caleris_user_reputation").select("score,band").eq("member_id", p.member_id).maybeSingle(),
-          admin.from("caleris_fan_populations").select("population").eq("entity_kind", "driver").eq("member_id", p.member_id),
+          admin.from("members").select("role,team_id").eq("id", p.member_id).maybeSingle(),
         ]);
         publicReputation = reputation ? { score: Number(reputation.score), band: String(reputation.band) } : null;
+        const fanQuery = identity?.role === "Owner" && identity.team_id
+          ? admin.from("caleris_fan_populations").select("population").eq("entity_kind", "team").eq("team_id", identity.team_id)
+          : admin.from("caleris_fan_populations").select("population").eq("entity_kind", "driver").eq("member_id", p.member_id);
+        const { data: fans } = await fanQuery;
         totalFans = (fans ?? []).reduce((sum, row) => sum + Number(row.population ?? 0), 0);
       }
       return respond(200, { profile: publicProfile, character, reputation: publicReputation, total_fans: totalFans });
