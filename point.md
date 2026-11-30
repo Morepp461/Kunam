@@ -3309,3 +3309,48 @@ Do not make these core infrastructure dependencies. Consider them only if the fr
 - [x] First purchase continues to award the tier XP and reputation once. Subsequent purchases never award XP again; active reputation contribution returns after repurchase and is removed again on buyback.
 - [x] Applied migration `20261130170000_asset_single_active_copy_repurchase_rewards` to Testing and Production.
 - [ ] Run focused regression QA, CI, merge, and verify Production deployment.
+
+
+---
+
+## Shop, Premium Account & CALERIS Intelligence — keputusan final dan implementasi (30 November 2026)
+
+### Katalog final
+- Premium Account: Rp49.999/bulan.
+- Multiplier HQ Building: Rp19.999/unit; satu unit per proyek HQ, mengurangi 50% sisa durasi.
+- Multiplier Team Development: Rp9.999/unit; maksimal 5 unit per pekerjaan, masing-masing mengurangi 1 jam.
+- Multiplier Training Progress: Rp9.999/unit; maksimal 5 unit per sesi, masing-masing mengurangi 1 jam.
+- Personal Cash: Lite Rp19.999 = €5 juta; Medium Rp54.999 = €15 juta; Large Rp99.999 = €50 juta.
+- Team Cash: Lite Rp24.999 = €20 juta; Medium Rp54.999 = €50 juta; Large Rp99.999 = €100 juta. Hanya Owner untuk Team Wallet timnya.
+- CALERIS BUNDLING MEGA PACK: Rp89.999 = Premium satu bulan + €15 juta Personal Wallet. Harga standalone Rp104.998; hemat tepat Rp14.999.
+- Custom Member ID tidak dijual sebagai item terpisah. Satu request termasuk pada setiap pembelian/perpanjangan Premium, tetap memerlukan approval Admin.
+
+### Keputusan operasional final
+- Premium menyediakan manual renewal dan auto-renew. Auto-renew yang gagal tidak memperpanjang masa aktif; Premium berakhir tepat pada akhir periode berbayar. Tidak ada pembatalan dan refund.
+- Setiap pembayaran renewal Premium yang berhasil membuat periode entitlement baru dan satu kesempatan Custom Member ID baru.
+- Premium benefit: animated profile frame/background, Premium achievement display, Custom Member ID request, 2× XP, blue verified check, dan CALERIS Intelligence.
+- Setelah Premium berakhir: kosmetik dan verified check nonaktif, 2× XP berhenti untuk award baru, akses Intelligence ditolak; XP lama dan Custom Member ID yang sudah disetujui tetap dipertahankan. Custom ID terkunci dari edit member selama Premium tidak aktif.
+- Team Development: durasi dasar 3 jam per poin atribut; job memakai server timestamp, atribut baru berubah ketika job selesai. Maksimal 5 multiplier per job, setiap unit wajib dikonsumsi sendiri.
+- Driver Training: maksimal 5 multiplier per sesi; setiap unit wajib dikonsumsi sendiri.
+- HQ Building: hanya satu multiplier per proyek, 50% dari sisa durasi.
+- CALERIS Intelligence: Competition diperbarui saat data kompetisi berubah; Economic dan Team/Market diperbarui berkala; prediksi di-refresh ketika sumber data relevan berubah. Prediksi yang belum memiliki model tervalidasi harus ditampilkan unavailable, bukan dibuat-buat.
+
+### Implementasi dan rollout
+- [x] Branch baru `feat/shop-premium-intelligence-2026-11-30` dibuat dari `main`.
+- [x] Katalog 11 produk disimpan di `caleris_shop_catalog`; seluruh produk ditampilkan di Shop dengan checkout nonaktif sampai merchant Midtrans dikonfigurasi dan diverifikasi.
+- [x] Generic Shop order, idempotent fulfillment, wallet destination validation, Premium entitlement, consumable inventory, dan Midtrans signature/status verification disiapkan.
+- [x] Edge Function `caleris-shop` deployed ke Testing dengan JWT verification dimatikan untuk menerima webhook; endpoint checkout memvalidasi JWT secara eksplisit dan webhook memverifikasi signature serta status transaksi ke Midtrans.
+- [x] Team Development job server-side menggunakan 3 jam per poin; attribute baru diterapkan saat job selesai. Multiplier Team Development dan Driver Training dibatasi 5 unit per target, HQ satu unit per proyek.
+- [x] Premium entitlement, Custom Member ID request dan approval Admin, Shop catalog administration, dan order monitor ditambahkan.
+- [x] Premium XP multiplier dipasang pada insert XP ledger; hanya award positif non-admin saat entitlement aktif yang dikalikan 2, dengan metadata idempotency/provenance.
+- [x] CALERIS Intelligence memakai aggregate snapshots; Competition event-driven, Economic dan Team/Market hourly melalui pg_cron, dan predictive snapshot di-refresh oleh perubahan sumber yang relevan.
+- [x] Premium profile frame/background dan verified check dibuat dengan CSS motion, tanpa neon/glow.
+- [x] QA TypeScript, production build, unit/schema, Playwright browser smoke, Python validation, regression suites, Edge Function Deno type-check, dan Supabase schema parity guard — CI run 46383478484 sukses.
+- [x] Migration set yang sama diterapkan ke Testing dan Production; ledger diselaraskan ke versi 20261130143100–20261130144100 setelah migration main terakhir 20261130143000.
+- [x] Edge Function `caleris-shop` dan `member-directory` deployed ke Testing dan Production. Checkout tetap tertutup oleh database payment gate; webhook memverifikasi signature/status Midtrans dan checkout memverifikasi JWT.
+- [x] Premium cosmetics, public verified badge, Admin Shop, Custom ID request/review, inventory, multiplier timer, XP multiplier, dan Intelligence aggregate snapshots tercakup dalam build/CI.
+- [ ] Merge branch setelah seluruh CI/QA lulus; verifikasi Vercel Production deployment.
+- [ ] Auto-renew recurring Midtrans: saat ini sengaja terkunci/nonaktif. Implementasi tokenization, pembuatan subscription, recurring notification, renewal fulfillment, dan failure handling harus diselesaikan serta diuji di Sandbox setelah merchant memperoleh aktivasi recurring. Manual renewal sudah memakai order Snap biasa.
+- [ ] Konfigurasi Midtrans Sandbox/Production, webhook URL dan merchant activation setelah seluruh item tampil di website dan persyaratan merchant terpenuhi.
+
+**Status:** Implementasi berjalan di branch fitur dan database Testing. Jangan mengaktifkan checkout atau mengubah credential Midtrans sebelum QA, Sandbox verification, dan persetujuan aktivasi katalog.

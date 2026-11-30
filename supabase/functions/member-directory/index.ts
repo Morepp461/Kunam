@@ -178,8 +178,16 @@ Deno.serve(async (req: Request) => {
         const { data } = await admin.storage.from("profile-avatars").createSignedUrl(p.avatar_path, 900);
         avatarUrl = data?.signedUrl ?? null;
       }
+      let premiumVerified = false;
+      if (p.member_id) {
+        const { data: premium } = await admin.from("caleris_premium_subscriptions")
+          .select("id").eq("member_id", p.member_id).eq("status", "active")
+          .gt("ends_at", new Date().toISOString()).order("ends_at", { ascending: false }).limit(1).maybeSingle();
+        premiumVerified = Boolean(premium?.id);
+      }
       return {
         public_member_id: p.public_member_id,
+        premium_verified: premiumVerified,
         display_name: displayName(p),
         first_name: p.first_name,
         last_name: p.last_name,
