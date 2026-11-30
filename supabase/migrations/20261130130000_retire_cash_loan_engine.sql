@@ -2,10 +2,10 @@ begin;
 
 -- Cash Loan is retired. Driver Loan remains a separate engine and is not touched.
 -- Keep empty legacy tables for audit compatibility; block every API-facing entry point.
-revoke all on function public.member_cash_loan_preview(uuid) from public,anon,authenticated;
-revoke all on function public.member_team_cash_loan_preview(uuid) from public,anon,authenticated;
-revoke all on function public.member_apply_cash_loan(uuid,numeric,integer) from public,anon,authenticated;
-revoke all on function public.member_apply_team_cash_loan(uuid,numeric,integer) from public,anon,authenticated;
+revoke all on function public.member_cash_loan_preview(uuid) from public,anon,authenticated,service_role;
+revoke all on function public.member_team_cash_loan_preview(uuid) from public,anon,authenticated,service_role;
+revoke all on function public.member_apply_cash_loan(uuid,numeric,integer) from public,anon,authenticated,service_role;
+revoke all on function public.member_apply_team_cash_loan(uuid,numeric,integer) from public,anon,authenticated,service_role;
 
 -- Retire internal cash-loan settlement entry point. The wrapper remains callable by
 -- existing round/payroll orchestration but can no longer post repayments.
@@ -28,10 +28,7 @@ stable
 security definer
 set search_path=''
 as $function$
-  select case when exists(
-    select 1 from public.economy_wallet_accounts wa
-    where wa.account_kind='team' and wa.team_id=p_team_id and wa.is_active
-  ) then 50 else 50 end;
+  select 50;
 $function$;
 revoke all on function private.caleris_owner_financial_health_score(uuid) from public,anon,authenticated,service_role;
 
