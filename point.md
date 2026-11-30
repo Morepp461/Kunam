@@ -3398,5 +3398,5 @@ Do not make these core infrastructure dependencies. Consider them only if the fr
 - [x] Added six CALERIS colour presets for animated avatar frames and six muted animated backdrop palettes. The component source is reused; no external animation CDN or new npm dependency is required.
 - [x] Use the same live renderer in private profile, public member profile, and Account Settings live preview.
 - [x] Added lazy loading for profile cosmetics components and retained reduced-motion handling. React Bits components stop their render loops when not visible/page hidden and handle WebGL context lifecycle.
-- [ ] Run CI/TypeScript/build/browser QA and verify the profile frame/backdrop on mobile and desktop before merge/deploy.
+- [x] Caleris CI #6520 passed: TypeScript check, production build, unit/schema validation, and browser smoke tests. Manual visual verification on the production domain remains after merge/deploy.
 - [ ] Do not claim exact Discord Shop asset parity: Discord's original artwork is not included because the available library does not provide an explicit separate asset reuse license.
