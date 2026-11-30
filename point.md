@@ -3299,3 +3299,13 @@ Do not make these core infrastructure dependencies. Consider them only if the fr
 - [x] PR #439 merged to main at `ae07097986eb42a662278a014cf57f0a354fe695`. Latest PR and push CI runs #6311 and #6310 passed.
 - [x] Vercel Production deployment `dpl_EM7XcNyNHhSJGwrrhpZKwtZ5bBxK` is READY and aliases `calerismasters.com`, `www.calerismasters.com`, and `calerismastersnewgen-mu.vercel.app`.
 - [x] Vercel environment variables were not changed.
+
+
+## Assets Marketplace — single active copy & repurchase (30 November 2026)
+
+- [x] Enforce one active owned copy per member and catalog asset code with a partial unique database index; sold-back history remains preserved.
+- [x] Serialize concurrent purchases per member/asset and reject a second purchase while the first copy remains owned (`asset_already_owned`).
+- [x] Permit repurchase after buyback; reactivate the existing asset reputation claim without creating another claim or XP award.
+- [x] First purchase continues to award the tier XP and reputation once. Subsequent purchases never award XP again; active reputation contribution returns after repurchase and is removed again on buyback.
+- [x] Applied migration `20261130170000_asset_single_active_copy_repurchase_rewards` to Testing and Production.
+- [ ] Run focused regression QA, CI, merge, and verify Production deployment.
