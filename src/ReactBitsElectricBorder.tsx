@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import './ElectricBorder.css';
+import './reactbits-electric-border.css';
 
 export interface ElectricBorderProps {
   children?: ReactNode;
