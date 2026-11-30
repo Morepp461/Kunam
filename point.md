@@ -3246,3 +3246,14 @@ Do not make these core infrastructure dependencies. Consider them only if the fr
 - Sponsor Instability has an indirect signal through Team Reputation commercial credibility, but is not yet a separately measured valuation component.
 - Fanbase is currently stored in the Brand Equity snapshot only; it does not yet change total valuation. No fan-to-equity conversion formula or multiplier was user-approved, so no arbitrary amount was introduced.
 - Asset Depreciation remains excluded.
+
+
+**Cross-engine audit (Testing dataset, 30 November 2026)**
+
+- Sponsor Engine: 103 sponsor records, 143 offers, 150 revisions, 3 sponsor targets, and 1 story event. Existing implementation enforces at most three member counter-offers, ordered revisions, sponsor budgets, target tracking, and contract/payout scheduling. Production has 100 sponsor seed records and no teams/offers yet.
+- Team HQ: 9 facility configurations, 117 team facilities, and 1 active project in Testing. Existing migrations cover facility condition/maintenance, operational effects, project/slot capacity, purchase ledger compatibility, and integrations with fan growth, reputation, sponsorship attraction, and merchandise demand/capacity.
+- Quest Engine: 55 quest definitions across 8 categories (Car Development, Development, Merchandise, Partnership, Race, Recruitment, Sponsorship, Training), 33 Testing assignments. Verified rewards: Easy €100,000; Normal €200,000; Hard €400,000; Elite €750,000. Existing explicit claim and idempotent payout flow is preserved.
+- Merchandise: exact catalog is T-Shirt, Polo Shirt, Cap, Fan Card, Jacket, Sticker, Flag, Scarf. Testing has 16 division-cost rows, 143 team products, 18 review templates, and no production batches/sales yet. Existing FIFO batches, price elasticity, price-sensitive demand, reviews, round-level idempotency, and double-entry settlement remain intact.
+- Assets Marketplace: 40 catalog assets (8 categories × 5 tiers), 1 owned asset and 0 active listings in Testing. Existing owner/driver activity engines already include asset market value/bonus signals; marketplace now exposes the reputation contribution for every member role.
+- Economy Engine: double-entry ledger, atomic posting, idempotency, reversal, payroll and separate Driver Loan behavior were not changed by Cash Loan retirement.
+- Production has no team/member records in this snapshot, so dynamic team products, HQ facilities/projects, quest assignments, sponsor offers and fan populations correctly remain empty; no Testing dummy data was copied to Production.
