@@ -3386,3 +3386,5 @@ Do not make these core infrastructure dependencies. Consider them only if the fr
 
 **Implementation contract:** Reuse installed `@dicebear/core` and `@dicebear/styles`; only include styles verified as CC0 1.0. Avatar generation stays local and files remain in the existing private storage bucket. Premium cosmetics are presentation-only and must not affect economy, XP, reputation, or entitlements. Intelligence remains aggregate-only, uses server-authorized Premium access, and never publishes predictive claims without a validated model. Admin lifetime Custom ID requests use a nullable subscription reference only for lifetime entitlement and are constrained to one request per member.
 
+
+- [x] Lazy-load DiceBear definitions per visible preview and reveal avatar choices in batches to avoid loading the full style catalog on first render.
