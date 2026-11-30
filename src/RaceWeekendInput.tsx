@@ -71,7 +71,18 @@ export default function RaceWeekendInput(){
   if(sessionType==="qualification"&&!poleTime.trim())return "Pole laptime wajib diisi untuk Qualification.";
   return "";
  };
- const confirmQualification=async()=>{\n  if(!supabase||!division||sessionType!=="qualification")return;\n  const invalid=validate();if(invalid){setError(invalid);return}\n  const positions=ordered.map(x=>Number(x.position));\n  if(positions.some(x=>!Number.isInteger(x)||x<1)||new Set(positions).size!==ordered.length||Math.min(...positions)!==1||Math.max(...positions)!==ordered.length){setError("Posisi Qualification wajib lengkap, unik, dan berurutan mulai P1.");return}\n  setSaving(true);setError("");setMessage("");\n  const payload=ordered.map(x=>({...x,position:String(Number(x.position))}));\n  const {data,error}=await supabase.rpc("fia_confirm_qualification_input",{p_division_id:division.id,p_season_id:division.season_id,p_round_number:Number(round),p_entries:payload,p_metadata:{poleTime,fastestDriver,updatedAt:new Date().toISOString()}});\n  setSaving(false);if(error){setError(error.message);return}\n  setConfirmed(true);setHasQualification(true);setMessage("Qualification resmi dikonfirmasi. Hasil terkunci dan starting grid Race diperbarui.");\n };\n const save=async()=>{
+ const confirmQualification=async()=>{
+  if(!supabase||!division||sessionType!=="qualification")return;
+  const invalid=validate();if(invalid){setError(invalid);return}
+  const positions=ordered.map(x=>Number(x.position));
+  if(positions.some(x=>!Number.isInteger(x)||x<1)||new Set(positions).size!==ordered.length||Math.min(...positions)!==1||Math.max(...positions)!==ordered.length){setError("Posisi Qualification wajib lengkap, unik, dan berurutan mulai P1.");return}
+  setSaving(true);setError("");setMessage("");
+  const payload=ordered.map(x=>({...x,position:String(Number(x.position))}));
+  const {data,error}=await supabase.rpc("fia_confirm_qualification_input",{p_division_id:division.id,p_season_id:division.season_id,p_round_number:Number(round),p_entries:payload,p_metadata:{poleTime,fastestDriver,updatedAt:new Date().toISOString()}});
+  setSaving(false);if(error){setError(error.message);return}
+  setConfirmed(true);setHasQualification(true);setMessage("Qualification resmi dikonfirmasi. Hasil terkunci dan starting grid Race diperbarui.");
+ };
+ const save=async()=>{
   if(!supabase||!division)return;const invalid=validate();if(invalid){setError(invalid);return}
   setSaving(true);setError("");setMessage("");
   const payload={division_id:division.id,season_id:division.season_id,round_number:Number(round),session_type:sessionType,status:"draft",entries:ordered,metadata:{poleTime,fastestDriver,dotd,pointsPercent,updatedAt:new Date().toISOString()},updated_at:new Date().toISOString()};
