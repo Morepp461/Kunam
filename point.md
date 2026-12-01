@@ -3528,3 +3528,15 @@ Do not make these core infrastructure dependencies. Consider them only if the fr
 - PR #462 merged to main as commit `c93c01b6a05176e93628351dc78a902d820bd7bb`.
 - Production Vercel deployment `dpl_FLXKSbHNgjmB3DhYvg91L5RP1PVF` reached READY; aliases `calerismasters.com`, `www.calerismasters.com`, and `calerismastersnewgen-mu.vercel.app` verified.
 - No dummy data copied. No legacy Race Engine table/RPC changes. Vercel environment variables/settings unchanged; production continues using the existing Testing DB configuration.
+
+
+## 2026-12-01 — Sprint Qualification Gate dan Admin Team Division UI
+
+- Aturan konfirmasi Sprint tidak mensyaratkan Qualification. Prasyarat Qualification terkonfirmasi hanya berlaku untuk konfirmasi sesi Race.
+- Perubahan fungsi resmi `fia_confirm_race_result_draft` tetap menggunakan `fia_submit_race_classification_v2` sebagai jalur scoring resmi. Tidak mengubah legacy Race Engine.
+- Regression test ditambahkan untuk memastikan Sprint dapat dikonfirmasi tanpa Qualification dan Race tetap memerlukan Qualification.
+- Admin Operations Suite kini memiliki tab terpisah **Team Divisions** agar kontrol penetapan divisi tim mudah ditemukan, tidak tersembunyi di Team Valuation.
+- Kontrol menggunakan RPC terproteksi `admin_set_team_division` dan pilihan division key dari konfigurasi License Scoring Engine.
+- Penetapan ini memperbarui `teams.division_key` (tier/divisi global tim), bukan registrasi tim ke season tertentu. Registrasi season tetap mengikuti workflow season/roster yang berlaku.
+- Tidak ada data dummy yang disalin, tidak ada standings/hasil/kontrak yang diubah, dan tidak ada konfigurasi environment Vercel yang diubah.
+- PR #464 memuat perbaikan Sprint dan UI Team Divisions. Merge, migration apply ke Testing/Production, CI, dan deployment menunggu QA berhasil.
