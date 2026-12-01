@@ -18,7 +18,8 @@ const money=(n:number)=>"€ "+Number(n||0).toLocaleString("id-ID",{maximumFract
 const number=(v:string)=>v.trim()===""?0:Number(v);
 export default function AdminOperations({session}:{session:Session}){
  const [tab,setTab]=useState<Tab>("tax"),[loading,setLoading]=useState(false),[saving,setSaving]=useState(false),[notice,setNotice]=useState("");
- const [taxRules,setTaxRules]=useState<TaxRule[]>([]),[divisions,setDivisions]=useState<Division[]>([]),[assessments,setAssessments]=useState<WealthAssessment[]>([]);\n const [isOffSeason,setIsOffSeason]=useState(false),[offSeasonLabel,setOffSeasonLabel]=useState("Memeriksa kalender season...");
+ const [taxRules,setTaxRules]=useState<TaxRule[]>([]),[divisions,setDivisions]=useState<Division[]>([]),[assessments,setAssessments]=useState<WealthAssessment[]>([]);
+ const [isOffSeason,setIsOffSeason]=useState(false),[offSeasonLabel,setOffSeasonLabel]=useState("Memeriksa kalender season...");
  const [teams,setTeams]=useState<Team[]>([]),[valuations,setValuations]=useState<Valuation[]>([]),[valuationTeamId,setValuationTeamId]=useState(""),[valuationBase,setValuationBase]=useState("");
  const [taxType,setTaxType]=useState<"wealth">("wealth"),[taxScope,setTaxScope]=useState<"member"|"team">("member"),[taxLabel,setTaxLabel]=useState(""),[taxMinimum,setTaxMinimum]=useState(""),[taxRate,setTaxRate]=useState(""),[taxActive,setTaxActive]=useState(true),[editingTax,setEditingTax]=useState<string|null>(null),[wealthSeasonId,setWealthSeasonId]=useState("");
 
@@ -31,7 +32,18 @@ export default function AdminOperations({session}:{session:Session}){
    supabase.from("caleris_team_valuations").select("*,teams(name)").order("assessed_at",{ascending:false}).limit(100),
    supabase.from("caleris_wealth_tax_assessments_v2").select("*").order("assessed_at",{ascending:false}).limit(100),
   ]);
-  const activeSeason=await supabase.from("license_seasons").select("id,title,status").eq("status","active").maybeSingle();\n  let offSeason=false,periodLabel="Tidak ada Off Season aktif saat ini.";\n  if(activeSeason.data){\n   const calendar=await supabase.from("season_calendar_periods").select("title,starts_on,ends_on").eq("season_id",activeSeason.data.id).eq("period_type","off_season").maybeSingle();\n   if(calendar.data){\n    const jakartaDate=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Jakarta",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());\n    offSeason=jakartaDate>=calendar.data.starts_on&&jakartaDate<=calendar.data.ends_on;\n    periodLabel=offSeason?`Off Season · ${activeSeason.data.title}`:`Season ${activeSeason.data.title} sedang berjalan di luar Off Season.`;\n   }else{periodLabel=`${activeSeason.data.title} belum memiliki periode Off Season.`}\n  }\n  setIsOffSeason(offSeason);setOffSeasonLabel(periodLabel);\n  const err=[tax.error,division.error,team.error,valuation.error,assessment.error,activeSeason.error].find(Boolean);
+  const activeSeason=await supabase.from("license_seasons").select("id,title,status").eq("status","active").maybeSingle();
+  let offSeason=false,periodLabel="Tidak ada Off Season aktif saat ini.";
+  if(activeSeason.data){
+   const calendar=await supabase.from("season_calendar_periods").select("title,starts_on,ends_on").eq("season_id",activeSeason.data.id).eq("period_type","off_season").maybeSingle();
+   if(calendar.data){
+    const jakartaDate=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Jakarta",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+    offSeason=jakartaDate>=calendar.data.starts_on&&jakartaDate<=calendar.data.ends_on;
+    periodLabel=offSeason?`Off Season · ${activeSeason.data.title}`:`Season ${activeSeason.data.title} sedang berjalan di luar Off Season.`;
+   }else{periodLabel=`${activeSeason.data.title} belum memiliki periode Off Season.`}
+  }
+  setIsOffSeason(offSeason);setOffSeasonLabel(periodLabel);
+  const err=[tax.error,division.error,team.error,valuation.error,assessment.error,activeSeason.error].find(Boolean);
   if(err)setNotice(err.message);
   setTaxRules((tax.data||[]) as TaxRule[]);
   const nextDivisions=(division.data||[]).map((x:any)=>({...x,season:x.license_seasons})) as Division[];
@@ -111,7 +123,8 @@ export default function AdminOperations({session}:{session:Session}){
   <nav className="ops-tabs" aria-label="Operations modules">
    <button className={tab==="tax"?"active":""} onClick={()=>setTab("tax")}><Wallet size={16}/> Tax Rules</button>
    <button className={tab==="sponsors"?"active":""} onClick={()=>setTab("sponsors")}><Handshake size={16}/> Sponsor Pool</button>
-   <button className={tab==="valuation"?"active":""} onClick={()=>setTab("valuation")}><Coins size={16}/> Team Valuation</button>\n   <button className={tab==="divisions"?"active":""} onClick={()=>setTab("divisions")}><Layers size={16}/> Team Divisions</button>
+   <button className={tab==="valuation"?"active":""} onClick={()=>setTab("valuation")}><Coins size={16}/> Team Valuation</button>
+   <button className={tab==="divisions"?"active":""} onClick={()=>setTab("divisions")}><Layers size={16}/> Team Divisions</button>
    <button className="ops-refresh" onClick={()=>void refresh()} disabled={loading}><RefreshCw size={15}/></button>
   </nav>
   {tab==="tax"&&<div className="ops-grid">
@@ -163,7 +176,8 @@ export default function AdminOperations({session}:{session:Session}){
    <section className="economy-panel">
     <div className="economy-panel-heading"><div><span className="section-eyebrow">TEAM DIVISION CONTROL</span><h2>Penetapan divisi tim</h2></div><span className="economy-admin-mark"><ShieldCheck size={14}/> ADMIN ONLY</span></div>
     <p className="economy-form-hint">Tetapkan tier/division key global untuk setiap tim. Fitur ini hanya aktif selama Off Season. Selama Pre Season, seluruh Race Period, Break Balancing, dan End Season, perubahan divisi dikunci. Pilihan berasal dari divisi yang sudah dikonfigurasi di License Scoring Engine. Perubahan memperbarui <code>teams.division_key</code>; registrasi season tetap mengikuti workflow season yang berlaku.</p>
-    {!isOffSeason&&<p className="economy-form-hint" role="status">{offSeasonLabel} Penetapan divisi hanya tersedia pada Off Season.</p>}\n    {divisionOptions.length===0?<p className="economy-empty">Belum ada division key. Buat konfigurasi divisi terlebih dahulu di License Scoring Engine.</p>:<div className="ops-record-list">{teams.map(t=><article key={t.id}><div><strong><TeamProfileLink teamId={t.id}>{t.name}</TeamProfileLink></strong><small>Divisi saat ini: {t.division_key||"Belum ditetapkan"}</small></div><select aria-label={`Divisi untuk ${t.name}`} value={t.division_key||""} onChange={e=>void assignTeamTier(t.id,e.target.value)} disabled={saving||!isOffSeason}><option value="">Belum ditetapkan</option>{divisionOptions.map(([key,name])=><option key={key} value={key}>{name} · {key}</option>)}</select></article>)}</div>}
+    {!isOffSeason&&<p className="economy-form-hint" role="status">{offSeasonLabel} Penetapan divisi hanya tersedia pada Off Season.</p>}
+    {divisionOptions.length===0?<p className="economy-empty">Belum ada division key. Buat konfigurasi divisi terlebih dahulu di License Scoring Engine.</p>:<div className="ops-record-list">{teams.map(t=><article key={t.id}><div><strong><TeamProfileLink teamId={t.id}>{t.name}</TeamProfileLink></strong><small>Divisi saat ini: {t.division_key||"Belum ditetapkan"}</small></div><select aria-label={`Divisi untuk ${t.name}`} value={t.division_key||""} onChange={e=>void assignTeamTier(t.id,e.target.value)} disabled={saving||!isOffSeason}><option value="">Belum ditetapkan</option>{divisionOptions.map(([key,name])=><option key={key} value={key}>{name} · {key}</option>)}</select></article>)}</div>}
     <p className="economy-form-hint">Perubahan disimpan melalui RPC admin terproteksi yang memvalidasi Off Season di database. Mengosongkan pilihan akan menghapus penetapan divisi global tim. Tidak ada data hasil, standings, atau kontrak yang diubah oleh kontrol ini.</p>
    </section>
   </div>}
