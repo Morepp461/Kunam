@@ -295,8 +295,8 @@ export default function Stage5Panel({ session, fallback, isAdmin = false }: Prop
     ...m, avatar_url: m.avatar_url || null, points: roundPoints.get(m.id) || 0, team: teamOf(m.team_id), profile: teamProfile(m.team_id),
     wins: (data.raceResults || []).filter((r: Row) => r.winner_member_id === m.id && (data.activeRoundIds || []).includes(r.round_id) && !isSprintRound(r.round_id)).length,
     poles: (data.raceResults || []).filter((r: Row) => r.pole_member_id === m.id && (data.activeRoundIds || []).includes(r.round_id) && !isSprintRound(r.round_id)).length,
-    finishes: (data.resultEntries || []).filter((r: Row) => r.member_id === m.id && r.finish_status === "finished" && (data.activeRoundIds || []).includes(r.round_id)).length,
-    dnf: (data.resultEntries || []).filter((r: Row) => r.member_id === m.id && r.finish_status === "dnf" && (data.activeRoundIds || []).includes(r.round_id)).length
+    finishes: (data.resultEntries || []).filter((r: Row) => r.member_id === m.id && !isSprintRound(r.round_id) && r.finish_status === "finished" && (data.activeRoundIds || []).includes(r.round_id)).length,
+    dnf: (data.resultEntries || []).filter((r: Row) => r.member_id === m.id && !isSprintRound(r.round_id) && r.finish_status === "dnf" && (data.activeRoundIds || []).includes(r.round_id)).length
   })).sort((a: Row, b: Row) => b.points - a.points || a.wins - b.wins), [members, data, roundPoints, divisionFilter, scopedRoundIds]);
   // Constructor points sum each round's awarded points, attributed to the team snapshot on the official result entry.
   const teamSeasonPoints = (teamId: string) => {
@@ -315,13 +315,13 @@ export default function Stage5Panel({ session, fallback, isAdmin = false }: Prop
     const drivers = driverRows.filter((d: Row) => d.team_id === t.id);
     const entries = (data.resultEntries || []).filter((e: Row) => e.team_id === t.id && (data.activeRoundIds || []).includes(e.round_id));
     const points = teamSeasonPoints(t.id);
-    const teamWins = (data.raceResults || []).filter((r: Row) => (data.activeRoundIds || []).includes(r.round_id) && entries.some((e: Row) => e.round_id === r.round_id && e.member_id === r.winner_member_id)).length;
-    const teamPoles = (data.raceResults || []).filter((r: Row) => (data.activeRoundIds || []).includes(r.round_id) && entries.some((e: Row) => e.round_id === r.round_id && e.member_id === r.pole_member_id)).length;
-    const finished = entries.filter((e: Row) => e.finish_status === "finished" && Number(e.finishing_position) > 0);
+    const teamWins = (data.raceResults || []).filter((r: Row) => !isSprintRound(r.round_id) && (data.activeRoundIds || []).includes(r.round_id) && entries.some((e: Row) => e.round_id === r.round_id && e.member_id === r.winner_member_id)).length;
+    const teamPoles = (data.raceResults || []).filter((r: Row) => !isSprintRound(r.round_id) && (data.activeRoundIds || []).includes(r.round_id) && entries.some((e: Row) => e.round_id === r.round_id && e.member_id === r.pole_member_id)).length;
+    const finished = entries.filter((e: Row) => !isSprintRound(e.round_id) && e.finish_status === "finished" && Number(e.finishing_position) > 0);
     return { ...t, profile: teamProfile(t.id), drivers, points, wins: teamWins, poles: teamPoles,
       podiums: finished.filter((e: Row) => Number(e.finishing_position) <= 3).length,
-      fastestLaps: (data.raceResults || []).filter((r: Row) => (data.activeRoundIds || []).includes(r.round_id) && entries.some((e: Row) => e.round_id === r.round_id && e.member_id === r.fastest_lap_member_id)).length,
-      finishes: finished.length, dnf: entries.filter((e: Row) => e.finish_status === "dnf").length };
+      fastestLaps: (data.raceResults || []).filter((r: Row) => !isSprintRound(r.round_id) && (data.activeRoundIds || []).includes(r.round_id) && entries.some((e: Row) => e.round_id === r.round_id && e.member_id === r.fastest_lap_member_id)).length,
+      finishes: finished.length, dnf: entries.filter((e: Row) => !isSprintRound(e.round_id) && e.finish_status === "dnf").length };
   }).sort((a: Row, b: Row) => b.points - a.points), [teams, driverRows, divisionFilter, data]);
   const engineRows = useMemo(() => {
     const map = new Map<string, Row>();
