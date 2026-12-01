@@ -1,6 +1,6 @@
 import {useCallback,useEffect,useState} from "react";
 import type {FormEvent} from "react";
-import {ArrowLeft,Coins,Handshake,RefreshCw,Save,ShieldCheck,Trash2,Wallet} from "lucide-react";
+import {ArrowLeft,Coins,Handshake,Layers,RefreshCw,Save,ShieldCheck,Trash2,Wallet} from "lucide-react";
 import {Link} from "react-router-dom";
 import type {Session} from "@supabase/supabase-js";
 import {supabase} from "./lib/supabase";
@@ -13,7 +13,7 @@ type WealthAssessment={id:string;season_id:string;target_kind:"member"|"team";me
 type Division={id:string;season_id:string;division_key:string;division_name:string;season?:{title:string}};
 type Team={id:string;name:string;division_key:string|null;base_valuation:number|null};
 type Valuation={id:string;team_id:string;base_valuation:number|null;team_score:number|null;score_breakdown:Record<string,any>|null;total_valuation:number;assessed_at:string;team?:{name:string}};
-type Tab="tax"|"sponsors"|"valuation";
+type Tab="tax"|"sponsors"|"valuation"|"divisions";
 const money=(n:number)=>"€ "+Number(n||0).toLocaleString("id-ID",{maximumFractionDigits:2});
 const number=(v:string)=>v.trim()===""?0:Number(v);
 export default function AdminOperations({session}:{session:Session}){
@@ -107,11 +107,11 @@ export default function AdminOperations({session}:{session:Session}){
  const assignTeamTier=async(id:string,key:string)=>{if(!supabase)return;setSaving(true);const {error}=await supabase.rpc("admin_set_team_division",{p_team_id:id,p_division_key:key||null});setSaving(false);setNotice(error?.message||"Tier tim diperbarui.");await refresh()};
  return <section className="workspace ops-workspace">
   <Link className="back-link" to="/dashboard"><ArrowLeft size={16}/> Dashboard</Link>
-  <header className="economy-heading"><div><span className="section-eyebrow">ADMIN CONTROL · OPERATIONS</span><h1>Operations Suite</h1><p>Konfigurasi Wealth Tax, sponsorship, dan pemantauan valuasi tim.</p><div className="ops-admin-links"><Link className="text-link" to="/admin/operations-intelligence">Buka Operations Intelligence →</Link><Link className="text-link" to="/fia-panel/appeal-room">Buka Admin Appeal Room →</Link></div></div><span className="economy-admin-mark"><ShieldCheck size={16}/> ADMIN ONLY</span></header>
+  <header className="economy-heading"><div><span className="section-eyebrow">ADMIN CONTROL · OPERATIONS</span><h1>Operations Suite</h1><p>Konfigurasi Wealth Tax, sponsorship, valuasi, dan penetapan divisi tim.</p><div className="ops-admin-links"><Link className="text-link" to="/admin/operations-intelligence">Buka Operations Intelligence →</Link><Link className="text-link" to="/fia-panel/appeal-room">Buka Admin Appeal Room →</Link></div></div><span className="economy-admin-mark"><ShieldCheck size={16}/> ADMIN ONLY</span></header>
   <nav className="ops-tabs" aria-label="Operations modules">
    <button className={tab==="tax"?"active":""} onClick={()=>setTab("tax")}><Wallet size={16}/> Tax Rules</button>
    <button className={tab==="sponsors"?"active":""} onClick={()=>setTab("sponsors")}><Handshake size={16}/> Sponsor Pool</button>
-   <button className={tab==="valuation"?"active":""} onClick={()=>setTab("valuation")}><Coins size={16}/> Team Valuation</button>
+   <button className={tab==="valuation"?"active":""} onClick={()=>setTab("valuation")}><Coins size={16}/> Team Valuation</button>\n   <button className={tab==="divisions"?"active":""} onClick={()=>setTab("divisions")}><Layers size={16}/> Team Divisions</button>
    <button className="ops-refresh" onClick={()=>void refresh()} disabled={loading}><RefreshCw size={15}/></button>
   </nav>
   {tab==="tax"&&<div className="ops-grid">
@@ -154,9 +154,17 @@ export default function AdminOperations({session}:{session:Session}){
   </div>}
   {tab==="valuation"&&<div className="ops-grid">
    <section className="economy-panel"><div className="economy-panel-heading"><div><span className="section-eyebrow">SYSTEM VALUATION</span><h2>Base valuation otomatis</h2></div></div><p className="economy-form-hint">Base default Premio €120 juta dan Zwei €45 juta. Admin dapat menetapkan Base Valuation per tim; kalkulasi ulang berikutnya memakai nilai tersimpan. Snapshot historis tidak diubah.</p><div className="economy-form"><label>Team<select value={valuationTeamId} onChange={e=>selectValuationTeam(e.target.value)}><option value="">Pilih team</option>{teams.map(t=><option key={t.id} value={t.id}>{t.name} · {t.division_key||"Unassigned"}</option>)}</select></label><label>Base Valuation (€)<input type="number" min="0.01" step="0.01" value={valuationBase} onChange={e=>setValuationBase(e.target.value)} placeholder="Masukkan base valuation" required/></label><div className="ops-actions"><button type="button" className="economy-primary-button" disabled={saving||!valuationTeamId} onClick={()=>void saveBaseValuation()}>Simpan Base Valuation</button><button type="button" className="economy-secondary-button" disabled={saving||!valuationTeamId} onClick={()=>void recalculateValuation()}>Recalculate saved valuation</button></div></div></section>
-   <section className="economy-panel"><div className="economy-panel-heading"><div><span className="section-eyebrow">TEAM TIER MAPPING</span><h2>Penetapan tier tim</h2></div></div><p className="economy-form-hint">Affiliate hanya dapat dibuat antar-tier berbeda. Pilih division key yang sudah dibuat melalui License Scoring Engine. Perubahan tier akan diikuti perhitungan base valuation sistem.</p><div className="ops-record-list">{teams.map(t=><article key={t.id}><div><strong><TeamProfileLink teamId={t.id}>{t.name}</TeamProfileLink></strong><small>Tier saat ini: {t.division_key||"Belum ditetapkan"}</small></div><select value={t.division_key||""} onChange={e=>void assignTeamTier(t.id,e.target.value)} disabled={saving||divisionOptions.length===0}><option value="">Belum ditetapkan</option>{divisionOptions.map(([key,name])=><option key={key} value={key}>{name} · {key}</option>)}</select></article>)}</div></section>
+   
    <section className="economy-panel"><div className="economy-panel-heading"><div><span className="section-eyebrow">VALUATION HISTORY</span><h2>Snapshot valuasi</h2></div></div>
     {valuations.length===0?<p className="economy-empty">Belum ada penilaian tim.</p>:<div className="ops-record-list">{valuations.map(v=><article key={v.id}><div><strong><TeamProfileLink teamId={v.team_id}>{v.team?.name||"Team"}</TeamProfileLink> · {money(v.total_valuation)}</strong><small>Base {money(Number(v.base_valuation||0))} · Score {Number(v.team_score||0).toFixed(2)}/100</small><small>{v.score_breakdown?"Komponen: "+Object.entries(v.score_breakdown).filter(([k])=>k!=="weights_normalized_from").map(([k,val]:[string,any])=>k.replaceAll("_"," ")+": "+(val?.score!=null?Number(val.score).toFixed(1)+"/100":money(Number(val?.amount||0)))).join(" · "):"Legacy snapshot · data historis dipertahankan"}</small></div><time>{new Date(v.assessed_at).toLocaleDateString("id-ID")}</time></article>)}</div>}
+   </section>
+  </div>}
+  {tab==="divisions"&&<div className="ops-grid">
+   <section className="economy-panel">
+    <div className="economy-panel-heading"><div><span className="section-eyebrow">TEAM DIVISION CONTROL</span><h2>Penetapan divisi tim</h2></div><span className="economy-admin-mark"><ShieldCheck size={14}/> ADMIN ONLY</span></div>
+    <p className="economy-form-hint">Tetapkan tier/division key global untuk setiap tim. Pilihan berasal dari divisi yang sudah dikonfigurasi di License Scoring Engine. Perubahan ini memperbarui <code>teams.division_key</code>, bukan pendaftaran tim ke season tertentu. Pendaftaran season tetap mengikuti roster dan registrasi season yang berlaku.</p>
+    {divisionOptions.length===0?<p className="economy-empty">Belum ada division key. Buat konfigurasi divisi terlebih dahulu di License Scoring Engine.</p>:<div className="ops-record-list">{teams.map(t=><article key={t.id}><div><strong><TeamProfileLink teamId={t.id}>{t.name}</TeamProfileLink></strong><small>Divisi saat ini: {t.division_key||"Belum ditetapkan"}</small></div><select aria-label={`Divisi untuk ${t.name}`} value={t.division_key||""} onChange={e=>void assignTeamTier(t.id,e.target.value)} disabled={saving}><option value="">Belum ditetapkan</option>{divisionOptions.map(([key,name])=><option key={key} value={key}>{name} · {key}</option>)}</select></article>)}</div>}
+    <p className="economy-form-hint">Perubahan disimpan melalui RPC admin terproteksi. Mengosongkan pilihan akan menghapus penetapan divisi global tim. Tidak ada data hasil, standings, atau kontrak yang diubah oleh kontrol ini.</p>
    </section>
   </div>}
   {notice&&<div className="license-notice" role="status">{notice}</div>}
