@@ -3540,3 +3540,13 @@ Do not make these core infrastructure dependencies. Consider them only if the fr
 - Penetapan ini memperbarui `teams.division_key` (tier/divisi global tim), bukan registrasi tim ke season tertentu. Registrasi season tetap mengikuti workflow season/roster yang berlaku.
 - Tidak ada data dummy yang disalin, tidak ada standings/hasil/kontrak yang diubah, dan tidak ada konfigurasi environment Vercel yang diubah.
 - PR #464 memuat perbaikan Sprint dan UI Team Divisions. Merge, migration apply ke Testing/Production, CI, dan deployment menunggu QA berhasil.
+
+
+### Team Division Assignment — Off Season Restriction
+
+- Admin UI: Operations Suite → Team Divisions.
+- Team division/tier assignment is an Off Season-only operation.
+- Assignment controls are disabled outside the active season's Off Season window, including Pre Season, Race Periods, Break Balancing, and End Season.
+- The database RPC `admin_set_team_division` independently validates the active season calendar using the Asia/Jakarta date. Direct RPC calls outside Off Season are rejected; frontend disabling is not the security boundary.
+- Assignment updates global `teams.division_key`; it does not rewrite historical season registrations, race entries, standings, contracts, or completed results.
+- Migration: `20261201160000_team_division_off_season_only.sql`.
