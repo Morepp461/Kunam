@@ -1485,3 +1485,11 @@ The approved Economy & Competition scope is released. Unrelated backlog work rem
 - Referral Program, Economy Guide, Support Center, dan About Us berada di kategori Administration pada sidebar untuk seluruh member yang login.
 - Link About Us di footer dihapus; informasi dan akses About Us tersedia melalui Administration.
 - Route halaman tidak berubah, sehingga deep link dan guard akses yang sudah ada tetap digunakan.
+
+## Optional Analytics and Error Monitoring
+
+- Google Analytics, PostHog, and Sentry run only after the existing `caleris-analytics-consent` preference is granted.
+- PostHog uses manual page-view events only. Autocapture, session replay, surveys, user identity, and persistent browser storage are disabled.
+- Sentry reports client exceptions only after consent. The SDK removes request data, user identity, breadcrumbs, extras, contexts, tags, and exception messages before transmission.
+- Configure `VITE_POSTHOG_KEY`, optional `VITE_POSTHOG_HOST` (defaults to `https://us.i.posthog.com`), and `VITE_SENTRY_DSN` in the Vercel environment to activate the respective services. Leave them empty to keep those integrations inactive.
+- No Supabase schema changes are required for these browser-side integrations.
