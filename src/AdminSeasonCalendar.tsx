@@ -1,5 +1,10 @@
 import {useCallback,useEffect,useMemo,useState} from "react";
 import {CalendarDays,RefreshCw,ShieldCheck} from "lucide-react";
+import FullCalendar from "@fullcalendar/react";
+import dayGridPlugin from "@fullcalendar/react/daygrid";
+import timeGridPlugin from "@fullcalendar/react/timegrid";
+import listPlugin from "@fullcalendar/react/list";
+import interactionPlugin from "@fullcalendar/react/interaction";
 import {supabase} from "./lib/supabase";
 import "./season-calendar.css";
 
@@ -60,7 +65,11 @@ export default function AdminSeasonCalendar(){
   {notice&&<div className={"season-calendar-notice "+notice.kind}>{notice.text}</div>}
   <section className="season-calendar-card">
    <label>Season<select value={seasonId} onChange={e=>{setSeasonId(e.target.value);setPeriods([]);setMappings([]);setShowReschedule(false)}}><option value="">Pilih season</option>{seasons.map(s=><option key={s.id} value={s.id}>{s.title} · {s.status}</option>)}</select></label>
-   {activeSeason&&<p className="season-calendar-muted">Season window: {activeSeason.starts_on} sampai {activeSeason.ends_on} · Status: {activeSeason.status}</p>}
+   {activeSeason&&<p className="season-calendar-muted">Season window: {activeSeason.starts_on} sampai {activeSeason.ends_on} · Status: {activeSeason.status}</p>
+   {validCalendar&&<div className="season-calendar-visual" aria-label="Kalender visual season">
+    <div className="season-calendar-visual-heading"><div><span className="section-eyebrow">VISUAL SEASON SCHEDULE</span><h2>Kalender Kompetisi</h2><p>Geser Pre Season untuk menjadwalkan ulang seluruh siklus. Periode lain mengikuti aturan durasi resmi otomatis.</p></div><span>{activeSeason?.status==="draft"?"DRAFT EDITABLE":"READ ONLY"}</span></div>
+    <FullCalendar plugins={[dayGridPlugin,timeGridPlugin,listPlugin,interactionPlugin]} initialView="dayGridMonth" initialDate={activeSeason?.starts_on} headerToolbar={{left:"prev,next today",center:"title",right:"dayGridMonth,timeGridWeek,listMonth"}} height="auto" events={calendarEvents} editable={activeSeason?.status==="draft"} eventStartEditable={false} eventDurationEditable={false} eventDrop={handleCalendarEventDrop} dayMaxEvents={3} />
+   </div>}}
    {!loading&&!hasCalendar&&<div className="season-calendar-notice error">Season ini belum memiliki kalender otomatis. Season legacy tidak diubah; gunakan setup season baru untuk membuat kalender lengkap.</div>}
    {loading?<p className="season-calendar-muted">Memuat kalender...</p>:hasCalendar&&<div className="season-calendar-periods">{periods.map(p=><article key={p.id} className="season-calendar-period">
     <div className="season-calendar-period-main"><span>{labels[p.period_type]}{p.period_number?" "+p.period_number:""}</span><strong>{p.title}</strong><small>{p.starts_on} → {p.ends_on} · {Math.round((new Date(p.ends_on+"T00:00:00Z").getTime()-new Date(p.starts_on+"T00:00:00Z").getTime())/86400000)+1} hari</small>
