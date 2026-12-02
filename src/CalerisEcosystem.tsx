@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Activity, Award, BarChart3, Crown, Newspaper, RefreshCw, Trophy, Wallet } from "lucide-react";
 import { supabase } from "./lib/supabase";
 import { MemberProfileLink, TeamProfileLink } from "./EntityProfileLink";
@@ -35,6 +35,7 @@ export default function CalerisEcosystem({mode}:{mode:Mode}){
  const [teamTarget,setTeamTarget]=useState<{vision:string|null;long_term_target:string|null}>({vision:null,long_term_target:null});
  const [sponsors,setSponsors]=useState<{id:string;contract_amount:number;annual_contract_amount:number|null;status:string}[]>([]);
  const [news,setNews]=useState<NewsItem[]>([]),[selectedArticle,setSelectedArticle]=useState<NewsItem|null>(null);
+ const [newsSearch,setNewsSearch]=useState(""),[newsCategory,setNewsCategory]=useState("all"),[newsPage,setNewsPage]=useState(0);
  const [achievements,setAchievements]=useState<{id:string;title:string;description:string|null;awarded_at:string;target_kind:string}[]>([]);
  const [drivers,setDrivers]=useState<Standing[]>([]),[teams,setTeams]=useState<Standing[]>([]),[refreshKey,setRefreshKey]=useState(0);
  const [driverRecords,setDriverRecords]=useState<{id:string|null;public_member_id:string|null;name:string;starts:number;wins:number;podiums:number;fastestLaps:number}[]>([]);
@@ -88,7 +89,7 @@ export default function CalerisEcosystem({mode}:{mode:Mode}){
    }else{setWallet(0);setValuation(null);setReputation(null);setDevelopment([]);setSponsors([]);setContracts([]);setRaceForm([]);setHqFacilities([]);setLoanRisk({active:0,overdue:0});setTeamTarget({vision:null,long_term_target:null});}
    if(mode==="news"){
     const [ann,stories,races]=await Promise.all([
-     supabase.from("caleris_announcements").select("id,title,body,category,division_key,published_at,created_at").eq("is_published",true).order("published_at",{ascending:false}).limit(30),
+     supabase.from("caleris_announcements").select("id,title,body,category,division_key,published_at,created_at").eq("is_published",true).order("published_at",{ascending:false}).limit(100),
      supabase.from("caleris_sponsorship_story_events").select("id,headline,body,event_type,visibility,created_at,contract_id").eq("visibility","public").order("created_at",{ascending:false}).limit(20),
      supabase.from("caleris_race_results").select("id,round_id,winner_member_id,pole_member_id,published_at").not("published_at","is",null).order("published_at",{ascending:false}).limit(20)
     ]);
@@ -130,7 +131,7 @@ export default function CalerisEcosystem({mode}:{mode:Mode}){
       items.push({id:race.id,title:editorial.title,body:editorial.body,lead:editorial.lead,category:(["Kemenangan","Klasifikasi Resmi","Sorotan Putaran","Catatan Balapan","Hasil Balapan","Sorotan Pole Position"][[...race.id].reduce((sum,char)=>sum+char.charCodeAt(0),0)%6]),date:race.published_at,source:"Meja Redaksi Balap",imageUrl:avatarMap.get(race.winner_member_id)??(winner?.team_id?logoMap.get(winner.team_id):null)??null,facts:[location,winner?"PEMENANG · "+winnerName:null,pole?"POLE POSITION · "+pole.character_name:null].filter(Boolean) as string[]});
      }
     }
-    setNews(items.sort((a,b)=>new Date(b.date).getTime()-new Date(a.date).getTime()).slice(0,40));
+    setNews(items.sort((a,b)=>new Date(b.date).getTime()-new Date(a.date).getTime()).slice(0,100));
    }
    if(mode==="hall"){
     const [ach,driverRows,teamRows,publishedRows,historyRows]=await Promise.all([
@@ -170,6 +171,17 @@ export default function CalerisEcosystem({mode}:{mode:Mode}){
  useEffect(()=>{void load();},[load]);
  const titles:Record<Mode,[string,string,string]>={owner:["Team Owner Command Center","STRATEGIC OPERATIONS","Ringkasan kondisi tim dari sumber data resmi CALERIS."],finance:["Financial Intelligence Center","FINANCIAL INTELLIGENCE","Pantau kas tim, valuasi, sponsorship aktif, dan kondisi aset."],news:["Caleris Newsroom","KABAR PADDOCK","Hasil balapan, kabar tim, cerita sponsor, dan pengumuman resmi Caleris Masters."],hall:["Hall of Fame & Historical Archive","CALERIS HISTORY","Arsip juara, pencapaian, dan catatan resmi lintas musim."]};
  const [title,eyebrow,description]=titles[mode];
+ const newsCategories=useMemo(()=>[...new Set(news.map(item=>item.category))].sort((a,b)=>a.localeCompare(b,"id")),[news]);
+ const filteredNews=useMemo(()=>news.filter(item=>(newsCategory==="all"||item.category===newsCategory)&&((item.title+" "+item.lead+" "+item.body+" "+item.source).toLocaleLowerCase("id").includes(newsSearch.trim().toLocaleLowerCase("id")))),[news,newsCategory,newsSearch]);
+ const newsPageSize=12;
+ const newsPageCount=Math.ceil(filteredNews.length/newsPageSize);
+ const pagedNews=filteredNews.slice(newsPage*newsPageSize,(newsPage+1)*newsPageSize);
+ useEffect(()=>{
+  if(mode!=="news")return;
+  const previous=document.title;
+  document.title=selectedArticle?selectedArticle.title+" | Caleris Newsroom":"Caleris Newsroom | Caleris Masters";
+  return()=>{document.title=previous};
+ },[mode,selectedArticle]);
  if(loading)return <section className="workspace caleris-ecosystem"><p>Memuat data resmi...</p></section>;
  return <section className="workspace caleris-ecosystem">
   <header className="ce-heading"><div><span className="section-eyebrow">{eyebrow}</span><h1>{title}</h1><p>{description}</p></div><button onClick={()=>setRefreshKey(v=>v+1)}><RefreshCw size={15}/> Refresh</button></header>
@@ -212,14 +224,23 @@ export default function CalerisEcosystem({mode}:{mode:Mode}){
   </>}</>}
   {mode==="news"&&<div className="vp-newsroom">
    <div className="vp-masthead"><div className="vp-masthead-side">KABAR PADDOCK<br/>SEJAK CALERIS</div><div className="vp-masthead-title">Vreeo Pedia</div><div className="vp-masthead-side vp-masthead-right">JURNAL RESMI<br/>DUNIA BALAP</div></div>
-   <div className="vp-edition"><span>CALERIS MASTERS · BERITA & HASIL RESMI</span><span>{news.length} BERITA EDISI INI</span></div>
-   {news.length? <div className="vp-paper-grid">{news.map((item,index)=><button type="button" className={index===0?"vp-story vp-manga-panel vp-story-lead":`vp-story vp-manga-panel ${index%4===1?"vp-story-photo":index%4===2?"vp-story-brief":index%4===3?"vp-story-note":"vp-story-standard"}`} key={item.id} onClick={()=>setSelectedArticle(item)}>
+   <div className="vp-news-controls">
+    <label className="vp-news-search"><span>CARI BERITA</span><input type="search" value={newsSearch} onChange={e=>{setNewsSearch(e.target.value);setNewsPage(0)}} placeholder="Judul, isi, atau sumber berita..."/></label>
+    <label className="vp-news-filter"><span>KATEGORI</span><select value={newsCategory} onChange={e=>{setNewsCategory(e.target.value);setNewsPage(0)}}><option value="all">Semua kategori</option>{newsCategories.map(category=><option key={category} value={category}>{category}</option>)}</select></label>
+   </div>
+   <div className="vp-edition"><span>CALERIS MASTERS · BERITA & HASIL RESMI</span><span>{filteredNews.length} DARI {news.length} BERITA</span></div>
+   {filteredNews.length? <div className="vp-paper-grid">{pagedNews.map((item,index)=><button type="button" className={index===0?"vp-story vp-manga-panel vp-story-lead":`vp-story vp-manga-panel ${index%4===1?"vp-story-photo":index%4===2?"vp-story-brief":index%4===3?"vp-story-note":"vp-story-standard"}`} key={item.id} onClick={()=>setSelectedArticle(item)}>
     <div className="vp-story-meta"><span>{newsroomSource(item.source)} / {item.category}</span><time>{dateLabel(item.date)}</time></div>
     {item.imageUrl&&<img className="vp-story-image" src={item.imageUrl} alt="" loading="lazy"/>}
     <h2>{item.title}</h2><p className="vp-story-leadtext">{item.lead||item.body.slice(0,220)}</p>
     {item.facts?.length? <div className="vp-story-facts">{item.facts.map((fact,i)=><span key={i}>{fact}</span>)}</div>:null}
     <span className="vp-read">BACA SELENGKAPNYA ↗</span>
    </button>)}</div>:<div className="vp-empty"><Newspaper/><strong>Belum ada berita di edisi ini</strong><span>Berita resmi, hasil balapan, dan kabar paddock akan muncul di sini setelah dipublikasikan.</span></div>}
+   {newsPageCount>1&&<nav className="vp-news-pagination" aria-label="Navigasi arsip berita">
+    <button type="button" disabled={newsPage===0} onClick={()=>setNewsPage(page=>Math.max(0,page-1))}>← Sebelumnya</button>
+    <span>Halaman {newsPage+1} / {newsPageCount}</span>
+    <button type="button" disabled={newsPage+1>=newsPageCount} onClick={()=>setNewsPage(page=>Math.min(newsPageCount-1,page+1))}>Berikutnya →</button>
+   </nav>}
    {selectedArticle&&<div className="vp-reader-backdrop" role="presentation" onClick={()=>setSelectedArticle(null)}><article className="vp-reader vp-manga-reader" role="dialog" aria-modal="true" aria-labelledby="vp-reader-title" onClick={e=>e.stopPropagation()}>
     <button type="button" className="vp-reader-close" onClick={()=>setSelectedArticle(null)}>TUTUP ✕</button><div className="vp-reader-masthead">VREEO PEDIA <span>KABAR PADDOCK</span></div>
     <div className="vp-reader-meta">{selectedArticle.source} · {selectedArticle.category} · {dateLabel(selectedArticle.date)}</div>
