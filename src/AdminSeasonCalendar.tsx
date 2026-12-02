@@ -84,7 +84,7 @@ export default function AdminSeasonCalendar(){
    <div className="season-calendar-visual" aria-label="Kalender visual season" hidden={!validCalendar}>
     <div className="season-calendar-visual-heading"><div><span className="section-eyebrow">VISUAL SEASON SCHEDULE</span><h2>Kalender Kompetisi</h2><p>Geser Pre Season untuk menjadwalkan ulang seluruh siklus. Periode lain mengikuti aturan durasi resmi otomatis.</p></div><span>{activeSeason?.status==="draft"?"DRAFT EDITABLE":"READ ONLY"}</span></div>
     <FullCalendar plugins={[dayGridPlugin,timeGridPlugin,listPlugin,interactionPlugin]} initialView="dayGridMonth" initialDate={activeSeason?.starts_on} headerToolbar={{left:"prev,next today",center:"title",right:"dayGridMonth,timeGridWeek,listMonth"}} height="auto" events={calendarEvents} editable={activeSeason?.status==="draft"} eventDurationEditable={false} eventDrop={handleCalendarEventDrop} dayMaxEvents={3} />
-   </div>}
+   </div>
    {!loading&&!hasCalendar&&<div className="season-calendar-notice error">Season ini belum memiliki kalender otomatis. Season legacy tidak diubah; gunakan setup season baru untuk membuat kalender lengkap.</div>}
    {loading?<p className="season-calendar-muted">Memuat kalender...</p>:hasCalendar&&<div className="season-calendar-periods">{periods.map(p=><article key={p.id} className="season-calendar-period">
     <div className="season-calendar-period-main"><span>{labels[p.period_type]}{p.period_number?" "+p.period_number:""}</span><strong>{p.title}</strong><small>{p.starts_on} → {p.ends_on} · {Math.round((new Date(p.ends_on+"T00:00:00Z").getTime()-new Date(p.starts_on+"T00:00:00Z").getTime())/86400000)+1} hari</small>
