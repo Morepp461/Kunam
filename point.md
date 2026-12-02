@@ -3550,3 +3550,13 @@ Do not make these core infrastructure dependencies. Consider them only if the fr
 - The database RPC `admin_set_team_division` independently validates the active season calendar using the Asia/Jakarta date. Direct RPC calls outside Off Season are rejected; frontend disabling is not the security boundary.
 - Assignment updates global `teams.division_key`; it does not rewrite historical season registrations, race entries, standings, contracts, or completed results.
 - Migration: `20261201160000_team_division_off_season_only.sql`.
+
+## 2026-12-02 — Newsroom, Season Calendar, and Observability
+
+- [x] Added FullCalendar 7.1.5 to the existing FIA Season Calendar as a visual layer over `season_calendar_periods`; the database and existing calendar RPC remain authoritative.
+- [x] Draft season scheduling supports dragging only the Pre Season start event. Saving calls `fia_reschedule_season_calendar`, which recalculates the complete 12-period cycle. Other periods remain non-editable to preserve server-validated durations and lifecycle rules.
+- [x] Extended the existing Caleris Newsroom with text search, category filtering, and 12-item pagination. It loads up to 100 combined published stories and updates the browser document title when an article is opened.
+- [x] Added optional PostHog and Sentry browser SDK integrations behind the existing analytics consent preference. PostHog autocapture, session replay, surveys, identity, and persistent storage are disabled. Sentry strips request/user/breadcrumb/extra/context/tag data and exception messages before sending.
+- [x] Added optional environment variable documentation: `VITE_POSTHOG_KEY`, `VITE_POSTHOG_HOST`, and `VITE_SENTRY_DSN`. Empty values keep those SDKs inactive.
+- [ ] Create/configure PostHog and Sentry projects and set their public project key/DSN in Vercel before enabling live collection.
+- [ ] Finish PR QA, merge only after CI passes, then verify the Vercel deployment. No database migration or database writes are part of this scope.

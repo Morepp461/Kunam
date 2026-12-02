@@ -1,5 +1,10 @@
 import {useCallback,useEffect,useMemo,useState} from "react";
 import {CalendarDays,RefreshCw,ShieldCheck} from "lucide-react";
+import FullCalendar from "@fullcalendar/react";
+import dayGridPlugin from "@fullcalendar/react/daygrid";
+import timeGridPlugin from "@fullcalendar/react/timegrid";
+import listPlugin from "@fullcalendar/react/list";
+import interactionPlugin from "@fullcalendar/react/interaction";
 import {supabase} from "./lib/supabase";
 import "./season-calendar.css";
 
@@ -46,6 +51,21 @@ export default function AdminSeasonCalendar(){
  const seasonRounds=useMemo(()=>rounds.filter(r=>seasonDivisions.some(d=>d.id===r.season_division_id)),[rounds,seasonDivisions]);
  const hasCalendar=periods.length>0;
  const validCalendar=periods.length===12&&periods.every((p,i)=>p.period_type===sequence[i]);
+ const calendarEvents=useMemo(()=>periods.map(p=>{
+  const end=new Date(p.ends_on+"T00:00:00Z");end.setUTCDate(end.getUTCDate()+1);
+  const colors:Record<string,string>={pre_season:"#a67c45",race_period:"#9b3037",race_break:"#66717d",end_season:"#94753c",off_season:"#536b5d"};
+  return {id:p.id,title:p.title||labels[p.period_type]||p.period_type,start:p.starts_on,end:end.toISOString().slice(0,10),allDay:true,backgroundColor:colors[p.period_type]||"#555",borderColor:colors[p.period_type]||"#555",startEditable:activeSeason?.status==="draft"&&p.period_type==="pre_season",durationEditable:false,extendedProps:{periodType:p.period_type}};
+ }),[periods,activeSeason?.status]);
+ const handleCalendarEventDrop=async(info:any)=>{
+  if(info.event.extendedProps.periodType!=="pre_season"||activeSeason?.status!=="draft"||!supabase){info.revert();return;}
+  const nextStart=info.event.startStr.slice(0,10);
+  setBusy(true);setNotice(null);
+  const {error}=await supabase.rpc("fia_reschedule_season_calendar",{p_season_id:seasonId,p_start_date:nextStart});
+  setBusy(false);
+  if(error){info.revert();setNotice({kind:"error",text:error.message});return;}
+  setNotice({kind:"success",text:"Tanggal Pre Season diperbarui. Seluruh 12 periode dihitung ulang oleh kalender resmi."});
+  await load();
+ };
  const saveReschedule=async()=>{
   if(!supabase||!seasonId||!rescheduleStart)return;
   setBusy(true);setNotice(null);
@@ -61,6 +81,10 @@ export default function AdminSeasonCalendar(){
   <section className="season-calendar-card">
    <label>Season<select value={seasonId} onChange={e=>{setSeasonId(e.target.value);setPeriods([]);setMappings([]);setShowReschedule(false)}}><option value="">Pilih season</option>{seasons.map(s=><option key={s.id} value={s.id}>{s.title} · {s.status}</option>)}</select></label>
    {activeSeason&&<p className="season-calendar-muted">Season window: {activeSeason.starts_on} sampai {activeSeason.ends_on} · Status: {activeSeason.status}</p>}
+   <div className="season-calendar-visual" aria-label="Kalender visual season" hidden={!validCalendar}>
+    <div className="season-calendar-visual-heading"><div><span className="section-eyebrow">VISUAL SEASON SCHEDULE</span><h2>Kalender Kompetisi</h2><p>Geser Pre Season untuk menjadwalkan ulang seluruh siklus. Periode lain mengikuti aturan durasi resmi otomatis.</p></div><span>{activeSeason?.status==="draft"?"DRAFT EDITABLE":"READ ONLY"}</span></div>
+    <FullCalendar plugins={[dayGridPlugin,timeGridPlugin,listPlugin,interactionPlugin]} initialView="dayGridMonth" initialDate={activeSeason?.starts_on} headerToolbar={{left:"prev,next today",center:"title",right:"dayGridMonth,timeGridWeek,listMonth"}} height="auto" events={calendarEvents} editable={activeSeason?.status==="draft"} eventDurationEditable={false} eventDrop={handleCalendarEventDrop} dayMaxEvents={3} />
+   </div>
    {!loading&&!hasCalendar&&<div className="season-calendar-notice error">Season ini belum memiliki kalender otomatis. Season legacy tidak diubah; gunakan setup season baru untuk membuat kalender lengkap.</div>}
    {loading?<p className="season-calendar-muted">Memuat kalender...</p>:hasCalendar&&<div className="season-calendar-periods">{periods.map(p=><article key={p.id} className="season-calendar-period">
     <div className="season-calendar-period-main"><span>{labels[p.period_type]}{p.period_number?" "+p.period_number:""}</span><strong>{p.title}</strong><small>{p.starts_on} → {p.ends_on} · {Math.round((new Date(p.ends_on+"T00:00:00Z").getTime()-new Date(p.starts_on+"T00:00:00Z").getTime())/86400000)+1} hari</small>
