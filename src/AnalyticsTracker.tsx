@@ -25,26 +25,32 @@ export function AnalyticsTracker() {
   const location = useLocation();
 
   useEffect(() => {
+    let cancelled = false;
     const sendPageView = () => {
       const consent = localStorage.getItem("caleris-analytics-consent");
       if (consent !== "granted") {
         if (posthogInitialized) void import("posthog-js").then(({ default: posthog }) => posthog.opt_out_capturing());
         return;
       }
-      if (!document.getElementById("caleris-ga-script")) {
-        window.dataLayer = window.dataLayer || [];
-        window.gtag = window.gtag || function (...args: unknown[]) { window.dataLayer?.push(args); };
-        const script = document.createElement("script");
-        script.id = "caleris-ga-script";
-        script.async = true;
-        script.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(measurementId);
-        document.head.appendChild(script);
-        window.gtag("js", new Date());
-        window.gtag("config", measurementId, { send_page_view: false });
+
+      if (measurementId) {
+        if (!document.getElementById("caleris-ga-script")) {
+          window.dataLayer = window.dataLayer || [];
+          window.gtag = window.gtag || function (...args: unknown[]) { window.dataLayer?.push(args); };
+          const script = document.createElement("script");
+          script.id = "caleris-ga-script";
+          script.async = true;
+          script.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(measurementId);
+          document.head.appendChild(script);
+          window.gtag("js", new Date());
+          window.gtag("config", measurementId, { send_page_view: false });
+        }
+        window.gtag?.("event", "page_view", { page_path: location.pathname });
       }
-      if (measurementId) window.gtag?.("event", "page_view", { page_path: location.pathname });
+
       if (posthogKey) {
         void import("posthog-js").then(({ default: posthog }) => {
+          if (cancelled || localStorage.getItem("caleris-analytics-consent") !== "granted") return;
           if (!posthogInitialized) {
             posthog.init(posthogKey, {
               api_host: posthogHost,
@@ -64,9 +70,11 @@ export function AnalyticsTracker() {
           posthog.capture("$pageview", { $current_url: window.location.origin + location.pathname });
         }).catch(() => undefined);
       }
+
       if (sentryDsn && !sentryInitialized) {
+        sentryInitialized = true;
         void import("@sentry/react").then((Sentry) => {
-          if (sentryInitialized) return;
+          if (cancelled) return;
           Sentry.init({
             dsn: sentryDsn,
             environment: import.meta.env.MODE,
@@ -86,15 +94,18 @@ export function AnalyticsTracker() {
               return event;
             },
           });
-          sentryInitialized = true;
-        }).catch(() => undefined);
+        }).catch(() => { sentryInitialized = false; });
       }
     };
+
     const onConsentChange = () => sendPageView();
     sendPageView();
     window.addEventListener("caleris-analytics-consent-changed", onConsentChange);
-    return () => window.removeEventListener("caleris-analytics-consent-changed", onConsentChange);
-  }, [location.pathname, location.search]);
+    return () => {
+      cancelled = true;
+      window.removeEventListener("caleris-analytics-consent-changed", onConsentChange);
+    };
+  }, [location.pathname]);
 
   return null;
 }
