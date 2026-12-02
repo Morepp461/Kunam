@@ -3559,4 +3559,7 @@ Do not make these core infrastructure dependencies. Consider them only if the fr
 - [x] Added optional PostHog and Sentry browser SDK integrations behind the existing analytics consent preference. PostHog autocapture, session replay, surveys, identity, and persistent storage are disabled. Sentry strips request/user/breadcrumb/extra/context/tag data and exception messages before sending.
 - [x] Added optional environment variable documentation: `VITE_POSTHOG_KEY`, `VITE_POSTHOG_HOST`, and `VITE_SENTRY_DSN`. Empty values keep those SDKs inactive.
 - [ ] Create/configure PostHog and Sentry projects and set their public project key/DSN in Vercel before enabling live collection.
-- [ ] Finish PR QA, merge only after CI passes, then verify the Vercel deployment. No database migration or database writes are part of this scope.
+- [x] PR #468 merged to `main` after Caleris CI passed (TypeScript, production dependency security gate, build, unit/schema validation, browser smoke, and regression checks).
+- [x] Vercel Production deployment `dpl_E9M61VxS5SRgjCgiw4cpS5ffb6qS` is **READY** for commit `d319a05a5418226d77afbc882a4b424bdaf295b2`; aliases include `https://calerismasters.com` and `https://www.calerismasters.com`.
+- [x] No Supabase schema/data changes and no Vercel environment changes were made.
+- [ ] PostHog and Sentry are integrated but remain inactive until their project key/DSN are configured in Vercel environment variables.
