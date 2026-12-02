@@ -48,11 +48,12 @@ export function AnalyticsTracker() {
         window.gtag?.("event", "page_view", { page_path: location.pathname });
       }
 
-      if (posthogKey) {
+      const projectKey = posthogKey;
+      if (projectKey) {
         void import("posthog-js").then(({ default: posthog }) => {
           if (cancelled || localStorage.getItem("caleris-analytics-consent") !== "granted") return;
           if (!posthogInitialized) {
-            posthog.init(posthogKey, {
+            posthog.init(projectKey, {
               api_host: posthogHost,
               autocapture: false,
               capture_pageview: false,
@@ -78,7 +79,6 @@ export function AnalyticsTracker() {
           Sentry.init({
             dsn: sentryDsn,
             environment: import.meta.env.MODE,
-            sendDefaultPii: false,
             tracesSampleRate: 0,
             beforeSend(event) {
               if (localStorage.getItem("caleris-analytics-consent") !== "granted") return null;
