@@ -3578,3 +3578,101 @@ Do not make these core infrastructure dependencies. Consider them only if the fr
 - [ ] TypeScript, production build, unit/schema tests, Playwright smoke/regression, and CI.
 - [ ] Verify Vercel Preview and anonymous page access on all requested routes.
 - [ ] Merge to main after QA/CI pass and verify Vercel Production deployment READY.
+
+
+---
+
+# Career & Team Management Systems — Scope Lock (10 Features)
+
+**Status dokumen:** scope dan catatan audit awal. Bagian ini bukan persetujuan implementasi, bukan spesifikasi final setiap mekanik, dan bukan izin untuk mengubah database. Implementasi hanya dimulai setelah detail mekanik yang belum diputuskan disepakati.
+
+## Aturan perubahan yang wajib dipertahankan
+
+1. **Jangan mengubah, menghapus, mengganti nama, atau merombak skema/database lama.** Fitur baru harus menjadi tambahan yang kompatibel dengan struktur yang sudah ada.
+2. Sebelum implementasi, telusuri tabel, kolom, view, RPC, Edge Function, trigger, RLS, tipe, dan alur frontend yang sudah terkait. Gunakan ulang sumber data dan proses resmi yang sudah ada jika memang sesuai.
+3. Jika fitur membutuhkan penyimpanan baru, ajukan desain aditif yang terisolasi: tabel/kolom/view/function baru seperlunya. Jangan melakukan destructive migration, rename, perubahan arti kolom lama, atau backfill yang mengubah data lama tanpa persetujuan eksplisit.
+4. Tidak boleh membuat data, nilai, riwayat, rating, rivalitas, kepribadian, maupun hasil scouting fiktif untuk mengisi kekosongan. Data yang belum tersedia harus ditandai belum tersedia.
+5. Jangan menduplikasi engine yang sudah ada. Integrasi harus memakai sumber resmi yang sudah berjalan, terutama race results, standings, driver attributes, contract workflow, team data, dan historical/yearbook data.
+6. Tidak ada perubahan dependency, Supabase, environment Vercel, atau deployment hanya untuk memperbarui dokumen ini.
+7. Setiap implementasi berikutnya wajib memakai branch terpisah, QA/CI, pemeriksaan migrasi Testing dan Production bila ada migrasi aditif, lalu PR dan merge sesuai aturan proyek.
+
+## Batas scope
+
+Hanya sepuluh sistem berikut yang masuk dalam pembahasan/roadmap ini:
+
+1. Mentality System
+2. Driver Scouting
+3. Contract Negotiation & Renewal
+4. Team Customization
+5. Career Objectives
+6. Driver Rating
+7. Team & Driver Rivalry
+8. Short-Term & Long-Term Plan
+9. Personality System
+10. Historical Database
+
+Jangan menambahkan fitur lain ke scope ini tanpa instruksi baru.
+
+## Status awal berdasarkan audit repository
+
+Audit ini memeriksa source code dan migration files pada repository `Morepp461/Kunam`, branch `main`, commit `8b4d039a225263b400bdb559ae3420fb0fbfd794`. Ini **bukan** verifikasi langsung terhadap seluruh data live Supabase atau pengujian runtime setiap alur. Status di bawah harus diperbarui setelah audit implementasi yang lebih dalam.
+
+| No. | Sistem | Status awal yang ditemukan | Batas kesimpulan |
+|---|---|---|---|
+| 1 | Mentality System | Belum ditemukan implementasi sistem mentality khusus dalam audit awal. | Jangan menyamakan mentality dinamis dengan personality yang relatif stabil. Belum ada mekanik atau formula yang disetujui. |
+| 2 | Driver Scouting | Driver Directory/Transfer Market sudah menyediakan discovery melalui pencarian dan filter, termasuk license, minimum attribute, team, nationality, contract end, dan status. | Fitur tersebut adalah pencarian direktori, bukan bukti adanya scouting workflow. Belum terkonfirmasi adanya penugasan scout, durasi scouting, laporan scout, spesialisasi scout, atau laporan potensi tersembunyi. |
+| 3 | Contract Negotiation & Renewal | Fondasi backend dan migration workflow sudah ada. Termasuk request kontrak, negosiasi free agent, offer/counteroffer gaji, durasi kontrak, pre-contract, owner renewal offer, dan sinkronisasi roster/payroll. | UI/alur lengkap untuk request dan renewal belum terkonfirmasi. Audit berikutnya harus menelusuri alur end-to-end dan menggunakan sistem yang ada, bukan membuat contract engine kedua. |
+| 4 | Team Customization | Implementasi livery sudah ada melalui `TeamLivery.tsx`, `TeamBrandColorPicker.tsx`, `TeamLiveryCarPreview3D.tsx`, dan integrasi profil tim. Yang ditemukan mencakup warna utama/sekunder/aksen, pola, nomor mobil, wordmark, logo, decal, sponsor placement, UV editor, preview 3D, import/export, dan penyimpanan. | Sudah ada customization yang nyata; jangan menyebutnya belum ada. Kelengkapan setiap kontrol dan konsistensi aset lintas halaman masih perlu audit UI. |
+| 5 | Career Objectives | Fondasi quest, XP, achievement, milestone driver/team, dan progres berbasis hasil resmi sudah ada. | Quest/milestone saat ini tidak otomatis berarti career objectives lintas periode atau lintas musim. Objective karier khusus belum terkonfirmasi. |
+| 6 | Driver Rating | Driver attributes dan sistem Market Value sudah ada. Attribute merupakan input performa/pengembangan; Market Value adalah valuasi ekonomi. | Belum terkonfirmasi adanya satu nilai Driver Rating resmi yang terpisah. Jangan menyamakan rating dengan attribute, license tier, atau Market Value. Formula rating belum disetujui. |
+| 7 | Team & Driver Rivalry | Belum ditemukan sistem rivalry khusus dalam audit awal. | Rivalry tidak boleh dibuat acak atau berdasarkan asumsi. Data head-to-head dan hasil historis yang diperlukan harus diverifikasi terlebih dahulu. |
+| 8 | Short-Term & Long-Term Plan | Belum ditemukan sistem perencanaan karier/organisasi khusus dalam audit awal. | Horizon, jenis target, perubahan rencana, dan dampak mekaniknya belum diputuskan. Jangan mengubahnya menjadi objective/quest duplikat. |
+| 9 | Personality System | Belum ditemukan sistem personality khusus dalam audit awal. | Trait, cara penentuan, perubahan trait, dan pengaruh gameplay belum disepakati. Personality harus dibedakan dari mentality yang bersifat dinamis. |
+| 10 | Historical Database | Fondasi historical/yearbook sudah ada: snapshot musim, standings resmi, identitas member, XP, badges, aktivitas, serta fungsi pengambilan data dan pembuatan yearbook. | Ini pengembangan dari fondasi yang sudah ada, bukan pembangunan sejarah dari nol. Kelengkapan statistik all-time, timeline karier, perpindahan, kepemilikan tim, perbandingan musim, dan filter historis perlu diverifikasi satu per satu. |
+
+### Bukti repository yang sudah teridentifikasi
+
+- Scouting/discovery: `src/DriverTransferMarket.tsx`.
+- Kontrak: `supabase/migrations/20261120000000_driver_contract_renewal_duration.sql`, `20261123110000_driver_contract_request_workflow.sql`, `20261123140000_driver_first_contract_request_support.sql`, serta migration pre-contract tanggal 2026-11-26.
+- Tampilan/riwayat kontrak: `src/TeamDriverContracts.tsx`.
+- Team customization: `src/TeamLivery.tsx`, `src/TeamBrandColorPicker.tsx`, `src/TeamLiveryCarPreview3D.tsx`, `src/PublicTeamProfile.tsx`.
+- Progression: `src/QuestPage.tsx`, `src/CommunityProgression.tsx`, `src/lib/community-progression.ts`, dan `docs/COMMUNITY_PROGRESSION_PRD.md`.
+- Driver attributes: `src/lib/race-engine/attributes.ts`.
+- Historical/yearbook: migration `supabase/migrations/20261123073300_community_yearbook_historical_identity.sql`, fungsi `caleris_get_season_community_data` dan `caleris_generate_yearbook`.
+
+Daftar bukti di atas adalah titik awal penelusuran, bukan daftar seluruh file yang terlibat.
+
+## Pemisahan konsep yang tidak boleh dicampur
+
+- **Personality**: karakteristik relatif stabil. Belum ada daftar trait atau dampak yang disahkan.
+- **Mentality**: kondisi/performa psikologis yang dapat berubah mengikuti konteks. Jangan menganggapnya sama dengan personality.
+- **Driver Attributes**: nilai kemampuan yang dipakai sistem pengembangan/performa yang sudah ada.
+- **Driver Rating**: konsep rating keseluruhan yang belum memiliki formula resmi terkonfirmasi. Harus tetap terpisah dari Market Value.
+- **Market Value**: valuasi ekonomi driver yang sudah memiliki engine sendiri. Jangan mengubah formula MV sebagai jalan pintas membuat Driver Rating.
+- **Scouting**: proses penilaian kandidat yang lebih dari sekadar mencari/filter direktori.
+- **Career Objectives**: target karier dengan konteks dan progres; jangan otomatis menyamakan dengan quest komunitas yang sudah ada.
+- **Plans**: rencana jangka pendek/panjang; bukan salinan objective, quest, atau milestone.
+- **Rivalry**: relasi kompetitif yang harus punya dasar data dan riwayat yang dapat dijelaskan.
+- **Historical Database**: penyajian dan pengayaan catatan resmi yang bersumber dari data tersimpan; dilarang mengarang data yang tidak pernah tercatat.
+
+## Urutan kerja untuk sesi implementasi mendatang
+
+Urutan ini adalah dependensi kerja awal, bukan keputusan formula atau desain gameplay final:
+
+1. Audit ulang data dan alur yang sudah ada untuk Driver Attributes, Market Value, contract workflow, race results, standings, Team customization, progression, dan yearbook.
+2. Sepakati definisi serta batas antara Personality, Mentality, dan Driver Rating sebelum membuat hubungan antar-sistem.
+3. Rancang integrasi Scouting dan Contract Negotiation/Renewal di atas workflow yang sudah ada.
+4. Definisikan Career Objectives dan Short-Term/Long-Term Plan tanpa menduplikasi Quest, Achievement, atau Milestone.
+5. Definisikan Rivalry hanya setelah sumber data head-to-head dan aturan pembentukannya jelas.
+6. Audit gap Team Customization berdasarkan kontrol yang benar-benar tersedia, bukan asumsi.
+7. Kembangkan Historical Database dari snapshot/hasil resmi yang sudah tersimpan, dengan penanda eksplisit untuk data yang tidak tersedia.
+
+Tidak ada prioritas implementasi final yang disahkan oleh bagian ini. Urutan dapat diubah setelah audit dependensi dan keputusan mekanik.
+
+## Catatan sesi dan keputusan
+
+- User mengunci scope pembahasan pada sepuluh sistem di atas.
+- Instruksi eksplisit: skema lama tidak boleh diubah/dirombak; kebutuhan baru hanya boleh ditambahkan secara kompatibel.
+- Instruksi eksplisit: `point.md` harus menjadi catatan kesinambungan lintas sesi yang lengkap dan jelas.
+- Belum ada formula rating, daftar trait personality, parameter mentality, aturan scouting, target career objective, model rivalitas, atau horizon/rules rencana yang disetujui. Jangan mengisi keputusan yang belum dibuat dengan asumsi.
+- Belum ada izin implementasi fitur pada saat bagian ini ditulis; pembaruan ini adalah dokumentasi scope dan hasil audit awal.
