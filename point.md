@@ -3563,3 +3563,18 @@ Do not make these core infrastructure dependencies. Consider them only if the fr
 - [x] Vercel Production deployment `dpl_E9M61VxS5SRgjCgiw4cpS5ffb6qS` is **READY** for commit `d319a05a5418226d77afbc882a4b424bdaf295b2`; aliases include `https://calerismasters.com` and `https://www.calerismasters.com`.
 - [x] No Supabase schema/data changes and no Vercel environment changes were made.
 - [ ] PostHog and Sentry are integrated but remain inactive until their project key/DSN are configured in Vercel environment variables.
+
+
+## 2026-12-03 — Public SEO and Search Indexing
+
+- [x] Audited the existing Vite/React routing, metadata, robots.txt, sitemap.xml, and Supabase RLS/grants before implementation. No npm dependency was added or upgraded.
+- [x] Public SEO targets: About Us; Main Event Global, Caleris Premio, Caleris Zwei, Regulation, Caleris Newsroom, Hall of Fame; Economy Guide. Homepage, Rules, Privacy Policy, and Terms & Conditions remain in the sitemap.
+- [x] Added route-aware title, meta description, canonical, Open Graph, Twitter metadata, robots directives, and JSON-LD without adding a metadata dependency.
+- [x] Exposed only the six requested read-only Main Event routes. Other Main Event routes remain behind existing member access checks.
+- [x] Added narrowly scoped public read views for published newsroom content, published race records, Hall of Fame, active Economy Guide rules, and completed divisions. No direct anonymous SELECT was granted on private base tables; profile/financial/private columns remain unavailable.
+- [x] Updated Newsroom and Hall of Fame to use public read views and removed public avatar reads from the private profiles table.
+- [x] Added sitemap entries for all requested public pages and legal/rules pages. Updated robots.txt to permit only the six public Main Event roots while keeping other Main Event paths disallowed.
+- [x] Applied migrations `20261203110000_public_seo_read_access.sql` and `20261203113000_public_seo_safe_read_views.sql` to Supabase Testing (`vxwvhyyvoipjwucbrvlu`) and Production (`asltczqrmoxnayusvjta`). No data rows were modified.
+- [ ] TypeScript, production build, unit/schema tests, Playwright smoke/regression, and CI.
+- [ ] Verify Vercel Preview and anonymous page access on all requested routes.
+- [ ] Merge to main after QA/CI pass and verify Vercel Production deployment READY.
