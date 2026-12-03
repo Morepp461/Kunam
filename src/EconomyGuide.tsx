@@ -23,7 +23,7 @@ export default function EconomyGuide() {
     let active=true;
     const load=async()=>{
       if(!supabase){if(active){setTaxError("Konfigurasi pajak tidak dapat dimuat.");setTaxLoading(false);}return;}
-      const {data,error}=await supabase.from("caleris_tax_rules")
+      const {data,error}=await supabase.from("caleris_public_tax_rules")
         .select("id,tax_scope,label,minimum_base,rate_percent,is_active,sort_order")
         .eq("tax_type","wealth").eq("is_active",true)
         .order("tax_scope").order("sort_order");
@@ -35,14 +35,14 @@ export default function EconomyGuide() {
     void load();
     const loadPrizes=async()=>{
       if(!supabase){setPrizeError("Konfigurasi Prizepool tidak dapat dimuat.");setPrizeLoading(false);return;}
-      const {data,error}=await supabase.from("caleris_prizepool_rules").select("division_key,recipient_type,final_position,prize_amount,is_active").eq("is_active",true).order("final_position");
+      const {data,error}=await supabase.from("caleris_public_prizepool_rules").select("division_key,recipient_type,final_position,prize_amount,is_active").eq("is_active",true).order("final_position");
       if(!active)return;
       if(error){setPrizeError("Konfigurasi Prizepool gagal dimuat.");setPrizeRules([]);}
       else{setPrizeRules((data||[]) as PrizeRule[]);setPrizeError("");}
       setPrizeLoading(false);
     };
     void loadPrizes();
-    const loadDivisions=async()=>{if(!supabase)return;const {data,error}=await supabase.from("license_season_divisions").select("division_key,division_name,created_at").order("created_at");if(active&&!error&&data)setDivisionRows(data as DivisionRow[]);};
+    const loadDivisions=async()=>{if(!supabase)return;const {data,error}=await supabase.from("caleris_public_season_divisions").select("division_key,division_name,created_at").order("created_at");if(active&&!error&&data)setDivisionRows(data as DivisionRow[]);};
     void loadDivisions();
     return()=>{active=false;};
   },[]);
