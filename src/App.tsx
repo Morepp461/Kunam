@@ -12,6 +12,7 @@ import PanelPage,{panelGroups} from "./PanelPages";
 import MainLayout from "./MainLayout";
 import AdSenseUnit from "./AdSenseUnit";
 import UiLanguageBridge from "./UiLanguageBridge";
+import SeoManager from "./SeoManager";
 
 import { TeamProfileLink } from "./EntityProfileLink";
 import AdminProfileAdjustments from "./AdminProfileAdjustments";
@@ -188,7 +189,7 @@ function Application(){
  if(session&&!profileReady)return <GlobalLoading />;
  const needsPaddockAccess=Boolean(session&&!isAdmin&&profile?.onboarding_completed!==true);
  if(session&&profile?.account_status==="suspended")return <SuspendedAccountPage session={session}/>;
- return <MainLayout theme={theme} setTheme={setTheme} session={session} profile={profile} memberId={profile?.member_id??null} isAdmin={isAdmin} isPrimaryOwner={isPrimaryOwner} panelAccess={panelAccess} globalSearch={<GlobalSearch isAdmin={isAdmin} panelAccess={panelAccess}/>} toast={toast} loading={loading}><UiLanguageBridge language={profile?.preferred_language??"id"} isAboutUs={location.pathname.startsWith("/about-us")}/><CalerisSelectOverlay/><AnalyticsTracker/><Suspense fallback={<GlobalLoading />}><Routes>
+ return <MainLayout theme={theme} setTheme={setTheme} session={session} profile={profile} memberId={profile?.member_id??null} isAdmin={isAdmin} isPrimaryOwner={isPrimaryOwner} panelAccess={panelAccess} globalSearch={<GlobalSearch isAdmin={isAdmin} panelAccess={panelAccess}/>} toast={toast} loading={loading}><SeoManager/><UiLanguageBridge language={profile?.preferred_language??"id"} isAboutUs={location.pathname.startsWith("/about-us")}/><CalerisSelectOverlay/><AnalyticsTracker/><Suspense fallback={<GlobalLoading />}><Routes>
   <Route path="/" element={session?<Navigate to={needsPaddockAccess?"/paddock-access"+location.search:"/dashboard"} replace/>:<Home/>}/>
   <Route path="/paddock-access" element={session&&!isAdmin&&(needsPaddockAccess||panelAccess.member_role===null)?<PaddockAccess session={session} onComplete={refreshProfile}/>:<Navigate to={session?"/dashboard":"/"} replace/>}/>
   <Route path="/dashboard" element={session?(needsPaddockAccess?<Navigate to="/paddock-access" replace/>:<DashboardModule session={session} profile={profile} profileReady={profileReady} toast={toast}/>):<Navigate to="/" replace/>}/>
@@ -258,6 +259,12 @@ function Application(){
   <Route path="/main-event/transfer-market" element={session&&!needsPaddockAccess&&(isAdmin||panelAccess.main_event)?<DriverTransferMarket session={session}/>:<Navigate to={session?(needsPaddockAccess?"/paddock-access":"/dashboard"):"/"} replace/>}/>
   <Route path="/main-event/registration" element={session&&!isAdmin&&panelAccess.member_role===null?<Navigate to="/paddock-access" replace/>:<Navigate to={session?"/dashboard":"/"} replace/>}/>
   <Route path="/team-panel/driver-registration" element={session&&!needsPaddockAccess&&(isAdmin||panelAccess.member_role==="Owner")?<TeamDriverApplications/>:<Navigate to={session?(needsPaddockAccess?"/paddock-access":"/dashboard"):"/"} replace/>}/>
+  <Route path="/main-event/global" element={<PanelPage/>}/>
+  <Route path="/main-event/caleris-premio" element={<PanelPage/>}/>
+  <Route path="/main-event/caleris-zwei" element={<PanelPage/>}/>
+  <Route path="/main-event/regulation" element={<PanelPage/>}/>
+  <Route path="/main-event/newsroom" element={<PanelPage/>}/>
+  <Route path="/main-event/hall-of-fame" element={<PanelPage/>}/>
   <Route path="/main-event/*" element={session&&!needsPaddockAccess&&(isAdmin||panelAccess.main_event)?<Stage5Panel session={session} isAdmin={isAdmin} fallback={<PanelPage/>}/>:<Navigate to={session?(needsPaddockAccess?"/paddock-access":"/dashboard"):"/"} replace/>}/>
   <Route path="/driver-panel/*" element={session&&!needsPaddockAccess&&(isAdmin||panelAccess.driver_panel)?<Stage5Panel session={session} isAdmin={isAdmin} fallback={<PanelPage/>}/>:<Navigate to={session?(needsPaddockAccess?"/paddock-access":"/dashboard"):"/"} replace/>}/>
   <Route path="/team-panel/*" element={session&&!needsPaddockAccess&&(isAdmin||panelAccess.team_panel)?<Stage5Panel session={session} isAdmin={isAdmin} fallback={<PanelPage/>}/>:<Navigate to={session?(needsPaddockAccess?"/paddock-access":"/dashboard"):"/"} replace/>}/>

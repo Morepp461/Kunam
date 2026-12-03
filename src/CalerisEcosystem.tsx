@@ -45,10 +45,13 @@ export default function CalerisEcosystem({mode}:{mode:Mode}){
   if(!supabase){setError("Koneksi Supabase belum tersedia.");setLoading(false);return;}
   setLoading(true);setError("");
   try{
-   const {data:auth}=await supabase.auth.getUser();if(!auth.user)throw new Error("Login diperlukan untuk membuka modul ini.");
-   const {data:profile}=await supabase.from("profiles").select("member_id").eq("user_id",auth.user.id).maybeSingle();
+   const {data:auth}=await supabase.auth.getUser();
    let currentTeam:TeamInfo|null=null;
-   if(profile?.member_id){const {data:member}=await supabase.from("members").select("team_id").eq("id",profile.member_id).maybeSingle();if(member?.team_id){const {data}=await supabase.from("teams").select("id,name,division_key").eq("id",member.team_id).maybeSingle();currentTeam=data as TeamInfo|null;}}
+   if(mode==="owner"||mode==="finance"){
+    if(!auth.user)throw new Error("Login diperlukan untuk membuka modul ini.");
+    const {data:profile}=await supabase.from("profiles").select("member_id").eq("user_id",auth.user.id).maybeSingle();
+    if(profile?.member_id){const {data:member}=await supabase.from("members").select("team_id").eq("id",profile.member_id).maybeSingle();if(member?.team_id){const {data}=await supabase.from("teams").select("id,name,division_key").eq("id",member.team_id).maybeSingle();currentTeam=data as TeamInfo|null;}}
+   }
    setTeam(currentTeam);
    if(currentTeam){
     const [walletRes,valueRes,repRes,devRes,sponsorRes,loanRes,hqRes,profileRes,seasonRes]=await Promise.all([
@@ -89,9 +92,9 @@ export default function CalerisEcosystem({mode}:{mode:Mode}){
    }else{setWallet(0);setValuation(null);setReputation(null);setDevelopment([]);setSponsors([]);setContracts([]);setRaceForm([]);setHqFacilities([]);setLoanRisk({active:0,overdue:0});setTeamTarget({vision:null,long_term_target:null});}
    if(mode==="news"){
     const [ann,stories,races]=await Promise.all([
-     supabase.from("caleris_announcements").select("id,title,body,category,division_key,published_at,created_at").eq("is_published",true).order("published_at",{ascending:false}).limit(100),
-     supabase.from("caleris_sponsorship_story_events").select("id,headline,body,event_type,visibility,created_at,contract_id").eq("visibility","public").order("created_at",{ascending:false}).limit(20),
-     supabase.from("caleris_race_results").select("id,round_id,winner_member_id,pole_member_id,published_at").not("published_at","is",null).order("published_at",{ascending:false}).limit(20)
+     supabase.from("caleris_public_announcements").select("id,title,body,category,division_key,published_at,created_at").order("published_at",{ascending:false}).limit(100),
+     supabase.from("caleris_public_sponsorship_stories").select("id,headline,body,event_type,visibility,created_at,contract_id").eq("visibility","public").order("created_at",{ascending:false}).limit(20),
+     supabase.from("caleris_public_race_results").select("id,round_id,winner_member_id,pole_member_id,published_at").not("published_at","is",null).order("published_at",{ascending:false}).limit(20)
     ]);
     const items:NewsItem[]=[
      ...(ann.data??[]).map((x:any)=>({id:x.id,title:x.title,body:x.body,lead:String(x.body??"").split(/\n|(?<=[.!?])\s/)[0]?.slice(0,260)??"",category:newsroomCategory(String(x.category??"Pengumuman")),date:x.published_at??x.created_at,source:"Papan Pengumuman",facts:[x.division_key?String(x.division_key).toUpperCase():"CALERIS MASTERS"]})),
@@ -99,9 +102,9 @@ export default function CalerisEcosystem({mode}:{mode:Mode}){
     ];
     if(stories.data?.length){
      const contractIds=[...new Set(stories.data.map((x:any)=>x.contract_id).filter(Boolean))];
-     const {data:storyContracts}=contractIds.length?await supabase.from("caleris_sponsorship_contracts").select("id,target_team_id").in("id",contractIds):{data:[] as any[]};
+     const {data:storyContracts}=contractIds.length?await supabase.from("caleris_public_sponsorship_contracts").select("id,target_team_id").in("id",contractIds):{data:[] as any[]};
      const storyTeamIds=[...new Set((storyContracts??[]).map((x:any)=>x.target_team_id).filter(Boolean))];
-     const {data:storyTeams}=storyTeamIds.length?await supabase.from("caleris_team_profiles").select("team_id,logo_url").in("team_id",storyTeamIds):{data:[] as any[]};
+     const {data:storyTeams}=storyTeamIds.length?await supabase.from("caleris_public_team_profiles").select("team_id,logo_url").in("team_id",storyTeamIds):{data:[] as any[]};
      const contractMap=new Map((storyContracts??[]).map((x:any)=>[x.id,x.target_team_id]));
      const logoMap=new Map((storyTeams??[]).map((x:any)=>[x.team_id,x.logo_url]));
      for(const item of items.filter(x=>x.source==="Kabar Paddock")){const source=(stories.data??[]).find((x:any)=>x.id===item.id);const teamId=contractMap.get(source?.contract_id);item.imageUrl=teamId?logoMap.get(teamId)??null:null;}
@@ -110,47 +113,45 @@ export default function CalerisEcosystem({mode}:{mode:Mode}){
      const roundIds=[...new Set(races.data.map((x:any)=>x.round_id).filter(Boolean))];
      const memberIds=[...new Set(races.data.flatMap((x:any)=>[x.winner_member_id,x.pole_member_id]).filter(Boolean))];
      const [rounds,members]=await Promise.all([
-      supabase.from("license_rounds").select("id,title,circuit_name,round_number").in("id",roundIds),
-      supabase.from("members").select("id,character_name,team_id").in("id",memberIds)
+      supabase.from("caleris_public_license_rounds").select("id,title,circuit_name,round_number").in("id",roundIds),
+      supabase.from("caleris_public_race_participants").select("id,character_name,team_id").in("id",memberIds)
      ]);
      const roundMap=new Map((rounds.data??[]).map((x:any)=>[x.id,x]));
      const memberMap=new Map((members.data??[]).map((x:any)=>[x.id,x]));
      const teamIds=[...new Set((members.data??[]).map((x:any)=>x.team_id).filter(Boolean))];
-     const [profiles,teamProfiles]=await Promise.all([
-      memberIds.length?supabase.from("profiles").select("member_id,avatar_url").in("member_id",memberIds):Promise.resolve({data:[] as any[]}),
-      teamIds.length?supabase.from("caleris_team_profiles").select("team_id,logo_url").in("team_id",teamIds):Promise.resolve({data:[] as any[]})
-     ]);
-     const avatarMap=new Map((profiles.data??[]).map((x:any)=>[x.member_id,x.avatar_url]));
-     const logoMap=new Map((teamProfiles.data??[]).map((x:any)=>[x.team_id,x.logo_url]));
+     const {data:teamProfiles}=teamIds.length
+      ?await supabase.from("caleris_public_team_profiles").select("team_id,logo_url").in("team_id",teamIds)
+      :{data:[] as any[]};
+     const logoMap=new Map((teamProfiles??[]).map((x:any)=>[x.team_id,x.logo_url]));
      for(const race of races.data as any[]){
       const round=roundMap.get(race.round_id) as any,winner=memberMap.get(race.winner_member_id) as any,pole=memberMap.get(race.pole_member_id) as any;
       const location=[round?.circuit_name,round?.round_number?"ROUND "+round.round_number:null].filter(Boolean).join(" · ");
       const winnerName=winner?.character_name??"Pemenang belum tercatat";
       const roundTitle=round?.title??"Putaran ini";
       const editorial=raceEditorial(race.id,winnerName,pole?.character_name??null,roundTitle,location);
-      items.push({id:race.id,title:editorial.title,body:editorial.body,lead:editorial.lead,category:(["Kemenangan","Klasifikasi Resmi","Sorotan Putaran","Catatan Balapan","Hasil Balapan","Sorotan Pole Position"][[...race.id].reduce((sum,char)=>sum+char.charCodeAt(0),0)%6]),date:race.published_at,source:"Meja Redaksi Balap",imageUrl:avatarMap.get(race.winner_member_id)??(winner?.team_id?logoMap.get(winner.team_id):null)??null,facts:[location,winner?"PEMENANG · "+winnerName:null,pole?"POLE POSITION · "+pole.character_name:null].filter(Boolean) as string[]});
+      items.push({id:race.id,title:editorial.title,body:editorial.body,lead:editorial.lead,category:(["Kemenangan","Klasifikasi Resmi","Sorotan Putaran","Catatan Balapan","Hasil Balapan","Sorotan Pole Position"][[...race.id].reduce((sum,char)=>sum+char.charCodeAt(0),0)%6]),date:race.published_at,source:"Meja Redaksi Balap",imageUrl:(winner?.team_id?logoMap.get(winner.team_id):null)??null,facts:[location,winner?"PEMENANG · "+winnerName:null,pole?"POLE POSITION · "+pole.character_name:null].filter(Boolean) as string[]});
      }
     }
     setNews(items.sort((a,b)=>new Date(b.date).getTime()-new Date(a.date).getTime()).slice(0,100));
    }
    if(mode==="hall"){
     const [ach,driverRows,teamRows,publishedRows,historyRows]=await Promise.all([
-     supabase.from("caleris_achievements").select("id,title,description,awarded_at,target_kind").order("awarded_at",{ascending:false}).limit(100),
-     supabase.from("license_final_standings").select("id,member_id,team_id_snapshot,final_position,final_points,driver_name_snapshot,team_name_snapshot,season_division_id").eq("final_position",1).order("updated_at",{ascending:false}).limit(50),
-     supabase.from("license_team_final_standings").select("id,team_id,final_position,final_points,team_name_snapshot,season_division_id").eq("final_position",1).order("updated_at",{ascending:false}).limit(50),
-     supabase.from("caleris_race_results").select("round_id").not("published_at","is",null),
-     supabase.from("caleris_team_profiles").select("team_id,history,founded_year").not("history","is",null)
+     supabase.from("caleris_public_achievements").select("id,title,description,awarded_at,target_kind").order("awarded_at",{ascending:false}).limit(100),
+     supabase.from("caleris_public_final_standings").select("id,member_id,team_id_snapshot,final_position,final_points,driver_name_snapshot,team_name_snapshot,season_division_id").eq("final_position",1).order("updated_at",{ascending:false}).limit(50),
+     supabase.from("caleris_public_team_final_standings").select("id,team_id,final_position,final_points,team_name_snapshot,season_division_id").eq("final_position",1).order("updated_at",{ascending:false}).limit(50),
+     supabase.from("caleris_public_race_results").select("round_id").not("published_at","is",null),
+     supabase.from("caleris_public_team_profiles").select("team_id,history,founded_year").not("history","is",null)
     ]);
     setAchievements((ach.data??[]) as any);
     const hallMemberIds=[...new Set((driverRows.data??[]).map((row:any)=>row.member_id).filter(Boolean))];
-    const {data:hallMembers}=hallMemberIds.length?await supabase.from("caleris_member_directory").select("id,public_member_id").in("id",hallMemberIds):{data:[]};
+    const {data:hallMembers}=hallMemberIds.length?await supabase.from("caleris_public_member_directory").select("id,public_member_id").in("id",hallMemberIds):{data:[]};
     const hallPublicIds=new Map((hallMembers??[]).map((row:any)=>[row.id,row.public_member_id]));
     setDrivers((driverRows.data??[]).map((row:any)=>({...row,public_member_id:row.member_id?hallPublicIds.get(row.member_id)??null:null})) as Standing[]);
     setTeams((teamRows.data??[]) as Standing[]);
     setTeamHistories((historyRows.data??[]) as any);
     const roundIds=[...new Set((publishedRows.data??[]).map((row:any)=>row.round_id).filter(Boolean))];
     if(roundIds.length){
-     const {data:entries}=await supabase.from("caleris_race_result_entries").select("member_id,team_id,driver_name_snapshot,team_name_snapshot,finishing_position,fastest_lap_ms").in("round_id",roundIds);
+     const {data:entries}=await supabase.from("caleris_public_race_result_entries").select("member_id,team_id,driver_name_snapshot,team_name_snapshot,finishing_position,fastest_lap_ms").in("round_id",roundIds);
      const dm=new Map<string,{id:string|null;public_member_id:string|null;name:string;starts:number;wins:number;podiums:number;fastestLaps:number}>();
      const tm=new Map<string,{team_id:string|null;name:string;starts:number;wins:number;podiums:number}>();
      for(const row of entries??[]){
@@ -160,7 +161,7 @@ export default function CalerisEcosystem({mode}:{mode:Mode}){
       t.starts++;if(row.finishing_position===1)t.wins++;if(row.finishing_position!==null&&row.finishing_position<=3)t.podiums++;tm.set(teamKey,t);
      }
      const recordMemberIds=[...new Set([...dm.values()].map(row=>row.id).filter(Boolean))] as string[];
-     const {data:recordMembers}=recordMemberIds.length?await supabase.from("caleris_member_directory").select("id,public_member_id").in("id",recordMemberIds):{data:[]};
+     const {data:recordMembers}=recordMemberIds.length?await supabase.from("caleris_public_member_directory").select("id,public_member_id").in("id",recordMemberIds):{data:[]};
      const recordPublicIds=new Map((recordMembers??[]).map((row:any)=>[row.id,row.public_member_id]));
      setDriverRecords([...dm.values()].map(row=>({...row,public_member_id:row.id?recordPublicIds.get(row.id)??null:null})).sort((x,y)=>y.wins-x.wins||y.podiums-x.podiums||y.starts-x.starts).slice(0,10));
      setTeamRecords([...tm.values()].sort((x,y)=>y.wins-x.wins||y.podiums-x.podiums||y.starts-x.starts).slice(0,10));

@@ -8,8 +8,14 @@ Disallow: /admin/
 Disallow: /driver-panel/
 Disallow: /team-panel/
 Disallow: /fia-panel/
-Disallow: /main-event/
 Disallow: /shop
 Disallow: /paddock-access
+Disallow: /main-event/
+Allow: /main-event/global$
+Allow: /main-event/caleris-premio$
+Allow: /main-event/caleris-zwei$
+Allow: /main-event/regulation$
+Allow: /main-event/newsroom$
+Allow: /main-event/hall-of-fame$
 
 Sitemap: https://calerismasters.com/sitemap.xml
