@@ -38,14 +38,14 @@ create policy "Public visitors read awarded achievements"
   on public.caleris_achievements for select to anon
   using (awarded_at is not null);
 
-grant select (id, season_division_id, member_id, final_points, final_position, driver_name_snapshot, team_id_snapshot, team_name_snapshot)
+grant select (id, season_division_id, member_id, final_points, final_position, updated_at, driver_name_snapshot, team_id_snapshot, team_name_snapshot)
   on public.license_final_standings to anon;
 drop policy if exists "Public visitors read season champions" on public.license_final_standings;
 create policy "Public visitors read season champions"
   on public.license_final_standings for select to anon
   using (final_position = 1);
 
-grant select (id, season_division_id, team_id, final_points, final_position, team_name_snapshot)
+grant select (id, season_division_id, team_id, final_points, final_position, updated_at, team_name_snapshot)
   on public.license_team_final_standings to anon;
 drop policy if exists "Public visitors read team champions" on public.license_team_final_standings;
 create policy "Public visitors read team champions"
