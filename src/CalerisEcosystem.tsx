@@ -92,7 +92,7 @@ export default function CalerisEcosystem({mode}:{mode:Mode}){
    }else{setWallet(0);setValuation(null);setReputation(null);setDevelopment([]);setSponsors([]);setContracts([]);setRaceForm([]);setHqFacilities([]);setLoanRisk({active:0,overdue:0});setTeamTarget({vision:null,long_term_target:null});}
    if(mode==="news"){
     const [ann,stories,races]=await Promise.all([
-     supabase.from("caleris_public_announcements").select("id,title,body,category,division_key,published_at,created_at").eq("is_published",true).order("published_at",{ascending:false}).limit(100),
+     supabase.from("caleris_public_announcements").select("id,title,body,category,division_key,published_at,created_at").order("published_at",{ascending:false}).limit(100),
      supabase.from("caleris_public_sponsorship_stories").select("id,headline,body,event_type,visibility,created_at,contract_id").eq("visibility","public").order("created_at",{ascending:false}).limit(20),
      supabase.from("caleris_public_race_results").select("id,round_id,winner_member_id,pole_member_id,published_at").not("published_at","is",null).order("published_at",{ascending:false}).limit(20)
     ]);
