@@ -3575,6 +3575,7 @@ Do not make these core infrastructure dependencies. Consider them only if the fr
 - [x] Updated Newsroom and Hall of Fame to use public read views and removed public avatar reads from the private profiles table.
 - [x] Added sitemap entries for all requested public pages and legal/rules pages. Updated robots.txt to permit only the six public Main Event roots while keeping other Main Event paths disallowed.
 - [x] Applied migrations `20261203110000_public_seo_read_access.sql` and `20261203113000_public_seo_safe_read_views.sql` to Supabase Testing (`vxwvhyyvoipjwucbrvlu`) and Production (`asltczqrmoxnayusvjta`). No data rows were modified.
-- [ ] TypeScript, production build, unit/schema tests, Playwright smoke/regression, and CI.
-- [ ] Verify Vercel Preview and anonymous page access on all requested routes.
-- [ ] Merge to main after QA/CI pass and verify Vercel Production deployment READY.
+- [x] PR Caleris CI #6732 and post-merge main CI #6733 passed: TypeScript, production build, unit/schema tests, Playwright browser smoke, full regression suite, and Supabase schema parity.
+- [x] Vercel Preview deployment `dpl_4ifiun6DUDKqXZz8P9WZ89fssjny` reached READY. Anonymous smoke queries passed for public read views in both databases; anonymous access to private base tables/profile/wallet data remains denied.
+- [x] PR #471 merged to `main` as commit `8b4d039a225263b400bdb559ae3420fb0fbfd794`. Vercel Production deployment `dpl_F7gm5UK9en17d5gsyuiP68HZdrGh` reached READY; aliases `calerismasters.com`, `www.calerismasters.com`, and `calerismastersnewgen-mu.vercel.app` are assigned.
+- [ ] Submit `https://calerismasters.com/sitemap.xml` in Google Search Console and request indexing for priority URLs; this final Search Console action requires the site owner's Google account.
