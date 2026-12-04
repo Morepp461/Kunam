@@ -4068,3 +4068,13 @@ Activation gates:
 - Testing currently has zero linked Owner profiles, so an authenticated Owner browser walkthrough is still unavailable. This was not replaced with an invented identity or simulated claim. Existing Testing history counts remain 629 career events, 332 team events, and 1 livery revision.
 - This correction does not activate or fabricate Mentality, Personality, Rating, Scouting, Objectives, Rivalry, or automatic Plan evaluation. Their parameter/configuration and source-data blockers remain governed by sections I.6 and I.9.
 - Production Vercel has not been deployed from this implementation branch. PR #475 remains Draft until all ten scope items and QA gates are complete.
+
+
+### I.12 Historical Database pagination and cross-tenure timeline — 2026-12-05
+
+- Recovered the complete 4 December final design addendum from this repository's point.md; all seven system definitions and the ten-system scope are preserved. Numeric/catalog parameters remain explicitly unapproved, so no formula or commercial value is fabricated.
+- Added 20261205110000_career_history_pagination_api.sql with authenticated, cursor-based pagination for career and team history. It includes career events for the authenticated member and team events only for teams linked by current membership, historical Owner tenure, or member-linked career events. Team-private events are excluded; private career events remain visible only to the subject.
+- Added a 50-item initial page and cursor-based load-more UI in CareerManagement.tsx; older records are deduplicated by event ID. The API clamps page size to 1–100 and rejects incomplete cursors.
+- Added scripts/test_career_history_pagination.py and a blocking CI step.
+- Applied the migration to Testing only. Live verification using an existing linked Driver profile returned a five-event page, has_more=true, and a valid cursor; anon EXECUTE=false and authenticated EXECUTE=true. A two-page test returned no duplicate event IDs. No source rows were modified.
+- Production application of this migration is pending Testing CI/security verification. Do not deploy Production from this feature branch while any parameter-dependent system remains incomplete.
