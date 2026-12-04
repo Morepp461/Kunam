@@ -4056,3 +4056,15 @@ Activation gates:
 - Formula execution must fail closed while its configuration status is not `ready`.
 - Formula changes must preserve prior version metadata and append history; never rewrite old snapshots.
 - Any Race Engine adapter remains disabled until a separate explicit Race Engine Production migration decision is made.
+
+
+### I.10 Owner dashboard history payload correction — 2026-12-05
+
+- Found a runtime contract mismatch during source review: CareerManagement.tsx reads team_history and livery_revisions, but the prior caleris_get_career_management_dashboard() RPC did not include either key. An Owner dashboard could therefore throw when it accessed .length.
+- Added 20261205100000_career_management_dashboard_history_payload.sql as an additive correction. It returns both keys consistently as arrays, limits Owner team history to the active owned team and permitted team/public events, and exposes livery revision metadata without returning the stored livery JSON payload.
+- Updated the UI types and added null-safe fallbacks so a missing optional history payload cannot crash the page.
+- Added scripts/test_career_management_dashboard.py and a blocking Caleris CI step for this response contract.
+- Applied the migration to Testing and Production. Both live projects confirm: RPC exists; anon EXECUTE is false; authenticated EXECUTE is true; both team_history and livery_revisions are present in the function definition.
+- Testing currently has zero linked Owner profiles, so an authenticated Owner browser walkthrough is still unavailable. This was not replaced with an invented identity or simulated claim. Existing Testing history counts remain 629 career events, 332 team events, and 1 livery revision.
+- This correction does not activate or fabricate Mentality, Personality, Rating, Scouting, Objectives, Rivalry, or automatic Plan evaluation. Their parameter/configuration and source-data blockers remain governed by sections I.6 and I.9.
+- Production Vercel has not been deployed from this implementation branch. PR #475 remains Draft until all ten scope items and QA gates are complete.
