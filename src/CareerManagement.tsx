@@ -93,6 +93,17 @@ export default function CareerManagement(){
     const result=await supabase.rpc("caleris_cancel_management_plan",{p_plan_id:id});
     if(result.error){setError(result.error.message);return;}setNotice("Rencana dibatalkan.");await load();
   };
+  const loadMoreHistory=async()=>{
+    if(!supabase||!historyCursor||historyBusy)return;
+    setHistoryBusy(true);setHistoryError("");
+    const result=await supabase.rpc("caleris_get_career_history_page",{p_before_at:historyCursor.occurred_at,p_before_id:historyCursor.id,p_limit:50});
+    setHistoryBusy(false);
+    if(result.error){setHistoryError(result.error.message);return;}
+    const page=result.data as HistoryPage;
+    setHistory(current=>{const seen=new Set(current.map(item=>item.id));return [...current,...(page.events||[]).filter(item=>!seen.has(item.id))];});
+    setHistoryCursor(page.next_cursor||null);setHistoryHasMore(Boolean(page.has_more));
+  };
+
   const cancelObjective=async(id:string)=>{
     if(!supabase){setError(missingSupabaseMessage());return;}
     if(!window.confirm("Batalkan objective ini?"))return;
