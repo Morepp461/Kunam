@@ -15,6 +15,7 @@ type Dashboard = {
   rating:{overall_rating:number;division_key:string|null;sample_count:number}|null;
   objectives:Objective[]; plans:Plan[]; scouting:Array<Record<string,unknown>>;
   rivalries:Array<Record<string,unknown>>; career_history:Array<Record<string,unknown>>;
+  team_history:Array<Record<string,unknown>>; livery_revisions:Array<Record<string,unknown>>;
   active_objective_count:number;active_plan_count:number;active_scouting_count:number;
 };
 type CatalogItem={id:string;objective_code:string;category:string;difficulty:string;title:string;description:string;source_metric:string};
@@ -129,6 +130,7 @@ export default function CareerManagement(){
     <div className="workspace-card"><span className="section-eyebrow">COMPETITIVE HISTORY</span><h2>Rivalry & Career History</h2>
       {data.rivalries.length?data.rivalries.map((row,i)=><div className="panel-list-row" key={String(row.id||i)}><div><strong>{statusLabel(String(row.rivalry_type||"rivalry"))} · {statusLabel(String(row.intensity||""))}</strong><small>{statusLabel(String(row.status||""))}</small></div></div>):<Empty text="Rivalry belum terbentuk dari data kompetisi yang tervalidasi."/>}
       {data.career_history.length?data.career_history.map((row,i)=><div className="panel-list-row" key={String(row.id||i)}><div><strong>{String(row.summary||row.event_type||"Career event")}</strong><small>{dateLabel(String(row.occurred_at||""))}</small></div></div>):<Empty text="Career history akan terisi dari peristiwa resmi yang direkam mulai implementasi."/>}
+      {isOwner&&<><h3>Team History</h3>{data.team_history.length?data.team_history.map((row,i)=><div className="panel-list-row" key={String(row.id||i)}><div><strong>{String(row.summary||row.event_type||"Team event")}</strong><small>{dateLabel(String(row.occurred_at||""))}</small></div></div>):<Empty text="Riwayat tim akan terbentuk dari kontrak, transfer, dan perubahan livery."/>}<h3>Livery Revisions</h3>{data.livery_revisions.length?data.livery_revisions.map((row,i)=><div className="panel-list-row" key={String(row.id||i)}><div><strong>Revision #{String(row.revision_number)}</strong><small>{dateLabel(String(row.created_at||""))}</small></div></div>):<Empty text="Belum ada revisi livery yang tercatat."/>}</>}
     </div>
     <div className="workspace-card"><div className="section-title-row"><div><span className="section-eyebrow">SYSTEM INTEGRITY</span><h2>Data & Formula Status</h2></div><button className="icon-button" aria-label="Refresh" onClick={()=>void load()}><RefreshCw size={16}/></button></div><p className="panel-note"><ShieldAlert size={15}/> Rating, Mentality, Personality, Rivalry, dan Scouting tidak menampilkan nilai sintetis. Formula dan konfigurasi hanya akan diaktifkan setelah parameter memiliki dasar data yang tervalidasi.</p></div>
   </section>;
