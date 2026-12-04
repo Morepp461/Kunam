@@ -4032,3 +4032,27 @@ Do not seed arbitrary values or enable these engines with guessed parameters. Re
 - Supabase apply_migration assigned different ledger version timestamps in Testing and Production for the same migration names. This is recorded version drift; do not manually edit or force-sync `schema_migrations`. Resolve only through the repository's documented migration reconciliation process.
 - Production database contains the eight additive migrations while main is still at the pre-feature baseline. Keep PR #475 Draft until the remaining scope is complete; do not deploy this partial implementation to Production.
 - Testing has no authenticated Owner profile linked through `profiles`; the Owner-specific dashboard path still needs an authorized Owner test account for end-to-end verification.
+
+
+### I.9 Recommended technical parameter design (proposal only; not activated)
+
+These recommendations preserve the approved design and reuse current CALERIS engines. They are not numeric defaults and must not be treated as configured gameplay values.
+
+| System | Recommended parameter structure | Reason and impact |
+|---|---|---|
+| Mentality | Versioned category-weight configuration for the eight approved internal categories; normalized Overall Score; event-specific deltas; separately configured and capped Race Engine adapter | Keeps one gameplay-facing score, preserves category diagnostics, and prevents uncontrolled Race Engine effects. No score is produced until weights and modifier bounds are approved and activity inputs are validated. |
+| Scouting | Depth-based price/duration configuration; slot entitlement by Data Analytics Center level; confidence from source coverage, sample size, and recency; field-level disclosure matrix per depth | Reuses HQ and VreeoBank/Economy rather than creating another wallet. Prevents overbooking, fabricated certainty, and disclosure of restricted data. HQ currently lacks scouting slot/price/duration fields. |
+| Career Objectives | Separate Driver/Team Owner catalog entries with explicit source metric, target definition, deadline, optional milestones, XP/economy reward mapping, and verifier version | Reuses Quest, XP Ledger, Achievement, Milestone, and reward-claim infrastructure. Avoids a duplicate reward engine. No catalog entries should be activated until targets and rewards are approved. |
+| Driver Rating | Versioned 0–100 model combining the eight Driver attributes with published performance, experience, consistency, statistics, and achievements; division-normalized benchmark; explicit minimum sample and recalculation window | Keeps Rating independent from Market Value and supports change over time. Current Testing attributes have zero variance, so weights cannot be calibrated from current attribute data. |
+| Rivalry | Candidate detection from official head-to-head results and shared competitive history; season-scoped statistics; configurable intensity thresholds; final official evaluation at season close; participant table supports multi-party | Uses official results as the source of truth and avoids manual rivalry creation. Thresholds remain unconfigured until season data and intensity policy are approved. |
+| Plans | Keep manual plan authoring; add metric-linked milestones and scheduled activity reconciliation; short-term deadline constrained to active season; long-term deadline extends beyond season; no gameplay modifier | Preserves Plans as a management tool and makes progress auditable. Current manual create/update/cancel path is available; automatic reconciliation remains future implementation. |
+| Personality | Configurable archetype catalogue plus 4–5 trait profile selected from the eight approved dimensions; slow event-based evolution; effect adapters only for approved relationship/negotiation outcomes | Separates stable personality from temporary Mentality. No relationship engine or approved effect magnitudes were found, so mechanical effects must remain inactive. |
+| Contract Negotiation & Renewal | Continue existing request/offer/counteroffer/pre-contract/renewal and payroll flow; use new history events as the immutable career/team timeline source | Avoids a duplicate contract engine. Remaining work is end-to-end regression of every negotiation and roster/payroll transition. |
+| Team Customization | Continue existing schemaVersion 1 Livery Editor; append immutable revision snapshots on each valid livery change; expose revisions through Owner-authorized history RPC | Preserves the current editor and schema validation while adding rollback/audit visibility. |
+| Historical Database | Treat official published results, contract/transfer events, livery revisions, season snapshots, and Yearbook as source-backed events; add idempotent season-close reconciliation | Builds one durable multi-season history from existing engines, not a parallel source of truth. |
+
+Activation gates:
+- Every numeric parameter must have a source, owner, version, and validation note in `caleris_career_system_config`.
+- Formula execution must fail closed while its configuration status is not `ready`.
+- Formula changes must preserve prior version metadata and append history; never rewrite old snapshots.
+- Any Race Engine adapter remains disabled until a separate explicit Race Engine Production migration decision is made.
