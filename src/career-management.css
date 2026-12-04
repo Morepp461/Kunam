@@ -18,3 +18,14 @@
 @media(max-width:640px){.panel-form-grid{grid-template-columns:minmax(0,1fr);padding:12px}.panel-form-wide{grid-column:auto}.section-title-row{align-items:flex-start;flex-wrap:wrap}.panel-list-row{align-items:flex-start}}
 
 .panel-list-actions{display:flex;align-items:center;gap:6px;flex:none}
+
+.panel-milestone-list{display:grid;gap:8px;margin-top:10px;padding:10px;border:1px solid rgba(198,163,58,.16);border-radius:6px;background:rgba(8,10,13,.45)}
+.panel-milestone-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.07)}
+.panel-milestone-row:last-child{border-bottom:0}
+.panel-milestone-row>span{color:#d8d7d2;font-size:12px}
+.panel-milestone-row>span.is-complete{color:#9fcaab;text-decoration:line-through}
+.panel-milestone-row>div{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+.panel-milestone-row small{color:#9fa3a7;font-size:10px}
+.panel-milestone-toggle{display:inline-flex;align-items:center;gap:5px;padding:5px 8px;border:1px solid rgba(198,163,58,.35);border-radius:5px;background:rgba(198,163,58,.08);color:#e6cf85;font-size:10px;font-weight:700;cursor:pointer}
+.panel-milestone-toggle:hover{border-color:rgba(198,163,58,.7);background:rgba(198,163,58,.15)}
+@media(max-width:640px){.panel-milestone-row{align-items:flex-start;flex-direction:column}.panel-milestone-row>div{justify-content:flex-start}}
