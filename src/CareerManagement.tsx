@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
-import { CalendarDays, CheckCircle2, Clock3, Flag, LoaderCircle, Plus, RefreshCw, ShieldAlert, Trash2 } from "lucide-react";
+import { Clock3, LoaderCircle, Plus, RefreshCw, ShieldAlert, Trash2 } from "lucide-react";
 import { supabase } from "./lib/supabase";
+import "./career-management.css";
 
 type Plan = {
   id:string; horizon:"short_term"|"long_term"; title:string; description:string; priority:string;
