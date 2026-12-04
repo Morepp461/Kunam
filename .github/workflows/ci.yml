@@ -45,6 +45,8 @@ jobs:
       - run: python3 -B scripts/validate.py
       - name: Career Management dashboard payload regression
         run: python3 -B scripts/test_career_management_dashboard.py
+      - name: Career and team history pagination regression
+        run: python3 -B scripts/test_career_history_pagination.py
       - name: PageSpeed optimized asset regression checks
         run: python3 -B scripts/test_pagespeed_webp_assets.py
       - name: Paddock Access CORS regression checks
