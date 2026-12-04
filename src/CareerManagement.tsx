@@ -1,0 +1,132 @@
+import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { CalendarDays, CheckCircle2, Clock3, Flag, LoaderCircle, Plus, RefreshCw, ShieldAlert, Trash2 } from "lucide-react";
+import { supabase } from "./lib/supabase";
+
+type Plan = {
+  id:string; horizon:"short_term"|"long_term"; title:string; description:string; priority:string;
+  status:string; deadline:string; evaluation_note?:string|null; progress_snapshot?:Record<string,unknown>;
+};
+type Objective = { id:string; catalog_id:string; status:string; deadline:string; progress_snapshot?:Record<string,unknown> };
+type Dashboard = {
+  identity:{member_id:string;role:string;team_id:string|null;character_name:string|null};
+  mentality: {overall_score:number|null;category_scores:Record<string,number>}|null;
+  personality:{archetype:string|null;traits:Record<string,number>}|null;
+  rating:{overall_rating:number;division_key:string|null;sample_count:number}|null;
+  objectives:Objective[]; plans:Plan[]; scouting:Array<Record<string,unknown>>;
+  rivalries:Array<Record<string,unknown>>; career_history:Array<Record<string,unknown>>;
+  active_objective_count:number;active_plan_count:number;active_scouting_count:number;
+};
+type CatalogItem={id:string;objective_code:string;category:string;difficulty:string;title:string;description:string;source_metric:string};
+const dateLabel=(value:string)=>value?new Date(value).toLocaleString("id-ID",{dateStyle:"medium",timeStyle:"short"}):"—";
+const statusLabel=(value:string)=>value.replaceAll("_"," ").replace(/\b\w/g,(c)=>c.toUpperCase());
+export default function CareerManagement(){
+  const [data,setData]=useState<Dashboard|null>(null);
+  const [catalog,setCatalog]=useState<CatalogItem[]>([]);
+  const [busy,setBusy]=useState(true);
+  const [saving,setSaving]=useState(false);
+  const [error,setError]=useState("");
+  const [notice,setNotice]=useState("");
+  const [showPlan,setShowPlan]=useState(false);
+  const [showObjective,setShowObjective]=useState(false);
+  const [form,setForm]=useState({horizon:"short_term",title:"",description:"",priority:"medium",deadline:""});
+  const [objectiveForm,setObjectiveForm]=useState({catalogId:"",deadline:""});
+  const [milestones,setMilestones]=useState("");
+
+  const load=useCallback(async()=>{
+    setBusy(true);setError("");
+    const [dashboard,catalogResult]=await Promise.all([
+      supabase.rpc("caleris_get_career_management_dashboard"),
+      supabase.rpc("caleris_list_career_objective_catalog")
+    ]);
+    if(dashboard.error){setError(dashboard.error.message);setData(null);}
+    else setData(dashboard.data as Dashboard);
+    if(!catalogResult.error)setCatalog((catalogResult.data||[]) as CatalogItem[]);
+    setBusy(false);
+  },[]);
+  useEffect(()=>{void load();},[load]);
+
+  const createPlan=async(event:FormEvent)=>{
+    event.preventDefault();setSaving(true);setError("");setNotice("");
+    const parsed=milestones.split("\n").map(x=>x.trim()).filter(Boolean).map(title=>({title}));
+    const result=await supabase.rpc("caleris_create_management_plan",{
+      p_horizon:form.horizon,p_title:form.title,p_description:form.description,p_priority:form.priority,
+      p_deadline:new Date(form.deadline).toISOString(),p_milestones:parsed
+    });
+    setSaving(false);
+    if(result.error){setError(result.error.message);return;}
+    setNotice("Rencana berhasil dibuat.");setShowPlan(false);setForm({horizon:"short_term",title:"",description:"",priority:"medium",deadline:""});setMilestones("");await load();
+  };
+  const createObjective=async(event:FormEvent)=>{
+    event.preventDefault();setSaving(true);setError("");setNotice("");
+    const result=await supabase.rpc("caleris_select_career_objective",{p_catalog_id:objectiveForm.catalogId,p_deadline:new Date(objectiveForm.deadline).toISOString()});
+    setSaving(false);
+    if(result.error){setError(result.error.message);return;}
+    setNotice("Career Objective berhasil dipilih.");setShowObjective(false);setObjectiveForm({catalogId:"",deadline:""});await load();
+  };
+  const cancelPlan=async(id:string)=>{
+    if(!window.confirm("Batalkan rencana ini?"))return;
+    const result=await supabase.rpc("caleris_cancel_management_plan",{p_plan_id:id});
+    if(result.error){setError(result.error.message);return;}setNotice("Rencana dibatalkan.");await load();
+  };
+  const cancelObjective=async(id:string)=>{
+    if(!window.confirm("Batalkan objective ini?"))return;
+    const result=await supabase.rpc("caleris_cancel_career_objective",{p_objective_id:id});
+    if(result.error){setError(result.error.message);return;}setNotice("Objective dibatalkan.");await load();
+  };
+
+  if(busy&&!data)return <section className="workspace"><div className="workspace-card"><LoaderCircle className="spin"/><p>Memuat Career & Team Management...</p></div></section>;
+  if(error&&!data)return <section className="workspace"><div className="workspace-card"><Heading title="Career & Team Management"/><p className="panel-table-empty">{error}</p><button className="panel-action-button" onClick={()=>void load()}><RefreshCw size={15}/> Coba lagi</button></div></section>;
+  if(!data)return null;
+  const isOwner=data.identity.role==="Team Owner";
+  const activePlans=data.plans.filter(p=>!["completed","failed","cancelled"].includes(p.status));
+  const activeObjectives=data.objectives.filter(o=>o.status==="active");
+  const activeScouting=data.scouting.filter(s=>["pending","in_progress"].includes(String(s.status)));
+  return <section className="workspace">
+    <header className="page-heading"><span className="section-eyebrow">CAREER DEVELOPMENT & MANAGEMENT</span><h1 className="page-title">Career & Team Management</h1><p className="page-description">Kelola target karier, rencana, performa, dan rekam jejak resmi {data.identity.character_name||"karakter"}.</p></header>
+    {error&&<div className="workspace-card"><p className="panel-table-empty">{error}</p></div>}
+    {notice&&<div className="workspace-card"><p className="panel-note">{notice}</p></div>}
+    <div className="panel-card-grid">
+      <Metric title="Overall Driver Rating" value={data.rating?Number(data.rating.overall_rating).toFixed(1)+"/100":"Belum tersedia"} note={data.rating?String(data.rating.sample_count)+" data observasi":"Menunggu data dan kalibrasi resmi"}/>
+      <Metric title="Mentality" value={data.mentality?.overall_score==null?"Belum dievaluasi":Number(data.mentality.overall_score).toFixed(1)+"/100"} note="Satu skor keseluruhan; kategori internal tidak memberi modifier langsung"/>
+      <Metric title="Personality" value={data.personality?.archetype||"Belum ditetapkan"} note={data.personality?Object.keys(data.personality.traits||{}).length+" traits tercatat":"Menunggu evaluasi berbasis aktivitas"}/>
+      <Metric title="Active Plans" value={activePlans.length+"/3"} note="Batas rencana aktif per pengguna"/>
+      <Metric title="Active Objectives" value={activeObjectives.length+"/3"} note="Batas objective aktif per pengguna"/>
+      {isOwner&&<Metric title="Scouting Queue" value={activeScouting.length.toString()} note="Laporan aktif untuk tim"/>}
+    </div>
+
+    <div className="workspace-card">
+      <div className="section-title-row"><div><span className="section-eyebrow">CAREER OBJECTIVES</span><h2>Career Objectives</h2><p>Pilih objective dari katalog resmi sesuai role. Maksimal tiga objective aktif.</p></div><button className="panel-action-button" onClick={()=>setShowObjective(v=>!v)} disabled={catalog.length===0||activeObjectives.length>=3}><Plus size={15}/> Pilih Objective</button></div>
+      {showObjective&&<form className="panel-form-grid" onSubmit={createObjective}>
+        <label>Objective<select required value={objectiveForm.catalogId} onChange={e=>setObjectiveForm(v=>({...v,catalogId:e.target.value}))}><option value="">Pilih katalog</option>{catalog.map(item=><option key={item.id} value={item.id}>{item.title} · {item.difficulty}</option>)}</select></label>
+        <label>Deadline<input required type="datetime-local" value={objectiveForm.deadline} onChange={e=>setObjectiveForm(v=>({...v,deadline:e.target.value}))}/></label>
+        <button className="panel-action-button" type="submit" disabled={saving||!objectiveForm.catalogId||!objectiveForm.deadline}>{saving?"Menyimpan...":"Aktifkan Objective"}</button>
+      </form>}
+      {activeObjectives.length?activeObjectives.map(item=><div className="panel-list-row" key={item.id}><div><strong>{catalog.find(c=>c.id===item.catalog_id)?.title||"Career Objective"}</strong><small>{statusLabel(item.status)} · Deadline {dateLabel(item.deadline)}</small></div><button className="icon-button" aria-label="Batalkan objective" onClick={()=>void cancelObjective(item.id)}><Trash2 size={16}/></button></div>):<Empty text={catalog.length?"Belum ada objective aktif.":"Katalog objective belum dikonfigurasi. Tidak ada target atau reward buatan yang diaktifkan."}/>}
+    </div>
+
+    <div className="workspace-card">
+      <div className="section-title-row"><div><span className="section-eyebrow">PERSONAL & TEAM PLANS</span><h2>Short-Term & Long-Term Plans</h2><p>Rencana manual untuk target sampai akhir musim atau lintas musim. Tidak memberi modifier gameplay.</p></div><button className="panel-action-button" onClick={()=>setShowPlan(v=>!v)} disabled={activePlans.length>=3}><Plus size={15}/> Buat Rencana</button></div>
+      {showPlan&&<form className="panel-form-grid" onSubmit={createPlan}>
+        <label>Horizon<select value={form.horizon} onChange={e=>setForm(v=>({...v,horizon:e.target.value}))}><option value="short_term">Short-Term</option><option value="long_term">Long-Term</option></select></label>
+        <label>Prioritas<select value={form.priority} onChange={e=>setForm(v=>({...v,priority:e.target.value}))}><option value="critical">Critical</option><option value="high">High</option><option value="medium">Medium</option><option value="low">Low</option></select></label>
+        <label>Judul<input required maxLength={120} value={form.title} onChange={e=>setForm(v=>({...v,title:e.target.value}))}/></label>
+        <label>Deadline<input required type="datetime-local" value={form.deadline} onChange={e=>setForm(v=>({...v,deadline:e.target.value}))}/></label>
+        <label className="panel-form-wide">Deskripsi<textarea maxLength={2000} rows={3} value={form.description} onChange={e=>setForm(v=>({...v,description:e.target.value}))}/></label>
+        <label className="panel-form-wide">Milestone (satu judul per baris)<textarea rows={3} value={milestones} onChange={e=>setMilestones(e.target.value)}/></label>
+        <button className="panel-action-button" type="submit" disabled={saving||!form.title||!form.deadline}>{saving?"Menyimpan...":"Simpan Rencana"}</button>
+      </form>}
+      {data.plans.length?data.plans.map(plan=><div className="panel-list-row" key={plan.id}><div><strong>{plan.title}</strong><small>{plan.horizon==="short_term"?"Short-Term":"Long-Term"} · {statusLabel(plan.status)} · {statusLabel(plan.priority)} · {dateLabel(plan.deadline)}</small>{plan.description&&<p>{plan.description}</p>}</div>{!["completed","failed","cancelled"].includes(plan.status)&&<button className="icon-button" aria-label="Batalkan rencana" onClick={()=>void cancelPlan(plan.id)}><Trash2 size={16}/></button>}</div>):<Empty text="Belum ada rencana. Buat rencana pertama untuk mulai memantau target."/>}
+    </div>
+
+    {isOwner&&<div className="workspace-card"><span className="section-eyebrow">DRIVER SCOUTING</span><h2>Scouting Reports</h2><p className="panel-note">Scouting hanya untuk Team Owner. Biaya, durasi, kapasitas HQ, dan confidence belum diaktifkan karena parameter resminya belum tersedia.</p>{data.scouting.length?data.scouting.map((row,i)=><div className="panel-list-row" key={String(row.id||i)}><div><strong>{String(row.report_depth||"").toUpperCase()} · {statusLabel(String(row.status||"pending"))}</strong><small>{dateLabel(String(row.requested_at||""))}</small></div></div>):<Empty text="Belum ada laporan scouting."/>}</div>}
+
+    <div className="workspace-card"><span className="section-eyebrow">COMPETITIVE HISTORY</span><h2>Rivalry & Career History</h2>
+      {data.rivalries.length?data.rivalries.map((row,i)=><div className="panel-list-row" key={String(row.id||i)}><div><strong>{statusLabel(String(row.rivalry_type||"rivalry"))} · {statusLabel(String(row.intensity||""))}</strong><small>{statusLabel(String(row.status||""))}</small></div></div>):<Empty text="Rivalry belum terbentuk dari data kompetisi yang tervalidasi."/>}
+      {data.career_history.length?data.career_history.map((row,i)=><div className="panel-list-row" key={String(row.id||i)}><div><strong>{String(row.summary||row.event_type||"Career event")}</strong><small>{dateLabel(String(row.occurred_at||""))}</small></div></div>):<Empty text="Career history akan terisi dari peristiwa resmi yang direkam mulai implementasi."/>}
+    </div>
+    <div className="workspace-card"><div className="section-title-row"><div><span className="section-eyebrow">SYSTEM INTEGRITY</span><h2>Data & Formula Status</h2></div><button className="icon-button" aria-label="Refresh" onClick={()=>void load()}><RefreshCw size={16}/></button></div><p className="panel-note"><ShieldAlert size={15}/> Rating, Mentality, Personality, Rivalry, dan Scouting tidak menampilkan nilai sintetis. Formula dan konfigurasi hanya akan diaktifkan setelah parameter memiliki dasar data yang tervalidasi.</p></div>
+  </section>;
+}
+function Heading({title}:{title:string}){return <header className="page-heading"><span className="section-eyebrow">CALERIS MASTERS</span><h1 className="page-title">{title}</h1></header>}
+function Metric({title,value,note}:{title:string;value:string;note:string}){return <div className="panel-feature-card static"><span className="panel-feature-copy"><small>{title}</small><strong>{value}</strong><small>{note}</small></span></div>}
+function Empty({text}:{text:string}){return <div className="panel-empty"><Clock3 size={20}/><p>{text}</p></div>}
