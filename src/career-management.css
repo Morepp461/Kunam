@@ -16,3 +16,5 @@
 .spin{animation:career-spin 1s linear infinite}
 @keyframes career-spin{to{transform:rotate(360deg)}}
 @media(max-width:640px){.panel-form-grid{grid-template-columns:minmax(0,1fr);padding:12px}.panel-form-wide{grid-column:auto}.section-title-row{align-items:flex-start;flex-wrap:wrap}.panel-list-row{align-items:flex-start}}
+
+.panel-list-actions{display:flex;align-items:center;gap:6px;flex:none}
