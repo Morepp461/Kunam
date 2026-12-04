@@ -19,6 +19,9 @@ type Dashboard = {
   active_objective_count:number;active_plan_count:number;active_scouting_count:number;
 };
 type CatalogItem={id:string;objective_code:string;category:string;difficulty:string;title:string;description:string;source_metric:string};
+type HistoryEvent={id:string;event_scope:'career'|'team';event_type:string;summary:string;occurred_at:string;team_name:string|null};
+type HistoryCursor={occurred_at:string;id:string};
+type HistoryPage={events:HistoryEvent[];has_more:boolean;next_cursor:HistoryCursor|null};
 const dateLabel=(value:string)=>value?new Date(value).toLocaleString("id-ID",{dateStyle:"medium",timeStyle:"short"}):"—";
 const statusLabel=(value:string)=>value.replaceAll("_"," ").replace(/\b\w/g,(c)=>c.toUpperCase());
 export default function CareerManagement(){
