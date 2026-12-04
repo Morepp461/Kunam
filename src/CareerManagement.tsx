@@ -55,6 +55,8 @@ export default function CareerManagement(){
     if(dashboard.error){setError(dashboard.error.message);setData(null);}
     else setData(dashboard.data as Dashboard);
     if(!catalogResult.error)setCatalog((catalogResult.data||[]) as CatalogItem[]);
+    if(historyResult.error){setHistoryError(historyResult.error.message);setHistory([]);setHistoryCursor(null);setHistoryHasMore(false);}
+    else {const page=historyResult.data as HistoryPage;setHistory(page.events||[]);setHistoryCursor(page.next_cursor||null);setHistoryHasMore(Boolean(page.has_more));setHistoryError("");}
     setBusy(false);
   },[]);
   useEffect(()=>{void load();},[load]);
