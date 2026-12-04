@@ -38,6 +38,11 @@ export default function CareerManagement(){
   const [milestones,setMilestones]=useState("");
   const [editingPlanId,setEditingPlanId]=useState("");
   const [planUpdate,setPlanUpdate]=useState({status:"in_progress",note:""});
+  const [history,setHistory]=useState<HistoryEvent[]>([]);
+  const [historyCursor,setHistoryCursor]=useState<HistoryCursor|null>(null);
+  const [historyHasMore,setHistoryHasMore]=useState(false);
+  const [historyBusy,setHistoryBusy]=useState(false);
+  const [historyError,setHistoryError]=useState("");
 
   const load=useCallback(async()=>{
     setBusy(true);setError("");
