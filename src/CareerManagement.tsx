@@ -83,7 +83,7 @@ export default function CareerManagement(){
   if(busy&&!data)return <section className="workspace"><div className="workspace-card"><LoaderCircle className="spin"/><p>Memuat Career & Team Management...</p></div></section>;
   if(error&&!data)return <section className="workspace"><div className="workspace-card"><Heading title="Career & Team Management"/><p className="panel-table-empty">{error}</p><button className="panel-action-button" onClick={()=>void load()}><RefreshCw size={15}/> Coba lagi</button></div></section>;
   if(!data)return null;
-  const isOwner=data.identity.role==="Team Owner";
+  const isOwner=data.identity.role==="Owner";
   const activePlans=data.plans.filter(p=>!["completed","failed","cancelled"].includes(p.status));
   const activeObjectives=data.objectives.filter(o=>o.status==="active");
   const activeScouting=data.scouting.filter(s=>["pending","in_progress"].includes(String(s.status)));
