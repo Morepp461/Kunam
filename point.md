@@ -4207,3 +4207,14 @@ Activation gates:
 - Team Livery Editor remains the source of truth. The Owner rollback-only dashboard/livery test confirmed the revision payload and team-history payload are returned. No persistent livery edit was made.
 - PR #475 remains Draft and unmerged. No implementation change has been merged into `main`. Production Vercel remains on the prior `main` deployment; the Staging deployment above is not a Production release.
 - The full ten-system scope is **not yet complete**. Mentality, Scouting, Career Objectives, Driver Rating, Rivalry, Personality, and automatic Plan/Objective metric evaluation still require the exact formula/catalog/threshold/price/duration/reward definitions identified in the original 4 December addendum. The confirmed categorical decisions are preserved in I.13 and must not be asked again. Do not activate these systems with guessed values or deploy this partial implementation to Production.
+
+
+### I.17 PR consolidation and schema parity — 2026-12-05
+
+- PR #475 was closed without merging because its head branch was superseded by the new continuation branch. Its implementation is fully carried forward in Draft PR #476: `https://github.com/Morepp461/Kunam/pull/476`.
+- PR #476 head branch: `feat/career-team-management-completion`. It remains Draft and unmerged; compare against `main` showed 54 commits ahead and 0 behind at the time of creation.
+- Caleris CI push run `47449000828` for docs checkpoint `b8dc073f374824d9c135935100e8d568d53d0b92` passed all 55 steps.
+- Testing and Production have identical schema signatures for the 20 Career & Team Management tables: 200 columns, hash `1e38faf62d0224512878eb666fd014ce`. The dashboard and milestone RPC hashes also match.
+- The new milestone RPC is authenticated-only in both projects. Anon EXECUTE=false; authenticated EXECUTE=true.
+- Vercel Staging remains READY on code commit `2c51b4337a96c1c70370462f6857495da37ec0ee`. Root, Career Management route, JavaScript bundle, and CSS bundle smoke checks all returned HTTP 200.
+- The previous Production deployment remains the `main` deployment; this branch has not been merged or promoted to Production. The full ten-system implementation remains incomplete for the exact missing formula/catalog values documented in I.6, I.9, and I.16. Keep PR #476 Draft and do not merge or deploy the partial feature.
