@@ -42,7 +42,7 @@ begin
   values(v_user,v_member.id,'management_plan',v_plan_id,'created',jsonb_build_object('horizon',p_horizon,'title',p_title,'priority',p_priority,'deadline',p_deadline));
   return v_plan_id;
 end; $function$
-
+;
 
 CREATE OR REPLACE FUNCTION public.caleris_get_career_management_dashboard()
  RETURNS jsonb
@@ -96,7 +96,7 @@ begin
   return v_result;
 end;
 $function$
-
+;
 
 CREATE OR REPLACE FUNCTION public.caleris_list_career_objective_catalog()
  RETURNS jsonb
@@ -117,7 +117,7 @@ begin
   from public.caleris_career_objective_catalog c where c.eligible_role=v_role and c.is_active;
   return v_result;
 end; $function$
-
+;
 
 CREATE OR REPLACE FUNCTION public.caleris_select_career_objective(p_catalog_id uuid, p_deadline timestamp with time zone)
  RETURNS uuid
@@ -147,5 +147,4 @@ begin
   insert into public.caleris_career_management_audit(actor_user_id,actor_member_id,entity_type,entity_id,action,after_state)
   values(v_user,v_member.id,'career_objective',v_id,'selected',jsonb_build_object('catalog_id',v_catalog.id,'deadline',p_deadline));
   return v_id;
-end; $function$
-
+end; $function$;
