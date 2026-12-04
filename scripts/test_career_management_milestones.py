@@ -21,8 +21,8 @@ for token in [
     assert token in migration, f"Missing milestone SQL contract: {token}"
 
 for token in [
-    "type PlanMilestone=",
-    "type ObjectiveMilestone=",
+    "type PlanMilestone =",
+    "type ObjectiveMilestone =",
     "togglePlanMilestone",
     "caleris_update_management_plan_milestone",
     "plan.milestones?.length",
