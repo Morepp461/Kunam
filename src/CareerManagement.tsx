@@ -47,9 +47,10 @@ export default function CareerManagement(){
   const load=useCallback(async()=>{
     setBusy(true);setError("");
     if(!supabase){setError(missingSupabaseMessage());setData(null);setBusy(false);return;}
-    const [dashboard,catalogResult]=await Promise.all([
+    const [dashboard,catalogResult,historyResult]=await Promise.all([
       supabase.rpc("caleris_get_career_management_dashboard"),
-      supabase.rpc("caleris_list_career_objective_catalog")
+      supabase.rpc("caleris_list_career_objective_catalog"),
+      supabase.rpc("caleris_get_career_history_page",{p_before_at:null,p_before_id:null,p_limit:50})
     ]);
     if(dashboard.error){setError(dashboard.error.message);setData(null);}
     else setData(dashboard.data as Dashboard);
