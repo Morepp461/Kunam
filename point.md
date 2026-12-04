@@ -4193,3 +4193,17 @@ Activation gates:
 - A rollback-only cap test confirmed the fourth active Plan and fourth active Objective are rejected. Distinct temporary objective catalog rows were used because the existing one-active-per-catalog uniqueness rule also applies.
 - Production migration application is pending CI and Testing review. No Production data or schema was changed by this milestone migration.
 - Automatic Plan/Objective metric evaluation remains unimplemented because approved metric templates and objective target definitions are not present in the recovered design addendum. The manual milestone workflow does not replace that requirement.
+
+
+### I.16 QA and Staging deployment checkpoint — 2026-12-05
+
+- Latest implementation commit tested: `2c51b4337a96c1c70370462f6857495da37ec0ee`.
+- Caleris CI push run `47448535077` passed all 55 steps, including TypeScript/application checks, production dependency security gate, build, unit/schema tests, Playwright browser smoke, existing contract regression, Career Management dashboard payload regression, history pagination regression, and the new management milestone regression.
+- The earlier run `47448296293` failed only because its snapshot contained the pre-fix static test assertion. The assertion was corrected in commit `2c51b4337a96c1c70370462f6857495da37ec0ee`; the final run above passed.
+- Vercel Staging deployment is READY: `dpl_G2W5UHcP4AzrSC9VKVGQGoUTK4pQ`, URL `https://calerismastersnewgen-git-feat-career-team-managem-72e131-morepp.vercel.app`, commit `2c51b4337a96c1c70370462f6857495da37ec0ee`.
+- Staging smoke checks returned HTTP 200 for `/`, `/driver-panel/career-management`, the generated JavaScript bundle, and the generated CSS bundle. This verifies the SPA fallback and built assets; it is not an authenticated browser walkthrough.
+- Applied `20261205120000_career_management_plan_milestone_progress.sql` to both Testing and Production after Testing rollback-only verification. Testing and Production function-definition hashes match for the dashboard and milestone RPC. Both report anon EXECUTE=false and authenticated EXECUTE=true. The migration ledger version timestamps differ between projects; preserve this known drift and do not edit the ledger manually.
+- Additional Testing rollback-only Owner workflow verification passed: a Driver submitted a renewal request, an Owner created a renewal offer, and the request reached `offer_sent`. The transaction was rolled back; follow-up queries confirmed no QA request/offer rows or role/tenure changes persisted.
+- Team Livery Editor remains the source of truth. The Owner rollback-only dashboard/livery test confirmed the revision payload and team-history payload are returned. No persistent livery edit was made.
+- PR #475 remains Draft and unmerged. No implementation change has been merged into `main`. Production Vercel remains on the prior `main` deployment; the Staging deployment above is not a Production release.
+- The full ten-system scope is **not yet complete**. Mentality, Scouting, Career Objectives, Driver Rating, Rivalry, Personality, and automatic Plan/Objective metric evaluation still require the exact formula/catalog/threshold/price/duration/reward definitions identified in the original 4 December addendum. The confirmed categorical decisions are preserved in I.13 and must not be asked again. Do not activate these systems with guessed values or deploy this partial implementation to Production.
