@@ -300,13 +300,8 @@ begin
     'scouting',case when v_member.role='Team Owner' and v_team_id is not null then
       coalesce((select jsonb_agg(to_jsonb(s) order by s.requested_at desc) from public.caleris_driver_scouting_reports s where s.team_id=v_team_id),'[]'::jsonb)
       else '[]'::jsonb end,
-    'rivalries',coalesce((
-      select jsonb_agg(jsonb_build_object('rivalry',to_jsonb(r),'participants',(
-        select jsonb_agg(to_jsonb(p)) from public.caleris_rivalry_participants p where p.rivalry_id=r.id
-      )))
-      from public.caleris_rivalries r
-      where exists(select 1 from public.caleris_rivalry_participants p where p.rivalry_id=r.id and (p.member_id=v_member.id or p.team_id=v_team_id))
-    ),'[]'::jsonb),
+    'rivalries',coalesce((select jsonb_agg(to_jsonb(r)) from public.caleris_rivalries r where exists(select 1 from public.caleris_rivalry_participants p where p.rivalry_id=r.id and (p.member_id=v_member.id or p.team_id=v_team_id))),'[]'::jsonb),
+    'rivalry_participants',coalesce((select jsonb_agg(to_jsonb(p)) from public.caleris_rivalry_participants p join public.caleris_rivalries r on r.id=p.rivalry_id where exists(select 1 from public.caleris_rivalry_participants mine where mine.rivalry_id=r.id and (mine.member_id=v_member.id or mine.team_id=v_team_id))),'[]'::jsonb),
     'career_history',coalesce((select jsonb_agg(to_jsonb(h) order by h.occurred_at desc) from (
       select * from public.caleris_career_history_events h
       where h.member_id=v_member.id and h.visibility in ('private','team','public')
