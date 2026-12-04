@@ -4017,3 +4017,17 @@ Do not seed arbitrary values or enable these engines with guessed parameters. Re
 5. Implement remaining engines only after their parameters and required source data are validated.
 6. Re-run Testing migrations, schema parity, RLS/grant/RPC authorization tests, then confirm Production parity.
 7. Update this checkpoint with actual PR, merge, CI, Vercel deployment, and smoke-test evidence. Never claim full completion while any row in I.4 or blocker in I.6 remains unresolved.
+
+
+### I.8 Latest QA and deployment checkpoint
+
+- Latest branch commit: `8c8928d45d2b5ec7c9cea55a7f13df98e3b85db8`.
+- Draft PR: #475 — `https://github.com/Morepp461/Kunam/pull/475`. It remains open, Draft, and unmerged.
+- GitHub Actions Caleris CI passed on both push and pull_request events: 52/52 steps successful, zero failed steps.
+- Vercel Preview deployment for an earlier branch commit `e53b5a064a1017ab73a0b5a8b083239c374f5133` is READY: `dpl_HSr1kG2ERiR8MPkqnssLXJTf4aH8`, `https://calerismastersnewgen-h833wtiz4-morepp.vercel.app`. Root and `/driver-panel/career-management` returned HTTP 200.
+- A second Preview deployment for the latest commit `8c8928d45d2b5ec7c9cea55a7f13df98e3b85db8` is still BUILDING at last check: `dpl_CqpGpBgEhPfT1pWQFNFq36e7zTZo`. Do not call it READY until verified.
+- No Vercel Production deployment of this branch has been made. Existing Production deployment remains the prior main deployment `dpl_FTMHxREu3BZtsYUW5wepCfgJVX3c`.
+- The remote schema parity CI step may skip because GitHub Actions database URL secrets are not configured. Manual verification confirmed all 20 new tables have RLS enabled and direct anon/authenticated table access closed in both projects; all seven career RPCs have matching definition hashes and authenticated-only EXECUTE grants. The eight new migration names exist in both ledgers.
+- Supabase apply_migration assigned different ledger version timestamps in Testing and Production for the same migration names. This is recorded version drift; do not manually edit or force-sync `schema_migrations`. Resolve only through the repository's documented migration reconciliation process.
+- Production database contains the eight additive migrations while main is still at the pre-feature baseline. Keep PR #475 Draft until the remaining scope is complete; do not deploy this partial implementation to Production.
+- Testing has no authenticated Owner profile linked through `profiles`; the Owner-specific dashboard path still needs an authorized Owner test account for end-to-end verification.
