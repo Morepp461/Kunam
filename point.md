@@ -3676,3 +3676,235 @@ Tidak ada prioritas implementasi final yang disahkan oleh bagian ini. Urutan dap
 - Instruksi eksplisit: `point.md` harus menjadi catatan kesinambungan lintas sesi yang lengkap dan jelas.
 - Belum ada formula rating, daftar trait personality, parameter mentality, aturan scouting, target career objective, model rivalitas, atau horizon/rules rencana yang disetujui. Jangan mengisi keputusan yang belum dibuat dengan asumsi.
 - Belum ada izin implementasi fitur pada saat bagian ini ditulis; pembaruan ini adalah dokumentasi scope dan hasil audit awal.
+
+
+
+# Addendum Final — Career & Team Management Systems (4 Desember 2026)
+
+**Status:** Keputusan desain final untuk tujuh sistem yang sebelumnya belum ditentukan telah disepakati pengguna. Addendum ini melengkapi dan mengungguli catatan awal yang menyebut mekanik belum diputuskan. Ini adalah persetujuan desain, **bukan** bukti implementasi. Belum ada kode, schema, migration, maupun deployment yang dibuat melalui pembaruan dokumen ini.
+
+## A. Keputusan desain final — tujuh sistem
+
+### 1. Mentality System
+
+**Definisi:** kondisi mental pembalap yang dinamis dan berubah mengikuti aktivitas, performa, situasi tim, serta pengalaman karier. Mentality berbeda dari Personality.
+
+- Memiliki satu skor keseluruhan dan kategori internal: Confidence, Motivation, Pressure Management, Morale, Focus, Frustration, Team Satisfaction, dan Career Satisfaction.
+- Skor keseluruhan dihitung secara berbobot dari kategori-kategori tersebut.
+- **Hanya skor keseluruhan yang boleh memengaruhi gameplay.** Skor kategori individual hanya digunakan untuk analisis, penjelasan, dan riwayat; tidak boleh memiliki modifier gameplay langsung.
+- Tampilan menggunakan skor angka dan label kondisi. Rentang label yang disetujui dalam spesifikasi:
+  - 90–100: Exceptional
+  - 75–89: Excellent
+  - 60–74: Positive
+  - 45–59: Neutral
+  - 30–44: Struggling
+  - 15–29: Critical
+  - 0–14: Severe
+- Faktor evaluasi mencakup hasil balapan, konsistensi, ekspektasi tim, gaji/kontrak, hubungan dengan Team Owner dan rekan setim, keputusan manajemen, Personality, Rivalry, objective karier, serta peristiwa relevan lainnya.
+- Evaluasi berjalan berkala berdasarkan aktivitas. Setiap perubahan harus memiliki alasan dan riwayat.
+- Skor keseluruhan dapat memberi modifier langsung pada performa Race Engine. Modifier harus dibatasi dan tidak boleh mengganti atau menulis ulang 24 atribut dasar Race Engine.
+- Perubahan Mentality dapat positif maupun negatif. Sistem pemulihan dan konsekuensi harus dapat ditelusuri dari aktivitas, bukan perubahan acak tanpa sebab.
+
+**Belum ditetapkan sebagai angka implementasi:** bobot setiap kategori, rumus agregasi, besaran modifier, batas modifier, dan aturan decay/recovery. Nilai tersebut harus dirancang setelah audit Race Engine dan diuji agar tidak merusak keseimbangan.
+
+### 2. Driver Scouting
+
+**Definisi:** workflow penilaian kandidat pembalap yang lebih dalam daripada pencarian/filter direktori Transfer Market.
+
+- Hanya Team Owner yang dapat memulai scouting.
+- Target adalah seluruh pembalap yang memenuhi eligibility, termasuk Free Agent dan pembalap yang terikat kontrak, sesuai aturan transfer dan hak akses.
+- Biaya tetap dibedakan berdasarkan kedalaman laporan dan dibebankan ke wallet Team melalui jalur ekonomi resmi yang sudah ada.
+- Tiga tingkat laporan: Basic, Standard, Advanced.
+- Scouting membutuhkan waktu pengerjaan; laporan tidak tersedia seketika setelah pembayaran.
+- Status workflow minimum: Pending, In Progress, Completed, Cancelled.
+- Setiap laporan memiliki confidence level dan harus membedakan data faktual dari estimasi.
+- Informasi yang diungkap mengikuti tingkat laporan, ketersediaan data, eligibility, dan permission. Advanced tidak boleh membuka data yang secara kebijakan tetap privat atau tidak tersedia.
+- Scouting ulang diperbolehkan kapan saja selama kapasitas slot aktif HQ tersedia.
+- Kapasitas scouting aktif ditentukan oleh level fasilitas HQ. Jangan mengarang level, jumlah slot, biaya, atau durasi sebelum memeriksa konfigurasi HQ yang sudah ada.
+- Terintegrasi dengan Driver Transfer Market dan Contract Negotiation/Renewal tanpa membuat engine kontrak atau market kedua.
+
+**Belum ditetapkan sebagai angka implementasi:** harga tiap tingkat, durasi tiap tingkat, rumus confidence, jumlah slot per level HQ, serta matriks pasti field yang dibuka pada Basic/Standard/Advanced. Semua harus diturunkan dari audit sistem ekonomi, HQ, dan privasi data yang ada.
+
+### 3. Career Objectives
+
+**Definisi:** target karier yang dipilih pengguna, dengan katalog dan aturan berbeda untuk Driver dan Team Owner.
+
+- Driver dan Team Owner memiliki objective berbeda.
+- Mendukung kategori yang relevan dengan masing-masing role, termasuk performa balapan/championship, pengembangan, kontribusi tim, reputasi, progres karier, finansial, komunitas, pengelolaan tim, infrastruktur, perekrutan, dan sponsorship sesuai eligibility.
+- Pengguna memilih objective dari katalog; sistem tidak menetapkan objective aktif secara otomatis tanpa pilihan pengguna.
+- Tingkat kesulitan: Easy, Normal, Hard.
+- Semua objective memiliki deadline.
+- Mendukung milestone bertingkat.
+- Maksimal **3 objective aktif per pengguna**.
+- Objective dapat dibatalkan dan diganti.
+- Progress dan penyelesaian diverifikasi otomatis dari database aktivitas/sumber resmi, bukan klaim manual pengguna.
+- Reward dapat berupa kombinasi XP, balance, reputation, progression, atau reward non-finansial yang diizinkan. Seluruh reward wajib menggunakan aturan ekonomi dan progression resmi yang sudah ada.
+- Hanya objective yang selesai masuk riwayat pencapaian. Pembatalan tetap tercatat dalam audit log operasional, tetapi bukan sebagai achievement.
+
+**Belum ditetapkan sebagai angka implementasi:** katalog final, target setiap objective, deadline default, milestone, reward per tingkat kesulitan, dan aturan eligibility. Jangan menyalin Quest/Achievement/Milestone yang sudah ada sebagai engine kedua.
+
+### 4. Driver Rating
+
+**Definisi:** satu nilai keseluruhan yang mengukur kualitas pembalap; terpisah dari Driver Attributes, License Tier, Mentality, dan Market Value.
+
+- Skala tetap **0–100**.
+- Hanya satu Overall Driver Rating; tidak ada subrating spesialis yang ditampilkan.
+- Penilaian menggunakan kombinasi Race Engine Attributes, performa, pengalaman karier, konsistensi, statistik, dan pencapaian championship.
+- Rating dapat meningkat atau menurun berdasarkan evaluasi statistik.
+- Benchmark/evaluasi disesuaikan dengan divisi, tetapi rentang dan skala publik tetap 0–100.
+- Hasil balapan berkontribusi melalui evaluasi statistik, bukan perubahan rating arbitrer.
+- Formula dan bobot internal bersifat privat.
+- Informasi rating yang ditampilkan hanya informasi publik sesuai permission.
+- Driver Rating tidak boleh dipakai sebagai pengganti Market Value atau mengubah formula Market Value secara implisit.
+
+**Belum ditetapkan sebagai angka implementasi:** bobot komponen, jendela evaluasi, normalisasi benchmark tiap divisi, frekuensi recalculation, dan aturan minimum data. Semua perlu divalidasi terhadap data historis dan Race Engine yang tersedia.
+
+### 5. Team & Driver Rivalry
+
+**Definisi:** relasi persaingan kompetitif yang dibentuk otomatis dari hasil dan statistik resmi.
+
+- Mendukung Driver vs Driver, Team vs Team, serta rivalitas multi-pihak.
+- Rivalitas terbentuk otomatis berdasarkan hasil kompetisi dan faktor berbobot.
+- Faktor Driver mencakup head-to-head, posisi klasemen, perebutan championship, frekuensi pertemuan/persaingan, hasil, dan konsistensi.
+- Faktor Team mencakup hasil tim, klasemen, perebutan championship, frekuensi persaingan, dan riwayat pertemuan.
+- Data rivalitas berkembang dan dikumpulkan sepanjang musim.
+- Intensitas dapat berubah selama musim berdasarkan aktivitas kompetisi.
+- **Evaluasi dan penetapan status resmi dilakukan pada akhir musim**, tanpa menghalangi pembentukan atau perkembangan data rivalitas sepanjang musim.
+- Tingkatan intensitas yang digunakan dalam rancangan: Minor, Emerging, Competitive, Intense, Legendary.
+- Menyimpan pihak yang terlibat, statistik head-to-head, intensitas, perubahan status, awal/akhir rivalitas, dan sejarah.
+- Rivalitas yang berakhir tetap disimpan sebagai sejarah dan otomatis terhubung ke Historical Database.
+- Hanya data kompetisi yang benar-benar tercatat yang boleh menjadi dasar rivalitas; tidak boleh menciptakan head-to-head atau rivalitas fiktif.
+
+**Belum ditetapkan sebagai angka implementasi:** bobot faktor, ambang intensitas, syarat pembentukan/pengakhiran, serta aturan multi-pihak. Harus dirancang setelah audit sumber race results dan standings.
+
+### 6. Short-Term & Long-Term Plans
+
+**Definisi:** alat perencanaan manual untuk Driver dan Team Owner. Plans bukan Career Objectives, Quest, atau Milestone.
+
+- Driver dan Team Owner memiliki tipe rencana dan katalog fokus yang berbeda.
+- Rencana dibuat manual oleh pengguna.
+- Maksimal **3 rencana aktif per pengguna**.
+- Prioritas: Critical, High, Medium, Low.
+- Setiap rencana wajib memiliki deadline dan dapat memiliki milestone.
+- Sistem mengevaluasi progress melalui kombinasi pembaruan otomatis dari data yang relevan dan pembaruan manual pengguna.
+- Horizon ditentukan berdasarkan kalender kompetisi:
+  - Short-Term: dari periode berjalan hingga akhir musim aktif.
+  - Long-Term: target lebih dari satu musim, dapat memiliki milestone per musim dan berlangsung sepanjang karier.
+- Status yang digunakan dalam rancangan: Not Started, In Progress, On Track, At Risk, Completed, Failed, Cancelled.
+- Plans hanya alat manajemen dan pemantauan. Plans tidak memberikan modifier langsung pada Race Engine, ekonomi, atau performa pembalap.
+- Riwayat rencana dipertahankan sesuai kebijakan Historical Database.
+
+**Belum ditetapkan sebagai angka implementasi:** katalog template, aturan evaluasi progress, dan kondisi Failed/At Risk. Jangan menambahkan dampak gameplay.
+
+### 7. Personality System
+
+**Definisi:** karakteristik pembalap yang relatif stabil tetapi dapat berkembang perlahan karena pengalaman. Personality berbeda dari Mentality.
+
+- Kombinasi satu Archetype utama dan 4–5 Traits.
+- Kategori trait mencakup Leadership, Teamwork, Ambition, Competitiveness, Discipline, Professionalism, Communication, dan Social Interaction.
+- Penetapan menggunakan kombinasi mekanisme sistem dan data/aktivitas pembalap yang sah; tidak boleh menghasilkan karakter fiktif yang disajikan sebagai fakta.
+- Personality dapat berubah perlahan melalui pengalaman karier, hubungan tim, hasil kompetisi, peristiwa penting, pengalaman profesional, dan interaksi dengan rekan setim.
+- Memiliki dampak mekanis terukur pada negosiasi kontrak, hubungan dengan Team Owner/rekan setim, respons profesional, serta perubahan Mentality.
+- Sebagian informasi dapat diketahui melalui scouting; informasi yang belum diungkap tetap privat sesuai tingkat laporan dan permission.
+- Perubahan Personality harus memiliki sebab, jejak perubahan, dan riwayat. Hindari perubahan acak yang tidak dapat dijelaskan.
+
+**Belum ditetapkan sebagai angka implementasi:** daftar Archetype final, katalog trait final, nilai awal, bobot, kecepatan evolusi, dan besaran efek mekanis. Harus diselaraskan dengan Contract Engine dan Mentality tanpa membuat duplikasi relasi/negosiasi.
+
+## B. Integrasi dan batas arsitektur global
+
+Ketujuh sistem berlaku untuk seluruh divisi dan harus mendukung NPC/AI. Akses setiap aktor mengikuti role dan permission yang berlaku; keberadaan dukungan NPC/AI tidak berarti NPC boleh mengakses data privat atau melewati authorization.
+
+- Seluruh aktivitas penting, perubahan status, pembayaran scouting, hasil laporan, perubahan skor/rating/personality, objective, plans, dan lifecycle rivalry harus memiliki audit log yang dapat ditelusuri.
+- Riwayat harus mendukung lintas musim.
+- Integrasi memakai sumber otoritatif yang sudah ada: Race Engine/24 attributes, race results, standings, season calendar, Team/Driver records, Contract Engine, Transfer Market, HQ, wallet/Economy Engine, Community Progression, Yearbook/Historical Database.
+- Jangan membuat engine kedua untuk kontrak, transfer, ekonomi, quest, XP, milestone, livery, HQ, atau yearbook.
+- Data yang tidak tersedia harus ditandai unavailable/unknown, bukan diisi estimasi yang tampak sebagai fakta.
+- Formula privat tidak boleh bocor melalui client payload, view publik, RPC, Edge Function response, atau log yang dapat diakses pengguna.
+- Validasi otoritatif dan perubahan state penting dilakukan server-side. RLS, grants, authorization RPC/Edge Function, ownership checks, dan audit harus ditinjau.
+- UI harus responsif untuk Android/mobile dan desktop, mengikuti design system CALERIS yang sudah ada.
+
+## C. Pemisahan konsep wajib
+
+| Konsep | Makna | Batas |
+|---|---|---|
+| Personality | Karakter dasar dan trait pembalap | Berkembang perlahan; bukan kondisi mental saat ini |
+| Mentality | Kondisi mental dinamis | Skor keseluruhan berbobot saja yang memengaruhi gameplay |
+| Driver Attributes | Kemampuan dasar yang digunakan sistem performa/pengembangan | Jangan diganti oleh Driver Rating |
+| Driver Rating | Penilaian kualitas keseluruhan 0–100 | Benchmark per divisi; bukan Market Value |
+| Market Value | Nilai ekonomi pembalap | Tetap memakai engine/formula ekonomi yang sudah ada |
+| Scouting | Workflow investigasi kandidat | Lebih dari direktori/filter; tidak membuka data terlarang |
+| Career Objectives | Target karier terpilih dengan deadline dan reward | Maksimal 3 aktif; bukan Quest duplikat |
+| Plans | Rencana manual jangka pendek/panjang | Maksimal 3 aktif; tidak memberi efek gameplay |
+| Rivalry | Relasi kompetitif berbasis data resmi | Berkembang sepanjang musim; evaluasi resmi akhir musim |
+| Historical Database | Catatan peristiwa/statistik resmi lintas musim | Tidak boleh merekonstruksi fakta yang tidak tersimpan |
+
+## D. Sistem lain dalam 10-feature scope yang tetap dipertahankan
+
+Keputusan final pada addendum ini **tidak mengubah** status dan batas sistem berikut:
+
+- **Contract Negotiation & Renewal:** gunakan contract workflow/migrations/RPC/UI yang telah ada. Audit end-to-end dahulu; jangan membuat contract engine baru.
+- **Team Customization:** gunakan Team Livery, color picker, 3D preview, decal/sponsor placement, dan penyimpanan yang telah ada. Hanya gap yang terbukti boleh ditambahkan.
+- **Historical Database:** perluas fondasi Yearbook, snapshot musim, career history, dan statistik resmi yang sudah ada. Jangan membangun database sejarah kedua.
+
+Ketiganya tetap bagian dari 10 sistem dalam scope, tetapi addendum keputusan ini hanya menetapkan mekanik baru untuk tujuh sistem yang dibahas.
+
+## E. Parameter yang masih memerlukan desain teknis setelah audit
+
+Keputusan konsep sudah dikunci, tetapi angka dan implementasi berikut belum disetujui dan tidak boleh ditebak:
+
+1. Mentality: bobot kategori, rumus skor, modifier, cap/floor, recovery.
+2. Scouting: harga, durasi, confidence, jumlah slot per level HQ, matriks field tiap tingkat laporan.
+3. Career Objectives: katalog, target, deadline, milestone, reward, eligibility.
+4. Driver Rating: bobot, jendela evaluasi, normalisasi divisi, frekuensi, minimum sample.
+5. Rivalry: bobot, ambang intensitas, syarat lifecycle, aturan multi-pihak.
+6. Plans: katalog, evaluasi progress, kondisi At Risk/Failed.
+7. Personality: archetype, trait catalogue, nilai awal, bobot, evolusi, efek mekanis.
+
+Semua parameter harus diturunkan dari audit source code, schema, data historis, aturan ekonomi, kalender, Race Engine, dan permission yang benar-benar tersedia. Jika data atau fondasi belum cukup, laporkan gap dan jangan mengarang.
+
+## F. Urutan kerja implementasi
+
+Urutan ini adalah urutan dependensi untuk mengurangi risiko, bukan izin untuk mengubah scope:
+
+1. Audit ulang main terbaru dan seluruh file point.md; verifikasi semua status fitur dan bukti kode/schema terhadap repository saat pengerjaan dimulai.
+2. Audit schema Supabase Testing dan Production, migration ledger, RLS, grants, RPC, Edge Functions, triggers, serta data yang relevan. Jangan menyamakan status database dari audit lama dengan kondisi live saat ini.
+3. Audit Race Engine attributes/results/standings, Contract Engine, Team/Driver records, HQ, Economy Engine, Transfer Market, Community Progression, Yearbook, dan kalender.
+4. Buat desain teknis terperinci untuk tujuh sistem serta matriks permission/data exposure. Periksa dependency sebelum mengubah kode.
+5. Implementasikan integrasi Personality dan Mentality secara terpisah; validasi pengaruh Mentality terhadap Race Engine dan kontrak.
+6. Implementasikan Driver Rating dan Scouting dengan benchmark, confidence, waktu proses, biaya, serta batas HQ yang sudah divalidasi.
+7. Integrasikan Career Objectives dan Plans tanpa menduplikasi Quest/Milestone.
+8. Implementasikan Rivalry setelah sumber data head-to-head dan lifecycle musim terverifikasi.
+9. Lengkapi Contract Negotiation/Renewal, Team Customization, dan Historical Database hanya pada gap yang terbukti.
+10. Tambahkan migration aditif bila diperlukan. Dilarang destructive migration, rename, drop, mengubah makna kolom lama, atau mengubah data historis lama.
+11. Uji migration dan behavior di Testing, verifikasi schema/ledger dan security, lalu terapkan migration yang sama ke Production sesuai prosedur proyek.
+12. Jalankan lint, typecheck, build, unit/schema tests, Playwright/smoke/regression, security checks, dan CI.
+13. Buat PR, merge ke main hanya setelah seluruh QA/CI lolos, verifikasi Vercel Production READY dan smoke test.
+14. Perbarui bagian ini dengan commit/PR/migration/QA/deployment aktual. Jangan menandai pekerjaan selesai tanpa bukti.
+
+## G. Aturan kerja dan larangan scope
+
+- Hanya mengerjakan sepuluh sistem pada scope lock. Tidak menambah fitur lain tanpa instruksi.
+- Selalu buat branch baru dari main terbaru untuk setiap pengerjaan.
+- Jangan commit langsung ke main.
+- Jangan mengubah fondasi lama secara destruktif; perubahan schema hanya aditif dan kompatibel.
+- Jangan melakukan dependency upgrade sebelum memeriksa dependency tree dan risiko kompatibilitas.
+- Jangan mengubah konfigurasi/environment Vercel atau Supabase yang tidak dibutuhkan scope.
+- Jangan memasukkan dummy/test data ke Production.
+- Jangan mengklaim QA, CI, migration, merge, atau deployment sukses tanpa hasil tool yang membuktikan.
+- Jika audit menemukan konflik arsitektur atau risiko merusak fondasi, hentikan bagian yang terdampak dan laporkan bukti serta opsi aman sebelum melanjutkan.
+
+## H. Status setelah pembaruan dokumen
+
+- [x] Keputusan desain Mentality dikunci.
+- [x] Keputusan desain Driver Scouting dikunci.
+- [x] Keputusan desain Career Objectives dikunci.
+- [x] Keputusan desain Driver Rating dikunci.
+- [x] Keputusan desain Team & Driver Rivalry dikunci.
+- [x] Keputusan desain Short-Term & Long-Term Plans dikunci.
+- [x] Keputusan desain Personality dikunci.
+- [x] Aturan integrasi global dikunci.
+- [ ] Audit teknis ulang terhadap main, schema Testing/Production, dan seluruh dependensi untuk implementasi.
+- [ ] Penetapan angka/formula yang masih terbuka berdasarkan hasil audit.
+- [ ] Implementasi, migration, QA/CI, merge, dan deployment.
+
+**Catatan kesinambungan:** keputusan desain di addendum ini adalah sumber kebenaran terbaru untuk tujuh sistem tersebut. Catatan audit awal di bagian sebelumnya tetap dipertahankan sebagai snapshot historis kondisi repository saat audit dilakukan; jika ada perbedaan, keputusan desain di addendum mengatur target perilaku, sedangkan kondisi aktual harus diverifikasi ulang dari kode dan database sebelum implementasi.
