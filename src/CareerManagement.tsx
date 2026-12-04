@@ -33,6 +33,8 @@ export default function CareerManagement(){
   const [form,setForm]=useState({horizon:"short_term",title:"",description:"",priority:"medium",deadline:""});
   const [objectiveForm,setObjectiveForm]=useState({catalogId:"",deadline:""});
   const [milestones,setMilestones]=useState("");
+  const [editingPlanId,setEditingPlanId]=useState("");
+  const [planUpdate,setPlanUpdate]=useState({status:"in_progress",note:""});
 
   const load=useCallback(async()=>{
     setBusy(true);setError("");
@@ -67,6 +69,12 @@ export default function CareerManagement(){
     setSaving(false);
     if(result.error){setError(result.error.message);return;}
     setNotice("Career Objective berhasil dipilih.");setShowObjective(false);setObjectiveForm({catalogId:"",deadline:""});await load();
+  };
+  const updatePlan=async(id:string)=>{
+    if(!supabase){setError(missingSupabaseMessage());return;}
+    const result=await supabase.rpc("caleris_update_management_plan_progress",{p_plan_id:id,p_status:planUpdate.status,p_progress_snapshot:{manual_note:planUpdate.note,updated_at:new Date().toISOString()},p_evaluation_note:planUpdate.note});
+    if(result.error){setError(result.error.message);return;}
+    setNotice("Progress rencana diperbarui.");setEditingPlanId("");await load();
   };
   const cancelPlan=async(id:string)=>{
     if(!supabase){setError(missingSupabaseMessage());return;}
@@ -122,7 +130,7 @@ export default function CareerManagement(){
         <label className="panel-form-wide">Milestone (satu judul per baris)<textarea rows={3} value={milestones} onChange={e=>setMilestones(e.target.value)}/></label>
         <button className="panel-action-button" type="submit" disabled={saving||!form.title||!form.deadline}>{saving?"Menyimpan...":"Simpan Rencana"}</button>
       </form>}
-      {data.plans.length?data.plans.map(plan=><div className="panel-list-row" key={plan.id}><div><strong>{plan.title}</strong><small>{plan.horizon==="short_term"?"Short-Term":"Long-Term"} · {statusLabel(plan.status)} · {statusLabel(plan.priority)} · {dateLabel(plan.deadline)}</small>{plan.description&&<p>{plan.description}</p>}</div>{!["completed","failed","cancelled"].includes(plan.status)&&<button className="icon-button" aria-label="Batalkan rencana" onClick={()=>void cancelPlan(plan.id)}><Trash2 size={16}/></button>}</div>):<Empty text="Belum ada rencana. Buat rencana pertama untuk mulai memantau target."/>}
+      {data.plans.length?data.plans.map(plan=><div className="panel-list-row" key={plan.id}><div><strong>{plan.title}</strong><small>{plan.horizon==="short_term"?"Short-Term":"Long-Term"} · {statusLabel(plan.status)} · {statusLabel(plan.priority)} · {dateLabel(plan.deadline)}</small>{plan.description&&<p>{plan.description}</p>}{editingPlanId===plan.id&&<div className="panel-form-grid"><label>Status<select value={planUpdate.status} onChange={e=>setPlanUpdate(v=>({...v,status:e.target.value}))}><option value="in_progress">In Progress</option><option value="on_track">On Track</option><option value="at_risk">At Risk</option><option value="completed">Completed</option><option value="failed">Failed</option></select></label><label>Evaluasi manual<textarea rows={2} value={planUpdate.note} onChange={e=>setPlanUpdate(v=>({...v,note:e.target.value}))}/></label><button className="panel-action-button" onClick={()=>void updatePlan(plan.id)}>Simpan Progress</button></div>}</div>{!["completed","failed","cancelled"].includes(plan.status)&&<div className="panel-list-actions"><button className="icon-button" aria-label="Update progress" onClick={()=>{setEditingPlanId(editingPlanId===plan.id?"":plan.id);setPlanUpdate({status:plan.status==="not_started"?"in_progress":plan.status,note:plan.evaluation_note||""})}}><RefreshCw size={16}/></button><button className="icon-button" aria-label="Batalkan rencana" onClick={()=>void cancelPlan(plan.id)}><Trash2 size={16}/></button></div>}</div>):<Empty text="Belum ada rencana. Buat rencana pertama untuk mulai memantau target."/>}
     </div>
 
     {isOwner&&<div className="workspace-card"><span className="section-eyebrow">DRIVER SCOUTING</span><h2>Scouting Reports</h2><p className="panel-note">Scouting hanya untuk Team Owner. Biaya, durasi, kapasitas HQ, dan confidence belum diaktifkan karena parameter resminya belum tersedia.</p>{data.scouting.length?data.scouting.map((row,i)=><div className="panel-list-row" key={String(row.id||i)}><div><strong>{String(row.report_depth||"").toUpperCase()} · {statusLabel(String(row.status||"pending"))}</strong><small>{dateLabel(String(row.requested_at||""))}</small></div></div>):<Empty text="Belum ada laporan scouting."/>}</div>}
