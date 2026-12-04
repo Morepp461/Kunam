@@ -3908,3 +3908,110 @@ Urutan ini adalah urutan dependensi untuk mengurangi risiko, bukan izin untuk me
 - [ ] Implementasi, migration, QA/CI, merge, dan deployment.
 
 **Catatan kesinambungan:** keputusan desain di addendum ini adalah sumber kebenaran terbaru untuk tujuh sistem tersebut. Catatan audit awal di bagian sebelumnya tetap dipertahankan sebagai snapshot historis kondisi repository saat audit dilakukan; jika ada perbedaan, keputusan desain di addendum mengatur target perilaku, sedangkan kondisi aktual harus diverifikasi ulang dari kode dan database sebelum implementasi.
+
+
+## I. Implementation checkpoint — 2026-12-04
+
+**Status: partial implementation; the 10-system scope is NOT complete. Do not mark the Career & Team Management project complete until the blockers in section I.6 are resolved and all remaining engines are implemented and tested.**
+
+### I.1 Repository and release baseline
+
+- Documentation PR #474 is merged.
+- Implementation branch: `feat/career-team-management-systems`.
+- Branch base: main commit `af01114dfc97eabc36f488b4b0837cd58a9e60a6`.
+- No changes were made directly on main.
+- The Race Engine schema/migrations remain intentionally Testing-only. Do not promote `race_input_pit_stops_penalties`, Race Engine test tables, RPCs, or fixtures to Production as part of this scope.
+- The database's canonical role value for Team Owner is `Owner`. UI/product terminology may say Team Owner, but server authorization must map `members.role='Owner'` to the Team Owner business role. Do not change the existing role value.
+
+### I.2 Implemented additive foundations
+
+New migration files on the implementation branch:
+
+1. `20261204230000_career_team_management_foundations.sql`
+2. `20261204231000_career_management_plan_operations.sql`
+3. `20261204232000_career_management_plan_validation.sql`
+4. `20261204233000_career_management_owner_role_mapping.sql`
+5. `20261204234000_career_objective_owner_role_fix.sql`
+6. `20261204235000_career_team_history_capture.sql`
+7. `20261205000000_official_results_history_capture.sql`
+
+All seven migrations have been applied successfully to Supabase Testing (`vxwvhyyvoipjwucbrvlu`) and Production (`asltczqrmoxnayusvjta`). The same migration names exist in both migration ledgers. New feature table column counts and the seven career RPC definitions were checked for parity between the two projects. Race Engine Testing-only schema was not included in these migrations.
+
+Additive tables created:
+
+- Career configuration and audit: `caleris_career_system_config`, `caleris_career_management_audit`.
+- Personality: `caleris_driver_personality_profiles`, `caleris_driver_personality_events`.
+- Mentality: `caleris_driver_mentality_states`, `caleris_driver_mentality_history`.
+- Driver Rating: `caleris_driver_ratings`, `caleris_driver_rating_history`.
+- Scouting: `caleris_driver_scouting_reports`.
+- Objectives: `caleris_career_objective_catalog`, `caleris_career_objectives`, `caleris_career_objective_milestones`.
+- Plans: `caleris_management_plans`, `caleris_management_plan_milestones`.
+- Rivalry: `caleris_rivalries`, `caleris_rivalry_participants`, `caleris_rivalry_events`.
+- Historical data: `caleris_career_history_events`, `caleris_team_history_events`, `caleris_team_livery_revisions`.
+
+All new tables have RLS enabled and direct anon/authenticated table privileges revoked. Public client access is through the explicitly granted authenticated RPCs. Formula/configuration tables and private histories are not directly exposed to clients.
+
+### I.3 Functional work completed in this checkpoint
+
+- Added Driver Panel and Team Panel navigation to a shared Career & Team Management workspace.
+- Implemented authenticated dashboard RPC with role-aware data retrieval.
+- Implemented manual plan creation, manual progress/status evaluation, cancellation, deadline validation, active-plan limit of three, milestone creation, and concurrency serialization.
+- Implemented objective catalog listing, objective selection, cancellation, and active-objective limit of three. The catalog is intentionally empty until approved objective definitions/rewards are configured.
+- Correctly mapped database role `Owner` to the Team Owner business role without modifying existing member role values.
+- Added livery revision capture on existing `caleris_team_liveries` writes. Existing livery editor/schema remains the source of truth.
+- Added team and career history capture for contract changes, renewal offers, transfer/pre-contract status changes, livery revisions, and published official race results.
+- Existing Contract Engine, Team Livery Editor, Team HQ, Community Progression, and Yearbook systems remain the reused foundations. No duplicate contract, livery, XP, HQ, or yearbook engine was created.
+- Manual plan and objective RPC lifecycle was tested inside rollback-only Testing transactions. The fourth concurrent active plan was rejected. Livery revision/team-history trigger behavior was tested inside a rollback-only transaction. No QA test rows were persisted.
+
+### I.4 Current status of the ten systems
+
+| System | Current status |
+|---|---|
+| Mentality | Additive storage/history and dashboard read path exist. Evaluation formula, activity ingestion, and Race Engine adapter are NOT implemented. |
+| Driver Scouting | Report storage and Owner dashboard read path exist. Queue creation, payment, duration, confidence, HQ slot enforcement, and report generation are NOT implemented. |
+| Contract Negotiation & Renewal | Existing contract request/offer/renewal/pre-contract engine and UI reused. New career/team history capture added. Full end-to-end regression audit remains required. |
+| Team Customization | Existing Team Livery Editor reused. Revision history capture added. Full UI regression and revision browsing QA remain required. |
+| Career Objectives | Catalog/storage, role checks, selection/cancellation, deadline, and three-active limit implemented. Catalog definitions, automatic progress verification, milestone evaluator, and reward integration remain NOT implemented. |
+| Driver Rating | Additive storage/history and dashboard read path exist. Rating formula, division normalization, sample policy, and recalculation engine are NOT implemented. |
+| Team & Driver Rivalry | Additive storage/participants/events and dashboard read path exist. Automatic detection, statistic accumulation, intensity changes, and end-season official evaluation are NOT implemented. |
+| Short-Term & Long-Term Plans | Manual create/update/cancel UI and RPCs implemented. Automatic progress reconciliation and full milestone lifecycle remain NOT implemented. |
+| Personality | Additive profile/event storage and dashboard read path exist. Archetype/trait catalogue, evolution engine, and measured effects are NOT implemented. |
+| Historical Database | Existing Yearbook/snapshot foundation reused. New contract, renewal, transfer/pre-contract, livery, and published-race history capture added. Full career/team timeline and season-close reconciliation QA remain required. |
+
+### I.5 Verified Testing/Production details
+
+- Testing and Production both contain the seven migration names listed in I.2.
+- The seven career RPCs have matching definition hashes in Testing and Production.
+- Each new table has RLS enabled and no direct anon/authenticated SELECT/INSERT grants.
+- Career RPCs are SECURITY DEFINER with fixed empty search_path and authenticated-only EXECUTE grants; anon EXECUTE is false.
+- Existing global Supabase Security Advisor warnings remain and must not be represented as newly resolved.
+- GitHub Actions Caleris CI has passed on an earlier implementation checkpoint before the latest history/plan UI additions. The latest branch CI run must be checked again before PR readiness.
+- No PR for this implementation branch has been merged. No implementation commit has been merged to main.
+- No Vercel Production deployment of this branch has been verified. Do not claim deployment success.
+- Production environment configuration was not changed.
+
+### I.6 Parameter and implementation blockers
+
+The Testing data is not sufficient to validate several required formulas:
+
+- All eight `caleris_driver_attributes` values are exactly 50 for all 26 Testing driver rows; each attribute has zero standard deviation. This cannot calibrate attribute weights or correlate attributes with results.
+- Testing has 600 official race-result entries across 50 published rounds and 24 unique drivers. This is useful for historical/rivalry data ingestion, but not sufficient to validate the unprovided weighting/threshold rules.
+- Data Analytics Center currently exposes only `analytics_round_window` and `strategy_analysis_depth`. No scouting slot capacity, scouting price, or scouting duration is configured in HQ.
+- No approved Mentality weights, aggregation formula, modifier cap, or recovery parameters were found.
+- No approved Driver Rating weights, division benchmark, evaluation window, minimum sample, or recalculation cadence were found.
+- No approved scouting price/duration/confidence formula/slot capacity/report disclosure matrix was found.
+- No Career Objective catalogue, target definitions, deadline rules, milestone definitions, or reward mappings were found for this new engine. Existing Quest/XP/Milestone systems must be reused, not copied.
+- No Rivalry weighting, formation threshold, intensity thresholds, multi-party rule, or end-season evaluation policy was found.
+- No Personality archetype/trait catalogue, evolution rate, relationship engine, or measured contract/relationship effects were found.
+
+Do not seed arbitrary values or enable these engines with guessed parameters. Recommended next step is to present a parameter proposal with data provenance, expected gameplay/economy impact, and validation plan for approval. Until then, keep the affected engines unconfigured and do not fabricate scores/reports/rivalries.
+
+### I.7 Next actions
+
+1. Finish latest branch CI and fix any failures.
+2. Run complete contract, livery, historical, and mobile Playwright regression tests.
+3. Complete historical read APIs and season-close reconciliation.
+4. Prepare evidence-based parameter proposals for the blockers in I.6; do not activate unapproved formulas.
+5. Implement remaining engines only after their parameters and required source data are validated.
+6. Re-run Testing migrations, schema parity, RLS/grant/RPC authorization tests, then confirm Production parity.
+7. Update this checkpoint with actual PR, merge, CI, Vercel deployment, and smoke-test evidence. Never claim full completion while any row in I.4 or blocker in I.6 remains unresolved.
