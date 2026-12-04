@@ -3934,8 +3934,9 @@ New migration files on the implementation branch:
 5. `20261204234000_career_objective_owner_role_fix.sql`
 6. `20261204235000_career_team_history_capture.sql`
 7. `20261205000000_official_results_history_capture.sql`
+8. `20261205001000_career_history_backfill_existing_data.sql`
 
-All seven migrations have been applied successfully to Supabase Testing (`vxwvhyyvoipjwucbrvlu`) and Production (`asltczqrmoxnayusvjta`). The same migration names exist in both migration ledgers. New feature table column counts and the seven career RPC definitions were checked for parity between the two projects. Race Engine Testing-only schema was not included in these migrations.
+All eight migrations have been applied successfully to Supabase Testing (`vxwvhyyvoipjwucbrvlu`) and Production (`asltczqrmoxnayusvjta`). The same migration names exist in both migration ledgers. New feature table column counts and the seven career RPC definitions were checked for parity between the two projects. Race Engine Testing-only schema was not included in these migrations.
 
 Additive tables created:
 
@@ -3962,6 +3963,7 @@ All new tables have RLS enabled and direct anon/authenticated table privileges r
 - Added team and career history capture for contract changes, renewal offers, transfer/pre-contract status changes, livery revisions, and published official race results.
 - Existing Contract Engine, Team Livery Editor, Team HQ, Community Progression, and Yearbook systems remain the reused foundations. No duplicate contract, livery, XP, HQ, or yearbook engine was created.
 - Manual plan and objective RPC lifecycle was tested inside rollback-only Testing transactions. The fourth concurrent active plan was rejected. Livery revision/team-history trigger behavior was tested inside a rollback-only transaction. No QA test rows were persisted.
+- Existing Testing data was backfilled without synthetic records: 600 published-race career events, 27 contract snapshots, 2 driver-move snapshots, 332 team-history events, and 1 initial livery revision. Resulting totals: 629 career-history events and 332 team-history events. Production source tables were empty, so the same backfill migration inserted no production history rows.
 
 ### I.4 Current status of the ten systems
 
