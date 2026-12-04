@@ -50,7 +50,6 @@ export default function CareerManagement(){
   const createPlan=async(event:FormEvent)=>{
     event.preventDefault();setSaving(true);setError("");setNotice("");
     if(!supabase){setError(missingSupabaseMessage());setSaving(false);return;}
-    if(!supabase){setError(missingSupabaseMessage());setSaving(false);return;}
     const parsed=milestones.split("\n").map(x=>x.trim()).filter(Boolean).map(title=>({title}));
     const result=await supabase.rpc("caleris_create_management_plan",{
       p_horizon:form.horizon,p_title:form.title,p_description:form.description,p_priority:form.priority,
@@ -62,6 +61,7 @@ export default function CareerManagement(){
   };
   const createObjective=async(event:FormEvent)=>{
     event.preventDefault();setSaving(true);setError("");setNotice("");
+    if(!supabase){setError(missingSupabaseMessage());setSaving(false);return;}
     const result=await supabase.rpc("caleris_select_career_objective",{p_catalog_id:objectiveForm.catalogId,p_deadline:new Date(objectiveForm.deadline).toISOString()});
     setSaving(false);
     if(result.error){setError(result.error.message);return;}
