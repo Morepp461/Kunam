@@ -4078,3 +4078,15 @@ Activation gates:
 - Added scripts/test_career_history_pagination.py and a blocking CI step.
 - Applied the migration to Testing only. Live verification using an existing linked Driver profile returned a five-event page, has_more=true, and a valid cursor; anon EXECUTE=false and authenticated EXECUTE=true. A two-page test returned no duplicate event IDs. No source rows were modified.
 - Production application of this migration is pending Testing CI/security verification. Do not deploy Production from this feature branch while any parameter-dependent system remains incomplete.
+
+
+### I.12 Historical Database pagination and cross-tenure timeline — 2026-12-05
+
+- Recovered and retained the full 4 December final design addendum in this file. The user's decisions remain the source of truth: Mentality weighted overall score only affects gameplay; Owner-only Basic/Standard/Advanced Scouting with processing time; Driver/Owner-selected Objectives with max 3 active; Driver Rating 0–100 with division-adjusted benchmark; automatic Driver/Team/multi-party Rivalry developing during the season and officially evaluated at season end; Personality archetype plus 4–5 traits; Plans max 3 active; no Race Engine base-attribute changes.
+- Added `20261205110000_career_history_pagination_api.sql` with authenticated cursor pagination across the member's career history and team history for teams linked by current membership, historical Owner tenure, or member-linked career events. Team-private events are excluded; private career events remain visible only to their subject.
+- Added a 50-event initial page and cursor-based load-more UI in `CareerManagement.tsx`; older records are deduplicated by event ID. Page size is clamped to 1–100 and incomplete cursors are rejected.
+- Added `scripts/test_career_history_pagination.py` and a blocking CI regression step.
+- Applied the migration to Testing and Production. Both live projects confirm RPC exists, anon EXECUTE=false, authenticated EXECUTE=true, and the cross-tenure scope is present. Testing two-page verification returned no duplicate event IDs. No source rows were modified.
+- GitHub Actions Caleris CI for commit `ed2b1af8015e40956a5a1e402dfbaa748d28ead9`: push run 6803 and pull_request run 6802 both passed 54/54 steps.
+- Vercel Staging deployment is READY: `dpl_8hsV8sw3G4KREBemehhcKPZU17wx`, `https://calerismastersnewgen-7smiekb9q-morepp.vercel.app`, commit `ed2b1af8015e40956a5a1e402dfbaa748d28ead9`. Vercel reports READY and its GitHub deployment status is success. Direct HTTP route smoke verification could not be completed from the available network environment, so no HTTP 200 claim is made.
+- PR #475 remains Draft and unmerged. Production Vercel deployment is not authorized yet because the parameter-dependent systems remain incomplete. Do not merge or deploy the partial feature as Production.
