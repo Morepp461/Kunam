@@ -1,13 +1,16 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
-import { Clock3, LoaderCircle, Plus, RefreshCw, ShieldAlert, Trash2 } from "lucide-react";
+import { CheckCircle2, Clock3, LoaderCircle, Plus, RefreshCw, ShieldAlert, Trash2 } from "lucide-react";
 import { missingSupabaseMessage, supabase } from "./lib/supabase";
 import "./career-management.css";
 
+type PlanMilestone = { id:string; title:string; status:string; deadline:string|null; completed_at:string|null; progress_snapshot?:Record<string,unknown> };
+type ObjectiveMilestone = { id:string; title:string; completed_at:string|null; progress_snapshot?:Record<string,unknown> };
 type Plan = {
   id:string; horizon:"short_term"|"long_term"; title:string; description:string; priority:string;
   status:string; deadline:string; evaluation_note?:string|null; progress_snapshot?:Record<string,unknown>;
+  milestones?:PlanMilestone[];
 };
-type Objective = { id:string; catalog_id:string; status:string; deadline:string; progress_snapshot?:Record<string,unknown> };
+type Objective = { id:string; catalog_id:string; status:string; deadline:string; progress_snapshot?:Record<string,unknown>; milestones?:ObjectiveMilestone[] };
 type Dashboard = {
   identity:{member_id:string;role:string;team_id:string|null;character_name:string|null};
   mentality: {overall_score:number|null;category_scores:Record<string,number>}|null;
@@ -87,6 +90,12 @@ export default function CareerManagement(){
     if(result.error){setError(result.error.message);return;}
     setNotice("Progress rencana diperbarui.");setEditingPlanId("");await load();
   };
+  const togglePlanMilestone=async(id:string,completed:boolean)=>{
+    if(!supabase){setError(missingSupabaseMessage());return;}
+    const result=await supabase.rpc("caleris_update_management_plan_milestone",{p_milestone_id:id,p_completed:completed,p_note:null});
+    if(result.error){setError(result.error.message);return;}
+    setNotice(completed?"Milestone ditandai selesai.":"Milestone dibuka kembali.");await load();
+  };
   const cancelPlan=async(id:string)=>{
     if(!supabase){setError(missingSupabaseMessage());return;}
     if(!window.confirm("Batalkan rencana ini?"))return;
@@ -140,7 +149,7 @@ export default function CareerManagement(){
         <label>Deadline<input required type="datetime-local" value={objectiveForm.deadline} onChange={e=>setObjectiveForm(v=>({...v,deadline:e.target.value}))}/></label>
         <button className="panel-action-button" type="submit" disabled={saving||!objectiveForm.catalogId||!objectiveForm.deadline}>{saving?"Menyimpan...":"Aktifkan Objective"}</button>
       </form>}
-      {activeObjectives.length?activeObjectives.map(item=><div className="panel-list-row" key={item.id}><div><strong>{catalog.find(c=>c.id===item.catalog_id)?.title||"Career Objective"}</strong><small>{statusLabel(item.status)} · Deadline {dateLabel(item.deadline)}</small></div><button className="icon-button" aria-label="Batalkan objective" onClick={()=>void cancelObjective(item.id)}><Trash2 size={16}/></button></div>):<Empty text={catalog.length?"Belum ada objective aktif.":"Katalog objective belum dikonfigurasi. Tidak ada target atau reward buatan yang diaktifkan."}/>}
+      {activeObjectives.length?activeObjectives.map(item=><div className="panel-list-row" key={item.id}><div><strong>{catalog.find(c=>c.id===item.catalog_id)?.title||"Career Objective"}</strong><small>{statusLabel(item.status)} · Deadline {dateLabel(item.deadline)}</small>{item.milestones?.length? <div className="panel-milestone-list">{item.milestones.map(m=><div className="panel-milestone-row" key={m.id}><span>{m.title}</span><small>{m.completed_at?"Completed":"Pending verification"}</small></div>)}</div>:null}</div><button className="icon-button" aria-label="Batalkan objective" onClick={()=>void cancelObjective(item.id)}><Trash2 size={16}/></button></div>):<Empty text={catalog.length?"Belum ada objective aktif.":"Katalog objective belum dikonfigurasi. Tidak ada target atau reward buatan yang diaktifkan."}/>}
     </div>
 
     <div className="workspace-card">
@@ -154,7 +163,7 @@ export default function CareerManagement(){
         <label className="panel-form-wide">Milestone (satu judul per baris)<textarea rows={3} value={milestones} onChange={e=>setMilestones(e.target.value)}/></label>
         <button className="panel-action-button" type="submit" disabled={saving||!form.title||!form.deadline}>{saving?"Menyimpan...":"Simpan Rencana"}</button>
       </form>}
-      {data.plans.length?data.plans.map(plan=><div className="panel-list-row" key={plan.id}><div><strong>{plan.title}</strong><small>{plan.horizon==="short_term"?"Short-Term":"Long-Term"} · {statusLabel(plan.status)} · {statusLabel(plan.priority)} · {dateLabel(plan.deadline)}</small>{plan.description&&<p>{plan.description}</p>}{editingPlanId===plan.id&&<div className="panel-form-grid"><label>Status<select value={planUpdate.status} onChange={e=>setPlanUpdate(v=>({...v,status:e.target.value}))}><option value="in_progress">In Progress</option><option value="on_track">On Track</option><option value="at_risk">At Risk</option><option value="completed">Completed</option><option value="failed">Failed</option></select></label><label>Evaluasi manual<textarea rows={2} value={planUpdate.note} onChange={e=>setPlanUpdate(v=>({...v,note:e.target.value}))}/></label><button className="panel-action-button" onClick={()=>void updatePlan(plan.id)}>Simpan Progress</button></div>}</div>{!["completed","failed","cancelled"].includes(plan.status)&&<div className="panel-list-actions"><button className="icon-button" aria-label="Update progress" onClick={()=>{setEditingPlanId(editingPlanId===plan.id?"":plan.id);setPlanUpdate({status:plan.status==="not_started"?"in_progress":plan.status,note:plan.evaluation_note||""})}}><RefreshCw size={16}/></button><button className="icon-button" aria-label="Batalkan rencana" onClick={()=>void cancelPlan(plan.id)}><Trash2 size={16}/></button></div>}</div>):<Empty text="Belum ada rencana. Buat rencana pertama untuk mulai memantau target."/>}
+      {data.plans.length?data.plans.map(plan=><div className="panel-list-row" key={plan.id}><div><strong>{plan.title}</strong><small>{plan.horizon==="short_term"?"Short-Term":"Long-Term"} · {statusLabel(plan.status)} · {statusLabel(plan.priority)} · {dateLabel(plan.deadline)}</small>{plan.description&&<p>{plan.description}</p>}{plan.milestones?.length?<div className="panel-milestone-list">{plan.milestones.map(m=><div className="panel-milestone-row" key={m.id}><span className={m.status==="completed"?"is-complete":""}>{m.title}</span><div><small>{m.deadline?dateLabel(m.deadline):statusLabel(m.status)}</small>{!["completed","failed","cancelled"].includes(plan.status)&&<button className="panel-milestone-toggle" type="button" onClick={()=>void togglePlanMilestone(m.id,m.status!=="completed")} aria-label={m.status==="completed"?"Buka kembali milestone":"Tandai milestone selesai"}><CheckCircle2 size={15}/>{m.status==="completed"?"Selesai":"Tandai selesai"}</button>}</div></div>)}</div>:null}{editingPlanId===plan.id&&<div className="panel-form-grid"><label>Status<select value={planUpdate.status} onChange={e=>setPlanUpdate(v=>({...v,status:e.target.value}))}><option value="in_progress">In Progress</option><option value="on_track">On Track</option><option value="at_risk">At Risk</option><option value="completed">Completed</option><option value="failed">Failed</option></select></label><label>Evaluasi manual<textarea rows={2} value={planUpdate.note} onChange={e=>setPlanUpdate(v=>({...v,note:e.target.value}))}/></label><button className="panel-action-button" onClick={()=>void updatePlan(plan.id)}>Simpan Progress</button></div>}</div>{!["completed","failed","cancelled"].includes(plan.status)&&<div className="panel-list-actions"><button className="icon-button" aria-label="Update progress" onClick={()=>{setEditingPlanId(editingPlanId===plan.id?"":plan.id);setPlanUpdate({status:plan.status==="not_started"?"in_progress":plan.status,note:plan.evaluation_note||""})}}><RefreshCw size={16}/></button><button className="icon-button" aria-label="Batalkan rencana" onClick={()=>void cancelPlan(plan.id)}><Trash2 size={16}/></button></div>}</div>):<Empty text="Belum ada rencana. Buat rencana pertama untuk mulai memantau target."/>}
     </div>
 
     {isOwner&&<div className="workspace-card"><span className="section-eyebrow">DRIVER SCOUTING</span><h2>Scouting Reports</h2><p className="panel-note">Scouting hanya untuk Team Owner. Biaya, durasi, kapasitas HQ, dan confidence belum diaktifkan karena parameter resminya belum tersedia.</p>{data.scouting.length?data.scouting.map((row,i)=><div className="panel-list-row" key={String(row.id||i)}><div><strong>{String(row.report_depth||"").toUpperCase()} · {statusLabel(String(row.status||"pending"))}</strong><small>{dateLabel(String(row.requested_at||""))}</small></div></div>):<Empty text="Belum ada laporan scouting."/>}</div>}
