@@ -4179,3 +4179,17 @@ Activation gates:
 - Existing Contract Engine and Team Livery Editor remain the authoritative foundations. The Career Management UI currently supports plan creation/progress/cancellation and objective selection/cancellation, but plan milestone visibility/progression and automatic objective/plan evaluation are not complete. Contract and Owner-role browser E2E are not yet fully verified.
 - Current Vercel Production remains deployment `dpl_FTMHxREu3BZtsYUW5wepCfgJVX3c` on `main` commit `af01114dfc97eabc36f4884b0837cd58a9e60a6`. No feature-branch Production deployment has been made. Prior Staging deployment `dpl_8hsV8sw3G4KREBemehhcKPZU17wx` is READY on commit `ed2b1af8015e40956a5a1e402dfbaa748d28ead9`.
 - This checkpoint is an audit record, not a completion claim. Continue implementation only where approved behavior and existing source data are sufficient. Any feature that requires missing approved numeric/catalog values remains fail-closed until those values are recovered from the original decision record or otherwise explicitly approved.
+
+
+### I.15 Management milestone workflow completion — 2026-12-05
+
+- Added additive migration `20261205120000_career_management_plan_milestone_progress.sql`.
+- Extended the authenticated Career Management dashboard payload to include nested milestones for both Career Objectives and Plans. Existing keys and table contracts remain unchanged.
+- Added `caleris_update_management_plan_milestone(uuid, boolean, text)`. It only updates milestones belonging to the authenticated member's non-terminal plan, records before/after audit states, supports completion/reopening, and is executable by `authenticated` only; anon EXECUTE is false.
+- Updated `CareerManagement.tsx` to display objective/plan milestones and let the owner mark a plan milestone complete or reopen it. No automatic milestone completion is claimed.
+- Added `scripts/test_career_management_milestones.py` and a blocking Caleris CI step.
+- Applied the migration to Testing. Rollback-only runtime verification confirmed the milestone appears in the dashboard, transitions from `not_started` to `completed`, records `completed_at`, and can be reopened to `not_started` with `completed_at` cleared.
+- The Owner dashboard, Owner objective catalog read, Owner plan creation, Owner objective selection, and livery revision/history payload were exercised using a temporary role/tenure mapping inside a Testing transaction. The transaction was rolled back; verification confirmed no QA plans, objectives, catalog rows, or audit rows persisted and the original test member role remained Driver.
+- A rollback-only cap test confirmed the fourth active Plan and fourth active Objective are rejected. Distinct temporary objective catalog rows were used because the existing one-active-per-catalog uniqueness rule also applies.
+- Production migration application is pending CI and Testing review. No Production data or schema was changed by this milestone migration.
+- Automatic Plan/Objective metric evaluation remains unimplemented because approved metric templates and objective target definitions are not present in the recovered design addendum. The manual milestone workflow does not replace that requirement.
