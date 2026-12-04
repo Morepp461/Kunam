@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { Clock3, LoaderCircle, Plus, RefreshCw, ShieldAlert, Trash2 } from "lucide-react";
-import { supabase } from "./lib/supabase";
+import { missingSupabaseMessage, supabase } from "./lib/supabase";
 import "./career-management.css";
 
 type Plan = {
@@ -35,6 +35,7 @@ export default function CareerManagement(){
 
   const load=useCallback(async()=>{
     setBusy(true);setError("");
+    if(!supabase){setError(missingSupabaseMessage());setData(null);setBusy(false);return;}
     const [dashboard,catalogResult]=await Promise.all([
       supabase.rpc("caleris_get_career_management_dashboard"),
       supabase.rpc("caleris_list_career_objective_catalog")
@@ -48,6 +49,8 @@ export default function CareerManagement(){
 
   const createPlan=async(event:FormEvent)=>{
     event.preventDefault();setSaving(true);setError("");setNotice("");
+    if(!supabase){setError(missingSupabaseMessage());setSaving(false);return;}
+    if(!supabase){setError(missingSupabaseMessage());setSaving(false);return;}
     const parsed=milestones.split("\n").map(x=>x.trim()).filter(Boolean).map(title=>({title}));
     const result=await supabase.rpc("caleris_create_management_plan",{
       p_horizon:form.horizon,p_title:form.title,p_description:form.description,p_priority:form.priority,
@@ -65,11 +68,13 @@ export default function CareerManagement(){
     setNotice("Career Objective berhasil dipilih.");setShowObjective(false);setObjectiveForm({catalogId:"",deadline:""});await load();
   };
   const cancelPlan=async(id:string)=>{
+    if(!supabase){setError(missingSupabaseMessage());return;}
     if(!window.confirm("Batalkan rencana ini?"))return;
     const result=await supabase.rpc("caleris_cancel_management_plan",{p_plan_id:id});
     if(result.error){setError(result.error.message);return;}setNotice("Rencana dibatalkan.");await load();
   };
   const cancelObjective=async(id:string)=>{
+    if(!supabase){setError(missingSupabaseMessage());return;}
     if(!window.confirm("Batalkan objective ini?"))return;
     const result=await supabase.rpc("caleris_cancel_career_objective",{p_objective_id:id});
     if(result.error){setError(result.error.message);return;}setNotice("Objective dibatalkan.");await load();
