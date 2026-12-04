@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 const TeamJobAdvert = lazy(() => import("./TeamJobAdvert"));
 const TeamHQ = lazy(() => import("./TeamHQ"));
+const CareerManagement = lazy(() => import("./CareerManagement"));
 const DiscordBroadcastPanel = lazy(() => import("./DiscordBroadcastPanel"));
 const CalerisEcosystem = lazy(() => import("./CalerisEcosystem"));
 const TeamSummary = lazy(() => import("./TeamSummary"));
@@ -41,11 +42,13 @@ export const panelGroups: PanelGroup[] = [
     { path: "training", label: "Training", description: "Program latihan atribut Driver dengan tingkat kesulitan dan cooldown." },
     { path: "quest", label: "Quest", description: "Daily Quest dan Period Quest dengan reward saldo wallet." },
     { path: "career-history", label: "Career History", description: "Rekam jejak karier dan statistik." },
+    { path: "career-management", label: "Career Management", description: "Mentality, Personality, Driver Rating, Objectives, Plans, Rivalry, dan riwayat karier." },
     { path: "financial-centre", label: "Financial Centre", description: "Arus keuangan karakter driver." },
     { path: "appeal", label: "Appeal", description: "Pengajuan banding atas sanksi FIA." }
   ]},
   { path: "team-panel", label: "TEAM PANEL", tabs: [
     { path: "team-summary", label: "Team Summary", description: "Profil, susunan driver, dan statistik tim." },
+    { path: "career-management", label: "Career Management", description: "Scouting, rencana Team Owner, objective, rivalry, dan histori tim." },
     { path: "custom-livery", label: "Custom Team Livery", description: "UV texture atlas editor untuk warna, pola, nomor mobil, sponsor, dan logo tim." },
     { path: "team-hq", label: "Team HQ", description: "Fasilitas, aset, maintenance, dan konfigurasi headquarters tim." },
     { path: "command-center", label: "Owner Command Center", description: "Pusat kendali operasional, finansial, performa, dan sponsorship tim." },
