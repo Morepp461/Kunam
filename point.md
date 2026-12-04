@@ -4021,9 +4021,10 @@ Do not seed arbitrary values or enable these engines with guessed parameters. Re
 
 ### I.8 Latest QA and deployment checkpoint
 
-- Latest branch commit: `8c8928d45d2b5ec7c9cea55a7f13df98e3b85db8`.
+- Latest branch commit (checkpoint documentation): `fdb52dfa3c610e1c7e9004c7c4709ad4e15f34e3`.
+- Latest feature-code/migration commit: `8c8928d45d2b5ec7c9cea55a7f13df98e3b85db8`.
 - Draft PR: #475 — `https://github.com/Morepp461/Kunam/pull/475`. It remains open, Draft, and unmerged.
-- GitHub Actions Caleris CI passed on both push and pull_request events: 52/52 steps successful, zero failed steps.
+- GitHub Actions Caleris CI passed on the feature-code/migration commit `8c8928d45d2b5ec7c9cea55a7f13df98e3b85db8` for both push and pull_request events: 52/52 steps successful, zero failed steps. The latest docs-only checkpoint commit must also complete its CI run.
 - Vercel Preview deployment for an earlier branch commit `e53b5a064a1017ab73a0b5a8b083239c374f5133` is READY: `dpl_HSr1kG2ERiR8MPkqnssLXJTf4aH8`, `https://calerismastersnewgen-h833wtiz4-morepp.vercel.app`. Root and `/driver-panel/career-management` returned HTTP 200.
 - A second Preview deployment for the latest commit `8c8928d45d2b5ec7c9cea55a7f13df98e3b85db8` is still BUILDING at last check: `dpl_CqpGpBgEhPfT1pWQFNFq36e7zTZo`. Do not call it READY until verified.
 - No Vercel Production deployment of this branch has been made. Existing Production deployment remains the prior main deployment `dpl_FTMHxREu3BZtsYUW5wepCfgJVX3c`.
