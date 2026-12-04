@@ -4090,3 +4090,77 @@ Activation gates:
 - GitHub Actions Caleris CI for commit `ed2b1af8015e40956a5a1e402dfbaa748d28ead9`: push run 6803 and pull_request run 6802 both passed 54/54 steps.
 - Vercel Staging deployment is READY: `dpl_8hsV8sw3G4KREBemehhcKPZU17wx`, `https://calerismastersnewgen-7smiekb9q-morepp.vercel.app`, commit `ed2b1af8015e40956a5a1e402dfbaa748d28ead9`. Vercel reports READY and its GitHub deployment status is success. Direct HTTP route smoke verification could not be completed from the available network environment, so no HTTP 200 claim is made.
 - PR #475 remains Draft and unmerged. Production Vercel deployment is not authorized yet because the parameter-dependent systems remain incomplete. Do not merge or deploy the partial feature as Production.
+
+
+### I.13 Authoritative user-approved design decisions — 2026-12-05
+
+**This section is the authoritative implementation reference for the ten-system scope.** It records decisions already supplied by the user in the 4 December design session and recovered into this project document. These are approved decisions, not proposals and not open questions. The earlier wording in I.6 and I.9 that labels these decisions or parameters as “not approved”, “not found”, or awaiting user approval is superseded wherever it conflicts with this section and the original 4 December final design addendum. Never ask the user to answer these decisions again.
+
+#### Confirmed decisions
+
+1. **Mentality**
+   - Use a weighted overall score assembled from the approved internal categories.
+   - Only the overall score affects gameplay. Category-level values are diagnostic/explanatory and must not independently apply gameplay effects.
+   - Keep the approved labels, relevant factors, activity-based evaluation, history, and consequences from the 4 December addendum.
+   - Do not add a separate Race Engine attribute or change the 24 base Race Engine attributes. Any adapter remains within the approved overall-score boundary.
+
+2. **Driver Scouting**
+   - Scouting is a Team Owner feature.
+   - All eligible drivers can be scouted.
+   - Use the approved fixed tier pricing and the Basic / Standard / Advanced report tiers from the 4 December addendum; do not invent replacement prices.
+   - Reports require processing time. They are not generated instantly.
+   - Preserve the approved available-data/confidence presentation, rescout behavior, HQ facility dependency, permission checks, and report status lifecycle.
+
+3. **Career Objectives**
+   - Available to Drivers and Team Owners.
+   - Users select objectives from the approved catalog and difficulty structure (Easy / Normal / Hard).
+   - Preserve approved categories, deadlines, cancellation/replacement behavior, milestones, reward combinations, and automatic verification rules from the 4 December addendum.
+   - Maximum **3 active objectives per user**.
+   - Reuse the existing Quest, XP Ledger, Achievement, Milestone, and reward-claim systems. Do not create a parallel reward engine.
+
+4. **Driver Rating**
+   - Rating scale: **0–100**.
+   - Evaluation uses Driver attributes, performance, and career experience as defined in the approved design.
+   - Use a division-adjusted benchmark.
+   - Rating can rise or fall as the driver's record changes.
+   - Keep the formula private; expose only the approved public rating information.
+   - Do not conflate Driver Rating with Market Value.
+
+5. **Team & Driver Rivalry**
+   - Support Driver and Team rivalries, including multi-party rivalry where specified in the approved design.
+   - Rivalries develop automatically during the season from the approved weighted competitive factors.
+   - Track active and historical rivalry data.
+   - Official evaluation takes place at season end. Do not replace this with immediate official season outcomes.
+
+6. **Personality**
+   - Use an archetype plus **4–5 traits**.
+   - Preserve the approved behavior, evolution, and effect boundaries from the 4 December addendum.
+   - Personality is distinct from temporary Mentality.
+   - Do not invent archetypes, trait values, evolution rates, or mechanical effects beyond the approved design.
+
+7. **Short-Term & Long-Term Plans**
+   - Maximum **3 active plans**.
+   - Support the approved manual and automatic progress behavior, milestones, and risk/failure evaluation.
+   - Keep Plans distinct from Career Objectives and reuse existing progress/event infrastructure where appropriate.
+
+8. **Contract Negotiation & Renewal**
+   - Extend and reuse the existing Contract Engine, including its existing request, offer, counteroffer, renewal, pre-contract, and payroll flows.
+   - Do not replace it with a new contract engine.
+   - Preserve the approved career/team history capture and existing contract business rules.
+
+9. **Team Customization**
+   - Reuse the existing Team Livery Editor and its existing schema/source of truth.
+   - Add revision/history visibility without duplicating the editor or changing its established data contract.
+
+10. **Historical Database**
+    - Build on the existing Yearbook, season snapshots, official race results, contract/transfer history, and livery revision history.
+    - Preserve multi-season career and team history, including the approved visibility/ownership boundaries.
+    - Historical records must remain source-backed and auditable; do not fabricate missing historical facts.
+
+#### Implementation rules
+
+- The 4 December final design addendum is the source of truth for detailed catalogs, weights, thresholds, prices, durations, reward combinations, and other values already answered there. Before marking any item “missing”, inspect that addendum and the relevant source documents in this repository.
+- If a detail genuinely does not appear in the recovered addendum or repository sources, identify only that exact unresolved detail. Do not reclassify the whole system or the already-approved decisions as unanswered, and do not ask the user to repeat prior answers.
+- Do not replace approved values with “recommended” values from I.9. I.9 is proposal text only where it adds detail not already approved; it cannot override the 4 December decisions.
+- Preserve the existing 24 Race Engine base attributes. No schema, simulation, or gameplay changes to those base attributes are authorized by this ten-system scope.
+- Update this section and the relevant status/checklist whenever implementation changes. Keep the original 4 December addendum intact as the detailed decision record.
