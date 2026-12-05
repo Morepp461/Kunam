@@ -157,6 +157,12 @@ export default function AdminOperations({session}:{session:Session}){
   low_evidence_confidence:"Tingkat keyakinan bukti masih di bawah batas minimum."
  };
  const personalityReadinessReason=personalityReadinessReasons[String(personalityReadiness?.unavailable_reason||"")]||"Belum ada hasil evaluasi.";
+ const personalityTraitLabels:Record<string,string>={
+  leadership:"Kepemimpinan (Leadership)",teamwork:"Kerja Sama (Teamwork)",ambition:"Ambisi (Ambition)",
+  competitiveness:"Daya Saing (Competitiveness)",discipline:"Disiplin (Discipline)",
+  professionalism:"Profesionalisme (Professionalism)",communication:"Komunikasi (Communication)",
+  social_interaction:"Interaksi Sosial (Social Interaction)"
+ };
 
  const divisionOptions=Array.from(new Map(divisions.map(d=>[d.division_key,d.division_name])).entries());
  const assignTeamTier=async(id:string,key:string)=>{if(!supabase)return;setSaving(true);const {error}=await supabase.rpc("admin_set_team_division",{p_team_id:id,p_division_key:key||null});setSaving(false);setNotice(error?.message||"Tier tim diperbarui.");await refresh()};
@@ -244,9 +250,9 @@ export default function AdminOperations({session}:{session:Session}){
      <p className="economy-form-hint">Formula {personalityProfile?.evaluation_version||personalityState?.evaluation_version||personalityReadiness?.formula_version||"personality-v1.0.0"} · Confidence {personalityProfile?.confidence_score??personalityState?.confidence_score??personalityReadiness?.confidence_score??0}% · Trait coverage {personalityState?.trait_coverage??personalityReadiness?.trait_coverage??0}/8 · Evidence {personalityState?.evidence_count??personalityReadiness?.evidence_count??0} · Source groups {personalityState?.source_group_count??personalityReadiness?.source_group_count??0}</p>
      <p className="economy-form-hint">Readiness: {personalityReadiness?.available===true?"Siap dipublikasikan":personalityReadinessReason} · Candidate archetype: {String(personalityReadiness?.archetype||"Undetermined")}</p>
      <p className="economy-form-hint">Eligibility: {personalityReadiness?.verified_race_rounds??0}/5 race rounds · {personalityReadiness?.verified_career_activities??0}/10 aktivitas terverifikasi.</p>
-     <p className="economy-form-hint">Active Traits: {(personalityProfile?.active_traits||[]).join(", ")||"Belum dipublikasikan."}</p>
+     <p className="economy-form-hint">Active Traits: {(personalityProfile?.active_traits||[]).map((key:string)=>personalityTraitLabels[key]||key).join(", ")||"Belum dipublikasikan."}</p>
      <p className="economy-form-hint">{personalityProfile?"Skor profil aktif":"Skor kandidat internal, belum dipublikasikan."}</p>
-     <div className="ops-record-list">{Object.entries(personalityTraits).map(([key,value])=><article key={key}><div><strong>{key.replaceAll("_"," ")}</strong><small>Score {Number(value||0).toFixed(2)}/100</small></div></article>)}</div>
+     <div className="ops-record-list">{Object.entries(personalityTraits).map(([key,value])=><article key={key}><div><strong>{personalityTraitLabels[key]||key}</strong><small>Score {Number(value||0).toFixed(2)}/100</small></div></article>)}</div>
      <div className="economy-panel-heading"><div><span className="section-eyebrow">VERIFIED CANDIDATE EVIDENCE</span><h2>{personalityCandidateEvidence.length} evidence records</h2></div></div>
      {personalityCandidateEvidence.length===0?<p className="economy-empty">Belum ada evidence yang memenuhi aturan sumber resmi.</p>:<div className="ops-record-list">{personalityCandidateEvidence.slice(0,30).map((item:any)=><article key={item.trait_key+"-"+item.source_type+"-"+item.source_ref}><div><strong>{item.trait_key.replaceAll("_"," ")} · {item.evidence_score}/100</strong><small>{item.source_type} · {item.source_group} · {new Date(item.occurred_at).toLocaleDateString("id-ID")}</small></div></article>)}</div>}
      <p className="economy-form-hint">Rules: {(personalityAudit.evidence_rules||[]).length} · Archetype weights: {(personalityAudit.archetype_weights||[]).length} · State snapshots: {(personalityAudit.state_history||[]).length} · Evidence audit events: {(personalityAudit.evidence_audit||[]).length}</p>
