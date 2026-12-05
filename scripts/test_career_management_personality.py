@@ -4,11 +4,13 @@ ROOT = Path(__file__).resolve().parents[1]
 PROVISIONAL = ROOT / "supabase/migrations/20261205192000_career_personality_scoring_and_mentality_effects.sql"
 RESTORE = ROOT / "supabase/migrations/20261205194000_career_personality_restore_fail_closed.sql"
 ENGINE = ROOT / "supabase/migrations/20261205202000_career_personality_formula_engine_v1.sql"
+STATE = ROOT / "supabase/migrations/20261205203000_career_personality_state_evolution_v1.sql"
 COMPONENT = ROOT / "src/CareerManagement.tsx"
 
 provisional = PROVISIONAL.read_text(encoding="utf-8").lower()
 restore = RESTORE.read_text(encoding="utf-8").lower()
 engine = ENGINE.read_text(encoding="utf-8").lower()
+state = STATE.read_text(encoding="utf-8").lower()
 component = COMPONENT.read_text(encoding="utf-8")
 
 # The previously rejected prototype must remain a no-op and its cleanup stays intact.
@@ -79,6 +81,30 @@ assert engine.count("('The Resilient'") == 8
 assert "insert into public.caleris_driver_personality_profiles" not in engine
 assert "insert into public.caleris_driver_personality_events" not in engine
 assert "race_engine" not in engine
+
+for token in (
+    "personality-v1.0.0",
+    "caleris_driver_personality_state_v1",
+    "caleris_driver_personality_evidence_ledger_v1",
+    "caleris_driver_personality_evaluation_snapshots_v1",
+    "cardinality(active_traits)=5",
+    "e.occurred_at<v_state.initialized_at",
+    "e.season_id is distinct from v_current_season_id",
+    "greatest(-2::numeric,least(2::numeric",
+    "source_correction_or_removal",
+    "trg_caleris_personality_milestone_refresh_v1",
+    "trg_caleris_personality_objective_refresh_v1",
+    "trg_caleris_personality_move_refresh_v1",
+    "trg_caleris_personality_vote_refresh_v1",
+    "trg_caleris_personality_fine_refresh_v1",
+    "trg_caleris_personality_result_entry_refresh_v1",
+    "trg_caleris_personality_result_publish_refresh_v1",
+    "personality_evaluation",
+    "revoke all on function private.caleris_refresh_driver_personality_v1(uuid,text) from public,anon,authenticated",
+    "delete from public.caleris_driver_personality_profiles where member_id=p_member_id",
+):
+    assert token in state, f"Missing Personality state/evolution contract: {token}"
+
 assert "personalityStatusNote(personalityStatus)" in component
 assert "Formula trait/archetype menunggu konfigurasi" not in component
 assert "profil baru tersedia setelah minimal lima trait memiliki bukti yang cukup" in component
