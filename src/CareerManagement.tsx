@@ -17,7 +17,7 @@ type Dashboard = {
   personality:{archetype:string|null;traits:Record<string,number>}|null;
   rating:{overall_rating:number;division_key:string|null;sample_count:number}|null;
   objectives:Objective[]; plans:Plan[]; scouting:ScoutingReport[];
-  rivalries:Array<Record<string,unknown>>; career_history:Array<Record<string,unknown>>;
+  rivalries:Array<Record<string,unknown>>; rivalry_participants:Array<Record<string,unknown>>; career_history:Array<Record<string,unknown>>;
   team_history?:Array<Record<string,unknown>>; livery_revisions?:Array<Record<string,unknown>>;
   active_objective_count:number;active_plan_count:number;active_scouting_count:number;
 };
@@ -236,7 +236,17 @@ export default function CareerManagement(){
     </div>}
 
     <div className="workspace-card"><span className="section-eyebrow">COMPETITIVE HISTORY</span><h2>Rivalry & Career History</h2>
-      {data.rivalries.length?data.rivalries.map((row,i)=><div className="panel-list-row" key={String(row.id||i)}><div><strong>{statusLabel(String(row.rivalry_type||"rivalry"))} · {statusLabel(String(row.intensity||""))}</strong><small>{statusLabel(String(row.status||""))}</small></div></div>):<Empty text="Rivalry belum terbentuk dari data kompetisi yang tervalidasi."/>}
+      {data.rivalries.length?data.rivalries.map((row,i)=>{
+        const participants=(data.rivalry_participants||[]).filter(participant=>participant.rivalry_id===row.id).map(participant=>String(participant.display_name_snapshot||"Competitor"));
+        const stats=(row.statistics||{}) as Record<string,unknown>;
+        return <div className="panel-list-row" key={String(row.id||i)}>
+          <div>
+            <strong>{statusLabel(String(row.rivalry_type||"rivalry"))} · {statusLabel(String(row.intensity||""))}</strong>
+            <small>{participants.join(" · ")||"Participants unavailable"}</small>
+            <small>{statusLabel(String(row.status||""))} · Score {Number(stats.score??0).toFixed(1)}/100 · {Number(stats.encounters??0)} encounters · {dateLabel(String(row.started_at||""))}</small>
+          </div>
+        </div>;
+      }):<Empty text="Rivalry belum terbentuk dari data kompetisi yang tervalidasi."/>}
       <h3>Career & Team Timeline</h3>{historyError&&<p className="panel-note">{historyError}</p>}{history.length?history.map(item=><div className="panel-list-row" key={item.event_scope+item.id}><div><strong>{item.summary||statusLabel(item.event_type)}</strong><small>{item.event_scope==="team"?"Team":"Career"}{item.team_name?" · "+item.team_name:""} · {dateLabel(item.occurred_at)}</small></div></div>):<Empty text="Belum ada riwayat yang dapat ditampilkan untuk akun ini."/>}{historyHasMore&&<button className="panel-action-button" onClick={()=>void loadMoreHistory()} disabled={historyBusy}>{historyBusy?"Memuat...":"Muat Riwayat Berikutnya"}</button>}
       {isOwner&&<><h3>Team History</h3>{teamHistory.length?teamHistory.map((row,i)=><div className="panel-list-row" key={String(row.id||i)}><div><strong>{String(row.summary||row.event_type||"Team event")}</strong><small>{dateLabel(String(row.occurred_at||""))}</small></div></div>):<Empty text="Riwayat tim akan terbentuk dari kontrak, transfer, dan perubahan livery."/>}<h3>Livery Revisions</h3>{liveryRevisions.length?liveryRevisions.map((row,i)=><div className="panel-list-row" key={String(row.id||i)}><div><strong>Revision #{String(row.revision_number)}</strong><small>{dateLabel(String(row.created_at||""))}</small></div></div>):<Empty text="Belum ada revisi livery yang tercatat."/>}</>}
     </div>
