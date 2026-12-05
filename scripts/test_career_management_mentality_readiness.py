@@ -5,9 +5,11 @@ BASELINE = ROOT / "supabase/migrations/20261205162000_career_mentality_baseline_
 RATING_SOURCE = ROOT / "supabase/migrations/20261205168000_career_driver_rating_jsonb_key_count_fix.sql"
 RECOVERY = ROOT / "supabase/migrations/20261205169000_career_mentality_weighted_natural_recovery.sql"
 EVENT_ENGINE = ROOT / "supabase/migrations/20261205190000_career_mentality_event_context_engine.sql"
+ROLE_GUARD = ROOT / "supabase/migrations/20261205191000_career_mentality_modifier_jwt_role_guard.sql"
 COMPONENT = ROOT / "src/CareerManagement.tsx"
 
 event_engine = EVENT_ENGINE.read_text(encoding="utf-8").lower()
+role_guard = ROLE_GUARD.read_text(encoding="utf-8").lower()
 baseline = BASELINE.read_text(encoding="utf-8").lower()
 rating_source = RATING_SOURCE.read_text(encoding="utf-8").lower()
 recovery = RECOVERY.read_text(encoding="utf-8").lower()
@@ -83,6 +85,8 @@ for token in (
     assert token in event_engine, f"Missing Mentality event/context engine contract: {token}"
 
 assert "Event hasil balapan, kontrak, dan perpindahan terverifikasi" in component
+assert "current_setting('request.jwt.claim.role',true)" in role_guard
+assert "auth.role()" not in role_guard
 assert "Formula trait/archetype menunggu konfigurasi" in component
 assert "drop table" not in baseline and "drop column" not in baseline
 assert "drop table" not in event_engine and "drop column" not in event_engine
