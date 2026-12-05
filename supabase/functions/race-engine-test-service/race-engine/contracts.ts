@@ -67,6 +67,31 @@ export interface SnapshotValidationResult {
   readonly errors: readonly string[];
 }
 
+export interface DriverMentalityModifierResponse {
+  readonly available?: boolean;
+  readonly modifier_pct?: number | null;
+}
+
+/** Attaches server-fetched Caleris Mentality RPC values to immutable race-start entrants. */
+export function attachDriverMentalityModifiers(
+  snapshot: RaceStartSnapshot,
+  modifiersByDriverId: Readonly<Record<string, DriverMentalityModifierResponse>>
+): RaceStartSnapshot {
+  return {
+    ...snapshot,
+    schemaVersion: RACE_START_SNAPSHOT_SCHEMA_VERSION,
+    engineVersion: RACE_ENGINE_VERSION,
+    entrants: snapshot.entrants.map((entrant) => {
+      const response = modifiersByDriverId[entrant.driverId];
+      const modifierPct = response?.available === true ? response.modifier_pct : 0;
+      if (typeof modifierPct !== "number" || !Number.isFinite(modifierPct) || modifierPct < -3 || modifierPct > 3) {
+        throw new RangeError(`Invalid Caleris Mentality modifier for entrant ${entrant.driverId}`);
+      }
+      return { ...entrant, mentalityModifierPct: modifierPct };
+    })
+  };
+}
+
 export function applyMentalityModifierToSegmentTime(durationMs: number, modifierPct: number): number {
   if (!Number.isFinite(durationMs) || durationMs < 0) {
     throw new RangeError("Segment duration must be a finite non-negative number");
