@@ -3,12 +3,15 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 PROVISIONAL = ROOT / "supabase/migrations/20261205192000_career_personality_scoring_and_mentality_effects.sql"
 RESTORE = ROOT / "supabase/migrations/20261205194000_career_personality_restore_fail_closed.sql"
+ENGINE = ROOT / "supabase/migrations/20261205202000_career_personality_formula_engine_v1.sql"
 COMPONENT = ROOT / "src/CareerManagement.tsx"
 
 provisional = PROVISIONAL.read_text(encoding="utf-8").lower()
 restore = RESTORE.read_text(encoding="utf-8").lower()
+engine = ENGINE.read_text(encoding="utf-8").lower()
 component = COMPONENT.read_text(encoding="utf-8")
 
+# The previously rejected prototype must remain a no-op and its cleanup stays intact.
 assert "intentional no-op" in provisional
 assert "create table" not in provisional
 assert "create trigger" not in provisional
@@ -34,10 +37,50 @@ for token in (
 ):
     assert token in restore, f"Missing fail-closed restoration: {token}"
 
-assert "Formula trait/archetype menunggu konfigurasi" in component
-assert "personalitySummary(personalityStatus)" not in component
-assert "The Perfectionist" not in component
-assert "drop table public.caleris_driver_personality_profiles" not in restore
-assert "drop table public.caleris_driver_personality_events" not in restore
+# Locked formula implementation: private source rules, all 64 archetype weights,
+# deterministic scoring, confidence/coverage gates, and safe public status output.
+for token in (
+    "personality-v1.0.0",
+    "race_performance",
+    "race_attendance",
+    "official_fine",
+    "driver_milestone",
+    "career_objective",
+    "completed_driver_move",
+    "community_poll_vote",
+    "source_trust",
+    "relevance_weight",
+    "recency_weight",
+    "0.40*(c.trait_coverage::numeric/8)",
+    "0.35*least(1::numeric,s.evidence_count::numeric/20)",
+    "0.25*least(1::numeric,s.recency_weighted_evidence/10)",
+    "c.trait_coverage>=5",
+    "es.source_group_count>=2",
+    "cf.confidence_score>=0.55",
+    "ar.archetype_score-ar.second_score<2.5",
+    "v_rounds>=5 or v_activities>=10",
+    "r.published_at is not null",
+    "r.id=h.source_id",
+    "m.status in ('executed','loan_returned')",
+    "p.status in ('closed','finalized','published')",
+    "revoke all on function private.caleris_evaluate_driver_personality_v1(uuid) from public,anon,authenticated",
+    "grant execute on function public.caleris_get_personality_status() to authenticated",
+):
+    assert token in engine, f"Missing Personality formula contract: {token}"
 
-print("Career Management Personality fail-closed eligibility, cleanup scope, and UI regression: PASS")
+assert engine.count("('The Leader'") == 8
+assert engine.count("('The Prodigy'") == 8
+assert engine.count("('The Perfectionist'") == 8
+assert engine.count("('The Challenger'") == 8
+assert engine.count("('The Diplomat'") == 8
+assert engine.count("('The Maverick'") == 8
+assert engine.count("('The Strategist'") == 8
+assert engine.count("('The Resilient'") == 8
+assert "insert into public.caleris_driver_personality_profiles" not in engine
+assert "insert into public.caleris_driver_personality_events" not in engine
+assert "race_engine" not in engine
+assert "personalityStatusNote(personalityStatus)" in component
+assert "Formula trait/archetype menunggu konfigurasi" not in component
+assert "profil baru tersedia setelah minimal lima trait memiliki bukti yang cukup" in component
+
+print("Career Management Personality formula, evidence gates, privacy boundary, and UI regression: PASS")
