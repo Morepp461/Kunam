@@ -59,6 +59,8 @@ jobs:
         run: python3 -B scripts/test_career_management_metric_sources.py
       - name: Career Management Objective catalog and reward regression
         run: python3 -B scripts/test_career_management_objectives.py
+      - name: Career Management Driver Rating attribute readiness regression
+        run: python3 -B scripts/test_career_management_rating_readiness.py
       - name: Career Management Mentality and readiness regression
         run: python3 -B scripts/test_career_management_mentality_readiness.py
       - name: PageSpeed optimized asset regression checks
