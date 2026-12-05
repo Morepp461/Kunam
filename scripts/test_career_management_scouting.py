@@ -70,4 +70,21 @@ for token in [
 
 assert "panel-scouting-payload" in styles
 assert "Scouting hanya untuk Team Owner. Biaya, durasi, kapasitas HQ" not in component
-print("Career Management asynchronous scouting workflow and Owner UI: PASS")
+
+BACKGROUND = ROOT / "supabase/migrations/20261205171000_career_scouting_background_worker.sql"
+background = BACKGROUND.read_text(encoding="utf-8").lower()
+
+for token in (
+    "private.process_due_driver_scouting_reports()",
+    "status='in_progress'",
+    "completes_at<=now()",
+    "private.build_driver_scouting_report(v_report.id)",
+    "caleris_scouting_report_completion_audit",
+    "'scouting_report_completed'",
+    "cron.schedule",
+    "caleris-driver-scouting-report-worker",
+    "'*/5 * * * *'",
+):
+    assert token in background, f"Missing server-side Scouting worker contract: {token}"
+
+print("Career Management asynchronous scouting workflow, background worker, audit and Owner UI: PASS")
