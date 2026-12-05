@@ -14,6 +14,7 @@ AUDIT_SEQUENCE = ROOT / "supabase/migrations/20261205208000_career_personality_a
 SNAPSHOT_DEDUPE = ROOT / "supabase/migrations/20261205210000_career_personality_snapshot_deduplication_v1.sql"
 TEAMWORK = ROOT / "supabase/migrations/20261205211000_career_personality_teamwork_source_v1.sql"
 TRIGGER_FIX = ROOT / "supabase/migrations/20261205212000_career_personality_trigger_dispatch_fix.sql"
+TEAMWORK_GROUP_FIX = ROOT / "supabase/migrations/20261205213000_career_personality_teamwork_source_group_fix.sql"
 COMPONENT = ROOT / "src/CareerManagement.tsx"
 ADMIN_COMPONENT = ROOT / "src/AdminOperations.tsx"
 
@@ -30,6 +31,7 @@ audit_sequence = AUDIT_SEQUENCE.read_text(encoding="utf-8").lower()
 snapshot_dedupe = SNAPSHOT_DEDUPE.read_text(encoding="utf-8").lower()
 teamwork = TEAMWORK.read_text(encoding="utf-8").lower()
 trigger_fix = TRIGGER_FIX.read_text(encoding="utf-8").lower()
+teamwork_group_fix = TEAMWORK_GROUP_FIX.read_text(encoding="utf-8").lower()
 component = COMPONENT.read_text(encoding="utf-8")
 admin_component = ADMIN_COMPONENT.read_text(encoding="utf-8")
 
@@ -201,6 +203,9 @@ for token in (
 ):
     assert token in trigger_fix, f"Missing safe Personality trigger dispatch: {token}"
 assert "tg_table_name='caleris_race_result_entries' and tg_op<>'delete' and not exists" not in trigger_fix
+
+assert "set source_group='career_progression'" in teamwork_group_fix
+assert "source_group='official_team_performance'" not in teamwork_group_fix
 
 assert "personalityStatusNote(personalityStatus)" in component
 for token in (
