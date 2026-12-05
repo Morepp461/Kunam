@@ -80,14 +80,14 @@ for token in (
 ):
     assert token in engine, f"Missing Personality formula contract: {token}"
 
-assert engine.count("('The Leader'") == 8
-assert engine.count("('The Prodigy'") == 8
-assert engine.count("('The Perfectionist'") == 8
-assert engine.count("('The Challenger'") == 8
-assert engine.count("('The Diplomat'") == 8
-assert engine.count("('The Maverick'") == 8
-assert engine.count("('The Strategist'") == 8
-assert engine.count("('The Resilient'") == 8
+assert engine.count("('the leader'") == 8
+assert engine.count("('the prodigy'") == 8
+assert engine.count("('the perfectionist'") == 8
+assert engine.count("('the challenger'") == 8
+assert engine.count("('the diplomat'") == 8
+assert engine.count("('the maverick'") == 8
+assert engine.count("('the strategist'") == 8
+assert engine.count("('the resilient'") == 8
 assert "insert into public.caleris_driver_personality_profiles" not in engine
 assert "insert into public.caleris_driver_personality_events" not in engine
 assert "race_engine" not in engine
