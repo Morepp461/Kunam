@@ -146,3 +146,16 @@ For every test, keep all other inputs fixed and record the actual changed value:
 - Any subsequent code work must start from a fresh branch, inspect the exact affected modules/dependencies, update canonical `src/lib/race-engine` and synchronize the Edge mirror, run type-check/build/unit/worker parity/schema tests, and update the phase notes and `point.md`.
 - Database work must be additive and validated in Supabase Testing first. Never apply the Race Engine Testing migrations to Production.
 - No production deployment until CI/QA and the PRD release gates pass.
+
+## Mentality modifier RPC contract (5 Desember 2026)
+
+The Career Management branch now exposes a stable server-to-server read contract for the overall Mentality modifier:
+
+- RPC: `public.caleris_get_driver_mentality_modifier(p_member_id uuid)`
+- Service access: `service_role` only for cross-member reads. An authenticated user may read only their own driver state.
+- Response fields: `available`, `overall_score`, `modifier_pct`, `evaluation_version`.
+- The RPC never returns the eight category scores. Only the weighted overall score and its linear modifier are exposed.
+- Modifier range remains -3% to +3%, with score 50 producing 0%.
+- The race worker should read this once when building an official race-start snapshot, then apply the returned modifier to the approved driver-performance calculation. Do not call the RPC per lap or expose the service-role credential to clients.
+- The event/context engine and RPC are applied and verified in Supabase Testing. They are not yet promoted to Production.
+- This repository now provides the stable RPC contract; the separate production Race Engine worker still needs to consume it. No Testing-only Race Engine schema, simulation profile, or synthetic race result is promoted by this change.
