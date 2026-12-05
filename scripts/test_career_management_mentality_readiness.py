@@ -87,7 +87,9 @@ for token in (
 assert "Event hasil balapan, kontrak, dan perpindahan terverifikasi" in component
 assert "current_setting('request.jwt.claim.role',true)" in role_guard
 assert "auth.role()" not in role_guard
-assert "Formula trait/archetype menunggu konfigurasi" in component
+assert "personalitySummary(personalityStatus)" in component
+assert "active_traits" in component
+assert "Formula trait/archetype menunggu konfigurasi" not in component
 assert "drop table" not in baseline and "drop column" not in baseline
 assert "drop table" not in event_engine and "drop column" not in event_engine
 print("Mentality weighted baseline/recovery, verified event context, Race Engine modifier RPC and Personality readiness: PASS")
