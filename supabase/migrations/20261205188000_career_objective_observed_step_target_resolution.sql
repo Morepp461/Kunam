@@ -257,7 +257,7 @@ begin
   if v_season_id is null then return null; end if;
 
   if v_team_id is null and p_member_id is not null then
-    select m.team_id,m.role into v_team_id,v_division_key
+    select m.team_id,m.role into v_team_id,v_role
     from public.members m where m.id=p_member_id;
     if v_team_id is null and v_role='Owner' then
       select t.team_id into v_team_id
