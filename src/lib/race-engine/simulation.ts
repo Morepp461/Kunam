@@ -1,4 +1,5 @@
 import {
+  applyMentalityModifierToSegmentTime,
   createImmutableRaceStartSnapshot,
   RACE_ENGINE_VERSION,
   validateRaceStartSnapshot
@@ -945,7 +946,11 @@ export class RaceSimulation {
         return Math.max(maximum, multiplier);
       }, 1);
       const raceControlAdjustmentMs = baseSegmentTimeMs * (raceControlTimeMultiplier - 1);
-      const durationMs = Math.round(baseSegmentTimeMs + adjustmentMs + noiseMs + raceControlAdjustmentMs);
+      const driverAdjustedDurationMs = applyMentalityModifierToSegmentTime(
+        baseSegmentTimeMs + adjustmentMs + noiseMs,
+        entrant.mentalityModifierPct ?? 0
+      );
+      const durationMs = Math.round(driverAdjustedDurationMs + raceControlAdjustmentMs);
       let incident: ReturnType<typeof evaluateSegmentIncident> = null;
       if (this.incidentModel) {
         const attributes: Record<string, number> = {};
