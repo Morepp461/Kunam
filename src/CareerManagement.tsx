@@ -107,7 +107,7 @@ export default function CareerManagement(){
   const createPlan=async(event:FormEvent)=>{
     event.preventDefault();setSaving(true);setError("");setNotice("");
     if(!supabase){setError(missingSupabaseMessage());setSaving(false);return;}
-    const parsed=milestones.split("\\n").map(x=>x.trim()).filter(Boolean).map(title=>({title}));
+    const parsed=milestones.split("\n").map(x=>x.trim()).filter(Boolean).map(title=>({title}));
     const result=await supabase.rpc("caleris_create_management_plan_v2",{
       p_horizon:form.horizon,p_title:form.title,p_description:form.description,p_priority:form.priority,
       p_deadline:new Date(form.deadline).toISOString(),p_milestones:parsed,
