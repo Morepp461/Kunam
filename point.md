@@ -5251,3 +5251,12 @@ All tables and columns referenced by the v1 Personality migrations exist in Prod
 - Testing Admin smoke QA for a current Driver returned 56 candidate evidence rows, 3/8 qualifying traits, confidence 75.00, seven evidence rules, and 64 archetype weights. Readiness correctly remains false; no profile is published.
 - The evidence view is Admin-only through `site_admins`; ordinary Driver status still exposes only readiness metadata and never the private formula matrix or candidate score payload.
 - Testing migration history now includes `20261205209000`. Production remains untouched until the final CI/QA gate.
+
+
+## I.44 Personality refresh idempotency hardening — 5 December 2026
+
+- Added `20261205210000_career_personality_snapshot_deduplication_v1.sql`.
+- State audit no longer creates a new version when only `updated_at` changes; meaningful state changes are still captured with the complete before/after payload and evidence audit sequence.
+- Duplicate evaluation snapshots with the same Driver, formula version, reason, and payload are skipped. Explicit recalculations with a different reason remain auditable.
+- Rollback-only Testing QA confirmed: timestamp-only update produced no extra state audit row (count remained 1); a real confidence change created a second state audit row; inserting the same evaluation snapshot twice persisted only one row.
+- This prevents repeated Driver status reads from filling the private audit/snapshot tables with identical records. No persistent QA data was retained.
