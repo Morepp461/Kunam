@@ -44,4 +44,18 @@ assert "team_id_snapshot" in team_section
 assert "new.race_lifecycle_status<>'completed'" in source
 assert "new.status='completed' and old.status is distinct from new.status" in source
 
-print("Career Management Team/Driver Rivalry engine contract: PASS")
+# The official result entry is the only safe fallback for round-team attribution.
+snapshot_migration = ROOT / "supabase/migrations/20261205165000_career_team_standing_snapshot_from_official_results.sql"
+snapshot_source = snapshot_migration.read_text(encoding="utf-8").lower()
+for token in [
+    "private.snapshot_season_standing_identity",
+    "public.caleris_race_result_entries",
+    "e.team_id",
+    "rs.team_id_snapshot is null",
+    "never read",
+    "current members.team_id",
+]:
+    assert token in snapshot_source, f"Missing official Team snapshot safeguard: {token}"
+assert "members.team_id" not in snapshot_source, "Historical attribution must not use current member affiliation"
+
+print("Career Management Team/Driver Rivalry engine and official Team snapshot contract: PASS")
