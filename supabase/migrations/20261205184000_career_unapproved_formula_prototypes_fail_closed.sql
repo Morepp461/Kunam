@@ -41,7 +41,8 @@ $function$;
 revoke all on function public.caleris_list_career_objective_catalog() from public,anon;
 grant execute on function public.caleris_list_career_objective_catalog() to authenticated;
 
-create or replace function public.caleris_select_career_objective(p_catalog_id uuid,p_deadline timestamptz)
+drop function if exists public.caleris_select_career_objective(uuid,timestamptz);
+create function public.caleris_select_career_objective(p_catalog_id uuid,p_deadline timestamptz)
 returns uuid language plpgsql security definer set search_path=''
 as $function$
 declare
