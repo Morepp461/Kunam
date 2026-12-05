@@ -30,13 +30,13 @@ begin
     'eligible',v_rounds>=5,'verified_race_rounds',v_rounds,'minimum_race_rounds',5,
     'driver_attribute_key_count',v_keys,'expected_driver_attribute_key_count',8,
     'driver_attribute_source_available',v_ready,'rating_formula_ready',true,
-    'available',v_rating.member_id is not null and v_rounds>=5 and v_rating.sample_count>=5,
+    'available',v_rating.member_id is not null and v_rating.division_key=v_division and v_rounds>=5 and v_rating.sample_count>=5,
     'overall_rating',v_rating.overall_rating,'sample_count',v_rating.sample_count,
     'calculated_at',v_rating.calculated_at,
     'unavailable_reason',case when v_division is null then 'driver_division_unavailable'
       when v_rounds<5 then 'minimum_five_valid_race_rounds_not_met'
       when not v_ready then 'driver_attribute_source_incomplete'
-      when v_rating.member_id is null then 'rating_recalculation_pending_official_result' else null end
+      when v_rating.member_id is null or v_rating.division_key is distinct from v_division then 'rating_recalculation_pending_official_result' else null end
   );
 end;
 $function$;
