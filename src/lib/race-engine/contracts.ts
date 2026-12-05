@@ -13,6 +13,7 @@ import { validateCarSetupSnapshot } from "./setup";
 import type { TeamHqRaceEffectSnapshot } from "./hq";
 import { validateTeamHqRaceEffectSnapshot } from "./hq";
 
+export const LEGACY_RACE_ENGINE_VERSION = "0.5.0" as const;
 export const RACE_ENGINE_VERSION = "0.6.0";
 export const LEGACY_RACE_START_SNAPSHOT_SCHEMA_VERSION = 2 as const;
 export const RACE_START_SNAPSHOT_SCHEMA_VERSION = 3 as const;
