@@ -10,7 +10,7 @@ type Plan = {
   status:string; deadline:string; evaluation_note?:string|null; progress_snapshot?:Record<string,unknown>;
   milestones?:PlanMilestone[];
 };
-type Objective = { id:string; catalog_id:string; status:string; deadline:string; progress_snapshot?:Record<string,unknown>; milestones?:ObjectiveMilestone[] };
+type Objective = { id:string; catalog_id:string; status:string; deadline:string; completed_at?:string|null; reward_claimed_at?:string|null; progress_snapshot?:Record<string,unknown>; milestones?:ObjectiveMilestone[] };
 type PlanTemplate = { template_code:string; owner_role:string; title:string; description:string; source_metric:string; metric_direction:"gte"|"lte"; source_available:boolean; unavailable_reason:string|null };
 type Dashboard = {
   identity:{member_id:string;role:string;team_id:string|null;character_name:string|null};
@@ -22,7 +22,7 @@ type Dashboard = {
   team_history?:Array<Record<string,unknown>>; livery_revisions?:Array<Record<string,unknown>>;
   active_objective_count:number;active_plan_count:number;active_scouting_count:number;
 };
-type CatalogItem={id:string;objective_code:string;category:string;difficulty:string;title:string;description:string;source_metric:string};
+type CatalogItem={id:string;objective_code:string;category:string;difficulty:string;title:string;description:string;source_metric:string;available:boolean;metric_source_available:boolean;unavailable_reason:string|null;deadline_label:string;reward_definition:{xp:number;balance_eur:number;currency:string}};
 type ScoutingCandidate={member_id:string;character_name:string|null;license:string|null;team_id:string|null;team_name:string|null;division_key:string|null;is_free_agent:boolean};
 type ScoutingCapacity={facility_level:number;max_facility_level:number;max_slots:number;active_slots:number;available_slots:number;division_key:string};
 type ScoutingReport={id:string;target_member_id:string;report_depth:string;status:string;requested_at:string;completes_at:string;cost_eur:number;confidence_level:number|null;report_payload?:Record<string,unknown>|null};
@@ -62,6 +62,8 @@ export default function CareerManagement(){
     if(!supabase){setError(missingSupabaseMessage());setData(null);setBusy(false);return;}
     const lifecycle=await supabase.rpc("caleris_refresh_management_plan_lifecycle");
     if(lifecycle.error){setError(lifecycle.error.message);setData(null);setBusy(false);return;}
+    const objectiveLifecycle=await supabase.rpc("caleris_refresh_career_objectives");
+    if(objectiveLifecycle.error){setError(objectiveLifecycle.error.message);setData(null);setBusy(false);return;}
     const [dashboard,catalogResult,historyResult,templateResult]=await Promise.all([
       supabase.rpc("caleris_get_career_management_dashboard"),
       supabase.rpc("caleris_list_career_objective_catalog"),
@@ -123,10 +125,22 @@ export default function CareerManagement(){
   const createObjective=async(event:FormEvent)=>{
     event.preventDefault();setSaving(true);setError("");setNotice("");
     if(!supabase){setError(missingSupabaseMessage());setSaving(false);return;}
-    const result=await supabase.rpc("caleris_select_career_objective",{p_catalog_id:objectiveForm.catalogId,p_deadline:new Date(objectiveForm.deadline).toISOString()});
+    const selected=catalog.find(item=>item.id===objectiveForm.catalogId);
+    if(!selected?.available){setError("Objective belum tersedia karena target strategy belum dikonfigurasi.");setSaving(false);return;}
+    const result=await supabase.rpc("caleris_select_career_objective",{
+      p_catalog_id:objectiveForm.catalogId,p_deadline:new Date().toISOString()
+    });
     setSaving(false);
     if(result.error){setError(result.error.message);return;}
     setNotice("Career Objective berhasil dipilih.");setShowObjective(false);setObjectiveForm({catalogId:"",deadline:""});await load();
+  };
+  const claimObjectiveReward=async(id:string)=>{
+    if(!supabase){setError(missingSupabaseMessage());return;}
+    setSaving(true);setError("");setNotice("");
+    const result=await supabase.rpc("caleris_claim_career_objective_reward",{p_objective_id:id});
+    setSaving(false);
+    if(result.error){setError(result.error.message);return;}
+    setNotice("Reward Career Objective berhasil diklaim.");await load();
   };
   const createScouting=async(event:FormEvent)=>{
     event.preventDefault();setScoutingBusy(true);setError("");setNotice("");
@@ -186,6 +200,8 @@ export default function CareerManagement(){
   const selectedPlanTemplate=planTemplates.find(item=>item.template_code===form.templateCode);
   const activePlans=data.plans.filter(p=>!["completed","failed","cancelled"].includes(p.status));
   const activeObjectives=data.objectives.filter(o=>o.status==="active");
+  const availableObjectiveCount=catalog.filter(item=>item.available).length;
+  const metricAvailableObjectiveCount=catalog.filter(item=>item.metric_source_available).length;
   const activeScouting=data.scouting.filter(s=>["pending","in_progress"].includes(String(s.status)));
   const teamHistory=data.team_history??[];
   const liveryRevisions=data.livery_revisions??[];
@@ -203,13 +219,17 @@ export default function CareerManagement(){
     </div>
 
     <div className="workspace-card">
-      <div className="section-title-row"><div><span className="section-eyebrow">CAREER OBJECTIVES</span><h2>Career Objectives</h2><p>Pilih objective dari katalog resmi sesuai role. Maksimal tiga objective aktif.</p></div><button className="panel-action-button" onClick={()=>setShowObjective(v=>!v)} disabled={catalog.length===0||activeObjectives.length>=3}><Plus size={15}/> Pilih Objective</button></div>
+      <div className="section-title-row"><div><span className="section-eyebrow">CAREER OBJECTIVES</span><h2>Career Objectives</h2><p>Katalog resmi sesuai role. Maksimal tiga objective aktif; deadline ditentukan dari kalender kompetisi.</p></div><button className="panel-action-button" onClick={()=>setShowObjective(v=>!v)} disabled={availableObjectiveCount===0||activeObjectives.length>=3}><Plus size={15}/> Pilih Objective</button></div>
+      <div className="panel-note">Metric source tersedia: {metricAvailableObjectiveCount}/{catalog.length}. Objective belum dapat dipilih sampai target strategy dinamis disahkan dan dikonfigurasi. Deadline: Easy 3 race rounds, Normal 6 race rounds, Hard akhir musim.</div>
       {showObjective&&<form className="panel-form-grid" onSubmit={createObjective}>
-        <label>Objective<select required value={objectiveForm.catalogId} onChange={e=>setObjectiveForm(v=>({...v,catalogId:e.target.value}))}><option value="">Pilih katalog</option>{catalog.map(item=><option key={item.id} value={item.id}>{item.title} · {item.difficulty}</option>)}</select></label>
-        <label>Deadline<input required type="datetime-local" value={objectiveForm.deadline} onChange={e=>setObjectiveForm(v=>({...v,deadline:e.target.value}))}/></label>
-        <button className="panel-action-button" type="submit" disabled={saving||!objectiveForm.catalogId||!objectiveForm.deadline}>{saving?"Menyimpan...":"Aktifkan Objective"}</button>
+        <label className="panel-form-wide">Objective<select required value={objectiveForm.catalogId} onChange={e=>setObjectiveForm(v=>({...v,catalogId:e.target.value}))}><option value="">Pilih katalog</option>{catalog.map(item=><option key={item.id} value={item.id} disabled={!item.available}>{item.title} · {item.difficulty} · {item.available?"Available":item.unavailable_reason}</option>)}</select></label>
+        <button className="panel-action-button" type="submit" disabled={saving||!catalog.find(item=>item.id===objectiveForm.catalogId)?.available}>{saving?"Menyimpan...":"Aktifkan Objective"}</button>
       </form>}
-      {activeObjectives.length?activeObjectives.map(item=><div className="panel-list-row" key={item.id}><div><strong>{catalog.find(c=>c.id===item.catalog_id)?.title||"Career Objective"}</strong><small>{statusLabel(item.status)} · Deadline {dateLabel(item.deadline)}</small>{item.milestones?.length? <div className="panel-milestone-list">{item.milestones.map(m=><div className="panel-milestone-row" key={m.id}><span>{m.title}</span><small>{m.progress_snapshot?.self_reported===true?"Dilaporkan selesai · menunggu verifikasi":m.completed_at?"Terverifikasi":"Pending verification"}</small></div>)}</div>:null}</div><button className="icon-button" aria-label="Batalkan objective" onClick={()=>void cancelObjective(item.id)}><Trash2 size={16}/></button></div>):<Empty text={catalog.length?"Belum ada objective aktif.":"Katalog objective belum dikonfigurasi. Tidak ada target atau reward buatan yang diaktifkan."}/>}
+      <div className="panel-list">
+        {catalog.map(item=><div className="panel-list-row" key={item.id}><div><strong>{item.title}</strong><small>{item.category} · {item.difficulty} · Deadline {item.deadline_label}</small><small>Metric: {item.source_metric} · {item.metric_source_available?"Source available":"Source unavailable"}</small><small>Reward: {item.reward_definition?.xp??0} XP + €{Number(item.reward_definition?.balance_eur??0).toLocaleString("id-ID")}</small><small>{item.available?"Available":item.unavailable_reason==="target_strategy_pending"?"Menunggu target strategy":"Metric source unavailable"}</small></div></div>)}
+      </div>
+      {data.objectives.length?data.objectives.map(item=><div className="panel-list-row" key={item.id}><div><strong>{catalog.find(c=>c.id===item.catalog_id)?.title||"Career Objective"}</strong><small>{statusLabel(item.status)} · Deadline {dateLabel(item.deadline)}</small>{item.milestones?.length? <div className="panel-milestone-list">{item.milestones.map(m=><div className="panel-milestone-row" key={m.id}><span>{m.title}</span><small>{m.progress_snapshot?.self_reported===true?"Dilaporkan selesai · menunggu verifikasi":m.completed_at?"Terverifikasi":"Pending verification"}</small></div>)}</div>:null}</div>{item.status==="active"&&<button className="icon-button" aria-label="Batalkan objective" onClick={()=>void cancelObjective(item.id)}><Trash2 size={16}/></button>}{item.status==="completed"&&!item.reward_claimed_at&&<button className="panel-action-button" disabled={saving} onClick={()=>void claimObjectiveReward(item.id)}>Klaim Reward</button>}{item.reward_claimed_at&&<small>Reward claimed</small>}</div>):null}
+      {!data.objectives.length&&catalog.length===0&&<Empty text="Katalog objective belum tersedia untuk role ini."/>}
     </div>
 
     <div className="workspace-card">
