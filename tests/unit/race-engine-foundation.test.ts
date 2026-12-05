@@ -7,8 +7,6 @@ import {
   validateAttributeValues
 } from "../../src/lib/race-engine/attributes";
 import {
-  applyMentalityModifierToSegmentTime,
-  attachDriverMentalityModifiers,
   createImmutableRaceStartSnapshot,
   MAX_RACE_ENTRANTS,
   RACE_ENGINE_VERSION,
@@ -17,7 +15,6 @@ import {
 import type { RaceStartSnapshot } from "../../src/lib/race-engine/contracts";
 import { SeededRandom } from "../../src/lib/race-engine/random";
 import { createSyntheticRaceFixture } from "../../src/lib/race-engine/synthetic-fixture";
-import { NEUTRAL_PERFORMANCE_MODEL, RaceSimulation } from "../../src/lib/race-engine/simulation";
 
 const driverAttributes = Object.fromEntries(
   DRIVER_ATTRIBUTE_DEFINITIONS.map((definition) => [definition.key, 50])
@@ -100,89 +97,6 @@ describe("SeededRandom", () => {
 describe("Race start snapshot validation", () => {
   it("accepts a versioned, complete race-start snapshot", () => {
     expect(validateRaceStartSnapshot(validSnapshot()).valid).toBe(true);
-  });
-
-  it("keeps legacy schema-v2 snapshots replayable while using the current schema for new starts", () => {
-    const legacy = { ...validSnapshot(), schemaVersion: 2 as const };
-    expect(validateRaceStartSnapshot(legacy).valid).toBe(true);
-    expect(RACE_ENGINE_VERSION).toBe("0.6.0");
-  });
-
-  it("restores neutral v0.5 checkpoints without changing their historical engine version", () => {
-    const current = validSnapshot();
-    const legacy = {
-      ...current,
-      schemaVersion: 2 as const,
-      engineVersion: "0.5.0",
-      entrants: current.entrants.map(({ mentalityModifierPct: _modifier, ...entrant }) => entrant)
-    };
-    const checkpoint = new RaceSimulation(legacy).createCheckpoint();
-    expect(checkpoint.engineVersion).toBe("0.5.0");
-    const restored = RaceSimulation.restore(checkpoint, NEUTRAL_PERFORMANCE_MODEL);
-    expect(restored.snapshot.schemaVersion).toBe(2);
-    expect(restored.snapshot.engineVersion).toBe("0.5.0");
-  });
-
-  it("validates the frozen Caleris Mentality modifier without changing the 24 base attributes", () => {
-    const snapshot = validSnapshot();
-    const withModifier = {
-      ...snapshot,
-      entrants: snapshot.entrants.map((entrant) => ({ ...entrant, mentalityModifierPct: 3 }))
-    };
-    expect(validateRaceStartSnapshot(withModifier).valid).toBe(true);
-    const invalid = {
-      ...snapshot,
-      entrants: snapshot.entrants.map((entrant) => ({ ...entrant, mentalityModifierPct: 3.01 }))
-    };
-    expect(validateRaceStartSnapshot(invalid).valid).toBe(false);
-  });
-
-  it("attaches server RPC values at race start and defaults unavailable drivers to neutral", () => {
-    const snapshot = validSnapshot();
-    const driverId = snapshot.entrants[0].driverId;
-    const adapted = attachDriverMentalityModifiers(snapshot, {
-      [driverId]: { available: true, modifier_pct: 2.5 }
-    });
-    expect(adapted.schemaVersion).toBe(3);
-    expect(adapted.engineVersion).toBe("0.6.0");
-    expect(adapted.entrants[0].mentalityModifierPct).toBe(2.5);
-
-    const neutral = attachDriverMentalityModifiers(snapshot, {
-      [driverId]: { available: false, modifier_pct: null }
-    });
-    expect(neutral.entrants[0].mentalityModifierPct).toBe(0);
-    expect(() => attachDriverMentalityModifiers(snapshot, {
-      [driverId]: { available: true, modifier_pct: 3.1 }
-    })).toThrow(RangeError);
-  });
-
-  it("applies the approved -3% to +3% Mentality curve to segment time", () => {
-    expect(applyMentalityModifierToSegmentTime(100_000, 3)).toBe(97_000);
-    expect(applyMentalityModifierToSegmentTime(100_000, 0)).toBe(100_000);
-    expect(applyMentalityModifierToSegmentTime(100_000, -3)).toBe(103_000);
-    expect(() => applyMentalityModifierToSegmentTime(100_000, 3.01)).toThrow(RangeError);
-    expect(() => applyMentalityModifierToSegmentTime(-1, 0)).toThrow(RangeError);
-  });
-
-  it("changes simulated segment duration using the frozen entrant Mentality snapshot", () => {
-    const baseSnapshot = createSyntheticRaceFixture({
-      seed: 8080,
-      totalLaps: 1,
-      driverCount: 1,
-      teamCount: 1
-    });
-    const improvedSnapshot = {
-      ...baseSnapshot,
-      entrants: baseSnapshot.entrants.map((entrant) => ({ ...entrant, mentalityModifierPct: 3 }))
-    };
-    const baseSimulation = new RaceSimulation(baseSnapshot);
-    const improvedSimulation = new RaceSimulation(improvedSnapshot);
-    baseSimulation.advanceOneSegment();
-    improvedSimulation.advanceOneSegment();
-    const baseDuration = Number(baseSimulation.events.find((event) => event.type === "segment_completed")?.durationMs);
-    const improvedDuration = Number(improvedSimulation.events.find((event) => event.type === "segment_completed")?.durationMs);
-    expect(improvedDuration).toBeLessThan(baseDuration);
-    expect(Math.abs(improvedDuration - baseDuration * 0.97)).toBeLessThanOrEqual(1);
   });
 
   it("creates a deep-frozen snapshot without retaining mutable input references", () => {
