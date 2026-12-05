@@ -4573,35 +4573,66 @@ Jangan menafsirkan batas ini sebagai izin untuk mengarang nilai. Implementasikan
 
 #### I.20.3 Mentality baseline and readiness status
 
-- Added migrations 20261205162000_career_mentality_baseline_and_readiness_status.sql and 20261205163000_career_driver_rating_status_key_count_fix.sql. Added 20261205164000_career_rating_legacy_attribute_exclusion.sql on the feature branch; it still needs syntax test and Testing application.
+- Added Mentality baseline/readiness migrations 20261205162000 and 20261205163000, followed by Driver Rating readiness corrections 20261205164000, 20261205166000, 20261205167000, and 20261205168000. The final readiness RPC recognizes the eight official Race Engine Driver Attributes and separately reports that component normalization is not ready.
 - Existing and newly created Driver members receive the approved baseline: all eight Mentality categories at 50 and Overall Score 50, with one initialization history event.
 - Added private overall-score modifier helper using the approved linear mapping: score 0 => -3%, score 50 => 0%, score 100 => +3%. Category values do not directly affect gameplay.
 - Added authenticated readiness RPCs. Personality eligibility is five verified race rounds or ten verified Career History activities; trait/archetype scoring remains unavailable until its configuration exists. Driver Rating requires five valid rounds and remains unavailable because the authoritative 24-attribute Race Engine source is not present.
-- The existing caleris_driver_attributes table contains only eight legacy keys and is not the 24-attribute Race Engine source. It is explicitly excluded from Driver Rating.
+- Race Engine PRD v1 defines 8 Driver Attributes plus 16 Car/Team Attributes (24 total). caleris_driver_attributes contains the exact eight Driver keys (Race Pace, Qualifying Pace, Experience, Aggression, Defensive Strength, Overtake Skill, Mistake Rate, Tyre Management), each in the 0–100 range. The temporary exclusion was corrected; the source is recognized, while the rating formula remains unavailable pending component normalization.
 - Testing confirms 26 Driver states and 26 initialization history entries; all eight categories and Overall Scores are 50. The modifier helper returned -3/0/+3 for scores 0/50/100.
-- The modifier helper is not wired into a Race Engine simulation adapter. No 24 base attributes or Race Engine migrations were changed or promoted.
+- The modifier helper and weighted Mentality score are not wired into a Production Race Engine simulation adapter. No base attributes were modified and no Race Engine migrations were promoted.
 
 #### I.20.4 UI and CI coverage
 
 - CareerManagement.tsx exposes metric-backed vs self-reported Plan modes, template source availability, Objective catalog/reward/deadline information, reward claim action, and Driver Rating/Personality readiness.
 - Driver-only Rating/Mentality/Personality cards are hidden for Team Owner accounts.
-- Added regression scripts: scripts/test_career_management_metric_sources.py, scripts/test_career_management_objectives.py, and scripts/test_career_management_mentality_readiness.py. CI runs 47472045388 and 47472049371 failed only at the Scouting static regression because the test expected uppercase ACL text while the migration uses lowercase SQL. The test now matches the migration casing, and static token verification passed. No new CI run was found for latest feature commit 9a9a6ac4ee680587340fa23edf49583fb9d896d7; typecheck/build and full CI remain unverified.
+- Regression scripts cover dashboard/history, Plan metrics, Objective rewards, Scouting, Rivalry, Mentality, and Driver Rating readiness. CI run 47474936816 is currently running against the latest changes; prior runs exposed stale static assertions, which have been corrected. Record the final conclusion only after the latest run completes.
 
 #### I.20.5 Environment and release status
 
-- Migrations 20261205160000 through 20261205164000 are applied to Testing only. Migration 20261205164000 passed a rollback syntax test and was applied; its readiness RPC explicitly excludes the legacy eight-key attribute table from the 24-attribute Driver Rating source. Scouting and Rivalry migrations are also Testing-only.
+- Migrations 20261205160000 through 20261205171000 are applied to Testing only. This includes authoritative Plan metrics, Objective catalog/rewards, Mentality baseline/weighted recovery, Scouting background processing, Rivalry official-snapshot backfill, and Driver Rating source-readiness corrections. Every new SQL migration passed a rollback syntax test before application; runtime QA was performed in rollback-only transactions where applicable.
 - No new Production schema/data changes were made for this checkpoint. No Production test data was created.
 - Vercel environment variables/settings were not changed. Vercel project/deployment access returned 403 Forbidden; no deployment was performed or verified from this session. This is an access blocker, not a successful deployment.
-- Feature PR #476 remains unmerged. Corrective PR #478 is open to remove a migration accidentally committed directly to main. The intended migration is on the feature branch. Merge the corrective PR after CI, then sync the feature branch with corrected main before final merge.
+- Feature PR #476 remains unmerged. Corrective PR #478 was merged; the accidental migration was removed from main. The feature branch still needs reconciliation with the latest main before final PR merge.
 
 #### I.20.6 Remaining hard blockers (do not guess)
 
-1. Career Objective dynamic target formulas and per-catalog targets remain unapproved. Selection/reward activation remains fail-closed.
-2. Mentality category event deltas/context weights and weighted overall-score recalculation remain unconfigured. Baseline and modifier mapping are implemented; dynamic activity updates are not complete.
-3. Personality trait scoring weights, archetype weight matrix, and approved numerical effect coefficients are absent. Eligibility status is implemented; no fabricated traits/archetypes/effects are generated.
-4. Driver Rating normalization beyond the locked component weights and 70/30 division adjustment is not sufficiently specified. The authoritative 24 Race Engine attribute source is absent; the legacy eight-key table is excluded.
-5. Race Engine modifier integration is not present in this repository's simulation source. The private helper exists, but no gameplay integration is claimed.
-6. Team Rivalry historical calculation is unavailable for existing rounds whose official team_id_snapshot is NULL. Do not infer past team affiliation; future official rounds must capture the snapshot.
+1. Career Objective dynamic target formulas and per-catalog target values remain unspecified in the approved parameter record. Selection/reward activation remains fail-closed until each target strategy is source-backed and versioned.
+2. Mentality category event deltas/context mapping remain unconfigured. Approved category weights, weighted Overall Score, initial 50 baseline, linear modifier helper, and +1/day natural recovery are implemented and tested; event-driven category updates and Production Race Engine adapter remain incomplete.
+3. Personality has the approved eight traits, eight archetypes, five-active-trait rule, eligibility gate, and seasonal movement cap recorded, but its trait scoring weights/archetype matrix and numerical effect coefficients remain unspecified. Eligibility is implemented; no fabricated traits/archetypes/effects are generated.
+4. Driver Rating has the approved 30/30/15/15/10 component weights, 12-round rolling window, five-round minimum, and 70/30 absolute/division-relative split. The eight authoritative Driver Attributes are present and recognized. Exact normalization for performance, consistency, career experience, championship achievements, and division benchmark remains unspecified, so Rating stays unavailable.
+5. Race Engine Mentality modifier integration is not present in the Production simulation adapter available to this repository. The private helper exists, but no gameplay integration is claimed.
+6. Team Rivalry now uses official historical result-entry team_id snapshots. Testing backfilled 600 of 600 round standings from matching immutable official result entries (not current members.team_id), then created 30 Team, 132 Driver, and 4 multi-party rivalries. Rollback-only inactivity QA ended 10 Team rivalries and 1 multi-party rivalry while preserving all 132 Driver rivalries.
 7. Continue verifying Contract Negotiation/Renewal, Team Customization/Livery revisions, and Historical Database against their existing authoritative engines; only proven gaps may be changed.
 
 **No completion claim:** the ten-system scope remains partial until blockers are resolved from authoritative project data/approved parameters, all remaining systems are verified, CI passes, Testing/Production migrations are synchronized, the feature PR is merged, and Vercel Production is READY.
+### I.21 Runtime completion checkpoint — 2026-12-05
+
+#### Scouting background processing
+- Added 20261205171000_career_scouting_background_worker.sql. A private pg_cron worker starts due pending reports and completes reports when server-side completes_at is reached; Owner browser refresh is no longer required for completion.
+- Added a status-transition audit trigger for scouting_report_completed. Both the cron worker and existing Owner refresh RPC use the same builder and completion audit.
+- Testing rollback-only QA inserted one temporary Basic report with an elapsed server deadline, ran the worker, and verified completed status, factual_data, report_payload, confidence, and exactly one completion audit. The transaction was rolled back.
+- Testing pg_cron contains caleris-driver-scouting-report-worker every five minutes.
+
+#### Mentality weighted recovery
+- Added 20261205169000_career_mentality_weighted_natural_recovery.sql. It stores last_recovery_at, applies the approved category weights (15/12/15/12/15/10/10/11), recomputes Overall Score, and moves each category by at most one point per elapsed day toward neutral 50.
+- Natural recovery is private, runs every 15 minutes through pg_cron, and writes an auditable natural_recovery history event when scores change.
+- Testing rollback-only QA moved temporary category values toward 50 over three elapsed days, recalculated Overall Score to 49.94 using approved weights, and recorded the reason/history event. The transaction was rolled back.
+
+#### Team Rivalry historical attribution and lifecycle
+- Added 20261205165000_career_team_standing_snapshot_from_official_results.sql. It copies Team IDs only from the matching immutable official caleris_race_result_entries.team_id; it never reads current members.team_id to reconstruct past affiliation.
+- Added 20261205170000_career_rivalry_refresh_official_team_snapshots.sql to refresh season-scoped rivalry candidates after official snapshot backfill.
+- Testing now has 600 official Team snapshots, 30 Team rivalries, 132 Driver rivalries, 4 multi-party rivalries, 60 Team-rivalry participant rows, and corresponding history/audit evidence.
+- Rollback-only inactivity QA confirmed Team and multi-party rivalry termination and retained historical evidence; Driver Rivalry remained unaffected.
+
+#### Driver Rating source correction
+- Race Engine PRD v1 confirms the official 24-attribute contract is 8 Driver Attributes plus 16 Car/Team Attributes. The existing caleris_driver_attributes JSONB contains the exact eight Driver keys; this is the authoritative Driver Attribute source for the Rating component, not an unrelated legacy table.
+- Added migrations 20261205166000, 20261205167000, and 20261205168000 to correct source readiness and JSONB key-count validation. Testing authenticated status QA reports eight valid Driver Attribute keys. Rating remains unavailable only because the component normalization formula is not defined in the approved record, not because the source is missing.
+
+#### CI, database, and release gates
+- Latest CI run: 47474936816 on commit 0aa8fff3c45ef454cd02e77e1d73e4436ab85cd6. Status was in progress at this checkpoint; do not merge until it completes successfully.
+- Testing has received migrations through 20261205171000. Production has not received these latest migrations; do not apply them before complete QA and final merge readiness.
+- Testing QA data created by these checks was rolled back. The only persistent Testing data changes are the intended official Team snapshot backfill and generated source-backed Rivalry records. No Production test data was created.
+- Vercel project API access returned 403 Forbidden earlier in this session. The GitHub Vercel integration has produced a READY Preview for the earlier feature commit, but the latest Preview and Production deployment still require verification. No Vercel environment variables/settings were changed.
+- PR #476 remains Draft/unmerged. The branch is 116+ commits ahead and 3 behind main; reconcile the latest main changes before merging. No Production deployment is claimed.
+
+**Remaining exact blockers:** Objective target formulas; Mentality event-to-category deltas/context; Driver Rating component normalization; Personality trait/archetype weighting and numerical effects; Production Race Engine modifier integration. These must remain fail-closed until the missing definitions/source adapter are established. The other completed workflows must still pass final integrated CI and dual-database release checks.
