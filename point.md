@@ -4729,3 +4729,42 @@ Bagian ini mengoreksi status implementasi dan tidak mengubah keputusan pengguna 
 - Vercel environment/settings tidak diubah. Staging deployment yang dibuat dari commit sebelumnya bukan bukti bahwa commit terbaru sudah READY.
 - PR #476 tetap Draft. Jangan merge atau deploy Production selama batas keputusan di atas belum ditutup.
 - Scope sepuluh sistem belum boleh dinyatakan selesai.
+
+### I.25 Recovered 18-question implementation answers — 2026-12-05
+
+**This section records the user's original answers recovered from the prior session. Do not ask these questions again.** The answers are binding implementation constraints and must be read together with I.13, I.19, and the 5 December Parameter Lock.
+
+| Q | User answer | Implementation constraint |
+|---:|---|---|
+| 1 | A | All eight Mentality categories initialize at 50. |
+| 2 | C | Mentality uses an event/delta table plus contextual adjustments; category changes are event-backed and audited. |
+| 3 | A | Overall Mentality modifier is linear: -3% at 0, 0% at 50, +3% at 100; only Overall Score affects gameplay. |
+| 4 | C | Scouting confidence = source completeness 50% + sample size 25% + freshness 25%. |
+| 5 | C | Advanced Scouting adds deeper analysis/estimates based on available history and activities; factual data and estimates must remain clearly separated. |
+| 6 | C | Objective targets are dynamic and context-adaptive, bounded by Easy/Normal/Hard difficulty. |
+| 7 | “Dibuatkan sumber metriknya” | Build authoritative server-side metric sources for the approved Objective catalog; do not use self-reported values as automatic verification. |
+| 8 | C | Driver Rating combines absolute statistics with a same-division benchmark: 70% absolute + 30% division benchmark. |
+| 9 | “Langsung dihitung dari 5 round” | Driver Rating becomes eligible after five valid official race rounds, subject to complete component sources. |
+| 10 | “Tentukan sendiri” | Assistant determines Team Rivalry weighting. The implemented/locked weighting is Results 30%, Standings 20%, Championship 20%, Competition Frequency 15%, Consistency 15%. |
+| 11 | “Ketika salah satu tim nonaktif” | Team Rivalry ends when either participating team becomes inactive. |
+| 12 | C | Plan progress is automatic when an authoritative metric exists; otherwise it remains self-reported and is never presented as verified. |
+| 13 | “Linear berdasarkan waktu” | Expected Plan progress advances linearly across its start/deadline interval. |
+| 14 | C | Initial Personality values use the driver's eligible full history plus recent verified activities. |
+| 15 | C | Archetype selection uses a weighted combination of all eight traits, not only the single highest trait. |
+| 16 | “Izinkan formula konservatif” | Conservative, versioned Personality effect coefficients are permitted, limited to the approved contract-negotiation, professional-relationship, and Mentality boundaries. |
+| 17 | Future NPC/AI compatibility | Future NPC/AI must use the same formulas, eligibility, and rules as human drivers; this is compatibility, not authorization to fabricate NPC data now. |
+| 18 | C | Neutral Personality baselines may be initialized only after the minimum eligibility requirements are met. |
+
+#### Formula provenance guard
+
+The recovered answers approve the calculation *models* above, but do not provide every operational numeric coefficient or source mapping. In particular, the following were **not** explicitly approved in the 26 recommendations or 18 answers and must not be represented as locked user values:
+
+- Objective target increments of 1/2/3 units or target factors of 5%/10%/15%.
+- A 25-round cap or other fixed cap for Driver Rating Career Experience.
+- A numeric normalization formula for Championship Achievements.
+- Per-event Mentality category delta values and the complete event-to-category source mapping.
+- Personality source-to-trait scoring weights, the eight-archetype scoring matrix, and exact conservative effect coefficients.
+- The production Race Engine adapter contract/entry point.
+
+The temporary Objective/Driver Rating prototypes from migrations 20261205180000–20261205183000 remain withdrawn; do not reactivate them merely because the high-level model choices have now been recovered. Continue deriving only where authoritative repository/database sources support a defensible formula, version every derived formula, and keep unsupported components fail-closed. No repeat questions are required; any genuinely missing numeric design must be documented as an implementation gap, not misrepresented as a missing user answer.
+
