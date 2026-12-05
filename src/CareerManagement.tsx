@@ -30,7 +30,24 @@ type HistoryEvent={id:string;event_scope:'career'|'team';event_type:string;summa
 type HistoryCursor={occurred_at:string;id:string};
 type HistoryPage={events:HistoryEvent[];has_more:boolean;next_cursor:HistoryCursor|null};
 const dateLabel=(value:string)=>value?new Date(value).toLocaleString("id-ID",{dateStyle:"medium",timeStyle:"short"}):"—";
-const statusLabel=(value:string)=>value.replaceAll("_"," ").replace(/\b\w/g,(c)=>c.toUpperCase());
+const statusLabel=(value:string)=>value.replaceAll("_"," ").replace(/\\b\\w/g,(c)=>c.toUpperCase());
+const personalityStatusNote=(status:Record<string,unknown>|null)=>{
+  if(!status)return "Menunggu status Personality";
+  const reason=String(status.unavailable_reason||"evaluation_unavailable");
+  const reasonLabels:Record<string,string>={
+    minimum_data_not_met:"Menunggu data minimum",
+    insufficient_trait_coverage:"Bukti trait belum mencukupi",
+    insufficient_source_diversity:"Sumber bukti belum beragam",
+    low_evidence_confidence:"Kualitas bukti belum mencukupi",
+    evaluation_unavailable:"Evaluasi belum tersedia"
+  };
+  const traitLabels:Record<string,string>={leadership:"Kepemimpinan (Leadership)",teamwork:"Kerja Sama (Teamwork)",ambition:"Ambisi (Ambition)",competitiveness:"Daya Saing (Competitiveness)",discipline:"Disiplin (Discipline)",professionalism:"Profesionalisme (Professionalism)",communication:"Komunikasi (Communication)",social_interaction:"Interaksi Sosial (Social Interaction)"};
+  const activeTraits=Array.isArray(status.active_traits)?(status.active_traits as string[]).map(key=>traitLabels[key]||key).join(", "):"";
+  return String(status.verified_race_rounds??0)+"/5 race rounds · "+
+    String(status.verified_career_activities??0)+"/10 aktivitas terverifikasi · "+
+    String(status.trait_coverage??0)+"/8 trait memenuhi bukti (minimal 5) · "+
+    (status.available===true?"Profil tersedia · Active Traits: "+activeTraits:(reasonLabels[reason]||"Profil belum tersedia"));
+};
 export default function CareerManagement(){
   const [data,setData]=useState<Dashboard|null>(null);
   const [catalog,setCatalog]=useState<CatalogItem[]>([]);
@@ -226,7 +243,7 @@ export default function CareerManagement(){
     <div className="panel-card-grid">
       {!isOwner&&<Metric title="Overall Driver Rating" value={data.rating?Number(data.rating.overall_rating).toFixed(1)+"/100":"Belum tersedia"} note={ratingStatus?String(Math.min(Number(ratingStatus.verified_race_rounds??0),12))+"/12 rolling rounds · "+(ratingStatus.unavailable_reason==="minimum_five_valid_race_rounds_not_met"?"Menunggu minimum 5 race rounds":ratingStatus.unavailable_reason==="driver_attribute_source_incomplete"?"Delapan Driver Attributes Race Engine belum lengkap":ratingStatus.unavailable_reason==="same_division_benchmark_unavailable"?"Menunggu benchmark divisi":ratingStatus.available===true?"Statistik resmi dan benchmark divisi sudah dihitung":"Menunggu data rating resmi"):"Menunggu status rating"}/>}
       {!isOwner&&<Metric title="Mentality" value={data.mentality?.overall_score==null?"Belum tersedia":Number(data.mentality.overall_score).toFixed(1)+"/100"} note="Event hasil balapan, kontrak, dan perpindahan terverifikasi · recovery +1/hari menuju 50 · modifier ±3%; RPC service_role tersedia untuk Race Engine"/>}
-      {!isOwner&&<Metric title="Personality" value={data.personality?.archetype||"Belum ditetapkan"} note={personalityStatus?String(personalityStatus.verified_race_rounds??0)+"/5 race rounds · "+String(personalityStatus.verified_career_activities??0)+"/10 aktivitas · "+(personalityStatus.eligible===true?"Formula trait/archetype menunggu konfigurasi":"Menunggu data minimum"):"Menunggu status Personality"}/>}
+      {!isOwner&&<Metric title="Personality" value={data.personality?.archetype||"Belum ditetapkan"} note={personalityStatusNote(personalityStatus)}/>}
       <Metric title="Active Plans" value={activePlans.length+"/3"} note="Batas rencana aktif per pengguna"/>
       <Metric title="Active Objectives" value={activeObjectives.length+"/3"} note="Batas objective aktif per pengguna"/>
       {isOwner&&<Metric title="Scouting Queue" value={activeScouting.length.toString()} note="Laporan aktif untuk tim"/>}
@@ -302,7 +319,7 @@ export default function CareerManagement(){
       <h3>Career & Team Timeline</h3>{historyError&&<p className="panel-note">{historyError}</p>}{history.length?history.map(item=><div className="panel-list-row" key={item.event_scope+item.id}><div><strong>{item.summary||statusLabel(item.event_type)}</strong><small>{item.event_scope==="team"?"Team":"Career"}{item.team_name?" · "+item.team_name:""} · {dateLabel(item.occurred_at)}</small></div></div>):<Empty text="Belum ada riwayat yang dapat ditampilkan untuk akun ini."/>}{historyHasMore&&<button className="panel-action-button" onClick={()=>void loadMoreHistory()} disabled={historyBusy}>{historyBusy?"Memuat...":"Muat Riwayat Berikutnya"}</button>}
       {isOwner&&<><h3>Team History</h3>{teamHistory.length?teamHistory.map((row,i)=><div className="panel-list-row" key={String(row.id||i)}><div><strong>{String(row.summary||row.event_type||"Team event")}</strong><small>{dateLabel(String(row.occurred_at||""))}</small></div></div>):<Empty text="Riwayat tim akan terbentuk dari kontrak, transfer, dan perubahan livery."/>}<h3>Livery Revisions</h3>{liveryRevisions.length?liveryRevisions.map((row,i)=><div className="panel-list-row" key={String(row.id||i)}><div><strong>Revision #{String(row.revision_number)}</strong><small>{dateLabel(String(row.created_at||""))}</small></div></div>):<Empty text="Belum ada revisi livery yang tercatat."/>}</>}
     </div>
-    <div className="workspace-card"><div className="section-title-row"><div><span className="section-eyebrow">SYSTEM INTEGRITY</span><h2>Data & Formula Status</h2></div><button className="icon-button" aria-label="Refresh" onClick={()=>void load()}><RefreshCw size={16}/></button></div><p className="panel-note"><ShieldAlert size={15}/> Career Objective memakai target kontekstual dari metrik resmi dan kalender musim. Plan memakai metrik otoritatif bila tersedia; fallback manual tetap ditandai self-reported. Driver Rating dan Mentality memakai sumber resmi setelah syarat data terpenuhi. Personality tetap fail-closed sampai pemetaan trait, katalog/matriks archetype, dan besaran efek memiliki dasar yang dapat dipertanggungjawabkan.</p></div>
+    <div className="workspace-card"><div className="section-title-row"><div><span className="section-eyebrow">SYSTEM INTEGRITY</span><h2>Data & Formula Status</h2></div><button className="icon-button" aria-label="Refresh" onClick={()=>void load()}><RefreshCw size={16}/></button></div><p className="panel-note"><ShieldAlert size={15}/> Career Objective memakai target kontekstual dari metrik resmi dan kalender musim. Plan memakai metrik otoritatif bila tersedia; fallback manual tetap ditandai self-reported. Driver Rating dan Mentality memakai sumber resmi setelah syarat data terpenuhi. Personality hanya memakai bukti terverifikasi; profil baru tersedia setelah minimal lima trait memiliki bukti yang cukup. Trait tanpa sumber sah tetap tidak dinilai.</p></div>
   </section>;
 }
 function Heading({title}:{title:string}){return <header className="page-heading"><span className="section-eyebrow">CALERIS MASTERS</span><h1 className="page-title">{title}</h1></header>}
