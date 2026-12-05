@@ -53,6 +53,8 @@ jobs:
         run: python3 -B scripts/test_career_management_plan_progress.py
       - name: Career Management scouting workflow regression
         run: python3 -B scripts/test_career_management_scouting.py
+      - name: Career Management Rivalry engine regression
+        run: python3 -B scripts/test_career_management_rivalry.py
       - name: PageSpeed optimized asset regression checks
         run: python3 -B scripts/test_pagespeed_webp_assets.py
       - name: Paddock Access CORS regression checks
