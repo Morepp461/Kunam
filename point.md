@@ -5260,3 +5260,20 @@ All tables and columns referenced by the v1 Personality migrations exist in Prod
 - Duplicate evaluation snapshots with the same Driver, formula version, reason, and payload are skipped. Explicit recalculations with a different reason remain auditable.
 - Rollback-only Testing QA confirmed: timestamp-only update produced no extra state audit row (count remained 1); a real confidence change created a second state audit row; inserting the same evaluation snapshot twice persisted only one row.
 - This prevents repeated Driver status reads from filling the private audit/snapshot tables with identical records. No persistent QA data was retained.
+
+
+## I.45 Teamwork source audit correction — 5 December 2026
+
+- A deeper audit of the authoritative Career metric engine found the existing `driver_team_contribution` metric. It calculates a Driver's share of team points using immutable `license_round_standings.team_id_snapshot`, so historical team attribution is source-backed.
+- The Driver Objective catalog contains Team Contribution Easy, Normal, and Hard entries. All three use `source_metric='driver_team_contribution'` and the existing observed-progression target strategy.
+- Added `20261205211000_career_personality_teamwork_source_v1.sql`. A completed, server-verified Driver Objective in category **Team Contribution** now contributes evidence to Teamwork as well as Ambition. Teamwork evidence uses source group `official_team_performance`, trust 0.80, and the existing Easy/Normal 60, Hard 70 signal mapping.
+- No Team Contribution milestone definition exists in the current catalog; the completed Objective workflow is the verified source. No raw team points or current team membership are used as a substitute.
+- Rollback-only Testing QA inserted one temporary completed Easy Team Contribution Objective. The evidence evaluator returned exactly two rows for that same verified objective: Ambition 60 and Teamwork 60, with Teamwork source group `official_team_performance`. No profile was published and the transaction was rolled back.
+- This corrects I.39's earlier statement that Teamwork had no authoritative source. Teamwork now has a valid source path; Testing currently has no completed Team Contribution Objective, so it still has no qualifying live evidence.
+
+## I.46 Personality source-trigger dispatch correction — 5 December 2026
+
+- The rollback-only Team Contribution Objective test exposed a real multi-table trigger bug: a shared trigger function could evaluate a table-specific `NEW` field for a different source table.
+- Added `20261205212000_career_personality_trigger_dispatch_fix.sql`. The trigger now checks each table name first and only accesses that table's `NEW` fields inside its own branch. Existing insert/update/delete refresh semantics and source attribution are retained.
+- Repeated the rollback-only completed Objective test after the fix. It completed successfully and returned the expected two trait evidence rows. No objective, wallet, XP, Personality, or Career data remains from the QA transaction.
+- The formula in I.38 is unchanged. The fix only makes the already-approved source mapping safe to execute.
