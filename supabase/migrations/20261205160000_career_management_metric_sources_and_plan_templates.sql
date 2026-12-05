@@ -447,8 +447,7 @@ declare
   v_source text:='self_reported';
   v_snapshot jsonb;
   v_milestone record;
-  v_item jsonb;
-  v_ordinal integer;
+  v_item record;
   v_total integer;
   v_index integer:=0;
 begin
@@ -490,17 +489,17 @@ begin
   );
 
   v_total:=jsonb_array_length(coalesce(p_milestones,'[]'::jsonb));
-  for v_item,v_ordinal in
-    select value,ordinality::integer
+  for v_item in
+    select value,ordinality::integer as ordinal
     from jsonb_array_elements(coalesce(p_milestones,'[]'::jsonb)) with ordinality
   loop
-    if length(trim(coalesce(v_item->>'title','')))=0 then
+    if length(trim(coalesce(v_item.value->>'title','')))=0 then
       raise exception 'Every milestone needs a title.';
     end if;
     insert into public.caleris_management_plan_milestones(plan_id,title,deadline,progress_snapshot)
     values(
-      v_plan_id,trim(v_item->>'title'),nullif(v_item->>'deadline','')::timestamptz,
-      jsonb_build_object('sort_order',v_ordinal,'source','self_reported','verified',false)
+      v_plan_id,trim(v_item.value->>'title'),nullif(v_item.value->>'deadline','')::timestamptz,
+      jsonb_build_object('sort_order',v_item.ordinal,'source','self_reported','verified',false)
     );
   end loop;
 
