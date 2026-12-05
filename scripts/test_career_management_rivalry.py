@@ -1,4 +1,5 @@
 from pathlib import Path
+import re
 
 ROOT = Path(__file__).resolve().parents[1]
 migration = ROOT / "supabase/migrations/20261205150000_career_management_rivalry_engine.sql"
@@ -56,6 +57,7 @@ for token in [
     "current members.team_id",
 ]:
     assert token in snapshot_source, f"Missing official Team snapshot safeguard: {token}"
-assert "members.team_id" not in snapshot_source, "Historical attribution must not use current member affiliation"
+snapshot_sql = re.sub(r"--[^\\n]*", "", snapshot_source)
+assert "members.team_id" not in snapshot_sql, "Historical attribution must not use current member affiliation"
 
 print("Career Management Team/Driver Rivalry engine and official Team snapshot contract: PASS")
