@@ -15,8 +15,19 @@ where source_type in (
 )
 and metadata->>'evaluation_version'='personality-source-traits-v1';
 
-delete from public.caleris_driver_personality_profiles
-where evaluation_version='personality-source-traits-v1';
+do $profile_cleanup$
+begin
+  if exists (
+    select 1 from information_schema.columns
+    where table_schema='public'
+      and table_name='caleris_driver_personality_profiles'
+      and column_name='evaluation_version'
+  ) then
+    delete from public.caleris_driver_personality_profiles
+    where evaluation_version='personality-source-traits-v1';
+  end if;
+end;
+$profile_cleanup$;
 
 drop function if exists private.caleris_apply_personality_mentality_effect();
 drop function if exists private.caleris_refresh_driver_personality_from_history();
