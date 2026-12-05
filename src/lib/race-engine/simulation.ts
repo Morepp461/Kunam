@@ -1,7 +1,5 @@
 import {
-  applyMentalityModifierToSegmentTime,
   createImmutableRaceStartSnapshot,
-  LEGACY_RACE_ENGINE_VERSION,
   RACE_ENGINE_VERSION,
   validateRaceStartSnapshot
 } from "./contracts";
@@ -473,14 +471,7 @@ export class RaceSimulation {
         checkpoint.schemaVersion !== LEGACY_SIMULATION_CHECKPOINT_SCHEMA_VERSION) {
       throw new Error("Unsupported simulation checkpoint schema version");
     }
-    const isLegacyNeutralCheckpoint =
-      checkpoint.engineVersion === LEGACY_RACE_ENGINE_VERSION
-      && checkpoint.snapshot.engineVersion === LEGACY_RACE_ENGINE_VERSION
-      && checkpoint.snapshot.schemaVersion === 2
-      && checkpoint.snapshot.entrants.every((entrant) =>
-        entrant.mentalityModifierPct === undefined || entrant.mentalityModifierPct === 0
-      );
-    if (checkpoint.engineVersion !== RACE_ENGINE_VERSION && !isLegacyNeutralCheckpoint) {
+    if (checkpoint.engineVersion !== RACE_ENGINE_VERSION) {
       throw new Error("Checkpoint engine version does not match this runtime");
     }
     if (checkpoint.raceId !== checkpoint.snapshot.raceId) {
@@ -954,11 +945,7 @@ export class RaceSimulation {
         return Math.max(maximum, multiplier);
       }, 1);
       const raceControlAdjustmentMs = baseSegmentTimeMs * (raceControlTimeMultiplier - 1);
-      const driverAdjustedDurationMs = applyMentalityModifierToSegmentTime(
-        baseSegmentTimeMs + adjustmentMs + noiseMs,
-        entrant.mentalityModifierPct ?? 0
-      );
-      const durationMs = Math.round(driverAdjustedDurationMs + raceControlAdjustmentMs);
+      const durationMs = Math.round(baseSegmentTimeMs + adjustmentMs + noiseMs + raceControlAdjustmentMs);
       let incident: ReturnType<typeof evaluateSegmentIncident> = null;
       if (this.incidentModel) {
         const attributes: Record<string, number> = {};
@@ -1198,7 +1185,7 @@ export class RaceSimulation {
   createCheckpoint(): RaceSimulationCheckpoint {
     return {
       schemaVersion: SIMULATION_CHECKPOINT_SCHEMA_VERSION,
-      engineVersion: this.snapshot.engineVersion,
+      engineVersion: RACE_ENGINE_VERSION,
       raceId: this.snapshot.raceId,
       snapshot: this.snapshot as RaceStartSnapshot,
       config: {
