@@ -4491,3 +4491,58 @@ Jangan menafsirkan batas ini sebagai izin untuk mengarang nilai. Implementasikan
 - A user cannot directly set a Plan to Completed or Failed. Completion/failure are system-controlled states.
 - Manual milestone completion is explicitly self-reported and remains unverified until an authoritative verification workflow exists; UI must not label it as verified completion.
 - No source-backed automatic metric verifier for custom Plans is claimed by this change. The manual path is hardened without pretending missing source metrics have been implemented.
+
+
+### I.19 Final clarification decisions — 2026-12-05
+
+**Status:** Additional implementation decisions supplied by the user after the 26-parameter lock. These decisions supplement the 4 December Final Addendum and the 5 December Parameter Lock. They do not replace or weaken any previously locked decision.
+
+#### Mentality
+1. Initial state: all eight Mentality categories start at 50.
+2. Activity-driven category changes use a hybrid method: an approved event/delta baseline adjusted by relevant context. Every change must retain its reason and audit history.
+3. Race Engine modifier uses linear interpolation from -3% at Overall Score 0, 0% at 50, and +3% at 100. It applies only through the approved overall-score adapter and never changes the 24 base attributes.
+
+#### Driver Scouting
+4. Confidence sample normalization uses a hybrid approach: race-round samples and other verified activities are considered according to the report metric/source. Preserve the locked confidence composition: source completeness 50%, sample size 25%, recency 25%.
+5. Advanced reports combine currently available facts with additional analysis from verified activity/history. Clearly label facts versus estimates; never expose private or unavailable data.
+
+#### Career Objectives
+6. Objective targets use a hybrid model: targets adapt to the current Driver/Team context while remaining bounded by Easy/Normal/Hard difficulty.
+7. Every catalog objective must have an implemented, documented metric source and server-side verifier. Build the missing metric sources/adapters from authoritative CALERIS records where needed. Do not silently leave catalog objectives without a verifiable source, and do not substitute self-reported completion for automatic verification. Reuse official race results, standings, attributes/development, career/contract history, team roster, wallet/economy, sponsorship, HQ/infrastructure, and other relevant existing authoritative systems. Any metric that cannot be sourced safely must remain explicitly unavailable until its source is implemented and tested.
+
+#### Driver Rating
+8. Use a hybrid absolute-statistics and division-relative benchmark approach, retaining the already locked 70% absolute + 30% same-division benchmark normalization.
+9. Rating becomes available immediately after the fifth valid race round and is calculated using those five rounds; do not wait for a later evaluation cycle.
+
+#### Team & Driver Rivalry
+10. Team Rivalry weights, set by the implementation decision, are:
+   - Team Results: 30%
+   - Team Standings: 20%
+   - Championship Contention: 20%
+   - Competition Frequency / Meeting History: 15%
+   - Consistency: 15%
+   - Total: 100%
+   These weights prioritize official team performance while retaining standings/championship context and the competitive history of meetings. Driver Rivalry keeps its separately locked weights unchanged.
+11. A Team Rivalry ends when one of its participating teams becomes inactive. Preserve the ended rivalry and its evidence in Historical Database. Do not infer that a Driver Rivalry ends merely because a team becomes inactive; apply the existing Driver Rivalry lifecycle and season-end official evaluation rules independently.
+
+#### Short-Term & Long-Term Plans
+12. Use hybrid progress evaluation: update automatically from authoritative metrics when a supported source exists; otherwise allow clearly marked self-reported progress. Manual/self-reported progress cannot be represented as verified completion.
+13. Expected progress is linear against elapsed time between the plan start and deadline. At Risk remains based on the locked threshold of at least 20 percentage points behind expected progress. Failed remains deadline plus the locked 7-day grace period.
+
+#### Personality
+14. Initial trait values use a combination of the driver's full eligible history and recent verified activities. Retain the minimum availability gate and the locked maximum seasonal trait movement.
+15. Archetype is determined from a weighted combination of all eight Personality traits, not from a single highest trait or only the five active traits.
+16. Conservative, versioned internal coefficients are permitted for the approved Personality effects on contract negotiation, professional relationships, and Mentality. Coefficients must be bounded, tested, auditable, and private. No direct effect on the 24 Race Engine base attributes or Market Value is allowed. Do not create duplicate Contract or relationship engines.
+
+#### NPC/AI compatibility
+17. Future NPC/AI support is approved as an architectural compatibility requirement. When NPC/AI is implemented in a later scope, the same rules, formulas, eligibility, and authorization boundaries must apply as for human Drivers/Owners. This decision does not authorize building an NPC/AI system in the current ten-system scope.
+
+#### Historical data initialization
+18. For legacy records with incomplete history, use a baseline only when that system's own minimum eligibility/data requirements are satisfied. Otherwise the value remains unavailable. Never fabricate missing historical activity or bypass minimum sample gates.
+
+#### Implementation constraints
+- Preserve all 26 previously locked recommendations and all decisions in the 4 December Final Addendum.
+- No NPC/AI feature implementation is included in the current scope; only avoid architectural choices that would prevent future parity.
+- Objective metric sources are part of the approved current scope and must be implemented rather than leaving catalog items permanently unsupported.
+- Keep all formulas/configuration versioned and server-side; expose only permitted outputs.
+- Continue the additive migration, RLS, permission, authoritative-source, audit-log, QA/CI, dual-database sync, and Vercel environment constraints already documented above.
