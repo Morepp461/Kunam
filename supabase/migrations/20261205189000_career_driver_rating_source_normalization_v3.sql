@@ -1,4 +1,4 @@
--- CALERIS Driver Rating v3: normalize against the active official points rules.
+-- CALERIS Driver Rating v3: normalize against official points rules and attribute direction.
 -- Uses the locked 30/30/15/15/10 weights, 12-round window, 5-round minimum,
 -- and 70/30 absolute-to-division benchmark. Components remain private.
 begin;
@@ -105,7 +105,9 @@ begin
   end if;
 
   select count(*)::integer,
-         avg((kv.value#>>'{}')::numeric)
+         avg(case when kv.key='mistake_rate'
+           then 150.0-(kv.value#>>'{}')::numeric
+           else (kv.value#>>'{}')::numeric end)
   into v_attribute_keys,v_attributes
   from public.caleris_driver_attributes a
   cross join lateral jsonb_each(a.attributes) kv(key,value)
