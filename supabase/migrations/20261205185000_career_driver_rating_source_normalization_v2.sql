@@ -341,7 +341,7 @@ begin
   if tg_op='UPDATE' and old.member_id is distinct from new.member_id then
     perform private.caleris_refresh_driver_rating(old.member_id,v_round_id,'official_result_correction');
   end if;
-  return coalesce(new,old);
+  if tg_op='DELETE' then return old; else return new; end if;
 end;
 $function$;
 
