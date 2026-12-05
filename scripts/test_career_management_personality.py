@@ -34,7 +34,7 @@ for token in (
     "trait_formula_ready',false",
     "archetype_formula_ready',false",
     "'available',false",
-    "v_rounds>=5 or v_activities>=10",
+    "vr.round_count>=5 or vh.activity_count>=10",
     "trait_and_archetype_scoring_configuration_pending",
 ):
     assert token in restore, f"Missing fail-closed restoration: {token}"
