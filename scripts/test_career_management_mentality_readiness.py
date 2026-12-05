@@ -60,7 +60,7 @@ for token in (
     assert token in recovery, f"Missing Mentality weighted recovery contract: {token}"
 
 assert "Sumber 24 atribut Race Engine belum tersedia" not in component
-assert "Sumber atribut tersedia · normalisasi komponen menunggu konfigurasi" in component
+assert "Statistik resmi dan benchmark divisi sudah dihitung" in component
 assert "Delapan Driver Attributes Race Engine belum lengkap" in component
 assert "Formula trait/archetype menunggu konfigurasi" in component
 assert "drop table" not in baseline and "drop column" not in baseline
