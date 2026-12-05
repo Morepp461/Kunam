@@ -21,7 +21,7 @@ export default function AdminOperations({session}:{session:Session}){
  const [taxRules,setTaxRules]=useState<TaxRule[]>([]),[divisions,setDivisions]=useState<Division[]>([]),[assessments,setAssessments]=useState<WealthAssessment[]>([]);
  const [isOffSeason,setIsOffSeason]=useState(false),[offSeasonLabel,setOffSeasonLabel]=useState("Memeriksa kalender season...");
  const [teams,setTeams]=useState<Team[]>([]),[valuations,setValuations]=useState<Valuation[]>([]),[valuationTeamId,setValuationTeamId]=useState(""),[valuationBase,setValuationBase]=useState("");
- const [personalityDrivers,setPersonalityDrivers]=useState<Array<{id:string}>>([]),[personalityDriverId,setPersonalityDriverId]=useState(""),[personalityAudit,setPersonalityAudit]=useState<Record<string,any>|null>(null),[personalityReason,setPersonalityReason]=useState(""),[personalitySnapshotId,setPersonalitySnapshotId]=useState("");
+ const [personalityDrivers,setPersonalityDrivers]=useState<Array<{id:string;character_name:string|null;member_code:string|null}>>([]),[personalityDriverId,setPersonalityDriverId]=useState(""),[personalityAudit,setPersonalityAudit]=useState<Record<string,any>|null>(null),[personalityReason,setPersonalityReason]=useState(""),[personalitySnapshotId,setPersonalitySnapshotId]=useState("");
  const [taxType,setTaxType]=useState<"wealth">("wealth"),[taxScope,setTaxScope]=useState<"member"|"team">("member"),[taxLabel,setTaxLabel]=useState(""),[taxMinimum,setTaxMinimum]=useState(""),[taxRate,setTaxRate]=useState(""),[taxActive,setTaxActive]=useState(true),[editingTax,setEditingTax]=useState<string|null>(null),[wealthSeasonId,setWealthSeasonId]=useState("");
 
  const refresh=useCallback(async()=>{
@@ -32,7 +32,7 @@ export default function AdminOperations({session}:{session:Session}){
    supabase.from("teams").select("id,name,division_key,base_valuation").order("name"),
    supabase.from("caleris_team_valuations").select("*,teams(name)").order("assessed_at",{ascending:false}).limit(100),
    supabase.from("caleris_wealth_tax_assessments_v2").select("*").order("assessed_at",{ascending:false}).limit(100),
-   supabase.from("members").select("id").eq("role","Driver").order("created_at",{ascending:false}).limit(100),
+   supabase.from("members").select("id,character_name,member_code").eq("role","Driver").order("created_at",{ascending:false}).limit(100),
   ]);
   const activeSeason=await supabase.from("license_seasons").select("id,title,status").eq("status","active").maybeSingle();
   let offSeason=false,periodLabel="Tidak ada Off Season aktif saat ini.";
@@ -52,7 +52,7 @@ export default function AdminOperations({session}:{session:Session}){
   setDivisions(nextDivisions);setWealthSeasonId(current=>current||nextDivisions[0]?.season_id||"");
   setAssessments((assessment.data||[]) as WealthAssessment[]);
   setTeams((team.data||[]) as Team[]);
-  setPersonalityDrivers((drivers.data||[]) as Array<{id:string}>);setPersonalityDriverId(current=>current||drivers.data?.[0]?.id||"");
+  setPersonalityDrivers((drivers.data||[]) as Array<{id:string;character_name:string|null;member_code:string|null}>);setPersonalityDriverId(current=>current||drivers.data?.[0]?.id||"");
   setValuations((valuation.data||[]).map((x:any)=>({...x,team:x.teams})) as Valuation[]);
   setLoading(false);
  },[]);
@@ -229,7 +229,7 @@ export default function AdminOperations({session}:{session:Session}){
    <section className="economy-panel">
     <div className="economy-panel-heading"><div><span className="section-eyebrow">PERSONALITY SYSTEM · ADMIN ONLY</span><h2>Driver audit & controls</h2></div><span className="economy-admin-mark"><ShieldCheck size={14}/> ADMIN ONLY</span></div>
     <div className="economy-form">
-     <label>Driver<select value={personalityDriverId} onChange={e=>{setPersonalityDriverId(e.target.value);setPersonalityAudit(null);setPersonalitySnapshotId("");}}><option value="">Pilih Driver</option>{personalityDrivers.map(d=><option key={d.id} value={d.id}>{d.id}</option>)}</select></label>
+     <label>Driver<select value={personalityDriverId} onChange={e=>{setPersonalityDriverId(e.target.value);setPersonalityAudit(null);setPersonalitySnapshotId("");}}><option value="">Pilih Driver</option>{personalityDrivers.map(d=><option key={d.id} value={d.id}>{d.character_name||d.member_code||d.id} · {d.member_code||d.id.slice(0,8)}</option>)}</select></label>
      <div className="ops-actions"><button type="button" className="economy-primary-button" disabled={saving||!personalityDriverId} onClick={()=>void loadPersonalityAudit()}><History size={15}/> Muat audit</button></div>
      <label>Alasan recalculation / restore<textarea value={personalityReason} onChange={e=>setPersonalityReason(e.target.value)} rows={3} maxLength={500} placeholder="Wajib diisi untuk setiap tindakan Admin."/></label>
      <div className="ops-actions"><button type="button" className="economy-secondary-button" disabled={saving||!personalityDriverId||!personalityReason.trim()} onClick={()=>void recalculatePersonality()}>Recalculate dari sumber resmi</button></div>
