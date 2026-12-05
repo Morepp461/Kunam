@@ -13,11 +13,8 @@ import { validateCarSetupSnapshot } from "./setup";
 import type { TeamHqRaceEffectSnapshot } from "./hq";
 import { validateTeamHqRaceEffectSnapshot } from "./hq";
 
-export const LEGACY_RACE_ENGINE_VERSION = "0.5.0" as const;
-export const RACE_ENGINE_VERSION = "0.6.0";
-export const LEGACY_RACE_START_SNAPSHOT_SCHEMA_VERSION = 2 as const;
-export const RACE_START_SNAPSHOT_SCHEMA_VERSION = 3 as const;
-export type RaceStartSnapshotSchemaVersion = typeof LEGACY_RACE_START_SNAPSHOT_SCHEMA_VERSION | typeof RACE_START_SNAPSHOT_SCHEMA_VERSION;
+export const RACE_ENGINE_VERSION = "0.5.0";
+export const RACE_START_SNAPSHOT_SCHEMA_VERSION = 2;
 export const MAX_RACE_ENTRANTS = 25;
 
 export type JsonValue = string | number | boolean | null | JsonValue[] | { [key: string]: JsonValue };
@@ -45,15 +42,13 @@ export interface RaceEntrantSnapshot {
   readonly driverAttributes: DriverAttributeValues;
   readonly carTeamAttributes: CarTeamAttributeValues;
   readonly hqEffects: Readonly<Record<string, number>>;
-  /** Caleris host-only overall Mentality modifier, frozen at race start; not a base attribute. */
-  readonly mentalityModifierPct?: number;
   readonly hqFacilitySnapshot?: TeamHqRaceEffectSnapshot;
   readonly startingGridPosition?: number;
   readonly carSetup?: CarSetupSnapshot;
 }
 
 export interface RaceStartSnapshot {
-  readonly schemaVersion: RaceStartSnapshotSchemaVersion;
+  readonly schemaVersion: typeof RACE_START_SNAPSHOT_SCHEMA_VERSION;
   readonly engineVersion: string;
   readonly attributeSchemaVersion: typeof ATTRIBUTE_SCHEMA_VERSION;
   readonly raceId: string;
@@ -68,50 +63,12 @@ export interface SnapshotValidationResult {
   readonly errors: readonly string[];
 }
 
-export interface DriverMentalityModifierResponse {
-  readonly available?: boolean;
-  readonly modifier_pct?: number | null;
-}
-
-/** Attaches server-fetched Caleris Mentality RPC values to immutable race-start entrants. */
-export function attachDriverMentalityModifiers(
-  snapshot: RaceStartSnapshot,
-  modifiersByDriverId: Readonly<Record<string, DriverMentalityModifierResponse>>
-): RaceStartSnapshot {
-  return {
-    ...snapshot,
-    schemaVersion: RACE_START_SNAPSHOT_SCHEMA_VERSION,
-    engineVersion: RACE_ENGINE_VERSION,
-    entrants: snapshot.entrants.map((entrant) => {
-      const response = modifiersByDriverId[entrant.driverId];
-      const modifierPct = response?.available === true ? response.modifier_pct : 0;
-      if (typeof modifierPct !== "number" || !Number.isFinite(modifierPct) || modifierPct < -3 || modifierPct > 3) {
-        throw new RangeError(`Invalid Caleris Mentality modifier for entrant ${entrant.driverId}`);
-      }
-      return { ...entrant, mentalityModifierPct: modifierPct };
-    })
-  };
-}
-
-export function applyMentalityModifierToSegmentTime(durationMs: number, modifierPct: number): number {
-  if (!Number.isFinite(durationMs) || durationMs < 0) {
-    throw new RangeError("Segment duration must be a finite non-negative number");
-  }
-  if (!Number.isFinite(modifierPct) || modifierPct < -3 || modifierPct > 3) {
-    throw new RangeError("Mentality modifier must be between -3 and 3 percent");
-  }
-  return Math.max(0, Math.round(durationMs * (1 - modifierPct / 100)));
-}
-
 export function validateRaceStartSnapshot(
   value: RaceStartSnapshot
 ): SnapshotValidationResult {
   const errors: string[] = [];
 
-  if (
-    value.schemaVersion !== RACE_START_SNAPSHOT_SCHEMA_VERSION
-    && value.schemaVersion !== LEGACY_RACE_START_SNAPSHOT_SCHEMA_VERSION
-  ) {
+  if (value.schemaVersion !== RACE_START_SNAPSHOT_SCHEMA_VERSION) {
     errors.push("Unsupported race-start snapshot schema version");
   }
   if (value.attributeSchemaVersion !== ATTRIBUTE_SCHEMA_VERSION) {
@@ -147,13 +104,6 @@ export function validateRaceStartSnapshot(
       }
     }
     if (!entrant.teamId.trim()) errors.push(`Entrant ${entrant.driverId} must have a teamId`);
-    if (entrant.mentalityModifierPct !== undefined && (
-      !Number.isFinite(entrant.mentalityModifierPct)
-      || entrant.mentalityModifierPct < -3
-      || entrant.mentalityModifierPct > 3
-    )) {
-      errors.push(`Entrant ${entrant.driverId} mentalityModifierPct must be between -3 and 3`);
-    }
     if (!entrant.driverNameSnapshot.trim()) errors.push(`Entrant ${entrant.driverId} must have a driver name snapshot`);
     if (!entrant.teamNameSnapshot.trim()) errors.push(`Entrant ${entrant.driverId} must have a team name snapshot`);
     errors.push(...validateAttributeValues("driver", entrant.driverAttributes).errors.map((error) => `${entrant.driverId}: ${error}`));
