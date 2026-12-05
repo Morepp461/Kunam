@@ -1,31 +1,32 @@
 import {
+  applyMentalityModifierToSegmentTime,
   createImmutableRaceStartSnapshot,
   RACE_ENGINE_VERSION,
   validateRaceStartSnapshot
-} from "./contracts.ts";
+} from "./contracts";
 import type {
   CircuitSegmentSnapshot,
   JsonValue,
   RaceEntrantSnapshot,
   RaceStartSnapshot
-} from "./contracts.ts";
-import { SeededRandom } from "./random.ts";
-import type { RandomGeneratorState } from "./random.ts";
+} from "./contracts";
+import { SeededRandom } from "./random";
+import type { RandomGeneratorState } from "./random";
 import {
   advanceTyreState,
   createInitialTyreState,
   createTyreSegmentInput,
   getTyreSegmentEnvironment,
   replaceTyreSet
-} from "./tyres.ts";
-import { TYRE_COMPOUNDS } from "./tyres.ts";
-import type { TyreSimulationModel, TyreState } from "./tyres.ts";
-import { advanceWeatherState, createInitialWeatherState, getWeatherInput } from "./weather.ts";
-import type { WeatherSimulationModel, WeatherState } from "./weather.ts";
-import { choosePitDecision } from "./pit-strategy.ts";
-import type { PitStrategyModel } from "./pit-strategy.ts";
-import { evaluateSegmentIncident, resolveRaceControl, validateRaceControlProfile } from "./incidents.ts";
-import type { IncidentModel, RaceControlProfile, RaceControlFlag, IncidentType } from "./incidents.ts";
+} from "./tyres";
+import { TYRE_COMPOUNDS } from "./tyres";
+import type { TyreSimulationModel, TyreState } from "./tyres";
+import { advanceWeatherState, createInitialWeatherState, getWeatherInput } from "./weather";
+import type { WeatherSimulationModel, WeatherState } from "./weather";
+import { choosePitDecision } from "./pit-strategy";
+import type { PitStrategyModel } from "./pit-strategy";
+import { evaluateSegmentIncident, resolveRaceControl, validateRaceControlProfile } from "./incidents";
+import type { IncidentModel, RaceControlProfile, RaceControlFlag, IncidentType } from "./incidents";
 
 export const SIMULATION_CHECKPOINT_SCHEMA_VERSION = 6;
 export const WEATHER_SIMULATION_CHECKPOINT_SCHEMA_VERSION = 4;
@@ -945,7 +946,11 @@ export class RaceSimulation {
         return Math.max(maximum, multiplier);
       }, 1);
       const raceControlAdjustmentMs = baseSegmentTimeMs * (raceControlTimeMultiplier - 1);
-      const durationMs = Math.round(baseSegmentTimeMs + adjustmentMs + noiseMs + raceControlAdjustmentMs);
+      const driverAdjustedDurationMs = applyMentalityModifierToSegmentTime(
+        baseSegmentTimeMs + adjustmentMs + noiseMs,
+        entrant.mentalityModifierPct ?? 0
+      );
+      const durationMs = Math.round(driverAdjustedDurationMs + raceControlAdjustmentMs);
       let incident: ReturnType<typeof evaluateSegmentIncident> = null;
       if (this.incidentModel) {
         const attributes: Record<string, number> = {};
