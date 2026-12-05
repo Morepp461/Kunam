@@ -16,12 +16,15 @@ type Dashboard = {
   mentality: {overall_score:number|null;category_scores:Record<string,number>}|null;
   personality:{archetype:string|null;traits:Record<string,number>}|null;
   rating:{overall_rating:number;division_key:string|null;sample_count:number}|null;
-  objectives:Objective[]; plans:Plan[]; scouting:Array<Record<string,unknown>>;
+  objectives:Objective[]; plans:Plan[]; scouting:ScoutingReport[];
   rivalries:Array<Record<string,unknown>>; career_history:Array<Record<string,unknown>>;
   team_history?:Array<Record<string,unknown>>; livery_revisions?:Array<Record<string,unknown>>;
   active_objective_count:number;active_plan_count:number;active_scouting_count:number;
 };
 type CatalogItem={id:string;objective_code:string;category:string;difficulty:string;title:string;description:string;source_metric:string};
+type ScoutingCandidate={member_id:string;character_name:string|null;license:string|null;team_id:string|null;team_name:string|null;division_key:string|null;is_free_agent:boolean};
+type ScoutingCapacity={facility_level:number;max_facility_level:number;max_slots:number;active_slots:number;available_slots:number;division_key:string};
+type ScoutingReport={id:string;target_member_id:string;report_depth:string;status:string;requested_at:string;completes_at:string;cost_eur:number;confidence_level:number|null;report_payload?:Record<string,unknown>|null};
 type HistoryEvent={id:string;event_scope:'career'|'team';event_type:string;summary:string;occurred_at:string;team_name:string|null};
 type HistoryCursor={occurred_at:string;id:string};
 type HistoryPage={events:HistoryEvent[];has_more:boolean;next_cursor:HistoryCursor|null};
@@ -46,6 +49,11 @@ export default function CareerManagement(){
   const [historyHasMore,setHistoryHasMore]=useState(false);
   const [historyBusy,setHistoryBusy]=useState(false);
   const [historyError,setHistoryError]=useState("");
+  const [scoutingCandidates,setScoutingCandidates]=useState<ScoutingCandidate[]>([]);
+  const [scoutingCapacity,setScoutingCapacity]=useState<ScoutingCapacity|null>(null);
+  const [scoutingForm,setScoutingForm]=useState({targetMemberId:"",reportDepth:"basic"});
+  const [scoutingBusy,setScoutingBusy]=useState(false);
+  const [expandedReportId,setExpandedReportId]=useState("");
 
   const load=useCallback(async()=>{
     setBusy(true);setError("");
@@ -58,7 +66,28 @@ export default function CareerManagement(){
       supabase.rpc("caleris_get_career_history_page",{p_before_at:null,p_before_id:null,p_limit:50})
     ]);
     if(dashboard.error){setError(dashboard.error.message);setData(null);}
-    else setData(dashboard.data as Dashboard);
+    else {
+      let nextDashboard=dashboard.data as Dashboard;
+      if(nextDashboard.identity.role==="Owner"&&nextDashboard.identity.team_id){
+        const refresh=await supabase.rpc("caleris_refresh_driver_scouting_reports");
+        if(refresh.error)setError(refresh.error.message);
+        const [updatedDashboard,candidatesResult,capacityResult]=await Promise.all([
+          supabase.rpc("caleris_get_career_management_dashboard"),
+          supabase.rpc("caleris_list_scouting_candidates"),
+          supabase.rpc("caleris_get_driver_scouting_capacity")
+        ]);
+        if(!updatedDashboard.error)nextDashboard=updatedDashboard.data as Dashboard;
+        else setError(updatedDashboard.error.message);
+        if(!candidatesResult.error)setScoutingCandidates((candidatesResult.data||[]) as ScoutingCandidate[]);
+        else setError(candidatesResult.error.message);
+        if(!capacityResult.error)setScoutingCapacity(capacityResult.data as ScoutingCapacity);
+        else setError(capacityResult.error.message);
+      }else{
+        setScoutingCandidates([]);
+        setScoutingCapacity(null);
+      }
+      setData(nextDashboard);
+    }
     if(!catalogResult.error)setCatalog((catalogResult.data||[]) as CatalogItem[]);
     if(historyResult.error){setHistoryError(historyResult.error.message);setHistory([]);setHistoryCursor(null);setHistoryHasMore(false);}
     else {const page=historyResult.data as HistoryPage;setHistory(page.events||[]);setHistoryCursor(page.next_cursor||null);setHistoryHasMore(Boolean(page.has_more));setHistoryError("");}
@@ -85,6 +114,21 @@ export default function CareerManagement(){
     setSaving(false);
     if(result.error){setError(result.error.message);return;}
     setNotice("Career Objective berhasil dipilih.");setShowObjective(false);setObjectiveForm({catalogId:"",deadline:""});await load();
+  };
+  const createScouting=async(event:FormEvent)=>{
+    event.preventDefault();setScoutingBusy(true);setError("");setNotice("");
+    if(!supabase){setError(missingSupabaseMessage());setScoutingBusy(false);return;}
+    if(!scoutingForm.targetMemberId){setError("Pilih Driver yang akan di-scout.");setScoutingBusy(false);return;}
+    const result=await supabase.rpc("caleris_request_driver_scouting",{
+      p_target_member_id:scoutingForm.targetMemberId,
+      p_report_depth:scoutingForm.reportDepth,
+      p_idempotency_key:`scouting:${scoutingForm.targetMemberId}:${scoutingForm.reportDepth}:${Date.now()}`
+    });
+    setScoutingBusy(false);
+    if(result.error){setError(result.error.message);return;}
+    setNotice("Permintaan scouting berhasil dibuat. Laporan diproses sesuai durasi tier yang dipilih.");
+    setScoutingForm({targetMemberId:"",reportDepth:"basic"});
+    await load();
   };
   const updatePlan=async(id:string)=>{
     if(!supabase){setError(missingSupabaseMessage());return;}
@@ -168,14 +212,35 @@ export default function CareerManagement(){
       {data.plans.length?data.plans.map(plan=><div className="panel-list-row" key={plan.id}><div><strong>{plan.title}</strong><small>{plan.horizon==="short_term"?"Short-Term":"Long-Term"} · {statusLabel(plan.status)} · {statusLabel(plan.priority)} · {dateLabel(plan.deadline)}</small>{plan.description&&<p>{plan.description}</p>}<small>Progress: {Number(plan.progress_snapshot?.progress_pct??0)}%{plan.progress_snapshot?.self_reported===true?" · Self-reported":""}</small>{plan.milestones?.length?<div className="panel-milestone-list">{plan.milestones.map(m=><div className="panel-milestone-row" key={m.id}><span className={m.status==="completed"?"is-complete":""}>{m.title}</span><div><small>{m.deadline?dateLabel(m.deadline):statusLabel(m.status)}</small>{!["completed","failed","cancelled"].includes(plan.status)&&<button className="panel-milestone-toggle" type="button" onClick={()=>void togglePlanMilestone(m.id,m.status!=="completed")} aria-label={m.status==="completed"?"Buka kembali milestone":"Tandai milestone selesai"}><CheckCircle2 size={15}/>{m.status==="completed"?"Selesai":"Tandai selesai"}</button>}</div></div>)}</div>:null}{editingPlanId===plan.id&&<div className="panel-form-grid"><label>Status<select value={planUpdate.status} onChange={e=>setPlanUpdate(v=>({...v,status:e.target.value}))}><option value="in_progress">In Progress</option><option value="on_track">On Track</option></select></label><label>Progress (%)<input type="number" min="0" max="100" step="1" value={planUpdate.progress} onChange={e=>setPlanUpdate(v=>({...v,progress:e.target.value}))}/></label><label>Evaluasi manual<textarea rows={2} value={planUpdate.note} onChange={e=>setPlanUpdate(v=>({...v,note:e.target.value}))}/></label><button className="panel-action-button" onClick={()=>void updatePlan(plan.id)}>Simpan Progress</button></div>}</div>{!["completed","failed","cancelled"].includes(plan.status)&&<div className="panel-list-actions"><button className="icon-button" aria-label="Update progress" onClick={()=>{setEditingPlanId(editingPlanId===plan.id?"":plan.id);setPlanUpdate({status:plan.status==="on_track"?"on_track":"in_progress",progress:String(plan.progress_snapshot?.progress_pct??0),note:plan.evaluation_note||""})}}><RefreshCw size={16}/></button><button className="icon-button" aria-label="Batalkan rencana" onClick={()=>void cancelPlan(plan.id)}><Trash2 size={16}/></button></div>}</div>):<Empty text="Belum ada rencana. Buat rencana pertama untuk mulai memantau target."/>}
     </div>
 
-    {isOwner&&<div className="workspace-card"><span className="section-eyebrow">DRIVER SCOUTING</span><h2>Scouting Reports</h2><p className="panel-note">Scouting hanya untuk Team Owner. Biaya, durasi, kapasitas HQ, dan confidence belum diaktifkan karena parameter resminya belum tersedia.</p>{data.scouting.length?data.scouting.map((row,i)=><div className="panel-list-row" key={String(row.id||i)}><div><strong>{String(row.report_depth||"").toUpperCase()} · {statusLabel(String(row.status||"pending"))}</strong><small>{dateLabel(String(row.requested_at||""))}</small></div></div>):<Empty text="Belum ada laporan scouting."/>}</div>}
+    {isOwner&&<div className="workspace-card">
+      <div className="section-title-row"><div><span className="section-eyebrow">DRIVER SCOUTING</span><h2>Scouting Reports</h2><p>Investigasi kandidat untuk Team Owner. Data faktual dan estimasi dipisahkan; informasi privat tidak dibuka.</p></div></div>
+      <p className="panel-note">Data Analytics Center level {scoutingCapacity?.facility_level??0} · Active slots {scoutingCapacity?.active_slots??activeScouting.length}/{scoutingCapacity?.max_slots??0} · Available {scoutingCapacity?.available_slots??0}</p>
+      <form className="panel-form-grid" onSubmit={createScouting}>
+        <label>Driver Candidate<select required value={scoutingForm.targetMemberId} onChange={e=>setScoutingForm(v=>({...v,targetMemberId:e.target.value}))}><option value="">Pilih Driver</option>{scoutingCandidates.map(candidate=><option key={candidate.member_id} value={candidate.member_id}>{candidate.character_name||"Driver"} · {candidate.license||"No license"} · {candidate.is_free_agent?"Free Agent":candidate.team_name||"Team"}</option>)}</select></label>
+        <label>Report Depth<select value={scoutingForm.reportDepth} onChange={e=>setScoutingForm(v=>({...v,reportDepth:e.target.value}))}><option value="basic">Basic · €250.000 · 12 jam</option><option value="standard">Standard · €750.000 · 24 jam</option><option value="advanced">Advanced · €1.500.000 · 48 jam</option></select></label>
+        <div className="panel-form-wide"><small className="panel-note">Basic: profil publik, atribut tersedia, hasil dan statistik dasar. Standard: tren performa, konsistensi, pengalaman, dan estimasi kualitas. Advanced: tambahan estimasi Personality, team fit, dan kecenderungan profesional berdasarkan data terverifikasi.</small></div>
+        <button className="panel-action-button" type="submit" disabled={scoutingBusy||!scoutingForm.targetMemberId||!scoutingCapacity||scoutingCapacity.available_slots<=0}>{scoutingBusy?"Memproses...":"Mulai Scouting"}</button>
+      </form>
+      {data.scouting.length?data.scouting.slice(0,10).map(row=>{
+        const candidate=scoutingCandidates.find(item=>item.member_id===row.target_member_id);
+        const expanded=expandedReportId===row.id;
+        return <div className="panel-list-row" key={row.id}>
+          <div><strong>{candidate?.character_name||"Driver"} · {row.report_depth.toUpperCase()} · {statusLabel(row.status)}</strong>
+            <small>{dateLabel(row.requested_at)} · {Number(row.cost_eur||0).toLocaleString("de-DE",{style:"currency",currency:"EUR"})} · Selesai {dateLabel(row.completes_at)}</small>
+            {row.status==="completed"&&<small>Confidence {Number(row.confidence_level??0).toFixed(1)}% · Confidence mengukur keandalan data, bukan kualitas Driver.</small>}
+            {row.status==="completed"&&<button type="button" className="panel-action-button" onClick={()=>setExpandedReportId(expanded?"":row.id)}>{expanded?"Tutup Laporan":"Lihat Laporan"}</button>}
+            {expanded&&row.report_payload&&<pre className="panel-scouting-payload">{JSON.stringify(row.report_payload,null,2)}</pre>}
+          </div>
+        </div>;
+      }):<Empty text="Belum ada laporan scouting. Slot hanya tersedia setelah Data Analytics Center mencapai level 1."/>}
+    </div>}
 
     <div className="workspace-card"><span className="section-eyebrow">COMPETITIVE HISTORY</span><h2>Rivalry & Career History</h2>
       {data.rivalries.length?data.rivalries.map((row,i)=><div className="panel-list-row" key={String(row.id||i)}><div><strong>{statusLabel(String(row.rivalry_type||"rivalry"))} · {statusLabel(String(row.intensity||""))}</strong><small>{statusLabel(String(row.status||""))}</small></div></div>):<Empty text="Rivalry belum terbentuk dari data kompetisi yang tervalidasi."/>}
       <h3>Career & Team Timeline</h3>{historyError&&<p className="panel-note">{historyError}</p>}{history.length?history.map(item=><div className="panel-list-row" key={item.event_scope+item.id}><div><strong>{item.summary||statusLabel(item.event_type)}</strong><small>{item.event_scope==="team"?"Team":"Career"}{item.team_name?" · "+item.team_name:""} · {dateLabel(item.occurred_at)}</small></div></div>):<Empty text="Belum ada riwayat yang dapat ditampilkan untuk akun ini."/>}{historyHasMore&&<button className="panel-action-button" onClick={()=>void loadMoreHistory()} disabled={historyBusy}>{historyBusy?"Memuat...":"Muat Riwayat Berikutnya"}</button>}
       {isOwner&&<><h3>Team History</h3>{teamHistory.length?teamHistory.map((row,i)=><div className="panel-list-row" key={String(row.id||i)}><div><strong>{String(row.summary||row.event_type||"Team event")}</strong><small>{dateLabel(String(row.occurred_at||""))}</small></div></div>):<Empty text="Riwayat tim akan terbentuk dari kontrak, transfer, dan perubahan livery."/>}<h3>Livery Revisions</h3>{liveryRevisions.length?liveryRevisions.map((row,i)=><div className="panel-list-row" key={String(row.id||i)}><div><strong>Revision #{String(row.revision_number)}</strong><small>{dateLabel(String(row.created_at||""))}</small></div></div>):<Empty text="Belum ada revisi livery yang tercatat."/>}</>}
     </div>
-    <div className="workspace-card"><div className="section-title-row"><div><span className="section-eyebrow">SYSTEM INTEGRITY</span><h2>Data & Formula Status</h2></div><button className="icon-button" aria-label="Refresh" onClick={()=>void load()}><RefreshCw size={16}/></button></div><p className="panel-note"><ShieldAlert size={15}/> Rating, Mentality, Personality, Rivalry, dan Scouting tidak menampilkan nilai sintetis. Formula dan konfigurasi hanya akan diaktifkan setelah parameter memiliki dasar data yang tervalidasi.</p></div>
+    <div className="workspace-card"><div className="section-title-row"><div><span className="section-eyebrow">SYSTEM INTEGRITY</span><h2>Data & Formula Status</h2></div><button className="icon-button" aria-label="Refresh" onClick={()=>void load()}><RefreshCw size={16}/></button></div><p className="panel-note"><ShieldAlert size={15}/> Scouting kini memakai hasil kompetisi dan data publik terverifikasi. Driver Rating, Mentality, Personality, Rivalry, serta Objective metric automation tetap tidak menampilkan nilai sintetis ketika sumber atau formula otoritatif belum lengkap.</p></div>
   </section>;
 }
 function Heading({title}:{title:string}){return <header className="page-heading"><span className="section-eyebrow">CALERIS MASTERS</span><h1 className="page-title">{title}</h1></header>}
