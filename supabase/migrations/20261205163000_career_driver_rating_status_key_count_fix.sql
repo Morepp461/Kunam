@@ -37,12 +37,11 @@ begin
     'verified_race_rounds',v_rounds,
     'minimum_race_rounds',5,
     'legacy_attribute_key_count',coalesce(v_attribute_keys,0),
-    'authoritative_24_attribute_source_available',coalesce(v_attribute_keys=24,false),
+    'authoritative_24_attribute_source_available',false,
     'available',false,
     'unavailable_reason',case
       when v_rounds<5 then 'minimum_five_valid_race_rounds_not_met'
-      when coalesce(v_attribute_keys,0)<>24 then 'authoritative_24_attribute_source_unavailable'
-      else 'component_normalization_configuration_pending'
+      else 'authoritative_24_attribute_source_unavailable'
     end
   );
 end;
