@@ -5242,3 +5242,12 @@ All tables and columns referenced by the v1 Personality migrations exist in Prod
 - The Production schema audit remains compatible with the seven new Personality migrations; all referenced source tables/columns exist. Production's extra/missing result-entry fields are not used by this implementation.
 - Latest CI run for commit `c4f885c28c586c1dab84caf7f2678cda21444747` is running. The prior run failed only on a regression-test assertion that incorrectly expected the new eligibility alias in the legacy fail-closed migration; the assertion was corrected to check the legacy and v1 implementations separately.
 - Testing migrations through `20261205208000` remain applied. Production migration promotion, final CI, Staging deployment, and PR integration remain pending. No Vercel settings or Production data/schema have been changed.
+
+
+## I.43 Admin candidate-evidence visibility — 5 December 2026
+
+- Added `20261205209000_career_personality_admin_candidate_evidence_v1.sql`. The Admin-only audit RPC now includes the live readiness evaluation and up to 300 source-backed candidate evidence rows even when the Driver has not passed the profile gate.
+- The Admin Personality tab now distinguishes published profile scores from unpublished candidate scores, shows verified race/activity eligibility, trait coverage, confidence, source-group count, evidence details, and a readable reason when the profile is unavailable.
+- Testing Admin smoke QA for a current Driver returned 56 candidate evidence rows, 3/8 qualifying traits, confidence 75.00, seven evidence rules, and 64 archetype weights. Readiness correctly remains false; no profile is published.
+- The evidence view is Admin-only through `site_admins`; ordinary Driver status still exposes only readiness metadata and never the private formula matrix or candidate score payload.
+- Testing migration history now includes `20261205209000`. Production remains untouched until the final CI/QA gate.
