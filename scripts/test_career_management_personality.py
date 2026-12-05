@@ -12,6 +12,8 @@ ADMIN_CANDIDATE = ROOT / "supabase/migrations/20261205209000_career_personality_
 RESTORE_LEDGER = ROOT / "supabase/migrations/20261205207000_career_personality_restore_ledger_v1.sql"
 AUDIT_SEQUENCE = ROOT / "supabase/migrations/20261205208000_career_personality_audit_sequence_v1.sql"
 SNAPSHOT_DEDUPE = ROOT / "supabase/migrations/20261205210000_career_personality_snapshot_deduplication_v1.sql"
+TEAMWORK = ROOT / "supabase/migrations/20261205211000_career_personality_teamwork_source_v1.sql"
+TRIGGER_FIX = ROOT / "supabase/migrations/20261205212000_career_personality_trigger_dispatch_fix.sql"
 COMPONENT = ROOT / "src/CareerManagement.tsx"
 ADMIN_COMPONENT = ROOT / "src/AdminOperations.tsx"
 
@@ -26,6 +28,8 @@ admin_candidate = ADMIN_CANDIDATE.read_text(encoding="utf-8").lower()
 restore_ledger = RESTORE_LEDGER.read_text(encoding="utf-8").lower()
 audit_sequence = AUDIT_SEQUENCE.read_text(encoding="utf-8").lower()
 snapshot_dedupe = SNAPSHOT_DEDUPE.read_text(encoding="utf-8").lower()
+teamwork = TEAMWORK.read_text(encoding="utf-8").lower()
+trigger_fix = TRIGGER_FIX.read_text(encoding="utf-8").lower()
 component = COMPONENT.read_text(encoding="utf-8")
 admin_component = ADMIN_COMPONENT.read_text(encoding="utf-8")
 
@@ -178,6 +182,25 @@ for token in (
     "return null",
 ):
     assert token in snapshot_dedupe, f"Missing Personality snapshot deduplication: {token}"
+
+for token in (
+    "team_contribution_objective",
+    "career_objective_team_contribution",
+    "c.category='team contribution'",
+    "c.source_metric='driver_team_contribution'",
+    "'official_team_performance'",
+):
+    assert token in teamwork, f"Missing verified Teamwork evidence source: {token}"
+
+for token in (
+    "if tg_table_name='caleris_milestone_progress' then",
+    "if tg_table_name='caleris_career_objectives' then",
+    "if tg_table_name='caleris_driver_move_negotiations' then",
+    "if tg_table_name='caleris_race_result_entries' then",
+    "where r.round_id=new.round_id",
+):
+    assert token in trigger_fix, f"Missing safe Personality trigger dispatch: {token}"
+assert "tg_table_name='caleris_race_result_entries' and tg_op<>'delete' and not exists" not in trigger_fix
 
 assert "personalityStatusNote(personalityStatus)" in component
 for token in (
