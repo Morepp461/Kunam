@@ -118,6 +118,15 @@ The initial engine contract contains exactly 24 attributes. The data model must 
 
 Every race stores an immutable, versioned attribute/config snapshot and the engine/ruleset version used at race start. Existing race snapshots and replays must retain their original definitions and interpretation. New/changed attributes apply only to races created under the compatible newer configuration. Database migrations must be additive/backward-compatible where possible; do not delete or reinterpret historical values. Deprecation precedes removal, with compatibility mapping and tests. Any future attribute change requires a new feature branch, migration review where needed, testing-DB validation, deterministic replay compatibility tests, QA/CI, and an explicit rollout plan.
 
+### Caleris host Mentality adapter contract
+
+- Mentality is a host-game modifier, not a 25th Race Engine attribute. The optional entrant snapshot field is `mentalityModifierPct`, bounded to -3 through +3.
+- Caleris derives the value from the authenticated, server-only `public.caleris_get_driver_mentality_modifier(member_id)` RPC at race start. The adapter must freeze the returned value in the immutable entrant snapshot; it must never re-query Mentality during an active race.
+- The simulation applies the modifier to driver segment time using `duration × (1 - modifierPct / 100)`. Race-control timing adjustments remain separate. A missing or unavailable value is neutral (0%).
+- New race-start snapshots use schema v3. Schema-v2 snapshots remain valid for historical replay and default to a neutral Mentality modifier.
+- Other host games may omit the field entirely. The Caleris-only modifier never mutates the 24 base attributes, Market Value, or historical snapshots.
+- The shared simulation core now validates and applies this contract. Wiring the RPC into the official Production Race Engine race-start adapter remains a deployment gate until that Production runtime entry point is available in this repository.
+
 ## 6. Circuit and environment
 
 Circuit schema must support centerline geometry, track width, straights, corners/radius/direction, elevation, gradient, banking, sectors, segments, DRS zones, pit lane/entry/exit, track limits, surface and grip characteristics, and source provenance.
