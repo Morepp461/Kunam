@@ -5296,3 +5296,12 @@ All tables and columns referenced by the v1 Personality migrations exist in Prod
 - Rollback-only Testing QA inserted one temporary Team Contribution Objective and one temporary Championship Objective. The evaluator returned four trait rows (two traits per Objective), but counted exactly two unique source events and increased overall evidence_count by exactly two. Teamwork and Competitiveness each received one expected evidence row. No profile was published; all test rows were rolled back.
 - Active evidence rules now total nine. The Admin audit returns the full current rule set and all 64 archetype weights.
 - This is source-backed completion of I.38's existing Teamwork and Competitiveness evidence definitions; no score, confidence, archetype, or effect formula was changed.
+
+
+## I.49 Driver Personality self-view — 5 December 2026
+
+- Added `20261205215000_career_personality_active_traits_self_view.sql`. The authenticated Driver status RPC now returns the Driver's own published archetype and exactly five active trait keys when a ready profile exists. When unavailable, it returns an empty active-trait list.
+- The RPC does not expose the eight numeric trait scores, candidate evidence, evidence rules, or archetype matrix to ordinary Driver accounts.
+- Career Management now displays the five active traits in the Driver's own Personality status note. Trait labels are localized in Indonesian with the locked English names in parentheses.
+- Admin Personality audit uses the same localized trait labels while retaining full scores and candidate evidence behind the Admin-only RPC.
+- Rollback-only Testing QA inserted a temporary five-active-trait profile, called the authenticated Driver status RPC, and verified: available=true, archetype=The Leader, active_trait_count=5, no trait-score payload, and no private evidence-rule payload. The transaction was rolled back.
