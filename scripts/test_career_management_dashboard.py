@@ -24,4 +24,21 @@ assert "const liveryRevisions=data.livery_revisions??[]" in component
 assert "teamHistory.length?teamHistory.map" in component
 assert "liveryRevisions.length?liveryRevisions.map" in component
 
-print("Career Management dashboard payload contract: PASS")
+
+PRIVACY = ROOT / "supabase/migrations/20261205172000_career_dashboard_formula_privacy.sql"
+privacy = PRIVACY.read_text(encoding="utf-8").lower()
+for token in (
+    "'overall_rating',x.overall_rating",
+    "'division_key',x.division_key",
+    "'sample_count',x.sample_count",
+    "'calculated_at',x.calculated_at",
+    "'score',r.statistics->'score'",
+    "'encounters',r.statistics->'encounters'",
+    "'rolling_window_rounds',r.statistics->'rolling_window_rounds'",
+    "'category_scores',x.category_scores",
+):
+    assert token in privacy, f"Missing safe dashboard field: {token}"
+for token in ("'algorithm_version'","'public_explanation'","'source_version'","'evaluation_version'"):
+    assert token not in privacy, f"Internal formula metadata leaked into dashboard payload: {token}"
+
+print("Career Management dashboard payload and formula privacy contract: PASS")
