@@ -600,8 +600,8 @@ begin
         v_snapshot:=v_snapshot||jsonb_build_object(
           'source','authoritative_metric','self_reported',false,'verified',true,
           'current_value',v_current,'progress_pct',round(v_progress,2),
-          'metric_sample_size',v_metric->'sample_size','metric_support',v_metric->'support',
-          );
+          'metric_sample_size',v_metric->'sample_size','metric_support',v_metric->'support'
+        );
 
         select count(*) into v_milestone_total
         from public.caleris_management_plan_milestones m where m.plan_id=v_plan.id;
