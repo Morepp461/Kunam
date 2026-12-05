@@ -4585,13 +4585,13 @@ Jangan menafsirkan batas ini sebagai izin untuk mengarang nilai. Implementasikan
 
 - CareerManagement.tsx exposes metric-backed vs self-reported Plan modes, template source availability, Objective catalog/reward/deadline information, reward claim action, and Driver Rating/Personality readiness.
 - Driver-only Rating/Mentality/Personality cards are hidden for Team Owner accounts.
-- Added regression scripts: scripts/test_career_management_metric_sources.py, scripts/test_career_management_objectives.py, and scripts/test_career_management_mentality_readiness.py. Blocking CI steps were added; current feature-head CI must be rechecked.
+- Added regression scripts: scripts/test_career_management_metric_sources.py, scripts/test_career_management_objectives.py, and scripts/test_career_management_mentality_readiness.py. CI runs 47472045388 and 47472049371 failed only at the Scouting static regression because the test expected uppercase ACL text while the migration uses lowercase SQL. The test now matches the migration casing, and static token verification passed. No new CI run was found for latest feature commit 9a9a6ac4ee680587340fa23edf49583fb9d896d7; typecheck/build and full CI remain unverified.
 
 #### I.20.5 Environment and release status
 
 - Migrations 20261205160000 through 20261205164000 are applied to Testing only. Migration 20261205164000 passed a rollback syntax test and was applied; its readiness RPC explicitly excludes the legacy eight-key attribute table from the 24-attribute Driver Rating source. Scouting and Rivalry migrations are also Testing-only.
 - No new Production schema/data changes were made for this checkpoint. No Production test data was created.
-- Vercel environment variables/settings were not changed.
+- Vercel environment variables/settings were not changed. Vercel project/deployment access returned 403 Forbidden; no deployment was performed or verified from this session. This is an access blocker, not a successful deployment.
 - Feature PR #476 remains unmerged. Corrective PR #478 is open to remove a migration accidentally committed directly to main. The intended migration is on the feature branch. Merge the corrective PR after CI, then sync the feature branch with corrected main before final merge.
 
 #### I.20.6 Remaining hard blockers (do not guess)
