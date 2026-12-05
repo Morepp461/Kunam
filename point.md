@@ -4821,3 +4821,18 @@ The temporary Objective/Driver Rating prototypes from migrations 20261205180000�
 - The 12-round rolling window, 5 valid-round minimum, and 70% absolute + 30% same-division benchmark remain unchanged. Private component scores are not exposed; public output remains overall Driver Rating and permitted status fields.
 - Existing eligible Testing drivers were backfilled using the v3 algorithm. Testing result: 24 ratings, all v3, each with 12 samples; observed score range 38.48–75.48. This is test-database data only.
 - Rating UI now reports the 12-round window and actual readiness state. Production has not received this migration.
+
+## I.30 Mentality event/context engine v1 (5 Desember 2026)
+- The earlier I.27 checkpoint is superseded for Career Objective targets, Driver Rating normalization, and Mentality event mapping by I.28–I.30.
+- A versioned private event/delta rule table now processes verified Career History events. Race-result context compares official finishing performance, points, grid delta, clean finish/penalty status, and team points against recent verified results. Contract and completed driver-move snapshots are also handled.
+- Each qualifying event applies a conservative maximum of +/-1 point to mapped categories; neutral context applies no change. Category values are clamped to 0–100 and the locked weighted overall score is recalculated after each event.
+- Processing is idempotent by member + source event + evaluation version. An insert trigger handles new Career History events, and existing eligible events were backfilled in chronological order.
+- Testing database verification: 26 baseline states retained; 25 states received event updates; 627 versioned event-history records created; current overall scores range 44.81–51.80. Trigger is enabled. Re-running the event processor is idempotent.
+- Added server-to-server RPC public.caleris_get_driver_mentality_modifier(member_id). It returns only available, overall_score, modifier_pct, and evaluation_version; service_role can read cross-member data, authenticated users can read only their own. The modifier was verified at -0.16% for an overall score of 47.35, consistent with the locked linear +/-3% curve.
+- Updated Race Engine integration documentation with the RPC contract and safe race-start snapshot consumption guidance. The separate Production Race Engine worker has not yet been changed to consume this RPC. Testing-only Race Engine data/schema remains isolated.
+
+## I.31 Current implementation checkpoint
+- Implemented and applied to Testing in this continuation: Objective target resolution v2, Driver Rating source normalization v3, Mentality event/context engine v1, and the Mentality modifier RPC contract.
+- CI push run for the current implementation checkpoint passed before the Mentality event engine was added; a new CI run is required for the latest commit.
+- Personality remains on its existing eligibility/readiness gate. Its 8-trait scoring source map, archetype matrix, seasonal evolution, and permitted effect hooks have not been implemented in this checkpoint.
+- Production Supabase and Production Vercel remain untouched. The new migrations are Testing-only until the complete Career Management release is QA-approved and the Production migration ledger has been reconciled without promoting Race Engine-only migrations.
