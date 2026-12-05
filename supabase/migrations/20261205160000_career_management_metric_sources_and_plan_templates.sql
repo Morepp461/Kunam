@@ -447,6 +447,8 @@ declare
   v_source text:='self_reported';
   v_snapshot jsonb;
   v_milestone record;
+  v_item jsonb;
+  v_ordinal integer;
   v_total integer;
   v_index integer:=0;
 begin
@@ -478,9 +480,29 @@ begin
     raise exception 'Metric direction must be gte or lte.';
   end if;
 
+  if jsonb_typeof(coalesce(p_milestones,'[]'::jsonb))<>'array'
+    or jsonb_array_length(coalesce(p_milestones,'[]'::jsonb))>30 then
+    raise exception 'Milestones must be an array with at most 30 entries.';
+  end if;
+
   v_plan_id:=public.caleris_create_management_plan(
-    p_horizon,p_title,p_description,p_priority,p_deadline,coalesce(p_milestones,'[]'::jsonb)
+    p_horizon,p_title,p_description,p_priority,p_deadline,'[]'::jsonb
   );
+
+  v_total:=jsonb_array_length(coalesce(p_milestones,'[]'::jsonb));
+  for v_item,v_ordinal in
+    select value,ordinality::integer
+    from jsonb_array_elements(coalesce(p_milestones,'[]'::jsonb)) with ordinality
+  loop
+    if length(trim(coalesce(v_item->>'title','')))=0 then
+      raise exception 'Every milestone needs a title.';
+    end if;
+    insert into public.caleris_management_plan_milestones(plan_id,title,deadline,progress_snapshot)
+    values(
+      v_plan_id,trim(v_item->>'title'),nullif(v_item->>'deadline','')::timestamptz,
+      jsonb_build_object('sort_order',v_ordinal,'source','self_reported','verified',false)
+    );
+  end loop;
 
   if v_metric_key is not null and p_target_value is not null then
     v_metric:=private.caleris_read_career_metric(v_member.id,v_team_id,v_metric_key,v_season_id,now());
@@ -516,12 +538,14 @@ begin
     select count(*) into v_total from public.caleris_management_plan_milestones m where m.plan_id=v_plan_id;
     for v_milestone in
       select m.id from public.caleris_management_plan_milestones m
-      where m.plan_id=v_plan_id order by m.created_at,m.id
+      where m.plan_id=v_plan_id
+      order by coalesce(nullif(m.progress_snapshot->>'sort_order','')::integer,999),m.created_at,m.id
     loop
       v_index:=v_index+1;
       update public.caleris_management_plan_milestones
       set progress_snapshot=jsonb_build_object(
         'source','authoritative_metric','verified',true,
+        'sort_order',v_index,
         'progress_threshold_pct',round(100.0*v_index/nullif(v_total,0),2),
         'source_version','career-metric-v1'
       )
@@ -617,7 +641,9 @@ begin
         for v_milestone in
           select m.id,m.progress_snapshot
           from public.caleris_management_plan_milestones m
-          where m.plan_id=v_plan.id order by m.created_at,m.id for update
+          where m.plan_id=v_plan.id
+          order by coalesce(nullif(m.progress_snapshot->>'sort_order','')::integer,999),m.created_at,m.id
+          for update
         loop
           v_milestone_index:=v_milestone_index+1;
           v_threshold:=coalesce(
