@@ -4833,6 +4833,6 @@ The temporary Objective/Driver Rating prototypes from migrations 20261205180000â
 
 ## I.31 Current implementation checkpoint
 - Implemented and applied to Testing in this continuation: Objective target resolution v2, Driver Rating source normalization v3, Mentality event/context engine v1, and the Mentality modifier RPC contract.
-- CI push run for the current implementation checkpoint passed before the Mentality event engine was added; a new CI run is required for the latest commit.
+- CI push run 47500024390 passed for commit 4b36e5a. Migration 19100 then replaced deprecated auth.role() usage in the service-role Mentality RPC with the signed request.jwt.claim.role setting; the follow-up CI run is pending.
 - Personality remains on its existing eligibility/readiness gate. Its 8-trait scoring source map, archetype matrix, seasonal evolution, and permitted effect hooks have not been implemented in this checkpoint.
-- Production Supabase and Production Vercel remain untouched. The new migrations are Testing-only until the complete Career Management release is QA-approved and the Production migration ledger has been reconciled without promoting Race Engine-only migrations.
+- Vercel Staging deployment dpl_8TPaLnKid28GsTxD9Y1CvdByDvno reached READY for commit 4b36e5a. Production Supabase and Production Vercel remain untouched. New migrations are Testing-only until the complete Career Management release is QA-approved and the Production migration ledger has been reconciled without promoting Race Engine-only migrations.
