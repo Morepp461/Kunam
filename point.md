@@ -4231,3 +4231,254 @@ Activation gates:
 - Vercel Staging deployment `dpl_G2W5UHcP4AzrSC9VKVGQGoUTK4pQ` remains READY on implementation commit `2c51b4337a96c1c70370462f6857495da37ec0ee`. The current branch head's later commits are documentation-only. Vercel environment variables/settings were not changed. No Production deployment was made.
 - **Continuation blocker:** the recovered 4 December addendum explicitly leaves numerical/catalog definitions absent for Mentality weights/modifiers/recovery; Scouting prices/durations/confidence/HQ slots/report fields; Objective catalog/targets/deadlines/rewards/eligibility; Rating weights/evaluation window/division normalization/minimum sample; Rivalry weights/thresholds/lifecycle; Plan templates/automatic evaluation/At Risk/Failed rules; and Personality archetypes/traits/initial values/evolution/effects. The user's categorical decisions in I.13 are final and must never be asked again. The missing values must be derived only where repository/database evidence supports them; do not invent defaults or activate these engines without a defensible parameter basis.
 - No code, schema, data, Vercel environment, merge, or deployment changes were made during this read-only continuation audit. The next implementation work must stay within the ten-system scope and proceed only on source-supported behavior; unresolved parameter-dependent engines remain disabled rather than being presented as complete.
+
+
+# Addendum Parameter Lock — Career & Team Management (5 Desember 2026)
+
+**Status:** Pengguna menyetujui seluruh 26 rekomendasi parameter tanpa perubahan. Tidak ada keputusan final 4 Desember 2026 yang ditanyakan ulang atau dibatalkan. Bagian ini menjadi kelanjutan operasional Addendum Final 4 Desember 2026 dan wajib dibaca bersama seluruh ketentuan A–B pada addendum tersebut.
+
+## 1. Mentality System — LOCKED
+
+### Bobot kategori
+| Kategori | Bobot |
+|---|---:|
+| Confidence | 15% |
+| Motivation | 12% |
+| Pressure Management | 15% |
+| Morale | 12% |
+| Focus | 15% |
+| Frustration | 10% |
+| Team Satisfaction | 10% |
+| Career Satisfaction | 11% |
+| **Total** | **100%** |
+
+Skor Frustration tinggi berarti kemampuan mengendalikan frustrasi lebih baik. Skor kategori individual hanya untuk analisis, penjelasan, dan histori. Hanya skor keseluruhan yang memengaruhi gameplay.
+
+### Modifier dan recovery
+- Overall score 50 = modifier netral 0%.
+- Overall score 0 = modifier performa -3%.
+- Overall score 100 = modifier performa +3%.
+- Modifier linear di antara titik tersebut; batas absolut -3% sampai +3%.
+- Modifier hanya diterapkan pada performa Race Engine melalui integrasi resmi, tidak menulis ulang 24 base attributes.
+- Perubahan kategori harus dipicu aktivitas/kejadian relevan dan menyimpan reason/audit history.
+- Natural recovery maksimal +1 poin per hari menuju nilai netral 50. Recovery tidak menghapus histori atau mengubah kategori tanpa pencatatan.
+
+## 2. Driver Scouting — LOCKED
+
+### Harga dan durasi
+| Tier | Harga | Durasi |
+|---|---:|---:|
+| Basic | €250.000 | 12 jam |
+| Standard | €750.000 | 24 jam |
+| Advanced | €1.500.000 | 48 jam |
+
+Pembayaran menggunakan jalur resmi Team Wallet ke VreeoBank. Durasi memakai waktu server.
+
+### Active slots Data Analytics Center
+| Level fasilitas | Active slots |
+|---|---:|
+| 1–2 | 1 |
+| 3–4 | 2 |
+| 5–6 | 3 |
+| 7–8 | 4 |
+
+Tetap patuhi batas level fasilitas yang berlaku untuk divisi: Premio maksimal level 8 dan Zwei maksimal level 6. Jangan membuat konfigurasi HQ kedua.
+
+### Isi laporan
+- **Basic:** profil publik, atribut yang tersedia, hasil kompetisi, statistik dasar.
+- **Standard:** seluruh Basic + tren performa, konsistensi, pengalaman, estimasi kualitas.
+- **Advanced:** seluruh Standard + analisis lebih mendalam, estimasi Personality, team fit, dan kecenderungan profesional.
+- Private/unavailable data tetap tidak boleh dibuka, termasuk melalui Advanced.
+
+### Confidence
+Confidence laporan = kelengkapan sumber data 50% + jumlah sampel 25% + kebaruan data 25%. Confidence mengukur keandalan laporan, bukan kualitas driver.
+
+## 3. Career Objectives — LOCKED
+
+### Katalog kategori dan difficulty
+Target katalog awal adalah 18 objective Driver dan 18 objective Team Owner: enam kategori per role, masing-masing memiliki Easy, Normal, Hard.
+
+Driver:
+1. Race Performance
+2. Championship
+3. Consistency
+4. Driver Development
+5. Career Progression
+6. Team Contribution
+
+Team Owner:
+1. Team Performance
+2. Championship
+3. Recruitment
+4. Financial Management
+5. Sponsorship
+6. Infrastructure
+
+### Deadline
+- Easy: 3 race rounds.
+- Normal: 6 race rounds.
+- Hard: akhir active season.
+- Objective khusus boleh memiliki deadline berbeda bila sumber metrik dan siklusnya memang memerlukan periode lain; alasan harus terdokumentasi.
+
+### Reward
+- Easy: 5 XP + €100.000.
+- Normal: 10 XP + €200.000.
+- Hard: 15 XP + €400.000.
+- Reward satu kali setelah verifikasi otomatis, memakai Economy/XP/Achievement system resmi yang sudah ada.
+- Objective mempunyai 2–4 milestone.
+- Maksimal 3 objective aktif per pengguna.
+- User memilih objective; tidak ada auto-assignment.
+- Cancellation tidak memberikan reward/achievement; hanya completion masuk achievement/Career History. Cancellation tetap masuk operational audit.
+
+## 4. Driver Rating — LOCKED
+
+### Bobot
+| Komponen | Bobot |
+|---|---:|
+| Race Engine Attributes | 30% |
+| Race Performance | 30% |
+| Consistency | 15% |
+| Career Experience | 15% |
+| Championship Achievements | 10% |
+| **Total** | **100%** |
+
+- Satu Overall Driver Rating berskala 0–100.
+- Rolling window 12 race rounds.
+- Evaluasi setelah setiap official result.
+- Minimum 5 valid race rounds sebelum rating tersedia.
+- Division normalization: 70% absolute score + 30% benchmark relatif dalam divisi yang sama.
+- Simpan rating history.
+- Tidak menggantikan atau mengubah Market Value.
+- Formula internal tetap private; data publik mengikuti permission.
+
+## 5. Team & Driver Rivalry — LOCKED
+
+### Driver Rivalry weights
+| Faktor | Bobot |
+|---|---:|
+| Head-to-head | 35% |
+| Standings | 20% |
+| Championship contention | 20% |
+| Competition frequency | 15% |
+| Consistency | 10% |
+| **Total** | **100%** |
+
+Team Rivalry menggunakan faktor team results, standings, championship contention, competition frequency/meeting history, dan consistency yang sesuai dengan data tim resmi. Jangan mengklaim bobot numerik Team Rivalry telah ditetapkan karena rekomendasi yang dikunci tidak memberikan angka terpisah untuk pembobotan Team Rivalry.
+
+### Threshold
+| Skor | Level |
+|---|---|
+| 0–19 | No Rivalry |
+| 20–34 | Minor |
+| 35–49 | Emerging |
+| 50–64 | Competitive |
+| 65–79 | Intense |
+| 80–100 | Legendary |
+
+- Minimal 3 competitive encounters tercatat.
+- Rolling window 6 race rounds.
+- Multi-party rivalry mendukung minimal 3 pihak.
+- Intensitas dapat berubah selama season.
+- Status resmi ditetapkan pada akhir season.
+- Ended rivalry tetap disimpan dan terhubung ke Historical Database.
+- Jangan menciptakan head-to-head atau data kompetisi fiktif.
+
+## 6. Short-Term & Long-Term Plans — LOCKED
+
+### Template Driver
+1. Improve Race Performance
+2. Improve Consistency
+3. Championship Contention
+4. Attribute Development
+5. Career Advancement
+6. Professional Development
+
+### Template Team Owner
+1. Improve Team Performance
+2. Championship Contention
+3. Financial Stability
+4. Recruitment Strategy
+5. Sponsorship Growth
+6. Infrastructure Development
+
+Custom plan tetap diperbolehkan.
+
+### Progress dan lifecycle
+- Progress 0–100%.
+- Milestone otomatis diperbarui dari DB resmi bila sumber metrik tersedia.
+- Manual progress boleh digunakan bila tidak ada sumber otomatis dan wajib ditandai self-reported.
+- Completion hanya sah setelah semua kondisi diverifikasi.
+- At Risk bila progress tertinggal minimal 20 percentage points dari expected progress.
+- Failed bila deadline lewat dan belum selesai setelah grace period 7 hari.
+- Status lengkap: Not Started, In Progress, On Track, At Risk, Completed, Failed, Cancelled.
+- Short-Term berakhir paling lambat pada akhir active season.
+- Long-Term melampaui satu season dan dapat memiliki milestone per season.
+- Maksimal 3 active plans per pengguna secara keseluruhan.
+- Plans tidak memberi modifier Race Engine, ekonomi, atau performa.
+
+## 7. Personality System — LOCKED
+
+### Archetype
+- The Leader
+- The Prodigy
+- The Perfectionist
+- The Challenger
+- The Diplomat
+- The Maverick
+- The Strategist
+- The Resilient
+
+Archetype ditentukan otomatis dari kombinasi trait dominan, bukan pilihan user.
+
+### Traits
+Delapan kategori: Leadership, Teamwork, Ambition, Competitiveness, Discipline, Professionalism, Communication, Social Interaction. Setiap driver memiliki tepat 5 active traits dari 8, dengan nilai 0–100.
+
+### Availability dan evolution
+- Personality baru tersedia setelah minimal 5 race rounds ATAU 10 verified career activities.
+- Archetype otomatis.
+- Perubahan trait maksimal ±2 poin per trait per season.
+- Evolusi harus didasarkan pada aktivitas/pengalaman yang sah, disertai reason dan audit history.
+- Tidak boleh mengarang karakteristik.
+
+### Effects
+Personality boleh memberi efek terbatas dan terukur pada:
+- kecenderungan negosiasi kontrak NPC;
+- hubungan profesional dengan Owner/teammate;
+- perubahan Mentality.
+
+Tidak ada efek langsung pada Driver Attributes atau Market Value. Integrasi memakai Contract Engine dan relationship source yang sudah ada; tidak membuat engine duplikat.
+
+## 8. Keputusan lintas sistem yang tetap berlaku
+
+- Semua 7 sistem berlaku untuk seluruh divisi dan mendukung NPC/AI dengan authorization yang sama ketatnya.
+- Semua perubahan penting, score, payment, report, objective, plan, rating, personality, rivalry, dan histori harus audit-logged.
+- Gunakan Race Engine/24 attributes, race results, standings, season calendar, Driver/Team records, Contract Engine, Transfer Market, HQ, Economy Engine, Community Progression, Yearbook/Historical Database sebagai authoritative sources.
+- Tidak membuat engine duplikat untuk kontrak, transfer, ekonomi, Quest, XP, milestones, livery, HQ, atau Historical Database.
+- Data yang tidak ada harus unknown/unavailable, bukan fabricated.
+- Formula privat tidak boleh bocor ke client payload, public views, RPC/Edge responses, atau logs.
+- State dan validasi otoritatif wajib server-side.
+- Keputusan final 4 Desember 2026 tetap utuh, termasuk Mentality hanya overall score yang memengaruhi gameplay, scouting asynchronous, max 3 objectives, dan semua batas integrasi yang tercantum pada Addendum Final.
+
+## 9. Batas keputusan yang belum ditetapkan
+
+Persetujuan 26 rekomendasi tidak berarti seluruh angka implementasi yang tidak tercantum sudah disetujui. Hal berikut tetap harus diperoleh dari audit source atau dibiarkan disabled/unknown jika tidak ada dasar:
+- Bobot numerik Team Rivalry yang terpisah dari Driver Rivalry.
+- Definisi formula/normalisasi expected progress untuk Plan dan objective metrics/target konkret setiap katalog entry.
+- Koefisien numerik dampak Personality terhadap negosiasi, relasi, dan Mentality.
+- Formula operasional yang mengubah source data menjadi setiap kategori Mentality dan komponen Driver Rating, sepanjang belum ditentukan oleh source.
+- Detail aturan encounter/graph untuk rivalry multi-party dan termination, jika tidak dapat dibuktikan dari source.
+
+Jangan menafsirkan batas ini sebagai izin untuk mengarang nilai. Implementasikan bagian yang memiliki parameter final dan sumber data valid; sisanya fail-closed dengan status unavailable sampai ada keputusan tambahan.
+
+## 10. Eksekusi branch feat/career-team-management-completion
+
+- Target branch tetap `feat/career-team-management-completion`; PR #476 tetap jalur integrasi yang ada.
+- Perbarui implementasi sesuai 7 sistem dan seluruh 26 parameter yang dikunci, tanpa mengubah scope 10 Career & Team Management systems yang sudah tercantum sebelumnya.
+- Sebelum perubahan, audit dependency, migration, RLS, RPC, Edge Functions, HQ configuration, Race Engine interface, Economy/XP/Quest, Contract Engine, Transfer Market, Historical Database, serta seluruh tests.
+- Database Testing dan Production wajib menerima migration Career Management yang sama dan relevan. Race Engine migrations memang sengaja hanya ada di Testing; perbedaan tersebut bukan drift yang harus disamakan. Jangan menyalin atau menghapus Race Engine migrations di Production.
+- Jangan mengubah environment variables/settings Vercel; deployment tetap memakai environment Testing DB yang sekarang.
+- QA: unit/integration/security/migration checks, project validation, typecheck, build, CI. Uji end-to-end menggunakan Testing data/transaction rollback bila perlu; jangan membuat data QA di Production.
+- Merge ke main hanya setelah QA/CI lolos dan deployment Vercel dari branch/PR sudah tervalidasi sesuai workflow proyek.
+- Catat commit, migration versions pada kedua database, CI run, PR/merge, dan deployment READY.
+- Jangan menandai sistem selesai jika hanya UI/schema tersedia tanpa server-side workflow, permission, lifecycle, tests, dan integrasi authoritative source.
+
