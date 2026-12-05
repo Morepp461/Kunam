@@ -255,8 +255,7 @@ begin
       when w.overall_score>=50 then 'competitive'
       when w.overall_score>=35 then 'emerging'
       else 'minor' end,
-    case when v_season_status='completed' then 'official'
-      when w.overall_score>=50 then 'active' else 'emerging' end,
+    case when w.overall_score>=50 then 'active' else 'emerging' end,
     w.encounters,w.started_at,
     jsonb_build_object(
       'pair_key',w.left_id::text||':'||w.right_id::text,
@@ -376,8 +375,7 @@ begin
       when w.overall_score>=50 then 'competitive'
       when w.overall_score>=35 then 'emerging'
       else 'minor' end,
-    case when v_season_status='completed' then 'official'
-      when w.overall_score>=50 then 'active' else 'emerging' end,
+    case when w.overall_score>=50 then 'active' else 'emerging' end,
     w.encounters,w.started_at,
     jsonb_build_object(
       'pair_key',w.left_id::text||':'||w.right_id::text,
@@ -429,8 +427,7 @@ begin
       when t.overall_score>=50 then 'competitive'
       when t.overall_score>=35 then 'emerging'
       else 'minor' end,
-    case when v_season_status='completed' then 'official'
-      when t.overall_score>=50 then 'active' else 'emerging' end,
+    case when t.overall_score>=50 then 'active' else 'emerging' end,
     t.encounters,t.started_at,
     jsonb_build_object(
       'pair_key',t.id1::text||':'||t.id2::text||':'||t.id3::text,
@@ -449,7 +446,7 @@ begin
     select * from pg_temp.caleris_rivalry_candidates
     order by rivalry_type,pair_key
   loop
-    v_new_status:=case when v_season_status='completed' then 'official' else v_candidate.candidate_status end;
+    v_new_status:=v_candidate.candidate_status;
     select * into v_existing
     from public.caleris_rivalries r
     where r.season_id=p_season_id
@@ -649,7 +646,7 @@ begin
   if tg_op='UPDATE' and old.status is not distinct from new.status then return new; end if;
 
   for v_rivalry in
-    select distinct r.*
+    select r.*
     from public.caleris_rivalries r
     join public.caleris_rivalry_participants p on p.rivalry_id=r.id
     where p.participant_type='team' and p.team_id=new.team_id
