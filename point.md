@@ -5178,3 +5178,53 @@ All tables and columns referenced by the v1 Personality migrations exist in Prod
 6. After the full implementation and CI pass, apply the exact same Career migrations to Production, verify migration/schema parity, and create a fresh Vercel Staging deployment. Do not merge PR #476 or promote Production before those gates pass.
 
 **Scope guard:** I.38 remains the locked formula specification. Race Engine remains future scope and is not a Personality dependency, input, consumer, or release gate.
+
+
+## I.41 Personality Mentality effect, Admin audit, and rollback verification — 5 December 2026
+
+### Mentality integration
+
+- Added `20261205204000_career_personality_mentality_effect_v1.sql`.
+- The existing verified-event Mentality delta path now reads only a ready v1 Personality profile and only its five active traits.
+- Category mapping:
+  - Confidence ← Competitiveness
+  - Motivation ← Ambition + Competitiveness
+  - Pressure Management ← Discipline
+  - Morale ← Teamwork + Social Interaction
+  - Focus and Frustration ← Discipline + Professionalism
+  - Team Satisfaction ← Leadership + Teamwork + Communication + Social Interaction + Professionalism
+  - Career Satisfaction ← Ambition + Professionalism
+- The mapped active-trait average is converted to a modifier from -10% to +10% around neutral 50. Positive base changes are multiplied by (1 + modifier); negative base changes are multiplied by (1 - modifier), so stronger mapped traits improve positive changes and soften negative changes.
+- The adjusted event delta is still clamped to the existing -1 to +1 per-category event bound. The existing Mentality baseline, category weights, natural recovery, and weighted Overall Score formula are unchanged.
+- Personality effect version is recorded in the Mentality history context. Existing events are not replayed or retroactively modified; the modifier applies to future verified events only. Existing Mentality idempotency remains intact.
+
+### Admin audit and rollback
+
+- Added `20261205205000_career_personality_evidence_audit_v1.sql`: append-only evidence ledger audit for inserted, corrected, deactivated, and deleted source evidence.
+- Added `20261205206000_career_personality_admin_audit_controls_v1.sql`:
+  - `admin_get_personality_audit`: Admin-only view of profile, current state, evidence ledger, evidence/state audit history, evaluation snapshots, evidence rules, and archetype matrix.
+  - `admin_recalculate_personality`: Admin-only, requires a reason and recalculates from authoritative source records.
+  - `admin_restore_personality_snapshot`: Admin-only, requires a reason and restores a prior versioned state snapshot. Manual score/archetype editing is not provided.
+- Added `20261205207000_career_personality_restore_ledger_v1.sql` and `20261205208000_career_personality_audit_sequence_v1.sql`. Restore now reconstructs the evidence ledger as it existed at the selected state snapshot, using monotonic audit sequence ordering rather than transaction timestamps.
+- All Admin RPCs require a matching `site_admins.user_id`; anon execution is denied. Authenticated users cannot directly execute private refresh, evaluation, modifier, or restore functions.
+
+### Additional Testing QA
+
+- Rollback-only Mentality integration QA: Discipline active-trait score 100 produced a +10% mapped modifier; a base pressure-management delta of -1 changed the category from 50 to 49.10 (a -0.90 adjustment). The first event was applied, duplicate source replay was rejected, and the Mentality history reason recorded the Personality formula version/modifier. Authenticated direct execution of the private modifier helper was false.
+- Rollback-only state restore QA: state snapshot restoration returned five active traits and the selected prior score.
+- The first evidence-ledger restore test exposed transaction-timestamp ambiguity. This was corrected with a monotonic audit sequence. Retest restored one evidence row at its exact prior score (70) after it had been deleted; audit history retained inserted, corrected, deleted, and restored-insert records.
+- Admin smoke QA: Admin audit returned all seven configured evidence rules and all 64 archetype weights; Admin recalculation correctly remained unavailable for a Driver below the five-trait gate.
+- All temporary QA profile/state/evidence/mentality changes were inside rollback-only transactions. No persistent test rows remain.
+
+### Current state and remaining release gates
+
+- Testing now has Career Personality migrations through `20261205208000`. Production has not received these new migrations yet.
+- Personality scoring, archetype classification, evidence readiness, state/evolution, source correction handling, append-only audit, snapshot restoration, Admin RPCs, and future Mentality event integration are implemented in the branch.
+- Current Testing data still supports only three traits at the required evidence threshold. Therefore no Personality profile is generated; this is the expected fail-closed outcome, not a test failure.
+- Leadership, Teamwork, and Communication remain unavailable until authoritative individual evidence sources exist. Professionalism and Social Interaction source paths exist but have no qualifying live evidence yet.
+- Contract NPC effects remain disabled until an authoritative NPC/AI negotiation actor exists. Professional-relationship effects remain disabled until an authoritative relationship source exists. No duplicate relationship engine was created.
+- Dedicated Admin UI for the new audit/recalculation/restore RPCs remains pending; the secure backend controls are present.
+- CI run 47544963240 was in progress at this checkpoint. The latest Personality and Mentality regression assertions were updated; final CI must be green before Production migration parity or Staging deployment.
+- No Production data/schema, Vercel environment settings, Production deployment, or PR #476 merge has been changed.
+
+**Formula guard:** I.38 remains the governing locked formula. This section records implementation details and QA only; it does not change the locked trait/archetype names, evidence gates, score formula, matrix, seasonal cap, or effect boundaries.
