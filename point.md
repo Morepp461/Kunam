@@ -5277,3 +5277,11 @@ All tables and columns referenced by the v1 Personality migrations exist in Prod
 - Added `20261205212000_career_personality_trigger_dispatch_fix.sql`. The trigger now checks each table name first and only accesses that table's `NEW` fields inside its own branch. Existing insert/update/delete refresh semantics and source attribution are retained.
 - Repeated the rollback-only completed Objective test after the fix. It completed successfully and returned the expected two trait evidence rows. No objective, wallet, XP, Personality, or Career data remains from the QA transaction.
 - The formula in I.38 is unchanged. The fix only makes the already-approved source mapping safe to execute.
+
+
+## I.47 Teamwork evidence source-group precision — 5 December 2026
+
+- Corrected the Team Contribution Objective rule's source group from `official_team_performance` to `career_progression` with migration `20261205213000_career_personality_teamwork_source_group_fix.sql`.
+- Reason: the evidence event itself is a completed Career Objective. Its target is calculated from official team snapshots, but it must not create a second independent source group merely because the same Objective also maps to Ambition.
+- The underlying metric remains `driver_team_contribution` from immutable `team_id_snapshot`; Teamwork score, source trust, and trait mapping are unchanged.
+- Rollback-only Testing QA again returned two trait evidence rows for one Team Contribution Objective (Ambition 60 and Teamwork 60), both correctly classified as `career_progression`. No profile was published and no test data persisted.
