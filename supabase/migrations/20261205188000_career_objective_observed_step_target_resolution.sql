@@ -245,6 +245,7 @@ as $function$
 declare
   v_team_id uuid:=p_team_id;
   v_division_key text;
+  v_role text;
   v_season_id uuid:=p_season_id;
   v_deadline timestamptz;
   v_round_target integer;
@@ -258,7 +259,7 @@ begin
   if v_team_id is null and p_member_id is not null then
     select m.team_id,m.role into v_team_id,v_division_key
     from public.members m where m.id=p_member_id;
-    if v_team_id is null and v_division_key='Owner' then
+    if v_team_id is null and v_role='Owner' then
       select t.team_id into v_team_id
       from public.caleris_team_owner_tenures t
       where t.owner_member_id=p_member_id and t.ended_at is null
