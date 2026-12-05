@@ -154,7 +154,7 @@ begin
   select c.* into v_catalog from public.caleris_career_objective_catalog c
   where c.id=p_catalog_id and c.is_active;
   if not found then raise exception 'Career Objective catalog entry is unavailable.'; end if;
-  if v_catalog.eligible_role<>case when v_member.role='Owner' then 'Team Owner' else 'Driver' end then
+  if v_catalog.eligible_role<>(case when v_member.role='Owner' then 'Team Owner' else 'Driver' end) then
     raise exception 'Career Objective is not available for this role.';
   end if;
   if v_catalog.target_definition->>'configuration_status' is distinct from 'ready' then
@@ -269,6 +269,7 @@ begin
   select o.* into v_objective from public.caleris_career_objectives o
   where o.id=p_objective_id and o.owner_member_id=v_member.id for update;
   if not found then raise exception 'Career Objective not found.'; end if;
+  if v_objective.eligible_role<>(case when v_member.role='Owner' then 'Team Owner' else 'Driver' end) then raise exception 'Career Objective role does not match this account.'; end if;
   if v_objective.status<>'completed' then raise exception 'Only verified completed objectives can be claimed.'; end if;
   if v_objective.reward_claimed_at is not null then raise exception 'Career Objective reward has already been claimed.'; end if;
   select c.* into v_catalog from public.caleris_career_objective_catalog c where c.id=v_objective.catalog_id;
