@@ -4546,3 +4546,62 @@ Jangan menafsirkan batas ini sebagai izin untuk mengarang nilai. Implementasikan
 - Objective metric sources are part of the approved current scope and must be implemented rather than leaving catalog items permanently unsupported.
 - Keep all formulas/configuration versioned and server-side; expose only permitted outputs.
 - Continue the additive migration, RLS, permission, authoritative-source, audit-log, QA/CI, dual-database sync, and Vercel environment constraints already documented above.
+
+### I.20 Metric-backed Plans, Objective catalog/rewards, and readiness checkpoint — 2026-12-05
+
+**Status:** Source-backed Plan progress, Objective catalog/reward infrastructure, and the approved Mentality baseline are implemented and runtime-tested in Testing. This is not completion of the full ten-system scope. Numerical target strategies and several authoritative source integrations remain intentionally fail-closed.
+
+#### I.20.1 Plan templates and authoritative metric progress
+
+- Added migration 20261205160000_career_management_metric_sources_and_plan_templates.sql.
+- Added private authoritative metric sources for Driver race performance, championship position, consistency, development, license progression, verified career activities, team performance, team championship, roster, wallet net cashflow, sponsorship, HQ infrastructure, and Driver team contribution.
+- Team metrics use official license_round_standings.team_id_snapshot. Current members.team_id is never used to reconstruct historical team affiliation.
+- Added 12 role-specific Plan templates and authenticated-only listing RPC. Added caleris_create_management_plan_v2 while reusing the existing Plan engine.
+- Metric-backed Plans update from official values and cannot be manually overwritten. Manual Plans remain self-reported and cannot become verified completed. Expected progress is linear; At Risk is 20 percentage points behind; Failed is deadline plus seven days.
+- Milestone order is preserved with sort_order in the existing progress snapshot; no second milestone engine was added.
+- Testing rollback-only QA passed: a metric-backed Plan completed after a temporary verified Career History event; two milestones completed in order at 50% and 100%; manual metric override was rejected; a self-reported 100% Plan remained unverified and incomplete. All QA transactions were rolled back.
+
+#### I.20.2 Career Objective catalog, metric sources, and rewards
+
+- Added migration 20261205161000_career_objective_metric_catalog_and_rewards.sql.
+- Seeded all 36 approved catalog entries: 18 Driver and 18 Team Owner, across six categories and three difficulties.
+- Deadline labels follow the approved 3 rounds / 6 rounds / end-of-season rules.
+- Rewards follow approved values: Easy 5 XP + EUR 100,000; Normal 10 XP + EUR 200,000; Hard 15 XP + EUR 400,000.
+- Added career_objective to the existing XP Ledger source types and a one-time authenticated reward claim RPC using VreeoBank to Driver/Team Owner wallet transactions. Duplicate claims are rejected.
+- All objective target definitions remain awaiting_target_formula. Catalog entries are visible with metric-source availability, but selection is disabled until dynamic target strategies are configured. No target values or fake completions were invented.
+- Testing rollback-only QA passed: a temporary completed Easy objective claimed EUR 100,000 + 5 XP; duplicate claim was rejected; transaction rolled back. No QA objective, wallet, XP, or audit data remains.
+
+#### I.20.3 Mentality baseline and readiness status
+
+- Added migrations 20261205162000_career_mentality_baseline_and_readiness_status.sql and 20261205163000_career_driver_rating_status_key_count_fix.sql. Added 20261205164000_career_rating_legacy_attribute_exclusion.sql on the feature branch; it still needs syntax test and Testing application.
+- Existing and newly created Driver members receive the approved baseline: all eight Mentality categories at 50 and Overall Score 50, with one initialization history event.
+- Added private overall-score modifier helper using the approved linear mapping: score 0 => -3%, score 50 => 0%, score 100 => +3%. Category values do not directly affect gameplay.
+- Added authenticated readiness RPCs. Personality eligibility is five verified race rounds or ten verified Career History activities; trait/archetype scoring remains unavailable until its configuration exists. Driver Rating requires five valid rounds and remains unavailable because the authoritative 24-attribute Race Engine source is not present.
+- The existing caleris_driver_attributes table contains only eight legacy keys and is not the 24-attribute Race Engine source. It is explicitly excluded from Driver Rating.
+- Testing confirms 26 Driver states and 26 initialization history entries; all eight categories and Overall Scores are 50. The modifier helper returned -3/0/+3 for scores 0/50/100.
+- The modifier helper is not wired into a Race Engine simulation adapter. No 24 base attributes or Race Engine migrations were changed or promoted.
+
+#### I.20.4 UI and CI coverage
+
+- CareerManagement.tsx exposes metric-backed vs self-reported Plan modes, template source availability, Objective catalog/reward/deadline information, reward claim action, and Driver Rating/Personality readiness.
+- Driver-only Rating/Mentality/Personality cards are hidden for Team Owner accounts.
+- Added regression scripts: scripts/test_career_management_metric_sources.py, scripts/test_career_management_objectives.py, and scripts/test_career_management_mentality_readiness.py. Blocking CI steps were added; current feature-head CI must be rechecked.
+
+#### I.20.5 Environment and release status
+
+- Migrations 20261205160000 through 20261205163000 are applied to Testing only. Scouting and Rivalry migrations are also Testing-only. Migration 20261205164000 is pending Testing syntax/runtime verification and application.
+- No new Production schema/data changes were made for this checkpoint. No Production test data was created.
+- Vercel environment variables/settings were not changed.
+- Feature PR #476 remains unmerged. Corrective PR #478 is open to remove a migration accidentally committed directly to main. The intended migration is on the feature branch. Merge the corrective PR after CI, then sync the feature branch with corrected main before final merge.
+
+#### I.20.6 Remaining hard blockers (do not guess)
+
+1. Career Objective dynamic target formulas and per-catalog targets remain unapproved. Selection/reward activation remains fail-closed.
+2. Mentality category event deltas/context weights and weighted overall-score recalculation remain unconfigured. Baseline and modifier mapping are implemented; dynamic activity updates are not complete.
+3. Personality trait scoring weights, archetype weight matrix, and approved numerical effect coefficients are absent. Eligibility status is implemented; no fabricated traits/archetypes/effects are generated.
+4. Driver Rating normalization beyond the locked component weights and 70/30 division adjustment is not sufficiently specified. The authoritative 24 Race Engine attribute source is absent; the legacy eight-key table is excluded.
+5. Race Engine modifier integration is not present in this repository's simulation source. The private helper exists, but no gameplay integration is claimed.
+6. Team Rivalry historical calculation is unavailable for existing rounds whose official team_id_snapshot is NULL. Do not infer past team affiliation; future official rounds must capture the snapshot.
+7. Continue verifying Contract Negotiation/Renewal, Team Customization/Livery revisions, and Historical Database against their existing authoritative engines; only proven gaps may be changed.
+
+**No completion claim:** the ten-system scope remains partial until blockers are resolved from authoritative project data/approved parameters, all remaining systems are verified, CI passes, Testing/Production migrations are synchronized, the feature PR is merged, and Vercel Production is READY.
