@@ -46,7 +46,7 @@ for token in (
 assert "Formula trait/archetype menunggu konfigurasi" in component
 assert "personalitySummary(personalityStatus)" not in component
 assert "The Perfectionist" not in component
-assert "DROP TABLE public.caleris_driver_personality_profiles" not in restore
-assert "DROP TABLE public.caleris_driver_personality_events" not in restore
+assert "drop table public.caleris_driver_personality_profiles" not in restore
+assert "drop table public.caleris_driver_personality_events" not in restore
 
 print("Career Management Personality fail-closed eligibility, cleanup scope, and UI regression: PASS")
