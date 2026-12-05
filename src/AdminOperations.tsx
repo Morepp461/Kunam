@@ -132,8 +132,8 @@ export default function AdminOperations({session}:{session:Session}){
   const {data,error}=await supabase.rpc("admin_recalculate_personality",{p_member_id:personalityDriverId,p_reason:personalityReason.trim()});
   setSaving(false);
   if(error){setNotice(error.message);return;}
-  setNotice("Personality berhasil dievaluasi ulang · "+String(data?.available?"Profil tersedia":"Profil tetap menunggu bukti minimum"));
   await loadPersonalityAudit();
+  setNotice("Personality berhasil dievaluasi ulang · "+String(data?.available?"Profil tersedia":"Profil tetap menunggu bukti minimum"));
  };
  const restorePersonality=async()=>{
   if(!supabase||!personalityDriverId||!personalitySnapshotId||!personalityReason.trim()){setNotice("Pilih snapshot dan isi alasan restore.");return;}
@@ -141,8 +141,8 @@ export default function AdminOperations({session}:{session:Session}){
   const {data,error}=await supabase.rpc("admin_restore_personality_snapshot",{p_member_id:personalityDriverId,p_snapshot_id:personalitySnapshotId,p_reason:personalityReason.trim()});
   setSaving(false);
   if(error){setNotice(error.message);return;}
-  setNotice("Snapshot Personality dipulihkan · "+String(data?.evaluation_version||""));
   await loadPersonalityAudit();
+  setNotice("Snapshot Personality dipulihkan · "+String(data?.evaluation_version||""));
  };
  const personalityStateHistory=(personalityAudit?.state_history||[]).filter((item:any)=>item.action==="updated"&&item.new_state&&item.evaluation_version==="personality-v1.0.0");
  const personalityProfile=personalityAudit?.profile||null;
