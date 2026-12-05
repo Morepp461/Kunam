@@ -5098,3 +5098,83 @@ No direct effect on Driver Attributes, Driver Rating, Market Value, License, XP,
 - Keep PR #476 unmerged until the complete Career scope and its own release gates pass. A Personality documentation lock alone is not a release approval.
 
 **Supersession:** I.37's instruction to ask the user to approve the Personality formula values is superseded by the user's explicit delegation on 5 December 2026. All earlier locked trait/archetype names, eligibility, 0–100 scale, exactly-five-active-trait rule, weighted-all-eight-traits archetype model, and ±2 seasonal cap remain unchanged.
+
+
+## I.39 Personality technical source audit — 5 December 2026
+
+**Status: source audit completed. I.38 formula values and decisions are unchanged.**
+
+### Verified source mapping
+
+The repository and both live Supabase schemas were inspected. The following evidence sources exist in both databases and are used by the v1 evaluator:
+
+| Trait | Accepted source | Evidence interpretation |
+|---|---|---|
+| Competitiveness | Published official race result entries and completed rounds | Finishing-position percentile within the published round field |
+| Discipline | Finished official race entries; officially issued member fines | Completed scheduled race participation is positive evidence; an issued member fine is negative evidence |
+| Ambition | Completed Driver milestone progress and completed Career Objectives | Verified goal completion; Hard Objectives receive the stronger positive signal |
+| Professionalism | Driver moves with status `executed` or `loan_returned` | A completed, compliant transfer/loan lifecycle |
+| Social Interaction | Votes in non-cancelled closed/finalized/published community polls | Verified community participation |
+| Leadership | No attributable, verified Driver leadership-responsibility source currently exists | No score evidence; neutral 50 only, marked insufficient |
+| Teamwork | No attributable, verified individual team-support action source currently exists | No score evidence; neutral 50 only, marked insufficient |
+| Communication | No approved verified professional-communication source currently exists | No score evidence; neutral 50 only, marked insufficient |
+
+Active contracts, offered/rejected moves, Team-only milestone progress, rivalry records, profile text, and self-reported Plans are not treated as proof of completed professional behavior or individual leadership/teamwork.
+
+### Testing data audit
+
+- 26 Driver members are present in Testing.
+- 24 Drivers meet the existing eligibility gate using published official rounds or source-verified Career History activities.
+- 600 published official result entries exist across 50 rounds.
+- Driver milestone progress: median 8 completed milestones; 25 of 26 Drivers have at least three completed Driver milestones.
+- 24 Drivers have at least three official race-performance and finished-race evidence events.
+- Current evidence does not yet satisfy five-trait coverage: maximum qualifying coverage is 3 of 8 traits.
+- Testing currently has no completed Career Objectives, no completed Driver moves/returned loans, no community votes, and no issued member fines. The 27 active contracts and two offered moves do not qualify as completed Professionalism evidence.
+- 288 generated `rivalry_formed` history events are excluded from verified Career History activity eligibility because they are system-generated rivalry outcomes, not attributable Driver activities.
+- No Personality profile, evidence ledger, evaluation snapshot, or synthetic test record was created by the audit.
+
+### Production compatibility
+
+All tables and columns referenced by the v1 Personality migrations exist in Production. Production's official result-entry table does not have Testing's additional `penalty_ms` and `pit_stops` columns; neither is referenced by the Personality implementation. No existing schema was altered to compensate for that unrelated difference.
+
+## I.40 Personality formula engine v1 implementation checkpoint — 5 December 2026
+
+### Repository changes
+
+- New branch: `feat/personality-system-v1`, based on the formula-lock documentation branch.
+- Added `supabase/migrations/20261205202000_career_personality_formula_engine_v1.sql`.
+  - Private, versioned evidence rules for the five traits with defensible source paths.
+  - Private 8-archetype × 8-trait weight matrix (64 entries), matching I.38.
+  - Deterministic 0–100 trait scoring, evidence confidence, source diversity, 5-of-8 trait coverage, and archetype margin evaluation.
+  - Official race eligibility requires published results and completed rounds. Career History eligibility counts only source rows whose authoritative record still exists and matches the Driver; generated rivalry events are excluded.
+  - Public status RPC returns readiness metadata only; private formula scores and matrices are not exposed.
+- Added `supabase/migrations/20261205203000_career_personality_state_evolution_v1.sql`.
+  - Additive profile metadata columns, private evaluation state, source evidence ledger, and immutable evaluation snapshots.
+  - Initial historical scoring, exactly-five active trait selection, archetype classification, and versioned audit events.
+  - New verified evidence applies the locked per-event evolution deltas; seasonal aggregate movement is clamped to ±2 per trait.
+  - Source corrections/removals reconcile the ledger and recompute the historical baseline while preserving audit snapshots.
+  - Source triggers refresh Personality after official results, completed milestones/objectives, completed Driver moves, community votes, and member fines.
+  - A public profile row is written only after the full eligibility, evidence coverage, source diversity, and confidence gates pass.
+- Updated `src/CareerManagement.tsx` to display verified race/activity counts, trait evidence coverage, and the actual pending reason.
+- Updated Personality and Mentality readiness regression scripts to reflect the new evidence-based UI and formula contract.
+
+### Testing application and QA
+
+- Both migrations were applied to Supabase Testing only, in repository order. Production has not yet received them.
+- SQL evaluation ran against all 26 Testing Drivers: 24 pass the existing eligibility gate; no Driver currently passes the five-trait coverage requirement; qualifying trait coverage ranges from 0 to 3 of 8.
+- The evaluator reports no available profile, as required. Profile rows=0, state rows=0, evidence-ledger rows=0, evaluation snapshots=0 after the read-only and pending-readiness checks. No synthetic QA data was inserted.
+- All 64 archetype weights are present. A neutral 50/50/…/50 test returns `Undetermined` with a zero margin; active-trait ties follow the fixed trait order.
+- Testing ACL verification: anon cannot execute the public status RPC; authenticated can; anon/authenticated cannot directly execute the private evaluator; service_role can.
+- Initial CI run 47544190980 failed at the existing Mentality readiness regression because that test still expected the old Personality UI sentence. The regression assertion was updated to the new evidence-coverage text. A fresh final-branch CI result is still required.
+- Production Supabase, Vercel environment settings, Production deployment, and PR #476 have not been changed. No merge or deployment is claimed.
+
+### Remaining implementation/release gates
+
+1. The current live data supports only three traits at the required three-event threshold. Professionalism and Social Interaction have valid source paths but currently have no qualifying evidence. Profiles must remain unavailable until at least five traits meet the I.38 evidence requirement.
+2. Leadership, Teamwork, and Communication remain unavailable until CALERIS has authoritative individual evidence sources. Do not invent substitute sources or lower the five-trait gate.
+3. The Mentality ±10% Personality modifier still needs a safe integration into the existing event-delta path. It must not alter the Mentality baseline, category weights, natural recovery, or weighted Overall Score.
+4. Contract NPC effects remain disabled until an authoritative NPC/AI negotiation actor exists. Professional-relationship effects remain disabled until an authoritative relationship source exists; do not build a duplicate relationship engine.
+5. Admin snapshot restore/recalculation controls and final role-based QA remain to be completed.
+6. After the full implementation and CI pass, apply the exact same Career migrations to Production, verify migration/schema parity, and create a fresh Vercel Staging deployment. Do not merge PR #476 or promote Production before those gates pass.
+
+**Scope guard:** I.38 remains the locked formula specification. Race Engine remains future scope and is not a Personality dependency, input, consumer, or release gate.
