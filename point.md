@@ -5286,3 +5286,13 @@ All tables and columns referenced by the v1 Personality migrations exist in Prod
 - The underlying metric remains `driver_team_contribution` from immutable `team_id_snapshot`; Teamwork score, source trust, and trait mapping are unchanged.
 - Rollback-only Testing QA again returned two trait evidence rows for one Team Contribution Objective (Ambition 60 and Teamwork 60), both correctly classified as `career_progression`. No profile was published and no test data persisted.
 - Admin audit configuration count is now eight active evidence rules and remains 64 archetype weights.
+
+
+## I.48 Championship Objective evidence and source-event deduplication — 5 December 2026
+
+- The Driver Objective catalog also contains a verified **Championship** category using `driver_championship`, which is calculated from official same-division standings. This directly supports the locked Competitiveness evidence definition of championship contention.
+- Added `20261205214000_career_personality_championship_and_event_dedup_v1.sql`. A completed Championship Objective now contributes to Competitiveness as well as Ambition. The event remains in source group `career_progression` because the evidence event is the completed Objective; its metric is backed by official standings.
+- The evaluator now deduplicates by authoritative `source_table + source_ref` before trait aggregation and counts each source record once in overall evidence confidence, even when one Objective supports multiple traits.
+- Rollback-only Testing QA inserted one temporary Team Contribution Objective and one temporary Championship Objective. The evaluator returned four trait rows (two traits per Objective), but counted exactly two unique source events and increased overall evidence_count by exactly two. Teamwork and Competitiveness each received one expected evidence row. No profile was published; all test rows were rolled back.
+- Active evidence rules now total nine. The Admin audit returns the full current rule set and all 64 archetype weights.
+- This is source-backed completion of I.38's existing Teamwork and Competitiveness evidence definitions; no score, confidence, archetype, or effect formula was changed.
