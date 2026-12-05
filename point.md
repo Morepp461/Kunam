@@ -4663,3 +4663,29 @@ Jangan menafsirkan batas ini sebagai izin untuk mengarang nilai. Implementasikan
 5. Production Race Engine simulation adapter is not present in this repository for Mentality modifier integration.
 
 Do not fabricate the missing values or mark these systems complete. The ten-system scope cannot be truthfully declared complete, merged, or Production-deployed until these blockers are resolved and final dual-database QA passes.
+### I.23 Source audit terhadap parameter terkunci — 2026-12-05
+
+#### Scouting
+- Migration `20261205140000` already implements the locked Basic/Standard/Advanced costs (€250,000/€750,000/€1,500,000), server durations (12/24/48 hours), and Data Analytics Center slot ladder (1/2/3/4 for facility levels 1–2/3–4/5–6/7–8). The capacity RPC reads the existing HQ config for Premio/Zwei max levels; no second HQ config exists.
+- Report confidence uses the locked 50% source completeness + 25% sample size + 25% recency composition. Current builder uses race-round samples plus public Career History events; its source-specific normalization still needs a final formula review before treating every metric's confidence as fully verified.
+- Advanced report facts and estimates are separated and marked. Personality estimates are explicitly not a Personality profile; unavailable traits remain unavailable.
+
+#### Career Objectives and Plans
+- Testing contains 36 active objective catalog entries: 18 Driver and 18 Team Owner, covering the six approved categories per role and three difficulty levels each.
+- All 12 distinct catalog source metrics are implemented in `private.caleris_read_career_metric`; the catalog also contains 12 approved Plan templates. Objective metric-source availability can be evaluated from authoritative data.
+- All 36 objective `target_definition` values are still absent. The catalog RPC deliberately keeps `available=false` with `target_strategy_pending`; this is the only reason objective selection/reward activation remains disabled. No target values were fabricated.
+- Plan progress supports authoritative metric evaluation when a source is available and clearly marked self-reported progress otherwise. The approved linear expected-progress, 20-percentage-point At Risk threshold, and deadline + 7-day Failed grace are implemented.
+
+#### Mentality, Personality, and Driver Rating
+- Testing has 26 baseline Mentality states and 26 initialization history entries. Current Mentality history contains only `initialization` events; no official activity-to-category delta events exist yet. The weighted Overall Score, 50 baseline, -3%/0/+3% helper, and natural recovery are implemented.
+- Personality has the approved eight trait names and eight archetype names in the locked addendum, plus the eligibility gates. The trait scoring/evolution matrix and archetype weighting still lack approved numerical definitions; no fabricated profiles are generated.
+- Driver Rating uses the approved component weights, 12-round window, five-round minimum, and 70/30 division adjustment. The eight official Driver Attributes are recognized; normalization for the five rating components remains undefined.
+
+#### Race Engine integration boundary
+- The canonical Race Engine source contains `src/lib/race-engine/simulation.ts`, but its currently documented worker path imports the `race-engine-test-service` mirror. `docs/race-engine/FGC_CALERIS_INTEGRATION_READINESS.md` explicitly says the current test worker/table lifecycle is not the official production race lifecycle and synthetic model coefficients are not production-ready.
+- The Race Engine black-box audit also records that controlled runtime outputs and attribute-effect calibration have not been captured. Do not wire Mentality into the test-only/synthetic path and call it Production gameplay integration.
+
+#### Current release state
+- CI push and PR checks passed for the previous implementation commit. The latest `point.md` update must receive its own CI run before any merge.
+- Vercel Preview for commit 70093e7c505d86b26104607963ae094868e4592e is READY; this does not represent the latest docs commit or Production.
+- Production Supabase still lacks the later Career migrations. Do not promote while objective target strategies, Mentality event mapping, Personality scoring/effects, Driver Rating normalization, and official Race Engine integration remain incomplete.
