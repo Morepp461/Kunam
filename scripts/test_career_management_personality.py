@@ -178,6 +178,8 @@ for token in (
     "Skor/archetype tidak dapat diedit manual",
     "personalityReadiness?.confidence_score",
     "personalityCandidateEvidence",
+    "personalityReadinessReason",
+    "verified_career_activities",
     "Skor kandidat internal, belum dipublikasikan.",
 ):
     assert token in admin_component, f"Missing Admin Personality UI control: {token}"
