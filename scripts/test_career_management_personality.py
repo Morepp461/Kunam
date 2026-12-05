@@ -5,12 +5,22 @@ PROVISIONAL = ROOT / "supabase/migrations/20261205192000_career_personality_scor
 RESTORE = ROOT / "supabase/migrations/20261205194000_career_personality_restore_fail_closed.sql"
 ENGINE = ROOT / "supabase/migrations/20261205202000_career_personality_formula_engine_v1.sql"
 STATE = ROOT / "supabase/migrations/20261205203000_career_personality_state_evolution_v1.sql"
+MENTALITY = ROOT / "supabase/migrations/20261205204000_career_personality_mentality_effect_v1.sql"
+EVIDENCE_AUDIT = ROOT / "supabase/migrations/20261205205000_career_personality_evidence_audit_v1.sql"
+ADMIN = ROOT / "supabase/migrations/20261205206000_career_personality_admin_audit_controls_v1.sql"
+RESTORE_LEDGER = ROOT / "supabase/migrations/20261205207000_career_personality_restore_ledger_v1.sql"
+AUDIT_SEQUENCE = ROOT / "supabase/migrations/20261205208000_career_personality_audit_sequence_v1.sql"
 COMPONENT = ROOT / "src/CareerManagement.tsx"
 
 provisional = PROVISIONAL.read_text(encoding="utf-8").lower()
 restore = RESTORE.read_text(encoding="utf-8").lower()
 engine = ENGINE.read_text(encoding="utf-8").lower()
 state = STATE.read_text(encoding="utf-8").lower()
+mentality = MENTALITY.read_text(encoding="utf-8").lower()
+evidence_audit = EVIDENCE_AUDIT.read_text(encoding="utf-8").lower()
+admin = ADMIN.read_text(encoding="utf-8").lower()
+restore_ledger = RESTORE_LEDGER.read_text(encoding="utf-8").lower()
+audit_sequence = AUDIT_SEQUENCE.read_text(encoding="utf-8").lower()
 component = COMPONENT.read_text(encoding="utf-8")
 
 # The previously rejected prototype must remain a no-op and its cleanup stays intact.
@@ -105,6 +115,48 @@ for token in (
 ):
     assert token in state, f"Missing Personality state/evolution contract: {token}"
 
+for token in (
+    "caleris_driver_personality_mentality_modifier_v1",
+    "when 'confidence' then array['competitiveness']",
+    "when 'motivation' then array['ambition','competitiveness']",
+    "when 'pressure_management' then array['discipline']",
+    "when 'team_satisfaction' then array['leadership','teamwork','communication','social_interaction','professionalism']",
+    "greatest(-0.10::numeric,least(0.10::numeric",
+    "if v_delta>0 then",
+    "v_delta:=v_delta*(1+v_personality_modifier)",
+    "v_delta:=v_delta*(1-v_personality_modifier)",
+    "v_delta:=greatest(-1::numeric,least(1::numeric,v_delta))",
+    "personality_formula_version",
+    "personality-v1.0.0",
+):
+    assert token in mentality, f"Missing bounded Mentality effect: {token}"
+
+for token in (
+    "caleris_driver_personality_evidence_audit_v1",
+    "trg_caleris_personality_evidence_audit_v1",
+    "previous_evidence",
+    "new_evidence",
+    "'inserted'",
+    "'corrected'",
+    "'deactivated'",
+    "'deleted'",
+):
+    assert token in evidence_audit, f"Missing append-only evidence audit: {token}"
+
+for token in (
+    "admin_get_personality_audit",
+    "admin_recalculate_personality",
+    "admin_restore_personality_snapshot",
+    "public.site_admins",
+    "a.user_id=v_user",
+    "a restore reason is required",
+    "caleris_restore_driver_personality_state_v1",
+):
+    assert token in admin, f"Missing Admin Personality control: {token}"
+
+assert "evidence_audit_sequence" in restore_ledger
+assert "a.audit_sequence<=v_evidence_audit_sequence" in audit_sequence
+assert "order by a.trait_key,a.source_type,a.source_ref,a.audit_sequence desc" in audit_sequence
 assert "personalityStatusNote(personalityStatus)" in component
 assert "Formula trait/archetype menunggu konfigurasi" not in component
 assert "profil baru tersedia setelah minimal lima trait memiliki bukti yang cukup" in component
