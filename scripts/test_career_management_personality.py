@@ -231,6 +231,7 @@ for token in (
     assert token in active_self_view, f"Missing Driver-owned Personality self-view: {token}"
 
 assert "active_traits" in component.lower()
+assert "kepemimpinan (leadership)" in component.lower()
 assert "personalityStatusNote(personalityStatus)" in component
 for token in (
     '"personality"',
