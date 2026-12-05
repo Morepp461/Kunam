@@ -114,7 +114,7 @@ begin
  update public.economy_wallet_accounts set balance=balance+p_amount,updated_at=now() where id=p_destination_account_id;
  return jsonb_build_object('transaction_id',v_transaction_id,'status','posted');
 end;
-$function$
+$function$;
 
 
 create unique index if not exists caleris_scouting_transaction_unique_idx
