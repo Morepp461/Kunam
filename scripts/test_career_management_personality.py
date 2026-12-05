@@ -3,12 +3,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 PROVISIONAL = ROOT / "supabase/migrations/20261205192000_career_personality_scoring_and_mentality_effects.sql"
 RESTORE = ROOT / "supabase/migrations/20261205194000_career_personality_restore_fail_closed.sql"
-BASELINE = ROOT / "supabase/migrations/20261205162000_career_mentality_baseline_and_readiness_status.sql"
 COMPONENT = ROOT / "src/CareerManagement.tsx"
 
 provisional = PROVISIONAL.read_text(encoding="utf-8").lower()
 restore = RESTORE.read_text(encoding="utf-8").lower()
-baseline = BASELINE.read_text(encoding="utf-8").lower()
 component = COMPONENT.read_text(encoding="utf-8")
 
 assert "intentional no-op" in provisional
@@ -17,15 +15,6 @@ assert "create trigger" not in provisional
 assert "0.05" not in provisional
 assert "the perfectionist" not in provisional
 assert "jsonb_build_object" not in provisional
-
-for token in (
-    "trait_formula_ready',false",
-    "archetype_formula_ready',false",
-    "'available',false",
-    "trait_and_archetype_scoring_configuration_pending",
-    "v_rounds>=5 or v_activities>=10",
-):
-    assert token in baseline, f"Missing approved Personality readiness gate: {token}"
 
 for token in (
     "trg_caleris_driver_personality_mentality_effect",
@@ -40,6 +29,8 @@ for token in (
     "trait_formula_ready',false",
     "archetype_formula_ready',false",
     "'available',false",
+    "v_rounds>=5 or v_activities>=10",
+    "trait_and_archetype_scoring_configuration_pending",
 ):
     assert token in restore, f"Missing fail-closed restoration: {token}"
 
