@@ -176,7 +176,6 @@ weighted_evidence as (
 select trait_key,source_type,source_ref,source_table,source_group,evidence_score,
   source_trust,relevance_weight,occurred_at,season_id,recency_weight
 from weighted_evidence;
-$function$
-
+$function$;
 
 commit;
