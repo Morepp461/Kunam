@@ -204,7 +204,7 @@ begin
   if p_idempotency_key is null or length(btrim(p_idempotency_key)) not between 8 and 180 then
     raise exception 'Invalid idempotency key.';
   end if;
-  if p_report_depth not in ('basic','standard','advanced') then
+  if p_report_depth is null or p_report_depth not in ('basic','standard','advanced') then
     raise exception 'Invalid scouting report depth.';
   end if;
 
