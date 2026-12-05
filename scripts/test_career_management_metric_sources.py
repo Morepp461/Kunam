@@ -50,7 +50,7 @@ for token in [
     "Target metric (opsional)",
     "Automatic · Verified",
     "Self-reported",
-    "!plan.progress_snapshot?.metric_key",
+    "Boolean(plan.progress_snapshot?.metric_key)",
 ]:
     assert token in component, f"Missing Plan metric UI contract: {token}"
 
