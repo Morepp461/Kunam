@@ -4916,3 +4916,185 @@ The temporary Objective/Driver Rating prototypes from migrations 20261205180000�
 - Scope constraint: use only official data sources already present in CALERIS Masters. Race Engine is future development and is not a dependency, input source, consumer, or release gate for the current Career scope.
 - After the user approves the complete formula specification, update this section with the exact approved tables/values, then implement on the existing feature branch, add migrations only where required, validate Testing before Production, run the full QA/CI suite, and deploy a fresh Vercel Staging build. Do not merge or promote Production before those gates pass.
 - Until then, the current Career work and verified Staging deployment remain a checkpoint only; PR #476 stays unmerged and Personality stays fail-closed.
+
+
+## I.38 Personality Formula Lock — 5 December 2026
+
+**Status: DESIGN LOCKED BY OWNER DELEGATION.** The user explicitly delegated all remaining Personality formula decisions to the assistant and instructed that this specification be documented in `point.md`. This section supersedes I.37's requirement to discuss each formula with the user. It does not authorize implementation until the dependency/source audit and implementation gates below pass.
+
+### 1. Locked foundations retained
+
+- Eight traits: Leadership, Teamwork, Ambition, Competitiveness, Discipline, Professionalism, Communication, Social Interaction.
+- Eight archetypes: The Leader, The Prodigy, The Perfectionist, The Challenger, The Diplomat, The Maverick, The Strategist, The Resilient.
+- Exactly five active traits per eligible Driver. All eight traits retain a 0–100 score.
+- Eligibility: at least 5 completed official race rounds OR 10 verified Career History activities.
+- Archetype is calculated from all eight trait scores, not only the five active traits.
+- Maximum seasonal evolution: +2 or -2 points per trait per season.
+- Personality is relatively stable and remains separate from Mentality.
+- Applies across divisions. Future NPC/AI must use identical rules and authorization boundaries, but NPC/AI implementation is not part of this scope.
+- Personality must not change the 24 Race Engine base attributes, Driver Rating, Market Value, License, XP, wallet, or official race results.
+- Race Engine is future scope and is not a Personality dependency, input, consumer, or release gate.
+
+### 2. Authoritative evidence and source priority
+
+Only server-verified, attributable CALERIS records may affect Personality. Evidence priority:
+
+1. Published and non-void official race results, official standings, and immutable result-entry snapshots.
+2. Verified Career History events derived from official CALERIS workflows.
+3. Completed contract, renewal, transfer, and pre-contract lifecycle events from the existing Contract Engine.
+4. Verified Career Objective, milestone, and management events once their server-side verifier has marked them verified.
+5. Other structured professional events only if an existing authoritative CALERIS source records the event, actor, subject, timestamp, and outcome.
+
+Not evidence: self-reported Plan progress, unverified claims, scouting estimates, profile text, inferred chat sentiment, missing telemetry, or an event whose source cannot be verified. Do not create a second relationship/social-interaction engine to manufacture evidence.
+
+Corrected or voided source events are evaluated from their latest authoritative version. Duplicate deliveries are deduplicated by source event ID and source version. Conflicting records use the authoritative source listed above; lower-priority copies never override a published official result or verified workflow record. Original evidence and prior evaluations remain in the audit history.
+
+### 3. Trait evidence map
+
+| Trait | Positive evidence | Negative evidence | Evidence that must NOT be inferred |
+|---|---|---|---|
+| Leadership | Explicitly verified leadership/team-responsibility milestones or role actions, if an existing authoritative source records them | Verified failure of an explicitly assigned leadership responsibility, if recorded by an authoritative workflow | Race wins, team points, or being a Team Owner alone do not prove leadership |
+| Teamwork | Verified team-contribution milestones and attributable team-support actions | Verified failure of an assigned team-support obligation, where recorded | A team's result alone does not prove an individual driver's teamwork |
+| Ambition | Verified completion of challenging career objectives and documented career-progression actions | Repeated verified abandonment of explicitly selected career objectives, where the objective system records the reason | Salary amount, transfer value, or choosing a stronger team alone does not prove ambition |
+| Competitiveness | Repeated strong official performance against the same eligible field, head-to-head results, and championship contention | Repeated materially below-field official performance over a sufficient sample | One isolated win/loss or raw finishing position without field/division context |
+| Discipline | Clean official results, reliable fulfillment of verified obligations, and completion of required official processes | Official penalties, disqualifications, or verified missed obligations attributable to the Driver | Unrecorded conduct, assumptions about attitude, or missing data |
+| Professionalism | Verified contract fulfillment, completed professional obligations, and compliant contract/transfer lifecycle behavior | Verified contract breach or failure to meet an explicit professional obligation | Negotiation stance, salary request, or ordinary contract expiry |
+| Communication | Only explicit, verified professional communication outcomes if an authoritative source already exists | Only explicit, verified communication failures if an authoritative source already exists | Chat content, sentiment analysis, response-time guesses, or private messages not represented by an approved source |
+| Social Interaction | Only explicit, verified participation/cooperation outcomes from an authoritative CALERIS source | Only explicit, verified adverse interaction outcomes from an authoritative CALERIS source | Popularity, follower count, private chat, or assumptions from team membership |
+
+A trait with no eligible evidence remains at neutral 50 and is marked **insufficient evidence**. In particular, Communication and Social Interaction must not be assigned invented values when no approved source exists. A profile may remain unavailable even after the basic eligibility gate if the minimum evidence coverage below is not met.
+
+### 4. Trait scoring formula
+
+Each verified evidence item is converted to an evidence score on a 0–100 scale:
+
+- Strong positive, directly verified outcome: 70.
+- Moderate positive, directly verified outcome: 60.
+- Neutral or non-directional event: 50.
+- Moderate negative, directly verified outcome: 40.
+- Strong negative, directly verified outcome: 30.
+
+The event-to-signal mapping must be explicit in the versioned server-side rule table. An event is not assigned a positive or negative signal unless its outcome directly supports that interpretation.
+
+Evidence weight is:
+
+`EvidenceWeight = SourceTrust × RelevanceWeight × RecencyWeight`
+
+| Factor | Value |
+|---|---|
+| Published official result / immutable official snapshot | SourceTrust 1.00 |
+| Verified Career History event | SourceTrust 0.90 |
+| Verified Contract Engine lifecycle event | SourceTrust 0.85 |
+| Other verified structured CALERIS workflow event | SourceTrust 0.80 |
+| Primary evidence for the trait | RelevanceWeight 1.00 |
+| Secondary evidence for the trait | RelevanceWeight 0.50 |
+| Current season | RecencyWeight 1.00 |
+| Previous season | RecencyWeight 0.75 |
+| Each older season | Multiply prior season weight by 0.85, with a floor of 0.25 |
+
+For each trait:
+
+1. Calculate the weighted mean of its eligible evidence scores.
+2. Calculate trait evidence confidence as `min(1, sum(EvidenceWeight) / 6)`.
+3. Shrink uncertain results toward neutral: `TraitScore = round(50 + (WeightedMean - 50) × TraitEvidenceConfidence)`.
+4. Clamp the final score to 0–100.
+5. With no eligible evidence, use 50 and mark the trait insufficient; neutral is not a claim that the Driver has demonstrated the trait.
+
+This uses the full eligible history while giving recent verified activity greater influence. The same evidence set, source versions, and formula version must always produce the same result.
+
+### 5. Profile readiness and five active traits
+
+A Personality profile is publishable internally only when all of these conditions hold:
+
+- The existing eligibility gate is satisfied.
+- At least 5 of the 8 traits each have at least 3 independent verified evidence events.
+- Evidence comes from at least 2 authoritative source groups.
+- Overall evidence confidence is at least 55%.
+
+The overall confidence score is:
+
+`Confidence = 40% × TraitCoverage + 35% × SampleSufficiency + 25% × RecencyCoverage`
+
+Where:
+- TraitCoverage = number of traits with qualifying evidence divided by 8.
+- SampleSufficiency = `min(1, unique eligible evidence events / 20)`.
+- RecencyCoverage = `min(1, recency-weighted eligible evidence / 10)`.
+
+If readiness fails, the profile remains **pending / insufficient evidence**. Do not force an archetype or generate a fictional profile.
+
+For a ready profile, the five highest-scoring traits are the active traits. All eight scores remain stored. Ties are resolved by the fixed trait order in section 1. The active-trait set is recalculated only when a new approved evaluation is produced.
+
+### 6. Archetype weighting and classification
+
+Use the following fixed relative weights. Every archetype uses all eight trait scores. Higher weights indicate that the trait is more characteristic of that archetype; the matrix is private server configuration.
+
+| Archetype | Leadership | Teamwork | Ambition | Competitiveness | Discipline | Professionalism | Communication | Social Interaction |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| The Leader | 1.40 | 1.20 | 0.90 | 0.90 | 1.10 | 1.20 | 1.40 | 1.10 |
+| The Prodigy | 0.70 | 0.70 | 1.50 | 1.50 | 0.90 | 0.90 | 0.80 | 0.70 |
+| The Perfectionist | 0.90 | 1.00 | 1.10 | 0.90 | 1.50 | 1.50 | 1.00 | 0.70 |
+| The Challenger | 0.70 | 0.70 | 1.20 | 1.50 | 0.70 | 0.90 | 0.70 | 0.70 |
+| The Diplomat | 1.00 | 1.30 | 0.80 | 0.70 | 1.00 | 1.30 | 1.50 | 1.50 |
+| The Maverick | 0.70 | 0.70 | 1.50 | 1.30 | 0.60 | 0.70 | 0.80 | 1.00 |
+| The Strategist | 1.30 | 1.00 | 1.20 | 1.10 | 1.50 | 1.30 | 1.20 | 0.80 |
+| The Resilient | 1.00 | 1.00 | 1.10 | 1.20 | 1.20 | 1.20 | 0.80 | 0.90 |
+
+For each archetype:
+
+`ArchetypeScore = sum(TraitScore × ArchetypeWeight) / sum(ArchetypeWeights)`
+
+Select the highest score only when:
+- profile readiness requirements are satisfied; and
+- the highest archetype score exceeds the second-highest score by at least 2.5 points.
+
+If the margin is smaller, retain the trait profile but label the archetype **Undetermined**. Exact score ties use the fixed archetype order in section 1 for deterministic audit ordering, but a tie never bypasses the 2.5-point confidence margin.
+
+### 7. Trait evolution
+
+- Initial trait scores are calculated from the full eligible verified history using section 4.
+- After initialization, only newly verified, non-duplicate source events can create seasonal evolution deltas. Historical events already included in the initial score are never applied a second time.
+- Each mapped event has an explicit trait, direction, and delta: strong direct evidence ±0.50; moderate direct evidence ±0.25; secondary evidence uses half that delta.
+- A neutral event produces no delta. Unsupported event types produce no delta.
+- Sum all eligible deltas per trait within the active season. Clamp the season's cumulative movement to -2.00 through +2.00 points relative to the season-opening score.
+- Excess movement beyond the cap is discarded, not carried into another season.
+- Scores remain clamped to 0–100. The season-opening baseline and every event delta are retained for audit.
+- Repeated processing of the same source event/version is idempotent. A corrected event reverses that event's prior Personality delta and evaluates the corrected version; it does not rewrite the original audit entry.
+- Re-evaluate the active five-trait set and archetype after accepted evolution. The same readiness and archetype confidence rules still apply.
+
+### 8. Gameplay effects and safety boundaries
+
+Personality effects are deliberately small, additive, private, and versioned:
+
+| Integration | Approved effect |
+|---|---|
+| Contract negotiation | For future NPC/AI negotiation only, archetype/trait fit may adjust offer acceptance probability by at most ±2 percentage points. It cannot change salary-band rules, transfer fees, contract permissions, or force acceptance. Keep inactive until an authoritative NPC/AI negotiation actor exists. |
+| Professional relationships | A relevant verified relationship event may receive a Personality modifier of at most ±0.5 relationship points per event. Keep inactive until an authoritative professional-relationship source exists; do not create a duplicate relationship engine. |
+| Mentality | Personality may adjust a mapped future Mentality event delta by at most ±10% of that event's base delta. It never changes the Mentality baseline, category weights, natural recovery, or overall-score formula. The final category delta remains within the existing Mentality event clamp of ±1 point per event. |
+
+Effect stacking is additive and applied once after the relevant base engine calculation. No effect chains through another Personality effect. The same event must not be counted twice in one adapter. Where an authoritative consumer/source is absent, the adapter remains disabled and reports unavailable; the design lock does not authorize fabricating a consumer.
+
+No direct effect on Driver Attributes, Driver Rating, Market Value, License, XP, wallet/economy, race results, championship points, or permissions is allowed.
+
+### 9. Versioning, audit, recalculation, and rollback
+
+- Initial formula identifier: `personality-v1.0.0`.
+- Formula tables, source mappings, archetype matrix, evolution deltas, and effect coefficients are server-side only. Never return them in public/client payloads or logs.
+- Store formula version, source event ID/version, source type, trait, prior/new score, delta, confidence, archetype score/margin, timestamp, and system/actor reason in the private audit trail.
+- Evaluation is deterministic and idempotent. Replaying the same evidence with the same formula version must reproduce the same output.
+- Formula changes create a new version; never overwrite old formula metadata or old audit history.
+- Recalculation after a formula revision is an explicit controlled operation. Preserve the prior profile snapshot and link the replacement snapshot to the prior version. Rollback restores the previous versioned snapshot; it does not delete audit evidence.
+- Initial backfill may use only verified historical records that still exist. Missing history is not reconstructed from guesses. Drivers who do not meet readiness remain pending.
+- No Admin manual score editing or archetype override is introduced. Any exceptional data correction must correct the authoritative source record and then use the audited recalculation path.
+
+### 10. Implementation boundary and acceptance
+
+- This is a design/formula lock only. It does not mean Personality scoring, archetype classification, evolution, or gameplay effects are implemented or active.
+- Before code changes, inspect the exact Career History event catalog, source IDs/version semantics, result correction lifecycle, current private Personality tables/RPCs, existing Mentality event rules, Contract Engine, and available relationship source. Confirm each mapping can be represented without altering existing schema contracts.
+- Reuse existing additive Personality tables and authenticated readiness path. Add only the smallest compatible migration or private configuration structure required. No destructive schema changes, renames, drops, or reinterpretation of existing columns.
+- Keep unsupported Leadership, Communication, Social Interaction, relationship, and NPC/AI evidence/effects unavailable when no authoritative source exists. Do not lower readiness requirements to make test profiles appear.
+- Test deterministic replay, duplicate delivery, correction/void handling, score bounds, exact five-active-trait selection, archetype matrix/tie margin, seasonal ±2 cap, confidence/readiness gates, privacy, and no effects outside the approved boundaries.
+- Test and validate on Supabase Testing first. Apply the same required Career migration to Production only after Testing, security, and CI gates pass. Never copy Testing data into Production.
+- Race Engine remains future scope. No Race Engine runtime, simulation, migration, or deployment work is part of this Personality task.
+- Keep PR #476 unmerged until the complete Career scope and its own release gates pass. A Personality documentation lock alone is not a release approval.
+
+**Supersession:** I.37's instruction to ask the user to approve the Personality formula values is superseded by the user's explicit delegation on 5 December 2026. All earlier locked trait/archetype names, eligibility, 0–100 scale, exactly-five-active-trait rule, weighted-all-eight-traits archetype model, and ±2 seasonal cap remain unchanged.
