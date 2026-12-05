@@ -4592,7 +4592,7 @@ Jangan menafsirkan batas ini sebagai izin untuk mengarang nilai. Implementasikan
 - Testing has the Career & Team Management migrations through the dashboard privacy and private trigger ACL hardening. Testing migration history includes the server-applied entries for Scouting background processing, Mentality weighted recovery, official Team snapshot backfill, Rivalry refresh, dashboard formula privacy, and private trigger ACL hardening. Production still has only the earlier Career foundation, Plan, history, Scouting workflow, and capacity migrations; the later migrations have not yet been promoted.
 - No new Production schema/data changes were made for this checkpoint. No Production test data was created.
 - Vercel environment variables/settings were not changed. A branch Preview deployment is now READY: dpl_EYrqPtYk14DJKLo6TZvit7QoHeNT at https://calerismastersnewgen-h1wpxioyu-morepp.vercel.app, built from commit 70093e7c505d86b26104607963ae094868e4592e. The Vite build completed; Vercel emitted only the existing >500 kB chunk-size warning. This is a Preview, not Production.
-- Feature PR #476 remains unmerged. Corrective PR #478 was merged; the accidental migration was removed from main. The feature branch is now 140 commits ahead and 0 behind main. PR #476 remains Draft/unmerged.
+- Feature PR #476 remains unmerged. Corrective PR #478 was merged; the accidental migration was removed from main. The feature branch is now 142 commits ahead and 0 behind main. PR #476 remains Draft/unmerged.
 
 #### I.20.6 Remaining hard blockers (do not guess)
 
@@ -4633,7 +4633,7 @@ Jangan menafsirkan batas ini sebagai izin untuk mengarang nilai. Implementasikan
 - Testing has received the Career migrations through the private trigger ACL hardening. Production remains at the earlier Career migration set and has not received the later migrations; promote only after all ten systems are release-ready.
 - Testing QA data created by these checks was rolled back. The only persistent Testing data changes are the intended official Team snapshot backfill and generated source-backed Rivalry records. No Production test data was created.
 - Vercel Preview dpl_EYrqPtYk14DJKLo6TZvit7QoHeNT is READY for commit 70093e7c505d86b26104607963ae094868e4592e. No Vercel environment variables/settings were changed. Production deployment has not been performed.
-- PR #476 remains Draft/unmerged. The branch is 140 commits ahead and 0 behind main. No Production deployment is claimed.
+- PR #476 remains Draft/unmerged. The branch is 142 commits ahead and 0 behind main. No Production deployment is claimed.
 
 **Remaining exact blockers:** Objective target formulas; Mentality event-to-category deltas/context; Driver Rating component normalization; Personality trait/archetype weighting and numerical effects; Production Race Engine modifier integration. These must remain fail-closed until the missing definitions/source adapter are established. The other completed workflows must still pass final integrated CI and dual-database release checks.
 ### I.22 Security and integration verification — 2026-12-05
@@ -4651,7 +4651,7 @@ Jangan menafsirkan batas ini sebagai izin untuk mengarang nilai. Implementasikan
 
 #### Environment and release
 - Testing migration ledger now records the private trigger ACL hardening after the earlier Career migrations. Production has not received the later Career migrations; migration parity is not yet achieved.
-- Feature branch is 140 commits ahead and 0 behind `main`. PR #476 remains Draft/unmerged.
+- Feature branch is 142 commits ahead and 0 behind `main`. PR #476 remains Draft/unmerged.
 - CI push run 47476616418 and pull_request run 47476620025 both passed for commit 70093e7c505d86b26104607963ae094868e4592e.
 - Vercel Preview dpl_EYrqPtYk14DJKLo6TZvit7QoHeNT is READY. Production remains on `main`; no Production deployment is claimed.
 
@@ -4686,6 +4686,9 @@ Do not fabricate the missing values or mark these systems complete. The ten-syst
 - The Race Engine black-box audit also records that controlled runtime outputs and attribute-effect calibration have not been captured. Do not wire Mentality into the test-only/synthetic path and call it Production gameplay integration.
 
 #### Current release state
-- CI push and PR checks passed for the previous implementation commit. The latest `point.md` update must receive its own CI run before any merge.
-- Vercel Preview for commit 70093e7c505d86b26104607963ae094868e4592e is READY; this does not represent the latest docs commit or Production.
+- CI push and PR checks passed for the previous implementation commit. Latest point.md commit `d9e29cd3f226f2f2c93f2d75433112bf1a5b1461` passed CI push run `47477210258` and pull_request run `47477215576`.
+- Vercel Preview `dpl_6U6A6Qv6LQ5QkPDeo43iUyeMKWRQ` is READY for latest docs commit `d9e29cd3f226f2f2c93f2d75433112bf1a5b1461`. Production deployment `dpl_xCP5JhbnTkauTtdfNqPhousTU96T` remains READY on `main` commit `a883621d033f93eaf17ee51d080edbb01b1a9c00`, not the feature branch.
 - Production Supabase still lacks the later Career migrations. Do not promote while objective target strategies, Mentality event mapping, Personality scoring/effects, Driver Rating normalization, and official Race Engine integration remain incomplete.
+
+#### Separate Race Engine branch cross-check
+- Existing branch `feat/race-engine-web-readiness-20261129` is 36 commits behind `main` and 0 commits ahead. It does not provide a newer official Production simulation adapter. The current Race Engine integration-readiness document still explicitly blocks promotion of the synthetic test worker as the official race lifecycle.
