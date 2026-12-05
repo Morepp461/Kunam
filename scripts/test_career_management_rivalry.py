@@ -57,7 +57,7 @@ for token in [
     "current members.team_id",
 ]:
     assert token in snapshot_source, f"Missing official Team snapshot safeguard: {token}"
-snapshot_sql = re.sub(r"--[^\\n]*", "", snapshot_source)
+snapshot_sql = "\\n".join(line for line in snapshot_source.splitlines() if not line.lstrip().startswith("--"))
 assert "members.team_id" not in snapshot_sql, "Historical attribution must not use current member affiliation"
 
 print("Career Management Team/Driver Rivalry engine and official Team snapshot contract: PASS")
