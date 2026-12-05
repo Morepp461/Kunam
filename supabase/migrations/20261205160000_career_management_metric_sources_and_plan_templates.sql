@@ -150,7 +150,7 @@ begin
       if v_sample=0 then return jsonb_build_object('available',false,'reason','no_recent_official_race_results'); end if;
       v_current:=100.0*v_finishes/v_sample;
       return jsonb_build_object('available',true,'metric_key',p_metric_key,'current_value',v_current,
-        'sample_size',v_sample,'unit','finish_rate_percent','source','caler​​is_race_result_entries',
+        'sample_size',v_sample,'unit','finish_rate_percent','source','caleris_race_result_entries',
         'support',jsonb_build_object('finished_rounds',v_finishes,'window_rounds',6,'division_id',v_division_id),
         'source_version','career-metric-v1');
 
@@ -272,7 +272,7 @@ begin
       where e.account_id=v_wallet_id and e.created_at>=coalesce(p_since,'-infinity'::timestamptz);
       return jsonb_build_object('available',true,'metric_key',p_metric_key,'current_value',v_current,
         'sample_size',v_sample,'unit','eur_net_cashflow','source','economy_entries',
-        'support',jsonb_build_object('team_id',v_team_id,'wallet_balance_eur',v_balance,'wallet_account_id',v_wallet_id),
+        'support',jsonb_build_object('team_id',v_team_id,'wallet_balance_eur',v_balance),
         'source_version','career-metric-v1');
 
     when 'team_sponsorship' then
@@ -467,7 +467,7 @@ begin
     v_direction:=coalesce(v_direction,v_template.metric_direction);
   end if;
 
-  if v_metric_key is not null and v_direction not in ('gte','lte') then
+  if v_metric_key is not null and coalesce(v_direction,'') not in ('gte','lte') then
     raise exception 'Metric direction must be gte or lte.';
   end if;
 
@@ -601,8 +601,7 @@ begin
           'source','authoritative_metric','self_reported',false,'verified',true,
           'current_value',v_current,'progress_pct',round(v_progress,2),
           'metric_sample_size',v_metric->'sample_size','metric_support',v_metric->'support',
-          'updated_at',now()
-        );
+          );
 
         select count(*) into v_milestone_total
         from public.caleris_management_plan_milestones m where m.plan_id=v_plan.id;
@@ -622,19 +621,18 @@ begin
               completed_at=case when v_progress>=v_threshold then coalesce(completed_at,now()) else null end,
               progress_snapshot=coalesce(progress_snapshot,'{}'::jsonb)||jsonb_build_object(
                 'source','authoritative_metric','verified',true,'progress_pct',round(v_progress,2),
-                'progress_threshold_pct',v_threshold,'updated_at',now()
+                'progress_threshold_pct',v_threshold
               )
           where id=v_milestone.id;
         end loop;
       else
         v_snapshot:=v_snapshot||jsonb_build_object(
-          'source','unavailable','verified',false,'metric_unavailable_reason',v_metric->>'reason',
-          'updated_at',now()
+          'source','unavailable','verified',false,'metric_unavailable_reason',v_metric->>'reason'
         );
       end if;
     else
       v_snapshot:=v_snapshot||jsonb_build_object(
-        'source','self_reported','self_reported',true,'verified',false,'updated_at',now()
+        'source','self_reported','self_reported',true,'verified',false
       );
     end if;
 
@@ -706,6 +704,9 @@ begin
   end if;
   if jsonb_typeof(coalesce(p_progress_snapshot,'{}'::jsonb))<>'object' then
     raise exception 'Progress snapshot must be an object.';
+  end if;
+  if p_progress_snapshot ? 'metric_key' or p_progress_snapshot ? 'target_value' or p_progress_snapshot ? 'direction' then
+    raise exception 'Metric configuration must be set through the verified Plan creation workflow.';
   end if;
   if coalesce(p_progress_snapshot->>'progress_pct','') !~ '^[0-9]+([.][0-9]{1,3})?$' then
     raise exception 'Progress must be a number from 0 to 100.';
