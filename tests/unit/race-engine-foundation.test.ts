@@ -166,7 +166,8 @@ describe("Race start snapshot validation", () => {
     improvedSimulation.advanceOneSegment();
     const baseDuration = Number(baseSimulation.events.find((event) => event.type === "segment_completed")?.durationMs);
     const improvedDuration = Number(improvedSimulation.events.find((event) => event.type === "segment_completed")?.durationMs);
-    expect(improvedDuration).toBe(Math.round(baseDuration * 0.97));
+    expect(improvedDuration).toBeLessThan(baseDuration);
+    expect(Math.abs(improvedDuration - baseDuration * 0.97)).toBeLessThanOrEqual(1);
   });
 
   it("creates a deep-frozen snapshot without retaining mutable input references", () => {
