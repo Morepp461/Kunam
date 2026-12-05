@@ -39,7 +39,7 @@ assert '<option value="failed">Failed</option>' not in component
 assert "([.][0-9]{1,3})?" in regex_fix, "Progress decimal validation must not depend on SQL backslash escaping"
 assert "([.][0-9]{1,3})?" in regex_fix, "Progress decimal validation must not depend on SQL backslash escaping"
 assert "caleris_refresh_management_plan_lifecycle" in lifecycle
-assert "v_plan.deadline + interval '7 days'" in lifecycle
+assert "e.deadline + interval '7 days'" in lifecycle
 assert "expected_progress_pct" in lifecycle
 assert "GRANT EXECUTE ON FUNCTION public.caleris_refresh_management_plan_lifecycle() TO authenticated" in lifecycle
 assert 'caleris_refresh_management_plan_lifecycle' in component
