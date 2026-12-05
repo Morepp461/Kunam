@@ -217,7 +217,7 @@ begin
   ),
   standings as (
     select sp.*,
-      rank() over(partition by sp.season_division_id order by sp.points desc,sp.member_id) as standing_position,
+      rank() over(partition by sp.season_division_id order by sp.points desc) as standing_position,
       count(*) over(partition by sp.season_division_id) as field_count,
       max(sp.points) over(partition by sp.season_division_id) as leader_points
     from season_points sp
@@ -337,7 +337,7 @@ begin
   ),
   standings as (
     select sp.*,
-      rank() over(partition by sp.season_division_id order by sp.points desc,sp.team_id) as standing_position,
+      rank() over(partition by sp.season_division_id order by sp.points desc) as standing_position,
       count(*) over(partition by sp.season_division_id) as field_count,
       max(sp.points) over(partition by sp.season_division_id) as leader_points
     from team_season_points sp
@@ -740,6 +740,7 @@ begin
     join public.license_season_divisions d on d.season_id=s.id
     join public.license_rounds r on r.season_division_id=d.id
     where r.race_lifecycle_status='completed'
+      and s.status in ('active','completed')
   loop
     perform private.refresh_caleris_rivalries_for_season(v_season.id);
   end loop;
