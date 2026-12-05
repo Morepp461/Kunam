@@ -3,10 +3,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 MIGRATION = ROOT / "supabase/migrations/20261205161000_career_objective_metric_catalog_and_rewards.sql"
 TARGETS = ROOT / "supabase/migrations/20261205188000_career_objective_observed_step_target_resolution.sql"
+DEADLINE_FIX = ROOT / "supabase/migrations/20261205200000_career_objective_deadline_owner_context_fix.sql"
 COMPONENT = ROOT / "src/CareerManagement.tsx"
 
 migration = MIGRATION.read_text(encoding="utf-8")
 targets = TARGETS.read_text(encoding="utf-8").lower()
+deadline_fix = DEADLINE_FIX.read_text(encoding="utf-8").lower()
 component = COMPONENT.read_text(encoding="utf-8")
 
 objective_codes = [
@@ -68,6 +70,11 @@ for token in [
 ]:
     assert token in targets, f"Missing source-derived objective target/lifecycle contract: {token}"
 
+for sql in (targets, deadline_fix):
+    assert "select m.team_id,m.role into v_team_id,v_role" in sql, "Owner deadline lookup must bind role to v_role"
+    assert "select m.team_id,m.role into v_team_id,v_division_key" not in sql, "Owner deadline lookup must not overwrite division context"
+assert "private.caleris_career_objective_deadline" in deadline_fix
+assert "v_team_id is null and v_role='owner'" in deadline_fix
 assert "percentile_cont" not in targets and "difficulty_quantile" not in targets, "Objective targets must not use unapproved fixed quantiles"
 assert "drop table" not in migration.lower() and "drop column" not in migration.lower(), "Objective migration must remain additive"
 assert "drop table" not in targets and "drop column" not in targets, "Objective target migration must remain additive"
