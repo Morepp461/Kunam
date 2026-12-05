@@ -4899,3 +4899,18 @@ The temporary Objective/Driver Rating prototypes from migrations 20261205180000â
 - Race Engine remains future work and is not a current Career release gate. Its source/docs were restored to main baseline and no Race Engine implementation change is part of this continuation.
 - Personality remains the sole unresolved substantive Career feature gate: the authoritative source-to-trait evidence map, numeric archetype matrix/tie-break, event-to-trait evolution map, and exact bounded effect adapters are absent from the locked parameter record and repository sources. Keep Personality unavailable/fail-closed. Do not fabricate profiles or coefficients.
 - Do not merge PR #476 or promote Production while Personality remains unresolved. Once its exact mapping/coefficients are explicitly established, finish that implementation, rerun full QA/CI, create a fresh Staging deployment for the resulting head, then follow the approved merge/release workflow.
+
+## I.36 Final CI and Vercel Staging verification â€” 5 December 2026
+
+- Latest verified application-code commit: `bfd9d3bc5eb2fe3e8853f20c882e98fc9143c64e` on `feat/career-team-management-completion`.
+- GitHub Actions CI passed on that commit in both workflows:
+  - Push run `47515856198`: SUCCESS.
+  - Pull request run `47515861186`: SUCCESS.
+- Passing gates include dependency/security checks, Deno source parity, browser-facing and Edge Function type checks, `npm run check`, production build, unit/schema validation, Playwright browser smoke, all Career Management regressions (dashboard payload, history pagination, milestones, Plans, Scouting/ACL, Rivalry, Objective catalog/rewards, Driver Rating, Mentality, Personality fail-closed), all existing application regression checks, and Supabase schema parity guard.
+- Vercel Staging deployment `dpl_J2Q2nypvUvYMshnXtCrsGDKa3LFN` is `READY` for commit `bfd9d3bc5eb2fe3e8853f20c882e98fc9143c64e`: https://calerismastersnewgen-5hcn6901o-morepp.vercel.app
+- HTTP smoke checks passed (200 OK with HTML) for `/` and `/driver-panel/career-management`. Deployment target is Staging; Vercel environment variables/settings were not changed and no Production alias was promoted.
+- Live migration ledgers after both Career cleanup migrations: Testing=472, Production=451. Production contains all 49 current source Career migrations; Testing contains those plus historical duplicate entries and one Testing-only ACL helper migration absent from current source. Testing-only Race Engine migrations remain isolated and are outside this Career scope. Do not rewrite historical ledger entries.
+- Career Objective deadline helper definition hash matches in both projects: `90ee377b05d83fe083e36b6ce01ae226`; direct anon/authenticated execution remains denied. Orphan Testing-only Mentality helper cleanup is applied to both projects and the function is absent.
+- No Production QA data was created. Testing remains the only database with Career runtime test/backfill records.
+- PR #476 remains Draft and unmerged. Do not merge or promote Production while Personality remains fail-closed. The current remaining substantive scope gap is the authoritative Personality source-to-trait map, archetype weighting/tie-break matrix, event-to-trait evolution map, and bounded effect coefficients. Race Engine implementation is explicitly future scope and is not a Career release dependency.
+- The following commit only records this checkpoint in `point.md`; it does not change application code. The verified Staging deployment above remains the latest application-code deployment.
