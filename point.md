@@ -5285,3 +5285,4 @@ All tables and columns referenced by the v1 Personality migrations exist in Prod
 - Reason: the evidence event itself is a completed Career Objective. Its target is calculated from official team snapshots, but it must not create a second independent source group merely because the same Objective also maps to Ambition.
 - The underlying metric remains `driver_team_contribution` from immutable `team_id_snapshot`; Teamwork score, source trust, and trait mapping are unchanged.
 - Rollback-only Testing QA again returned two trait evidence rows for one Team Contribution Objective (Ambition 60 and Teamwork 60), both correctly classified as `career_progression`. No profile was published and no test data persisted.
+- Admin audit configuration count is now eight active evidence rules and remains 64 archetype weights.
