@@ -17,6 +17,7 @@ import {
 import type { RaceStartSnapshot } from "../../src/lib/race-engine/contracts";
 import { SeededRandom } from "../../src/lib/race-engine/random";
 import { createSyntheticRaceFixture } from "../../src/lib/race-engine/synthetic-fixture";
+import { RaceSimulation } from "../../src/lib/race-engine/simulation";
 
 const driverAttributes = Object.fromEntries(
   DRIVER_ATTRIBUTE_DEFINITIONS.map((definition) => [definition.key, 50])
@@ -146,6 +147,26 @@ describe("Race start snapshot validation", () => {
     expect(applyMentalityModifierToSegmentTime(100_000, -3)).toBe(103_000);
     expect(() => applyMentalityModifierToSegmentTime(100_000, 3.01)).toThrow(RangeError);
     expect(() => applyMentalityModifierToSegmentTime(-1, 0)).toThrow(RangeError);
+  });
+
+  it("changes simulated segment duration using the frozen entrant Mentality snapshot", () => {
+    const baseSnapshot = createSyntheticRaceFixture({
+      seed: 8080,
+      totalLaps: 1,
+      driverCount: 1,
+      teamCount: 1
+    });
+    const improvedSnapshot = {
+      ...baseSnapshot,
+      entrants: baseSnapshot.entrants.map((entrant) => ({ ...entrant, mentalityModifierPct: 3 }))
+    };
+    const baseSimulation = new RaceSimulation(baseSnapshot);
+    const improvedSimulation = new RaceSimulation(improvedSnapshot);
+    baseSimulation.advanceOneSegment();
+    improvedSimulation.advanceOneSegment();
+    const baseDuration = Number(baseSimulation.events.find((event) => event.type === "segment_completed")?.durationMs);
+    const improvedDuration = Number(improvedSimulation.events.find((event) => event.type === "segment_completed")?.durationMs);
+    expect(improvedDuration).toBe(Math.round(baseDuration * 0.97));
   });
 
   it("creates a deep-frozen snapshot without retaining mutable input references", () => {
