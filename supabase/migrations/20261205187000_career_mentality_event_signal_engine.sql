@@ -327,6 +327,10 @@ declare
   v_field_size integer;
   v_signal numeric;
 begin
+  if not exists(
+    select 1 from public.license_season_divisions d
+    where d.id=new.season_division_id and d.finalized_at is not null
+  ) then return new; end if;
   select count(*)::integer into v_field_size
   from public.license_final_standings fs
   where fs.season_division_id=new.season_division_id;
@@ -341,6 +345,48 @@ begin
     jsonb_build_object('season_division_id',new.season_division_id,
       'final_position',new.final_position,'field_size',v_field_size)
   );
+  return new;
+end;
+$function$;
+
+create or replace function private.caleris_driver_mentality_division_finalize_trigger()
+returns trigger
+language plpgsql
+security definer
+set search_path=''
+as $function$
+declare
+  v_final record;
+  v_field_size integer;
+  v_signal numeric;
+begin
+  if new.finalized_at is null
+     or (tg_op='UPDATE' and old.finalized_at is not distinct from new.finalized_at) then
+    return new;
+  end if;
+
+  select count(*)::integer into v_field_size
+  from public.license_final_standings fs
+  where fs.season_division_id=new.id;
+  if v_field_size<2 then return new; end if;
+
+  for v_final in
+    select fs.id,fs.member_id,fs.final_position
+    from public.license_final_standings fs
+    where fs.season_division_id=new.id and fs.final_position is not null
+    order by fs.final_position,fs.member_id
+  loop
+    v_signal:=greatest(0,least(100,
+      100.0*(v_field_size-v_final.final_position)/(v_field_size-1)
+    ));
+    perform private.caleris_apply_driver_mentality_signal(
+      v_final.member_id,'championship_final_standing',v_final.id,
+      'Official season finalization updated Career Satisfaction.',
+      jsonb_build_object('career_satisfaction',v_signal),
+      jsonb_build_object('season_division_id',new.id,
+        'final_position',v_final.final_position,'field_size',v_field_size)
+    );
+  end loop;
   return new;
 end;
 $function$;
@@ -402,6 +448,11 @@ create trigger caleris_driver_mentality_history_event
 after insert on public.caleris_career_history_events
 for each row execute function private.caleris_driver_mentality_history_event_trigger();
 
+drop trigger if exists caleris_driver_mentality_division_finalize on public.license_season_divisions;
+create trigger caleris_driver_mentality_division_finalize
+after update of finalized_at on public.license_season_divisions
+for each row execute function private.caleris_driver_mentality_division_finalize_trigger();
+
 drop trigger if exists caleris_driver_mentality_final_standing on public.license_final_standings;
 create trigger caleris_driver_mentality_final_standing
 after insert on public.license_final_standings
@@ -411,6 +462,7 @@ revoke all on function private.caleris_apply_driver_mentality_signal(uuid,text,u
 revoke all on function private.caleris_apply_driver_mentality_history_event(uuid) from public,anon,authenticated;
 revoke all on function private.caleris_driver_mentality_history_event_trigger() from public,anon,authenticated;
 revoke all on function private.caleris_driver_mentality_final_standing_trigger() from public,anon,authenticated;
+revoke all on function private.caleris_driver_mentality_division_finalize_trigger() from public,anon,authenticated;
 revoke all on function private.caleris_backfill_driver_mentality_events() from public,anon,authenticated;
 
 commit;
