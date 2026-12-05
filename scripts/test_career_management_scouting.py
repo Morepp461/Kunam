@@ -34,10 +34,10 @@ for token in [
     "h.visibility='public'",
     "Only Team Owner can request scouting.",
     "Only Team Owner can read scouting reports.",
-    "REVOKE ALL ON FUNCTION public.caleris_request_driver_scouting",
-    "GRANT EXECUTE ON FUNCTION public.caleris_request_driver_scouting",
-    "REVOKE ALL ON FUNCTION public.caleris_get_driver_scouting_report",
-    "GRANT EXECUTE ON FUNCTION public.caleris_get_driver_scouting_report",
+    "revoke all on function public.caleris_request_driver_scouting",
+    "grant execute on function public.caleris_request_driver_scouting",
+    "revoke all on function public.caleris_get_driver_scouting_report",
+    "grant execute on function public.caleris_get_driver_scouting_report",
     "private.build_driver_scouting_report",
     "report_payload=v_payload",
     "status='completed'",
@@ -50,8 +50,8 @@ for token in [
     "when v_facility_level between 5 and 6 then 3",
     "when v_facility_level between 7 and 8 then 4",
     "'available_slots',greatest(0,v_max_slots-v_active)",
-    "REVOKE ALL ON FUNCTION public.caleris_get_driver_scouting_capacity",
-    "GRANT EXECUTE ON FUNCTION public.caleris_get_driver_scouting_capacity",
+    "revoke all on function public.caleris_get_driver_scouting_capacity",
+    "grant execute on function public.caleris_get_driver_scouting_capacity",
 ]:
     assert token in capacity, f"Missing scouting capacity contract: {token}"
 
