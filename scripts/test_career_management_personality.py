@@ -8,6 +8,7 @@ STATE = ROOT / "supabase/migrations/20261205203000_career_personality_state_evol
 MENTALITY = ROOT / "supabase/migrations/20261205204000_career_personality_mentality_effect_v1.sql"
 EVIDENCE_AUDIT = ROOT / "supabase/migrations/20261205205000_career_personality_evidence_audit_v1.sql"
 ADMIN = ROOT / "supabase/migrations/20261205206000_career_personality_admin_audit_controls_v1.sql"
+ADMIN_CANDIDATE = ROOT / "supabase/migrations/20261205209000_career_personality_admin_candidate_evidence_v1.sql"
 RESTORE_LEDGER = ROOT / "supabase/migrations/20261205207000_career_personality_restore_ledger_v1.sql"
 AUDIT_SEQUENCE = ROOT / "supabase/migrations/20261205208000_career_personality_audit_sequence_v1.sql"
 COMPONENT = ROOT / "src/CareerManagement.tsx"
@@ -20,6 +21,7 @@ state = STATE.read_text(encoding="utf-8").lower()
 mentality = MENTALITY.read_text(encoding="utf-8").lower()
 evidence_audit = EVIDENCE_AUDIT.read_text(encoding="utf-8").lower()
 admin = ADMIN.read_text(encoding="utf-8").lower()
+admin_candidate = ADMIN_CANDIDATE.read_text(encoding="utf-8").lower()
 restore_ledger = RESTORE_LEDGER.read_text(encoding="utf-8").lower()
 audit_sequence = AUDIT_SEQUENCE.read_text(encoding="utf-8").lower()
 component = COMPONENT.read_text(encoding="utf-8")
@@ -156,6 +158,13 @@ for token in (
 ):
     assert token in admin, f"Missing Admin Personality control: {token}"
 
+for token in (
+    "'readiness',private.caleris_evaluate_driver_personality_v1(p_member_id)",
+    "'candidate_evidence'",
+    "limit 300",
+):
+    assert token in admin_candidate, f"Missing Admin candidate evidence view: {token}"
+
 assert "evidence_audit_sequence" in restore_ledger
 assert "a.audit_sequence<=v_evidence_audit_sequence" in audit_sequence
 assert "order by a.trait_key,a.source_type,a.source_ref,a.audit_sequence desc" in audit_sequence
@@ -167,6 +176,9 @@ for token in (
     'supabase.rpc("admin_restore_personality_snapshot"',
     "Snapshot state untuk dipulihkan",
     "Skor/archetype tidak dapat diedit manual",
+    "personalityReadiness?.confidence_score",
+    "personalityCandidateEvidence",
+    "Skor kandidat internal, belum dipublikasikan.",
 ):
     assert token in admin_component, f"Missing Admin Personality UI control: {token}"
 assert "Formula trait/archetype menunggu konfigurasi" not in component
