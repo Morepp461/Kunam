@@ -4585,14 +4585,14 @@ Jangan menafsirkan batas ini sebagai izin untuk mengarang nilai. Implementasikan
 
 - CareerManagement.tsx exposes metric-backed vs self-reported Plan modes, template source availability, Objective catalog/reward/deadline information, reward claim action, and Driver Rating/Personality readiness.
 - Driver-only Rating/Mentality/Personality cards are hidden for Team Owner accounts.
-- Regression scripts cover dashboard/history, Plan metrics, Objective rewards, Scouting, Rivalry, Mentality, and Driver Rating readiness. CI run 47474936816 is currently running against the latest changes; prior runs exposed stale static assertions, which have been corrected. Record the final conclusion only after the latest run completes.
+- Regression scripts cover dashboard/history, Plan metrics, Objective rewards, Scouting, Rivalry, Mentality, and Driver Rating readiness. Latest CI push run 47476616418 and pull_request run 47476620025 both completed successfully on commit 70093e7c505d86b26104607963ae094868e4592e.
 
 #### I.20.5 Environment and release status
 
-- Migrations 20261205160000 through 20261205171000 are applied to Testing only. This includes authoritative Plan metrics, Objective catalog/rewards, Mentality baseline/weighted recovery, Scouting background processing, Rivalry official-snapshot backfill, and Driver Rating source-readiness corrections. Every new SQL migration passed a rollback syntax test before application; runtime QA was performed in rollback-only transactions where applicable.
+- Testing has the Career & Team Management migrations through the dashboard privacy and private trigger ACL hardening. Testing migration history includes the server-applied entries for Scouting background processing, Mentality weighted recovery, official Team snapshot backfill, Rivalry refresh, dashboard formula privacy, and private trigger ACL hardening. Production still has only the earlier Career foundation, Plan, history, Scouting workflow, and capacity migrations; the later migrations have not yet been promoted.
 - No new Production schema/data changes were made for this checkpoint. No Production test data was created.
-- Vercel environment variables/settings were not changed. Vercel project/deployment access returned 403 Forbidden; no deployment was performed or verified from this session. This is an access blocker, not a successful deployment.
-- Feature PR #476 remains unmerged. Corrective PR #478 was merged; the accidental migration was removed from main. The feature branch still needs reconciliation with the latest main before final PR merge.
+- Vercel environment variables/settings were not changed. A branch Preview deployment is now READY: dpl_EYrqPtYk14DJKLo6TZvit7QoHeNT at https://calerismastersnewgen-h1wpxioyu-morepp.vercel.app, built from commit 70093e7c505d86b26104607963ae094868e4592e. The Vite build completed; Vercel emitted only the existing >500 kB chunk-size warning. This is a Preview, not Production.
+- Feature PR #476 remains unmerged. Corrective PR #478 was merged; the accidental migration was removed from main. The feature branch is now 140 commits ahead and 0 behind main. PR #476 remains Draft/unmerged.
 
 #### I.20.6 Remaining hard blockers (do not guess)
 
@@ -4629,10 +4629,37 @@ Jangan menafsirkan batas ini sebagai izin untuk mengarang nilai. Implementasikan
 - Added migrations 20261205166000, 20261205167000, and 20261205168000 to correct source readiness and JSONB key-count validation. Testing authenticated status QA reports eight valid Driver Attribute keys. Rating remains unavailable only because the component normalization formula is not defined in the approved record, not because the source is missing.
 
 #### CI, database, and release gates
-- Latest CI run: 47474936816 on commit 0aa8fff3c45ef454cd02e77e1d73e4436ab85cd6. Status was in progress at this checkpoint; do not merge until it completes successfully.
-- Testing has received migrations through 20261205171000. Production has not received these latest migrations; do not apply them before complete QA and final merge readiness.
+- Latest CI push run 47476616418 and pull_request run 47476620025 both completed successfully on commit 70093e7c505d86b26104607963ae094868e4592e.
+- Testing has received the Career migrations through the private trigger ACL hardening. Production remains at the earlier Career migration set and has not received the later migrations; promote only after all ten systems are release-ready.
 - Testing QA data created by these checks was rolled back. The only persistent Testing data changes are the intended official Team snapshot backfill and generated source-backed Rivalry records. No Production test data was created.
-- Vercel project API access returned 403 Forbidden earlier in this session. The GitHub Vercel integration has produced a READY Preview for the earlier feature commit, but the latest Preview and Production deployment still require verification. No Vercel environment variables/settings were changed.
-- PR #476 remains Draft/unmerged. The branch is 116+ commits ahead and 3 behind main; reconcile the latest main changes before merging. No Production deployment is claimed.
+- Vercel Preview dpl_EYrqPtYk14DJKLo6TZvit7QoHeNT is READY for commit 70093e7c505d86b26104607963ae094868e4592e. No Vercel environment variables/settings were changed. Production deployment has not been performed.
+- PR #476 remains Draft/unmerged. The branch is 140 commits ahead and 0 behind main. No Production deployment is claimed.
 
 **Remaining exact blockers:** Objective target formulas; Mentality event-to-category deltas/context; Driver Rating component normalization; Personality trait/archetype weighting and numerical effects; Production Race Engine modifier integration. These must remain fail-closed until the missing definitions/source adapter are established. The other completed workflows must still pass final integrated CI and dual-database release checks.
+### I.22 Security and integration verification — 2026-12-05
+
+#### Security
+- Testing RLS audit: all 18 Career & Team Management public tables have RLS enabled; no scoped Career private helper is executable by anon or authenticated after hardening.
+- Trigger-only `private.snapshot_season_standing_identity()` and private Rivalry/Mentality trigger helpers have direct API execution revoked. The canonical migration is `20261205173000_career_private_trigger_acl_hardening.sql`; duplicate migration filename/version was removed from the branch.
+- Dashboard payload privacy regression: Driver Rating exposes only player-safe rating fields; Mentality exposes category scores and Overall Score; Rivalry strips internal `source_version` and private algorithm metadata. Authenticated Testing QA confirmed the payload shape.
+
+#### Contract, customization, and historical sources
+- Existing Contract Engine remains the source of truth. Testing currently contains 27 `economy_driver_contracts`; history capture and contract activity triggers are attached. The renewal request/Owner offer workflow previously passed rollback-only Testing verification. No parallel contract engine was added.
+- Existing Team Livery Editor remains the source of truth. `caleris_team_livery_revision_capture` is attached to `caleris_team_liveries`; Testing contains 1 livery revision and the corresponding team-history snapshot. No duplicate livery editor or schema was added.
+- Historical Database uses existing Yearbook, immutable official race results, contract/transfer history, and Team Livery revisions. Testing currently has 404 Team history events and 917 Career history events; Yearbook table has 0 generated rows, so no fabricated Yearbook entries exist.
+- CareerManagement renders a paginated Career & Team Timeline and Owner-only Team History/Livery Revisions. Driver dashboard QA succeeded; its current history page was empty because that test Driver has no eligible Career History events.
+
+#### Environment and release
+- Testing migration ledger now records the private trigger ACL hardening after the earlier Career migrations. Production has not received the later Career migrations; migration parity is not yet achieved.
+- Feature branch is 140 commits ahead and 0 behind `main`. PR #476 remains Draft/unmerged.
+- CI push run 47476616418 and pull_request run 47476620025 both passed for commit 70093e7c505d86b26104607963ae094868e4592e.
+- Vercel Preview dpl_EYrqPtYk14DJKLo6TZvit7QoHeNT is READY. Production remains on `main`; no Production deployment is claimed.
+
+**Remaining blockers are unchanged and intentional fail-closed gates:**
+1. Career Objective per-catalog dynamic target strategies/values are not in the approved parameter record.
+2. Mentality event-to-category delta/context mapping is not approved.
+3. Personality trait scoring weights, archetype matrix, and numerical effect coefficients are not approved.
+4. Driver Rating component normalization is not approved, despite the authoritative eight Driver Attributes being available.
+5. Production Race Engine simulation adapter is not present in this repository for Mentality modifier integration.
+
+Do not fabricate the missing values or mark these systems complete. The ten-system scope cannot be truthfully declared complete, merged, or Production-deployed until these blockers are resolved and final dual-database QA passes.
