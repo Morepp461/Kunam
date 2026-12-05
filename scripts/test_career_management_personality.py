@@ -46,7 +46,7 @@ for token in (
     "trait_formula_ready',false",
     "archetype_formula_ready',false",
     "'available',false",
-    "vr.round_count>=5 or vh.activity_count>=10",
+    "v_rounds>=5 or v_activities>=10",
     "trait_and_archetype_scoring_configuration_pending",
 ):
     assert token in restore, f"Missing fail-closed restoration: {token}"
@@ -72,7 +72,7 @@ for token in (
     "es.source_group_count>=2",
     "cf.confidence_score>=0.55",
     "ar.archetype_score-ar.second_score<2.5",
-    "v_rounds>=5 or v_activities>=10",
+    "vr.round_count>=5 or vh.activity_count>=10",
     "r.published_at is not null",
     "r.id=h.source_id",
     "m.status in ('executed','loan_returned')",
