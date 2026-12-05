@@ -4589,7 +4589,7 @@ Jangan menafsirkan batas ini sebagai izin untuk mengarang nilai. Implementasikan
 
 #### I.20.5 Environment and release status
 
-- Migrations 20261205160000 through 20261205163000 are applied to Testing only. Scouting and Rivalry migrations are also Testing-only. Migration 20261205164000 is pending Testing syntax/runtime verification and application.
+- Migrations 20261205160000 through 20261205164000 are applied to Testing only. Migration 20261205164000 passed a rollback syntax test and was applied; its readiness RPC explicitly excludes the legacy eight-key attribute table from the 24-attribute Driver Rating source. Scouting and Rivalry migrations are also Testing-only.
 - No new Production schema/data changes were made for this checkpoint. No Production test data was created.
 - Vercel environment variables/settings were not changed.
 - Feature PR #476 remains unmerged. Corrective PR #478 is open to remove a migration accidentally committed directly to main. The intended migration is on the feature branch. Merge the corrective PR after CI, then sync the feature branch with corrected main before final merge.
