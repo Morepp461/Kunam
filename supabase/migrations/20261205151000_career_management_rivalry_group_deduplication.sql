@@ -357,7 +357,7 @@ begin
       and e.source_id=r.node_id
   ),
   component_map as (
-    select participant_type,division_key,node_id,min(start_id) as component_id
+    select participant_type,division_key,node_id,min(start_id::text)::uuid as component_id
     from reach
     group by participant_type,division_key,node_id
   ),
