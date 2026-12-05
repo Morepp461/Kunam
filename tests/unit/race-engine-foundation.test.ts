@@ -8,6 +8,7 @@ import {
 } from "../../src/lib/race-engine/attributes";
 import {
   applyMentalityModifierToSegmentTime,
+  attachDriverMentalityModifiers,
   createImmutableRaceStartSnapshot,
   MAX_RACE_ENTRANTS,
   RACE_ENGINE_VERSION,
@@ -118,6 +119,25 @@ describe("Race start snapshot validation", () => {
       entrants: snapshot.entrants.map((entrant) => ({ ...entrant, mentalityModifierPct: 3.01 }))
     };
     expect(validateRaceStartSnapshot(invalid).valid).toBe(false);
+  });
+
+  it("attaches server RPC values at race start and defaults unavailable drivers to neutral", () => {
+    const snapshot = validSnapshot();
+    const driverId = snapshot.entrants[0].driverId;
+    const adapted = attachDriverMentalityModifiers(snapshot, {
+      [driverId]: { available: true, modifier_pct: 2.5 }
+    });
+    expect(adapted.schemaVersion).toBe(3);
+    expect(adapted.engineVersion).toBe("0.6.0");
+    expect(adapted.entrants[0].mentalityModifierPct).toBe(2.5);
+
+    const neutral = attachDriverMentalityModifiers(snapshot, {
+      [driverId]: { available: false, modifier_pct: null }
+    });
+    expect(neutral.entrants[0].mentalityModifierPct).toBe(0);
+    expect(() => attachDriverMentalityModifiers(snapshot, {
+      [driverId]: { available: true, modifier_pct: 3.1 }
+    })).toThrow(RangeError);
   });
 
   it("applies the approved -3% to +3% Mentality curve to segment time", () => {
