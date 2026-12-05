@@ -50,6 +50,8 @@ export default function CareerManagement(){
   const load=useCallback(async()=>{
     setBusy(true);setError("");
     if(!supabase){setError(missingSupabaseMessage());setData(null);setBusy(false);return;}
+    const lifecycle=await supabase.rpc("caleris_refresh_management_plan_lifecycle");
+    if(lifecycle.error){setError(lifecycle.error.message);setData(null);setBusy(false);return;}
     const [dashboard,catalogResult,historyResult]=await Promise.all([
       supabase.rpc("caleris_get_career_management_dashboard"),
       supabase.rpc("caleris_list_career_objective_catalog"),
