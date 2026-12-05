@@ -1,6 +1,6 @@
 import {useCallback,useEffect,useState} from "react";
 import type {FormEvent} from "react";
-import {ArrowLeft,Coins,Handshake,Layers,RefreshCw,Save,ShieldCheck,Trash2,Wallet} from "lucide-react";
+import {ArrowLeft,Coins,Fingerprint,Handshake,History,Layers,RefreshCw,Save,ShieldCheck,Trash2,Wallet} from "lucide-react";
 import {Link} from "react-router-dom";
 import type {Session} from "@supabase/supabase-js";
 import {supabase} from "./lib/supabase";
@@ -13,7 +13,7 @@ type WealthAssessment={id:string;season_id:string;target_kind:"member"|"team";me
 type Division={id:string;season_id:string;division_key:string;division_name:string;season?:{title:string}};
 type Team={id:string;name:string;division_key:string|null;base_valuation:number|null};
 type Valuation={id:string;team_id:string;base_valuation:number|null;team_score:number|null;score_breakdown:Record<string,any>|null;total_valuation:number;assessed_at:string;team?:{name:string}};
-type Tab="tax"|"sponsors"|"valuation"|"divisions";
+type Tab="tax"|"sponsors"|"valuation"|"divisions"|"personality";
 const money=(n:number)=>"€ "+Number(n||0).toLocaleString("id-ID",{maximumFractionDigits:2});
 const number=(v:string)=>v.trim()===""?0:Number(v);
 export default function AdminOperations({session}:{session:Session}){
@@ -21,16 +21,18 @@ export default function AdminOperations({session}:{session:Session}){
  const [taxRules,setTaxRules]=useState<TaxRule[]>([]),[divisions,setDivisions]=useState<Division[]>([]),[assessments,setAssessments]=useState<WealthAssessment[]>([]);
  const [isOffSeason,setIsOffSeason]=useState(false),[offSeasonLabel,setOffSeasonLabel]=useState("Memeriksa kalender season...");
  const [teams,setTeams]=useState<Team[]>([]),[valuations,setValuations]=useState<Valuation[]>([]),[valuationTeamId,setValuationTeamId]=useState(""),[valuationBase,setValuationBase]=useState("");
+ const [personalityDrivers,setPersonalityDrivers]=useState<Array<{id:string}>>([]),[personalityDriverId,setPersonalityDriverId]=useState(""),[personalityAudit,setPersonalityAudit]=useState<Record<string,any>|null>(null),[personalityReason,setPersonalityReason]=useState(""),[personalitySnapshotId,setPersonalitySnapshotId]=useState("");
  const [taxType,setTaxType]=useState<"wealth">("wealth"),[taxScope,setTaxScope]=useState<"member"|"team">("member"),[taxLabel,setTaxLabel]=useState(""),[taxMinimum,setTaxMinimum]=useState(""),[taxRate,setTaxRate]=useState(""),[taxActive,setTaxActive]=useState(true),[editingTax,setEditingTax]=useState<string|null>(null),[wealthSeasonId,setWealthSeasonId]=useState("");
 
  const refresh=useCallback(async()=>{
   if(!supabase)return;setLoading(true);setNotice("");
-  const [tax,division,team,valuation,assessment]=await Promise.all([
+  const [tax,division,team,valuation,assessment,drivers]=await Promise.all([
    supabase.from("caleris_tax_rules").select("*").eq("tax_type","wealth").order("tax_type").order("minimum_base",{ascending:true}),
    supabase.from("license_season_divisions").select("id,season_id,division_key,division_name,license_seasons(title)").order("created_at",{ascending:false}),
    supabase.from("teams").select("id,name,division_key,base_valuation").order("name"),
    supabase.from("caleris_team_valuations").select("*,teams(name)").order("assessed_at",{ascending:false}).limit(100),
    supabase.from("caleris_wealth_tax_assessments_v2").select("*").order("assessed_at",{ascending:false}).limit(100),
+   supabase.from("members").select("id").eq("role","Driver").order("created_at",{ascending:false}).limit(100),
   ]);
   const activeSeason=await supabase.from("license_seasons").select("id,title,status").eq("status","active").maybeSingle();
   let offSeason=false,periodLabel="Tidak ada Off Season aktif saat ini.";
@@ -43,13 +45,14 @@ export default function AdminOperations({session}:{session:Session}){
    }else{periodLabel=`${activeSeason.data.title} belum memiliki periode Off Season.`}
   }
   setIsOffSeason(offSeason);setOffSeasonLabel(periodLabel);
-  const err=[tax.error,division.error,team.error,valuation.error,assessment.error,activeSeason.error].find(Boolean);
+  const err=[tax.error,division.error,team.error,valuation.error,assessment.error,drivers.error,activeSeason.error].find(Boolean);
   if(err)setNotice(err.message);
   setTaxRules((tax.data||[]) as TaxRule[]);
   const nextDivisions=(division.data||[]).map((x:any)=>({...x,season:x.license_seasons})) as Division[];
   setDivisions(nextDivisions);setWealthSeasonId(current=>current||nextDivisions[0]?.season_id||"");
   setAssessments((assessment.data||[]) as WealthAssessment[]);
   setTeams((team.data||[]) as Team[]);
+  setPersonalityDrivers((drivers.data||[]) as Array<{id:string}>);setPersonalityDriverId(current=>current||drivers.data?.[0]?.id||"");
   setValuations((valuation.data||[]).map((x:any)=>({...x,team:x.teams})) as Valuation[]);
   setLoading(false);
  },[]);
@@ -115,6 +118,36 @@ export default function AdminOperations({session}:{session:Session}){
   setNotice("Valuasi sistem diperbarui · Score "+Number(result.team_score||0).toFixed(2)+"/100 · Final "+money(Number(result.total_valuation||0)));
   await refresh();
  };
+ const loadPersonalityAudit=async()=>{
+  if(!supabase||!personalityDriverId)return;
+  setSaving(true);setNotice("");
+  const {data,error}=await supabase.rpc("admin_get_personality_audit",{p_member_id:personalityDriverId});
+  setSaving(false);
+  if(error){setNotice(error.message);return;}
+  setPersonalityAudit(data as Record<string,any>);setPersonalitySnapshotId("");
+ };
+ const recalculatePersonality=async()=>{
+  if(!supabase||!personalityDriverId||!personalityReason.trim()){setNotice("Pilih Driver dan isi alasan recalculation.");return;}
+  setSaving(true);setNotice("");
+  const {data,error}=await supabase.rpc("admin_recalculate_personality",{p_member_id:personalityDriverId,p_reason:personalityReason.trim()});
+  setSaving(false);
+  if(error){setNotice(error.message);return;}
+  setNotice("Personality berhasil dievaluasi ulang · "+String(data?.available?"Profil tersedia":"Profil tetap menunggu bukti minimum"));
+  await loadPersonalityAudit();
+ };
+ const restorePersonality=async()=>{
+  if(!supabase||!personalityDriverId||!personalitySnapshotId||!personalityReason.trim()){setNotice("Pilih snapshot dan isi alasan restore.");return;}
+  setSaving(true);setNotice("");
+  const {data,error}=await supabase.rpc("admin_restore_personality_snapshot",{p_member_id:personalityDriverId,p_snapshot_id:personalitySnapshotId,p_reason:personalityReason.trim()});
+  setSaving(false);
+  if(error){setNotice(error.message);return;}
+  setNotice("Snapshot Personality dipulihkan · "+String(data?.evaluation_version||""));
+  await loadPersonalityAudit();
+ };
+ const personalityStateHistory=(personalityAudit?.state_history||[]).filter((item:any)=>item.action==="updated"&&item.new_state&&item.evaluation_version==="personality-v1.0.0");
+ const personalityProfile=personalityAudit?.profile||null;
+ const personalityState=personalityAudit?.state||null;
+ const personalityTraits=(personalityProfile?.traits||personalityState?.current_traits||{}) as Record<string,unknown>;
  const divisionOptions=Array.from(new Map(divisions.map(d=>[d.division_key,d.division_name])).entries());
  const assignTeamTier=async(id:string,key:string)=>{if(!supabase)return;setSaving(true);const {error}=await supabase.rpc("admin_set_team_division",{p_team_id:id,p_division_key:key||null});setSaving(false);setNotice(error?.message||"Tier tim diperbarui.");await refresh()};
  return <section className="workspace ops-workspace">
@@ -125,6 +158,7 @@ export default function AdminOperations({session}:{session:Session}){
    <button className={tab==="sponsors"?"active":""} onClick={()=>setTab("sponsors")}><Handshake size={16}/> Sponsor Pool</button>
    <button className={tab==="valuation"?"active":""} onClick={()=>setTab("valuation")}><Coins size={16}/> Team Valuation</button>
    <button className={tab==="divisions"?"active":""} onClick={()=>setTab("divisions")}><Layers size={16}/> Team Divisions</button>
+   <button className={tab==="personality"?"active":""} onClick={()=>setTab("personality")}><Fingerprint size={16}/> Personality Audit</button>
    <button className="ops-refresh" onClick={()=>void refresh()} disabled={loading}><RefreshCw size={15}/></button>
   </nav>
   {tab==="tax"&&<div className="ops-grid">
@@ -179,6 +213,31 @@ export default function AdminOperations({session}:{session:Session}){
     {!isOffSeason&&<p className="economy-form-hint" role="status">{offSeasonLabel} Penetapan divisi hanya tersedia pada Off Season.</p>}
     {divisionOptions.length===0?<p className="economy-empty">Belum ada division key. Buat konfigurasi divisi terlebih dahulu di License Scoring Engine.</p>:<div className="ops-record-list">{teams.map(t=><article key={t.id}><div><strong><TeamProfileLink teamId={t.id}>{t.name}</TeamProfileLink></strong><small>Divisi saat ini: {t.division_key||"Belum ditetapkan"}</small></div><select aria-label={`Divisi untuk ${t.name}`} value={t.division_key||""} onChange={e=>void assignTeamTier(t.id,e.target.value)} disabled={saving||!isOffSeason}><option value="">Belum ditetapkan</option>{divisionOptions.map(([key,name])=><option key={key} value={key}>{name} · {key}</option>)}</select></article>)}</div>}
     <p className="economy-form-hint">Perubahan disimpan melalui RPC admin terproteksi yang memvalidasi Off Season di database. Mengosongkan pilihan akan menghapus penetapan divisi global tim. Tidak ada data hasil, standings, atau kontrak yang diubah oleh kontrol ini.</p>
+   </section>
+  </div>}
+  {tab==="personality"&&<div className="ops-grid">
+   <section className="economy-panel">
+    <div className="economy-panel-heading"><div><span className="section-eyebrow">PERSONALITY SYSTEM · ADMIN ONLY</span><h2>Driver audit & controls</h2></div><span className="economy-admin-mark"><ShieldCheck size={14}/> ADMIN ONLY</span></div>
+    <div className="economy-form">
+     <label>Driver<select value={personalityDriverId} onChange={e=>{setPersonalityDriverId(e.target.value);setPersonalityAudit(null);setPersonalitySnapshotId("");}}><option value="">Pilih Driver</option>{personalityDrivers.map(d=><option key={d.id} value={d.id}>{d.id}</option>)}</select></label>
+     <div className="ops-actions"><button type="button" className="economy-primary-button" disabled={saving||!personalityDriverId} onClick={()=>void loadPersonalityAudit()}><History size={15}/> Muat audit</button></div>
+     <label>Alasan recalculation / restore<textarea value={personalityReason} onChange={e=>setPersonalityReason(e.target.value)} rows={3} maxLength={500} placeholder="Wajib diisi untuk setiap tindakan Admin."/></label>
+     <div className="ops-actions"><button type="button" className="economy-secondary-button" disabled={saving||!personalityDriverId||!personalityReason.trim()} onClick={()=>void recalculatePersonality()}>Recalculate dari sumber resmi</button></div>
+     <label>Snapshot state untuk dipulihkan<select value={personalitySnapshotId} onChange={e=>setPersonalitySnapshotId(e.target.value)}><option value="">Pilih snapshot sebelumnya</option>{personalityStateHistory.map((item:any)=><option key={item.id} value={item.id}>{new Date(item.created_at).toLocaleString("id-ID")} · {item.action} · {item.evaluation_version}</option>)}</select></label>
+     <div className="ops-actions"><button type="button" className="economy-secondary-button" disabled={saving||!personalityDriverId||!personalitySnapshotId||!personalityReason.trim()} onClick={()=>void restorePersonality()}>Restore snapshot</button></div>
+     <p className="economy-form-hint">Admin dapat melihat bukti, meminta evaluasi ulang, dan memulihkan snapshot. Skor/archetype tidak dapat diedit manual. Setiap tindakan wajib memiliki alasan dan tercatat di audit.</p>
+    </div>
+   </section>
+   <section className="economy-panel">
+    <div className="economy-panel-heading"><div><span className="section-eyebrow">CURRENT PERSONALITY</span><h2>{personalityProfile?.archetype||"Belum tersedia"}</h2></div></div>
+    {!personalityAudit?<p className="economy-empty">Pilih Driver lalu muat audit untuk melihat status dan bukti.</p>:<>
+     <p className="economy-form-hint">Formula {personalityProfile?.evaluation_version||personalityState?.evaluation_version||"personality-v1.0.0"} · Confidence {personalityProfile?.confidence_score??personalityState?.confidence_score??0}% · Trait coverage {personalityState?.trait_coverage??0}/8 · Evidence {personalityState?.evidence_count??0}</p>
+     <p className="economy-form-hint">Active Traits: {(personalityProfile?.active_traits||[]).join(", ")||"Belum ada profil yang memenuhi syarat."}</p>
+     <div className="ops-record-list">{Object.entries(personalityTraits).map(([key,value])=><article key={key}><div><strong>{key.replaceAll("_"," ")}</strong><small>Score {Number(value||0).toFixed(2)}/100</small></div></article>)}</div>
+     <div className="economy-panel-heading"><div><span className="section-eyebrow">VERIFIED EVIDENCE</span><h2>{(personalityAudit.evidence||[]).length} evidence records</h2></div></div>
+     {(personalityAudit.evidence||[]).length===0?<p className="economy-empty">Belum ada evidence ledger karena profil belum memenuhi readiness gate.</p>:<div className="ops-record-list">{(personalityAudit.evidence||[]).slice(0,30).map((item:any)=><article key={item.trait_key+"-"+item.source_type+"-"+item.source_ref}><div><strong>{item.trait_key.replaceAll("_"," ")} · {item.evidence_score}/100</strong><small>{item.source_type} · {item.source_group} · {item.is_active?"Aktif":"Tidak aktif"} · {new Date(item.occurred_at).toLocaleDateString("id-ID")}</small></div></article>)}</div>}
+     <p className="economy-form-hint">Rules: {(personalityAudit.evidence_rules||[]).length} · Archetype weights: {(personalityAudit.archetype_weights||[]).length} · State snapshots: {(personalityAudit.state_history||[]).length} · Evidence audit events: {(personalityAudit.evidence_audit||[]).length}</p>
+    </>}
    </section>
   </div>}
   {notice&&<div className="license-notice" role="status">{notice}</div>}
