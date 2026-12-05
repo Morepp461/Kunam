@@ -1,17 +1,17 @@
 import {
   ATTRIBUTE_SCHEMA_VERSION,
   validateAttributeValues
-} from "./attributes";
-import { validateCircuitGeometryDefinition } from "./circuit-geometry";
-import type { CircuitGeometryDefinition } from "./circuit-geometry";
+} from "./attributes.ts";
+import { validateCircuitGeometryDefinition } from "./circuit-geometry.ts";
+import type { CircuitGeometryDefinition } from "./circuit-geometry.ts";
 import type {
   CarTeamAttributeValues,
   DriverAttributeValues
-} from "./attributes";
-import type { CarSetupSnapshot } from "./setup";
-import { validateCarSetupSnapshot } from "./setup";
-import type { TeamHqRaceEffectSnapshot } from "./hq";
-import { validateTeamHqRaceEffectSnapshot } from "./hq";
+} from "./attributes.ts";
+import type { CarSetupSnapshot } from "./setup.ts";
+import { validateCarSetupSnapshot } from "./setup.ts";
+import type { TeamHqRaceEffectSnapshot } from "./hq.ts";
+import { validateTeamHqRaceEffectSnapshot } from "./hq.ts";
 
 export const RACE_ENGINE_VERSION = "0.6.0";
 export const LEGACY_RACE_START_SNAPSHOT_SCHEMA_VERSION = 2 as const;
