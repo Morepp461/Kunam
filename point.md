@@ -4258,7 +4258,7 @@ Skor Frustration tinggi berarti kemampuan mengendalikan frustrasi lebih baik. Sk
 - Overall score 50 = modifier netral 0%.
 - Overall score 0 = modifier performa -3%.
 - Overall score 100 = modifier performa +3%.
-- Modifier linear di antara titik tersebut; batas absolut -3% sampai +3%.
+- Skor 0 dan 100 adalah titik batas, sedangkan skor 50 netral. Pemetaan skor di antaranya wajib tetap dalam rentang -3% sampai +3% dan harus didokumentasikan serta diuji; tidak boleh ada modifier di luar batas yang disetujui.
 - Modifier hanya diterapkan pada performa Race Engine melalui integrasi resmi, tidak menulis ulang 24 base attributes.
 - Perubahan kategori harus dipicu aktivitas/kejadian relevan dan menyimpan reason/audit history.
 - Natural recovery maksimal +1 poin per hari menuju nilai netral 50. Recovery tidak menghapus histori atau mengubah kategori tanpa pencatatan.
@@ -4482,3 +4482,12 @@ Jangan menafsirkan batas ini sebagai izin untuk mengarang nilai. Implementasikan
 - Catat commit, migration versions pada kedua database, CI run, PR/merge, dan deployment READY.
 - Jangan menandai sistem selesai jika hanya UI/schema tersedia tanpa server-side workflow, permission, lifecycle, tests, dan integrasi authoritative source.
 
+
+
+### 11. Plan progress verification hardening — 5 December 2026
+- Manual Plan progress is recorded as self-reported (0–100%) and includes an expected time-progress snapshot.
+- Server derives At Risk when expected progress exceeds reported progress by at least 20 percentage points.
+- Server derives Failed only after the deadline plus the approved 7-day grace period when the plan is updated.
+- A user cannot directly set a Plan to Completed or Failed. Completion/failure are system-controlled states.
+- Manual milestone completion is explicitly self-reported and remains unverified until an authoritative verification workflow exists; UI must not label it as verified completion.
+- No source-backed automatic metric verifier for custom Plans is claimed by this change. The manual path is hardened without pretending missing source metrics have been implemented.
