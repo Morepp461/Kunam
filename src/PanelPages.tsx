@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 const TeamJobAdvert = lazy(() => import("./TeamJobAdvert"));
 const TeamHQ = lazy(() => import("./TeamHQ"));
+const CareerManagement = lazy(() => import("./CareerManagement"));
 const DiscordBroadcastPanel = lazy(() => import("./DiscordBroadcastPanel"));
 const CalerisEcosystem = lazy(() => import("./CalerisEcosystem"));
 const TeamSummary = lazy(() => import("./TeamSummary"));
@@ -41,11 +42,13 @@ export const panelGroups: PanelGroup[] = [
     { path: "training", label: "Training", description: "Program latihan atribut Driver dengan tingkat kesulitan dan cooldown." },
     { path: "quest", label: "Quest", description: "Daily Quest dan Period Quest dengan reward saldo wallet." },
     { path: "career-history", label: "Career History", description: "Rekam jejak karier dan statistik." },
+    { path: "career-management", label: "Career Management", description: "Mentality, Personality, Driver Rating, Objectives, Plans, Rivalry, dan riwayat karier." },
     { path: "financial-centre", label: "Financial Centre", description: "Arus keuangan karakter driver." },
     { path: "appeal", label: "Appeal", description: "Pengajuan banding atas sanksi FIA." }
   ]},
   { path: "team-panel", label: "TEAM PANEL", tabs: [
     { path: "team-summary", label: "Team Summary", description: "Profil, susunan driver, dan statistik tim." },
+    { path: "career-management", label: "Career Management", description: "Scouting, rencana Team Owner, objective, rivalry, dan histori tim." },
     { path: "custom-livery", label: "Custom Team Livery", description: "UV texture atlas editor untuk warna, pola, nomor mobil, sponsor, dan logo tim." },
     { path: "team-hq", label: "Team HQ", description: "Fasilitas, aset, maintenance, dan konfigurasi headquarters tim." },
     { path: "command-center", label: "Owner Command Center", description: "Pusat kendali operasional, finansial, performa, dan sponsorship tim." },
@@ -192,12 +195,14 @@ export default function PanelPage() {
   if(tab.path==="regulation")return <section className="workspace"><Heading eyebrow="Main Event · Sporting Code" title={title} description={tab.description}/><EmptyPanel title="Regulasi belum dipublikasikan" body="Dokumen regulasi akan dikelompokkan berdasarkan season dan divisi."/></section>;
 
   if(group.path==="driver-panel"){
+    if(tab.path==="career-management")return <Suspense fallback={<div className="workspace-card"><p className="muted">Memuat Career Management...</p></div>}><CareerManagement/></Suspense>;
     if(tab.path==="development")return <section className="workspace"><AttributePage title="Driver Development" attributes={driverAttributes}/></section>;
     if(tab.path==="character")return <section className="workspace"><Heading eyebrow="Driver Panel" title={title} description={tab.description}/><div className="dashboard-lower-grid"><div className="workspace-card"><span className="section-eyebrow">DRIVER IDENTITY</span><h2>Character Profile</h2><EmptyPanel title="Profil driver belum terhubung" body="Identitas, lisensi, tim, divisi, dan statistik karakter akan ditampilkan di sini."/></div><div className="workspace-card"><span className="section-eyebrow">CONTRACT</span><h2>Contract Overview</h2><EmptyPanel title="Belum ada data kontrak" body="Durasi, gaji, target, klausul pelepasan, dan status kontrak akan ditampilkan di sini."/></div></div></section>;
     const descriptions:Record<string,string>={sponsorship:"Sponsor aktif, penawaran brand lain, nilai kerja sama, serta progress target sponsor.",quest:"Daily Quest dan Period Quest dengan reward saldo wallet Driver.", "career-history":"Riwayat season, tim, posisi klasemen, front row, pole rate, sprint win rate, dan race win rate.","financial-centre":"Ringkasan pemasukan, pengeluaran, saldo, dan riwayat transaksi driver."};
     return <section className="workspace"><Heading eyebrow="Driver Panel" title={title} description={tab.description}/><EmptyPanel title={title+" belum diaktifkan"} body={descriptions[tab.path]||tab.description}/></section>;
   }
   if(group.path==="team-panel"){
+    if(tab.path==="career-management")return <Suspense fallback={<div className="workspace-card"><p className="muted">Memuat Career Management...</p></div>}><CareerManagement/></Suspense>;
     if(tab.path==="development")return <section className="workspace"><AttributePage title="Team Car Development" attributes={carAttributes}/></section>;
     if(tab.path==="team-hq")return <TeamHQ/>;
     if(tab.path==="command-center")return <CalerisEcosystem mode="owner"/>;

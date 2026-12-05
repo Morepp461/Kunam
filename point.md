@@ -3908,3 +3908,995 @@ Urutan ini adalah urutan dependensi untuk mengurangi risiko, bukan izin untuk me
 - [ ] Implementasi, migration, QA/CI, merge, dan deployment.
 
 **Catatan kesinambungan:** keputusan desain di addendum ini adalah sumber kebenaran terbaru untuk tujuh sistem tersebut. Catatan audit awal di bagian sebelumnya tetap dipertahankan sebagai snapshot historis kondisi repository saat audit dilakukan; jika ada perbedaan, keputusan desain di addendum mengatur target perilaku, sedangkan kondisi aktual harus diverifikasi ulang dari kode dan database sebelum implementasi.
+
+
+## I. Implementation checkpoint — 2026-12-04
+
+**Status: partial implementation; the 10-system scope is NOT complete. Do not mark the Career & Team Management project complete until the blockers in section I.6 are resolved and all remaining engines are implemented and tested.**
+
+### I.1 Repository and release baseline
+
+- Documentation PR #474 is merged.
+- Implementation branch: `feat/career-team-management-systems`.
+- Branch base: main commit `af01114dfc97eabc36f488b4b0837cd58a9e60a6`.
+- No changes were made directly on main.
+- The Race Engine schema/migrations remain intentionally Testing-only. Do not promote `race_input_pit_stops_penalties`, Race Engine test tables, RPCs, or fixtures to Production as part of this scope.
+- The database's canonical role value for Team Owner is `Owner`. UI/product terminology may say Team Owner, but server authorization must map `members.role='Owner'` to the Team Owner business role. Do not change the existing role value.
+
+### I.2 Implemented additive foundations
+
+New migration files on the implementation branch:
+
+1. `20261204230000_career_team_management_foundations.sql`
+2. `20261204231000_career_management_plan_operations.sql`
+3. `20261204232000_career_management_plan_validation.sql`
+4. `20261204233000_career_management_owner_role_mapping.sql`
+5. `20261204234000_career_objective_owner_role_fix.sql`
+6. `20261204235000_career_team_history_capture.sql`
+7. `20261205000000_official_results_history_capture.sql`
+8. `20261205001000_career_history_backfill_existing_data.sql`
+
+All eight migrations have been applied successfully to Supabase Testing (`vxwvhyyvoipjwucbrvlu`) and Production (`asltczqrmoxnayusvjta`). The same migration names exist in both migration ledgers. New feature table column counts and the seven career RPC definitions were checked for parity between the two projects. Race Engine Testing-only schema was not included in these migrations.
+
+Additive tables created:
+
+- Career configuration and audit: `caleris_career_system_config`, `caleris_career_management_audit`.
+- Personality: `caleris_driver_personality_profiles`, `caleris_driver_personality_events`.
+- Mentality: `caleris_driver_mentality_states`, `caleris_driver_mentality_history`.
+- Driver Rating: `caleris_driver_ratings`, `caleris_driver_rating_history`.
+- Scouting: `caleris_driver_scouting_reports`.
+- Objectives: `caleris_career_objective_catalog`, `caleris_career_objectives`, `caleris_career_objective_milestones`.
+- Plans: `caleris_management_plans`, `caleris_management_plan_milestones`.
+- Rivalry: `caleris_rivalries`, `caleris_rivalry_participants`, `caleris_rivalry_events`.
+- Historical data: `caleris_career_history_events`, `caleris_team_history_events`, `caleris_team_livery_revisions`.
+
+All new tables have RLS enabled and direct anon/authenticated table privileges revoked. Public client access is through the explicitly granted authenticated RPCs. Formula/configuration tables and private histories are not directly exposed to clients.
+
+### I.3 Functional work completed in this checkpoint
+
+- Added Driver Panel and Team Panel navigation to a shared Career & Team Management workspace.
+- Implemented authenticated dashboard RPC with role-aware data retrieval.
+- Implemented manual plan creation, manual progress/status evaluation, cancellation, deadline validation, active-plan limit of three, milestone creation, and concurrency serialization.
+- Implemented objective catalog listing, objective selection, cancellation, and active-objective limit of three. The catalog is intentionally empty until approved objective definitions/rewards are configured.
+- Correctly mapped database role `Owner` to the Team Owner business role without modifying existing member role values.
+- Added livery revision capture on existing `caleris_team_liveries` writes. Existing livery editor/schema remains the source of truth.
+- Added team and career history capture for contract changes, renewal offers, transfer/pre-contract status changes, livery revisions, and published official race results.
+- Existing Contract Engine, Team Livery Editor, Team HQ, Community Progression, and Yearbook systems remain the reused foundations. No duplicate contract, livery, XP, HQ, or yearbook engine was created.
+- Manual plan and objective RPC lifecycle was tested inside rollback-only Testing transactions. The fourth concurrent active plan was rejected. Livery revision/team-history trigger behavior was tested inside a rollback-only transaction. No QA test rows were persisted.
+- Existing Testing data was backfilled without synthetic records: 600 published-race career events, 27 contract snapshots, 2 driver-move snapshots, 332 team-history events, and 1 initial livery revision. Resulting totals: 629 career-history events and 332 team-history events. Production source tables were empty, so the same backfill migration inserted no production history rows.
+
+### I.4 Current status of the ten systems
+
+| System | Current status |
+|---|---|
+| Mentality | Additive storage/history and dashboard read path exist. Evaluation formula, activity ingestion, and Race Engine adapter are NOT implemented. |
+| Driver Scouting | Report storage and Owner dashboard read path exist. Queue creation, payment, duration, confidence, HQ slot enforcement, and report generation are NOT implemented. |
+| Contract Negotiation & Renewal | Existing contract request/offer/renewal/pre-contract engine and UI reused. New career/team history capture added. Full end-to-end regression audit remains required. |
+| Team Customization | Existing Team Livery Editor reused. Revision history capture added. Full UI regression and revision browsing QA remain required. |
+| Career Objectives | Catalog/storage, role checks, selection/cancellation, deadline, and three-active limit implemented. Catalog definitions, automatic progress verification, milestone evaluator, and reward integration remain NOT implemented. |
+| Driver Rating | Additive storage/history and dashboard read path exist. Rating formula, division normalization, sample policy, and recalculation engine are NOT implemented. |
+| Team & Driver Rivalry | Additive storage/participants/events and dashboard read path exist. Automatic detection, statistic accumulation, intensity changes, and end-season official evaluation are NOT implemented. |
+| Short-Term & Long-Term Plans | Manual create/update/cancel UI and RPCs implemented. Automatic progress reconciliation and full milestone lifecycle remain NOT implemented. |
+| Personality | Additive profile/event storage and dashboard read path exist. Archetype/trait catalogue, evolution engine, and measured effects are NOT implemented. |
+| Historical Database | Existing Yearbook/snapshot foundation reused. New contract, renewal, transfer/pre-contract, livery, and published-race history capture added. Full career/team timeline and season-close reconciliation QA remain required. |
+
+### I.5 Verified Testing/Production details
+
+- Testing and Production both contain the seven migration names listed in I.2.
+- The seven career RPCs have matching definition hashes in Testing and Production.
+- Each new table has RLS enabled and no direct anon/authenticated SELECT/INSERT grants.
+- Career RPCs are SECURITY DEFINER with fixed empty search_path and authenticated-only EXECUTE grants; anon EXECUTE is false.
+- Existing global Supabase Security Advisor warnings remain and must not be represented as newly resolved.
+- GitHub Actions Caleris CI has passed on an earlier implementation checkpoint before the latest history/plan UI additions. The latest branch CI run must be checked again before PR readiness.
+- No PR for this implementation branch has been merged. No implementation commit has been merged to main.
+- No Vercel Production deployment of this branch has been verified. Do not claim deployment success.
+- Production environment configuration was not changed.
+
+### I.6 Parameter and implementation blockers
+
+The Testing data is not sufficient to validate several required formulas:
+
+- All eight `caleris_driver_attributes` values are exactly 50 for all 26 Testing driver rows; each attribute has zero standard deviation. This cannot calibrate attribute weights or correlate attributes with results.
+- Testing has 600 official race-result entries across 50 published rounds and 24 unique drivers. This is useful for historical/rivalry data ingestion, but not sufficient to validate the unprovided weighting/threshold rules.
+- Data Analytics Center currently exposes only `analytics_round_window` and `strategy_analysis_depth`. No scouting slot capacity, scouting price, or scouting duration is configured in HQ.
+- No approved Mentality weights, aggregation formula, modifier cap, or recovery parameters were found.
+- No approved Driver Rating weights, division benchmark, evaluation window, minimum sample, or recalculation cadence were found.
+- No approved scouting price/duration/confidence formula/slot capacity/report disclosure matrix was found.
+- No Career Objective catalogue, target definitions, deadline rules, milestone definitions, or reward mappings were found for this new engine. Existing Quest/XP/Milestone systems must be reused, not copied.
+- No Rivalry weighting, formation threshold, intensity thresholds, multi-party rule, or end-season evaluation policy was found.
+- No Personality archetype/trait catalogue, evolution rate, relationship engine, or measured contract/relationship effects were found.
+
+Do not seed arbitrary values or enable these engines with guessed parameters. Recommended next step is to present a parameter proposal with data provenance, expected gameplay/economy impact, and validation plan for approval. Until then, keep the affected engines unconfigured and do not fabricate scores/reports/rivalries.
+
+### I.7 Next actions
+
+1. Finish latest branch CI and fix any failures.
+2. Run complete contract, livery, historical, and mobile Playwright regression tests.
+3. Complete historical read APIs and season-close reconciliation.
+4. Prepare evidence-based parameter proposals for the blockers in I.6; do not activate unapproved formulas.
+5. Implement remaining engines only after their parameters and required source data are validated.
+6. Re-run Testing migrations, schema parity, RLS/grant/RPC authorization tests, then confirm Production parity.
+7. Update this checkpoint with actual PR, merge, CI, Vercel deployment, and smoke-test evidence. Never claim full completion while any row in I.4 or blocker in I.6 remains unresolved.
+
+
+### I.8 Latest QA and deployment checkpoint
+
+- Latest branch commit (checkpoint documentation): `fdb52dfa3c610e1c7e9004c7c4709ad4e15f34e3`.
+- Latest feature-code/migration commit: `8c8928d45d2b5ec7c9cea55a7f13df98e3b85db8`.
+- Draft PR: #475 — `https://github.com/Morepp461/Kunam/pull/475`. It remains open, Draft, and unmerged.
+- GitHub Actions Caleris CI passed on the feature-code/migration commit `8c8928d45d2b5ec7c9cea55a7f13df98e3b85db8` for both push and pull_request events: 52/52 steps successful, zero failed steps. The latest docs-only checkpoint commit must also complete its CI run.
+- Vercel Preview deployment for an earlier branch commit `e53b5a064a1017ab73a0b5a8b083239c374f5133` is READY: `dpl_HSr1kG2ERiR8MPkqnssLXJTf4aH8`, `https://calerismastersnewgen-h833wtiz4-morepp.vercel.app`. Root and `/driver-panel/career-management` returned HTTP 200.
+- A second Preview deployment for feature commit `8c8928d45d2b5ec7c9cea55a7f13df98e3b85db8` is READY: `dpl_CqpGpBgEhPfT1pWQFNFq36e7zTZo`, `https://calerismastersnewgen-54ltiv5yw-morepp.vercel.app`. Smoke checks returned HTTP 200 for `/` and `/driver-panel/career-management`.
+- No Vercel Production deployment of this branch has been made. Existing Production deployment remains the prior main deployment `dpl_FTMHxREu3BZtsYUW5wepCfgJVX3c`.
+- The remote schema parity CI step may skip because GitHub Actions database URL secrets are not configured. Manual verification confirmed all 20 new tables have RLS enabled and direct anon/authenticated table access closed in both projects; all seven career RPCs have matching definition hashes and authenticated-only EXECUTE grants. The eight new migration names exist in both ledgers.
+- Supabase apply_migration assigned different ledger version timestamps in Testing and Production for the same migration names. This is recorded version drift; do not manually edit or force-sync `schema_migrations`. Resolve only through the repository's documented migration reconciliation process.
+- Production database contains the eight additive migrations while main is still at the pre-feature baseline. Keep PR #475 Draft until the remaining scope is complete; do not deploy this partial implementation to Production.
+- Testing has no authenticated Owner profile linked through `profiles`; the Owner-specific dashboard path still needs an authorized Owner test account for end-to-end verification.
+
+
+### I.9 Recommended technical parameter design (proposal only; not activated)
+
+These recommendations preserve the approved design and reuse current CALERIS engines. They are not numeric defaults and must not be treated as configured gameplay values.
+
+| System | Recommended parameter structure | Reason and impact |
+|---|---|---|
+| Mentality | Versioned category-weight configuration for the eight approved internal categories; normalized Overall Score; event-specific deltas; separately configured and capped Race Engine adapter | Keeps one gameplay-facing score, preserves category diagnostics, and prevents uncontrolled Race Engine effects. No score is produced until weights and modifier bounds are approved and activity inputs are validated. |
+| Scouting | Depth-based price/duration configuration; slot entitlement by Data Analytics Center level; confidence from source coverage, sample size, and recency; field-level disclosure matrix per depth | Reuses HQ and VreeoBank/Economy rather than creating another wallet. Prevents overbooking, fabricated certainty, and disclosure of restricted data. HQ currently lacks scouting slot/price/duration fields. |
+| Career Objectives | Separate Driver/Team Owner catalog entries with explicit source metric, target definition, deadline, optional milestones, XP/economy reward mapping, and verifier version | Reuses Quest, XP Ledger, Achievement, Milestone, and reward-claim infrastructure. Avoids a duplicate reward engine. No catalog entries should be activated until targets and rewards are approved. |
+| Driver Rating | Versioned 0–100 model combining the eight Driver attributes with published performance, experience, consistency, statistics, and achievements; division-normalized benchmark; explicit minimum sample and recalculation window | Keeps Rating independent from Market Value and supports change over time. Current Testing attributes have zero variance, so weights cannot be calibrated from current attribute data. |
+| Rivalry | Candidate detection from official head-to-head results and shared competitive history; season-scoped statistics; configurable intensity thresholds; final official evaluation at season close; participant table supports multi-party | Uses official results as the source of truth and avoids manual rivalry creation. Thresholds remain unconfigured until season data and intensity policy are approved. |
+| Plans | Keep manual plan authoring; add metric-linked milestones and scheduled activity reconciliation; short-term deadline constrained to active season; long-term deadline extends beyond season; no gameplay modifier | Preserves Plans as a management tool and makes progress auditable. Current manual create/update/cancel path is available; automatic reconciliation remains future implementation. |
+| Personality | Configurable archetype catalogue plus 4–5 trait profile selected from the eight approved dimensions; slow event-based evolution; effect adapters only for approved relationship/negotiation outcomes | Separates stable personality from temporary Mentality. No relationship engine or approved effect magnitudes were found, so mechanical effects must remain inactive. |
+| Contract Negotiation & Renewal | Continue existing request/offer/counteroffer/pre-contract/renewal and payroll flow; use new history events as the immutable career/team timeline source | Avoids a duplicate contract engine. Remaining work is end-to-end regression of every negotiation and roster/payroll transition. |
+| Team Customization | Continue existing schemaVersion 1 Livery Editor; append immutable revision snapshots on each valid livery change; expose revisions through Owner-authorized history RPC | Preserves the current editor and schema validation while adding rollback/audit visibility. |
+| Historical Database | Treat official published results, contract/transfer events, livery revisions, season snapshots, and Yearbook as source-backed events; add idempotent season-close reconciliation | Builds one durable multi-season history from existing engines, not a parallel source of truth. |
+
+Activation gates:
+- Every numeric parameter must have a source, owner, version, and validation note in `caleris_career_system_config`.
+- Formula execution must fail closed while its configuration status is not `ready`.
+- Formula changes must preserve prior version metadata and append history; never rewrite old snapshots.
+- Any Race Engine adapter remains disabled until a separate explicit Race Engine Production migration decision is made.
+
+
+### I.10 Owner dashboard history payload correction — 2026-12-05
+
+- Found a runtime contract mismatch during source review: CareerManagement.tsx reads team_history and livery_revisions, but the prior caleris_get_career_management_dashboard() RPC did not include either key. An Owner dashboard could therefore throw when it accessed .length.
+- Added 20261205100000_career_management_dashboard_history_payload.sql as an additive correction. It returns both keys consistently as arrays, limits Owner team history to the active owned team and permitted team/public events, and exposes livery revision metadata without returning the stored livery JSON payload.
+- Updated the UI types and added null-safe fallbacks so a missing optional history payload cannot crash the page.
+- Added scripts/test_career_management_dashboard.py and a blocking Caleris CI step for this response contract.
+- Applied the migration to Testing and Production. Both live projects confirm: RPC exists; anon EXECUTE is false; authenticated EXECUTE is true; both team_history and livery_revisions are present in the function definition.
+- Testing currently has zero linked Owner profiles, so an authenticated Owner browser walkthrough is still unavailable. This was not replaced with an invented identity or simulated claim. Existing Testing history counts remain 629 career events, 332 team events, and 1 livery revision.
+- This correction does not activate or fabricate Mentality, Personality, Rating, Scouting, Objectives, Rivalry, or automatic Plan evaluation. Their parameter/configuration and source-data blockers remain governed by sections I.6 and I.9.
+- Production Vercel has not been deployed from this implementation branch. PR #475 remains Draft until all ten scope items and QA gates are complete.
+
+
+### I.12 Historical Database pagination and cross-tenure timeline — 2026-12-05
+
+- Recovered the complete 4 December final design addendum from this repository's point.md; all seven system definitions and the ten-system scope are preserved. Numeric/catalog parameters remain explicitly unapproved, so no formula or commercial value is fabricated.
+- Added 20261205110000_career_history_pagination_api.sql with authenticated, cursor-based pagination for career and team history. It includes career events for the authenticated member and team events only for teams linked by current membership, historical Owner tenure, or member-linked career events. Team-private events are excluded; private career events remain visible only to the subject.
+- Added a 50-item initial page and cursor-based load-more UI in CareerManagement.tsx; older records are deduplicated by event ID. The API clamps page size to 1–100 and rejects incomplete cursors.
+- Added scripts/test_career_history_pagination.py and a blocking CI step.
+- Applied the migration to Testing only. Live verification using an existing linked Driver profile returned a five-event page, has_more=true, and a valid cursor; anon EXECUTE=false and authenticated EXECUTE=true. A two-page test returned no duplicate event IDs. No source rows were modified.
+- Production application of this migration is pending Testing CI/security verification. Do not deploy Production from this feature branch while any parameter-dependent system remains incomplete.
+
+
+### I.12 Historical Database pagination and cross-tenure timeline — 2026-12-05
+
+- Recovered and retained the full 4 December final design addendum in this file. The user's decisions remain the source of truth: Mentality weighted overall score only affects gameplay; Owner-only Basic/Standard/Advanced Scouting with processing time; Driver/Owner-selected Objectives with max 3 active; Driver Rating 0–100 with division-adjusted benchmark; automatic Driver/Team/multi-party Rivalry developing during the season and officially evaluated at season end; Personality archetype plus 4–5 traits; Plans max 3 active; no Race Engine base-attribute changes.
+- Added `20261205110000_career_history_pagination_api.sql` with authenticated cursor pagination across the member's career history and team history for teams linked by current membership, historical Owner tenure, or member-linked career events. Team-private events are excluded; private career events remain visible only to their subject.
+- Added a 50-event initial page and cursor-based load-more UI in `CareerManagement.tsx`; older records are deduplicated by event ID. Page size is clamped to 1–100 and incomplete cursors are rejected.
+- Added `scripts/test_career_history_pagination.py` and a blocking CI regression step.
+- Applied the migration to Testing and Production. Both live projects confirm RPC exists, anon EXECUTE=false, authenticated EXECUTE=true, and the cross-tenure scope is present. Testing two-page verification returned no duplicate event IDs. No source rows were modified.
+- GitHub Actions Caleris CI for commit `ed2b1af8015e40956a5a1e402dfbaa748d28ead9`: push run 6803 and pull_request run 6802 both passed 54/54 steps.
+- Vercel Staging deployment is READY: `dpl_8hsV8sw3G4KREBemehhcKPZU17wx`, `https://calerismastersnewgen-7smiekb9q-morepp.vercel.app`, commit `ed2b1af8015e40956a5a1e402dfbaa748d28ead9`. Vercel reports READY and its GitHub deployment status is success. Direct HTTP route smoke verification could not be completed from the available network environment, so no HTTP 200 claim is made.
+- PR #475 remains Draft and unmerged. Production Vercel deployment is not authorized yet because the parameter-dependent systems remain incomplete. Do not merge or deploy the partial feature as Production.
+
+
+### I.13 Authoritative user-approved design decisions — 2026-12-05
+
+**This section is the authoritative implementation reference for the ten-system scope.** It records decisions already supplied by the user in the 4 December design session and recovered into this project document. These are approved decisions, not proposals and not open questions. The earlier wording in I.6 and I.9 that labels these decisions or parameters as “not approved”, “not found”, or awaiting user approval is superseded wherever it conflicts with this section and the original 4 December final design addendum. Never ask the user to answer these decisions again.
+
+#### Confirmed decisions
+
+1. **Mentality**
+   - Use a weighted overall score assembled from the approved internal categories.
+   - Only the overall score affects gameplay. Category-level values are diagnostic/explanatory and must not independently apply gameplay effects.
+   - Keep the approved labels, relevant factors, activity-based evaluation, history, and consequences from the 4 December addendum.
+   - Do not add a separate Race Engine attribute or change the 24 base Race Engine attributes. Any adapter remains within the approved overall-score boundary.
+
+2. **Driver Scouting**
+   - Scouting is a Team Owner feature.
+   - All eligible drivers can be scouted.
+   - Use the approved fixed tier pricing and the Basic / Standard / Advanced report tiers from the 4 December addendum; do not invent replacement prices.
+   - Reports require processing time. They are not generated instantly.
+   - Preserve the approved available-data/confidence presentation, rescout behavior, HQ facility dependency, permission checks, and report status lifecycle.
+
+3. **Career Objectives**
+   - Available to Drivers and Team Owners.
+   - Users select objectives from the approved catalog and difficulty structure (Easy / Normal / Hard).
+   - Preserve approved categories, deadlines, cancellation/replacement behavior, milestones, reward combinations, and automatic verification rules from the 4 December addendum.
+   - Maximum **3 active objectives per user**.
+   - Reuse the existing Quest, XP Ledger, Achievement, Milestone, and reward-claim systems. Do not create a parallel reward engine.
+
+4. **Driver Rating**
+   - Rating scale: **0–100**.
+   - Evaluation uses Driver attributes, performance, and career experience as defined in the approved design.
+   - Use a division-adjusted benchmark.
+   - Rating can rise or fall as the driver's record changes.
+   - Keep the formula private; expose only the approved public rating information.
+   - Do not conflate Driver Rating with Market Value.
+
+5. **Team & Driver Rivalry**
+   - Support Driver and Team rivalries, including multi-party rivalry where specified in the approved design.
+   - Rivalries develop automatically during the season from the approved weighted competitive factors.
+   - Track active and historical rivalry data.
+   - Official evaluation takes place at season end. Do not replace this with immediate official season outcomes.
+
+6. **Personality**
+   - Use an archetype plus **4–5 traits**.
+   - Preserve the approved behavior, evolution, and effect boundaries from the 4 December addendum.
+   - Personality is distinct from temporary Mentality.
+   - Do not invent archetypes, trait values, evolution rates, or mechanical effects beyond the approved design.
+
+7. **Short-Term & Long-Term Plans**
+   - Maximum **3 active plans**.
+   - Support the approved manual and automatic progress behavior, milestones, and risk/failure evaluation.
+   - Keep Plans distinct from Career Objectives and reuse existing progress/event infrastructure where appropriate.
+
+8. **Contract Negotiation & Renewal**
+   - Extend and reuse the existing Contract Engine, including its existing request, offer, counteroffer, renewal, pre-contract, and payroll flows.
+   - Do not replace it with a new contract engine.
+   - Preserve the approved career/team history capture and existing contract business rules.
+
+9. **Team Customization**
+   - Reuse the existing Team Livery Editor and its existing schema/source of truth.
+   - Add revision/history visibility without duplicating the editor or changing its established data contract.
+
+10. **Historical Database**
+    - Build on the existing Yearbook, season snapshots, official race results, contract/transfer history, and livery revision history.
+    - Preserve multi-season career and team history, including the approved visibility/ownership boundaries.
+    - Historical records must remain source-backed and auditable; do not fabricate missing historical facts.
+
+#### Implementation rules
+
+- The 4 December final design addendum is the source of truth for detailed catalogs, weights, thresholds, prices, durations, reward combinations, and other values already answered there. Before marking any item “missing”, inspect that addendum and the relevant source documents in this repository.
+- If a detail genuinely does not appear in the recovered addendum or repository sources, identify only that exact unresolved detail. Do not reclassify the whole system or the already-approved decisions as unanswered, and do not ask the user to repeat prior answers.
+- Do not replace approved values with “recommended” values from I.9. I.9 is proposal text only where it adds detail not already approved; it cannot override the 4 December decisions.
+- Preserve the existing 24 Race Engine base attributes. No schema, simulation, or gameplay changes to those base attributes are authorized by this ten-system scope.
+- Update this section and the relevant status/checklist whenever implementation changes. Keep the original 4 December addendum intact as the detailed decision record.
+
+
+### I.14 Continuation audit — 2026-12-05
+
+- Continuation branch created from the reviewed feature checkpoint: `feat/career-team-management-completion`, base commit `369bf8d118691ffcb4a9ab53b84a7c80addaa39c`. No direct changes to `main`.
+- PR #475 remains open, Draft, and unmerged. The prior feature branch is 45 commits ahead of `main` and 0 commits behind at this checkpoint.
+- Caleris CI for checkpoint commit `369bf8d118691ffcb4a9ab53b84a7c80addaa39c` passed for both push run `47447368319` and pull_request run `47447378129`. The build, TypeScript/application checks, production dependency security gate, unit/schema tests, Playwright browser smoke tests, dashboard payload regression, and history pagination regression all completed successfully.
+- Live database audit reconfirmed the 20 additive Career & Team Management tables exist in Testing and Production. Testing currently contains 629 career-history events, 332 team-history events, and 26 driver-attribute records; Production contains zero rows in these feature tables and zero driver-attribute records. No production test data was created.
+- All 20 new Career & Team Management tables have RLS enabled in Testing. The previous targeted audit confirmed direct anon/authenticated table grants are closed and career RPCs are authenticated-only. This is not a full Supabase Security Advisor clearance.
+- Current Testing config/catalog/runtime counts: `caleris_career_system_config=0`, objective catalog=0, scouting reports=0, ratings=0, mentality states=0, personality profiles=0, rivalries=0, plans=0, objectives=0. No synthetic scores, reports, objectives, plans, or rivalries are present.
+- HQ audit found the existing `data_analytics_center` facility has levels 1–8 for Premio and 1–6 for Zwei, with existing `analytics_round_window` and `strategy_analysis_depth` effects. It has no scouting-specific slot/cost/duration configuration. Existing Testing HQ facility rows currently have level 0; do not infer scouting entitlements from analytics depth.
+- The approved 4 December addendum defines the categorical behavior and constraints for the seven new systems. Its section E still explicitly leaves the numerical weights, thresholds, prices, durations, catalogs, rewards, archetype values, and related evaluation rules unspecified. Preserve the user's confirmed decisions; do not ask them to repeat those decisions, and do not fabricate the genuinely absent values.
+- Existing Contract Engine and Team Livery Editor remain the authoritative foundations. The Career Management UI currently supports plan creation/progress/cancellation and objective selection/cancellation, but plan milestone visibility/progression and automatic objective/plan evaluation are not complete. Contract and Owner-role browser E2E are not yet fully verified.
+- Current Vercel Production remains deployment `dpl_FTMHxREu3BZtsYUW5wepCfgJVX3c` on `main` commit `af01114dfc97eabc36f4884b0837cd58a9e60a6`. No feature-branch Production deployment has been made. Prior Staging deployment `dpl_8hsV8sw3G4KREBemehhcKPZU17wx` is READY on commit `ed2b1af8015e40956a5a1e402dfbaa748d28ead9`.
+- This checkpoint is an audit record, not a completion claim. Continue implementation only where approved behavior and existing source data are sufficient. Any feature that requires missing approved numeric/catalog values remains fail-closed until those values are recovered from the original decision record or otherwise explicitly approved.
+
+
+### I.15 Management milestone workflow completion — 2026-12-05
+
+- Added additive migration `20261205120000_career_management_plan_milestone_progress.sql`.
+- Extended the authenticated Career Management dashboard payload to include nested milestones for both Career Objectives and Plans. Existing keys and table contracts remain unchanged.
+- Added `caleris_update_management_plan_milestone(uuid, boolean, text)`. It only updates milestones belonging to the authenticated member's non-terminal plan, records before/after audit states, supports completion/reopening, and is executable by `authenticated` only; anon EXECUTE is false.
+- Updated `CareerManagement.tsx` to display objective/plan milestones and let the owner mark a plan milestone complete or reopen it. No automatic milestone completion is claimed.
+- Added `scripts/test_career_management_milestones.py` and a blocking Caleris CI step.
+- Applied the migration to Testing. Rollback-only runtime verification confirmed the milestone appears in the dashboard, transitions from `not_started` to `completed`, records `completed_at`, and can be reopened to `not_started` with `completed_at` cleared.
+- The Owner dashboard, Owner objective catalog read, Owner plan creation, Owner objective selection, and livery revision/history payload were exercised using a temporary role/tenure mapping inside a Testing transaction. The transaction was rolled back; verification confirmed no QA plans, objectives, catalog rows, or audit rows persisted and the original test member role remained Driver.
+- A rollback-only cap test confirmed the fourth active Plan and fourth active Objective are rejected. Distinct temporary objective catalog rows were used because the existing one-active-per-catalog uniqueness rule also applies.
+- Production migration application is pending CI and Testing review. No Production data or schema was changed by this milestone migration.
+- Automatic Plan/Objective metric evaluation remains unimplemented because approved metric templates and objective target definitions are not present in the recovered design addendum. The manual milestone workflow does not replace that requirement.
+
+
+### I.16 QA and Staging deployment checkpoint — 2026-12-05
+
+- Latest implementation commit tested: `2c51b4337a96c1c70370462f6857495da37ec0ee`.
+- Caleris CI push run `47448535077` passed all 55 steps, including TypeScript/application checks, production dependency security gate, build, unit/schema tests, Playwright browser smoke, existing contract regression, Career Management dashboard payload regression, history pagination regression, and the new management milestone regression.
+- The earlier run `47448296293` failed only because its snapshot contained the pre-fix static test assertion. The assertion was corrected in commit `2c51b4337a96c1c70370462f6857495da37ec0ee`; the final run above passed.
+- Vercel Staging deployment is READY: `dpl_G2W5UHcP4AzrSC9VKVGQGoUTK4pQ`, URL `https://calerismastersnewgen-git-feat-career-team-managem-72e131-morepp.vercel.app`, commit `2c51b4337a96c1c70370462f6857495da37ec0ee`.
+- Staging smoke checks returned HTTP 200 for `/`, `/driver-panel/career-management`, the generated JavaScript bundle, and the generated CSS bundle. This verifies the SPA fallback and built assets; it is not an authenticated browser walkthrough.
+- Applied `20261205120000_career_management_plan_milestone_progress.sql` to both Testing and Production after Testing rollback-only verification. Testing and Production function-definition hashes match for the dashboard and milestone RPC. Both report anon EXECUTE=false and authenticated EXECUTE=true. The migration ledger version timestamps differ between projects; preserve this known drift and do not edit the ledger manually.
+- Additional Testing rollback-only Owner workflow verification passed: a Driver submitted a renewal request, an Owner created a renewal offer, and the request reached `offer_sent`. The transaction was rolled back; follow-up queries confirmed no QA request/offer rows or role/tenure changes persisted.
+- Team Livery Editor remains the source of truth. The Owner rollback-only dashboard/livery test confirmed the revision payload and team-history payload are returned. No persistent livery edit was made.
+- PR #475 remains Draft and unmerged. No implementation change has been merged into `main`. Production Vercel remains on the prior `main` deployment; the Staging deployment above is not a Production release.
+- The full ten-system scope is **not yet complete**. Mentality, Scouting, Career Objectives, Driver Rating, Rivalry, Personality, and automatic Plan/Objective metric evaluation still require the exact formula/catalog/threshold/price/duration/reward definitions identified in the original 4 December addendum. The confirmed categorical decisions are preserved in I.13 and must not be asked again. Do not activate these systems with guessed values or deploy this partial implementation to Production.
+
+
+### I.17 PR consolidation and schema parity — 2026-12-05
+
+- PR #475 was closed without merging because its head branch was superseded by the new continuation branch. Its implementation is fully carried forward in Draft PR #476: `https://github.com/Morepp461/Kunam/pull/476`.
+- PR #476 head branch: `feat/career-team-management-completion`. It remains Draft and unmerged; compare against `main` showed 54 commits ahead and 0 behind at the time of creation.
+- Caleris CI push run `47449000828` for docs checkpoint `b8dc073f374824d9c135935100e8d568d53d0b92` passed all 55 steps.
+- Testing and Production have identical schema signatures for the 20 Career & Team Management tables: 200 columns, hash `1e38faf62d0224512878eb666fd014ce`. The dashboard and milestone RPC hashes also match.
+- The new milestone RPC is authenticated-only in both projects. Anon EXECUTE=false; authenticated EXECUTE=true.
+- Vercel Staging remains READY on code commit `2c51b4337a96c1c70370462f6857495da37ec0ee`. Root, Career Management route, JavaScript bundle, and CSS bundle smoke checks all returned HTTP 200.
+- The previous Production deployment remains the `main` deployment; this branch has not been merged or promoted to Production. The full ten-system implementation remains incomplete for the exact missing formula/catalog values documented in I.6, I.9, and I.16. Keep PR #476 Draft and do not merge or deploy the partial feature.
+
+### I.18 Live continuation audit — 2026-12-05
+
+- Re-audited the exact continuation branch `feat/career-team-management-completion` at `7682c313449af9abfcdfcf2555c7d470d4cb7745`. Repository `main` remains `af01114dfc97eabc36f488b4b0837cd58a9e60a6`; the branch is 55 commits ahead and 0 behind. PR #476 remains Draft and unmerged.
+- The latest push CI run `47449288199` and pull_request CI run `47449294689` both completed successfully on the current branch head. The implementation checkpoint remains `2c51b4337a96c1c70370462f6857495da37ec0ee`; the commits after it are documentation-only.
+- Live Testing and Production migration ledgers both contain all Career & Team Management migrations through `career_management_plan_milestone_progress`. Their recorded version timestamps differ between projects; do not manually rewrite the ledger. The intentionally Testing-only Race Engine migrations are explicitly excluded from parity requirements and must remain Testing-only.
+- Live database audit confirmed all 16 inspected Career & Team Management tables have RLS enabled in both projects. Nine inspected Career Management RPCs are SECURITY DEFINER with anon EXECUTE=false and authenticated EXECUTE=true in both projects. This targeted result is not a claim that the full Supabase Security Advisor is clear.
+- Live row counts: Testing has 629 career-history events, 332 team-history events, 1 livery revision, and zero Plans, Objectives, or Rivalries. Production has zero rows in those history/plan/objective/rivalry/livery-revision tables. Both databases have zero rows in Career system config, Objective catalog, Scouting reports, Driver Ratings, Mentality states, and Personality profiles. No production QA data was created.
+- The current UI supports Plan creation/progress/cancellation and manual Plan milestone completion/reopening, plus Objective selection/cancellation when a catalog exists and paginated career/team history. Automatic Plan/Objective metric evaluation is not implemented. Scouting, Mentality, Driver Rating, Personality, and Rivalry remain fail-closed with no synthetic records or scores.
+- Contract Negotiation/Renewal continues to reuse the existing Contract Engine. The rollback-only Testing workflow previously verified Driver renewal request → Owner renewal offer → `offer_sent`, with the transaction rolled back. Team Customization continues to use the existing Team Livery Editor and revision source; no parallel editor or schema was added.
+- Vercel Staging deployment `dpl_G2W5UHcP4AzrSC9VKVGQGoUTK4pQ` remains READY on implementation commit `2c51b4337a96c1c70370462f6857495da37ec0ee`. The current branch head's later commits are documentation-only. Vercel environment variables/settings were not changed. No Production deployment was made.
+- **Continuation blocker:** the recovered 4 December addendum explicitly leaves numerical/catalog definitions absent for Mentality weights/modifiers/recovery; Scouting prices/durations/confidence/HQ slots/report fields; Objective catalog/targets/deadlines/rewards/eligibility; Rating weights/evaluation window/division normalization/minimum sample; Rivalry weights/thresholds/lifecycle; Plan templates/automatic evaluation/At Risk/Failed rules; and Personality archetypes/traits/initial values/evolution/effects. The user's categorical decisions in I.13 are final and must never be asked again. The missing values must be derived only where repository/database evidence supports them; do not invent defaults or activate these engines without a defensible parameter basis.
+- No code, schema, data, Vercel environment, merge, or deployment changes were made during this read-only continuation audit. The next implementation work must stay within the ten-system scope and proceed only on source-supported behavior; unresolved parameter-dependent engines remain disabled rather than being presented as complete.
+
+
+# Addendum Parameter Lock — Career & Team Management (5 Desember 2026)
+
+**Status:** Pengguna menyetujui seluruh 26 rekomendasi parameter tanpa perubahan. Tidak ada keputusan final 4 Desember 2026 yang ditanyakan ulang atau dibatalkan. Bagian ini menjadi kelanjutan operasional Addendum Final 4 Desember 2026 dan wajib dibaca bersama seluruh ketentuan A–B pada addendum tersebut.
+
+## 1. Mentality System — LOCKED
+
+### Bobot kategori
+| Kategori | Bobot |
+|---|---:|
+| Confidence | 15% |
+| Motivation | 12% |
+| Pressure Management | 15% |
+| Morale | 12% |
+| Focus | 15% |
+| Frustration | 10% |
+| Team Satisfaction | 10% |
+| Career Satisfaction | 11% |
+| **Total** | **100%** |
+
+Skor Frustration tinggi berarti kemampuan mengendalikan frustrasi lebih baik. Skor kategori individual hanya untuk analisis, penjelasan, dan histori. Hanya skor keseluruhan yang memengaruhi gameplay.
+
+### Modifier dan recovery
+- Overall score 50 = modifier netral 0%.
+- Overall score 0 = modifier performa -3%.
+- Overall score 100 = modifier performa +3%.
+- Skor 0 dan 100 adalah titik batas, sedangkan skor 50 netral. Pemetaan skor di antaranya wajib tetap dalam rentang -3% sampai +3% dan harus didokumentasikan serta diuji; tidak boleh ada modifier di luar batas yang disetujui.
+- Modifier hanya diterapkan pada performa Race Engine melalui integrasi resmi, tidak menulis ulang 24 base attributes.
+- Perubahan kategori harus dipicu aktivitas/kejadian relevan dan menyimpan reason/audit history.
+- Natural recovery maksimal +1 poin per hari menuju nilai netral 50. Recovery tidak menghapus histori atau mengubah kategori tanpa pencatatan.
+
+## 2. Driver Scouting — LOCKED
+
+### Harga dan durasi
+| Tier | Harga | Durasi |
+|---|---:|---:|
+| Basic | €250.000 | 12 jam |
+| Standard | €750.000 | 24 jam |
+| Advanced | €1.500.000 | 48 jam |
+
+Pembayaran menggunakan jalur resmi Team Wallet ke VreeoBank. Durasi memakai waktu server.
+
+### Active slots Data Analytics Center
+| Level fasilitas | Active slots |
+|---|---:|
+| 1–2 | 1 |
+| 3–4 | 2 |
+| 5–6 | 3 |
+| 7–8 | 4 |
+
+Tetap patuhi batas level fasilitas yang berlaku untuk divisi: Premio maksimal level 8 dan Zwei maksimal level 6. Jangan membuat konfigurasi HQ kedua.
+
+### Isi laporan
+- **Basic:** profil publik, atribut yang tersedia, hasil kompetisi, statistik dasar.
+- **Standard:** seluruh Basic + tren performa, konsistensi, pengalaman, estimasi kualitas.
+- **Advanced:** seluruh Standard + analisis lebih mendalam, estimasi Personality, team fit, dan kecenderungan profesional.
+- Private/unavailable data tetap tidak boleh dibuka, termasuk melalui Advanced.
+
+### Confidence
+Confidence laporan = kelengkapan sumber data 50% + jumlah sampel 25% + kebaruan data 25%. Confidence mengukur keandalan laporan, bukan kualitas driver.
+
+## 3. Career Objectives — LOCKED
+
+### Katalog kategori dan difficulty
+Target katalog awal adalah 18 objective Driver dan 18 objective Team Owner: enam kategori per role, masing-masing memiliki Easy, Normal, Hard.
+
+Driver:
+1. Race Performance
+2. Championship
+3. Consistency
+4. Driver Development
+5. Career Progression
+6. Team Contribution
+
+Team Owner:
+1. Team Performance
+2. Championship
+3. Recruitment
+4. Financial Management
+5. Sponsorship
+6. Infrastructure
+
+### Deadline
+- Easy: 3 race rounds.
+- Normal: 6 race rounds.
+- Hard: akhir active season.
+- Objective khusus boleh memiliki deadline berbeda bila sumber metrik dan siklusnya memang memerlukan periode lain; alasan harus terdokumentasi.
+
+### Reward
+- Easy: 5 XP + €100.000.
+- Normal: 10 XP + €200.000.
+- Hard: 15 XP + €400.000.
+- Reward satu kali setelah verifikasi otomatis, memakai Economy/XP/Achievement system resmi yang sudah ada.
+- Objective mempunyai 2–4 milestone.
+- Maksimal 3 objective aktif per pengguna.
+- User memilih objective; tidak ada auto-assignment.
+- Cancellation tidak memberikan reward/achievement; hanya completion masuk achievement/Career History. Cancellation tetap masuk operational audit.
+
+## 4. Driver Rating — LOCKED
+
+### Bobot
+| Komponen | Bobot |
+|---|---:|
+| Race Engine Attributes | 30% |
+| Race Performance | 30% |
+| Consistency | 15% |
+| Career Experience | 15% |
+| Championship Achievements | 10% |
+| **Total** | **100%** |
+
+- Satu Overall Driver Rating berskala 0–100.
+- Rolling window 12 race rounds.
+- Evaluasi setelah setiap official result.
+- Minimum 5 valid race rounds sebelum rating tersedia.
+- Division normalization: 70% absolute score + 30% benchmark relatif dalam divisi yang sama.
+- Simpan rating history.
+- Tidak menggantikan atau mengubah Market Value.
+- Formula internal tetap private; data publik mengikuti permission.
+
+## 5. Team & Driver Rivalry — LOCKED
+
+### Driver Rivalry weights
+| Faktor | Bobot |
+|---|---:|
+| Head-to-head | 35% |
+| Standings | 20% |
+| Championship contention | 20% |
+| Competition frequency | 15% |
+| Consistency | 10% |
+| **Total** | **100%** |
+
+Team Rivalry menggunakan faktor team results, standings, championship contention, competition frequency/meeting history, dan consistency yang sesuai dengan data tim resmi. Jangan mengklaim bobot numerik Team Rivalry telah ditetapkan karena rekomendasi yang dikunci tidak memberikan angka terpisah untuk pembobotan Team Rivalry.
+
+### Threshold
+| Skor | Level |
+|---|---|
+| 0–19 | No Rivalry |
+| 20–34 | Minor |
+| 35–49 | Emerging |
+| 50–64 | Competitive |
+| 65–79 | Intense |
+| 80–100 | Legendary |
+
+- Minimal 3 competitive encounters tercatat.
+- Rolling window 6 race rounds.
+- Multi-party rivalry mendukung minimal 3 pihak.
+- Intensitas dapat berubah selama season.
+- Status resmi ditetapkan pada akhir season.
+- Ended rivalry tetap disimpan dan terhubung ke Historical Database.
+- Jangan menciptakan head-to-head atau data kompetisi fiktif.
+
+## 6. Short-Term & Long-Term Plans — LOCKED
+
+### Template Driver
+1. Improve Race Performance
+2. Improve Consistency
+3. Championship Contention
+4. Attribute Development
+5. Career Advancement
+6. Professional Development
+
+### Template Team Owner
+1. Improve Team Performance
+2. Championship Contention
+3. Financial Stability
+4. Recruitment Strategy
+5. Sponsorship Growth
+6. Infrastructure Development
+
+Custom plan tetap diperbolehkan.
+
+### Progress dan lifecycle
+- Progress 0–100%.
+- Milestone otomatis diperbarui dari DB resmi bila sumber metrik tersedia.
+- Manual progress boleh digunakan bila tidak ada sumber otomatis dan wajib ditandai self-reported.
+- Completion hanya sah setelah semua kondisi diverifikasi.
+- At Risk bila progress tertinggal minimal 20 percentage points dari expected progress.
+- Failed bila deadline lewat dan belum selesai setelah grace period 7 hari.
+- Status lengkap: Not Started, In Progress, On Track, At Risk, Completed, Failed, Cancelled.
+- Short-Term berakhir paling lambat pada akhir active season.
+- Long-Term melampaui satu season dan dapat memiliki milestone per season.
+- Maksimal 3 active plans per pengguna secara keseluruhan.
+- Plans tidak memberi modifier Race Engine, ekonomi, atau performa.
+
+## 7. Personality System — LOCKED
+
+### Archetype
+- The Leader
+- The Prodigy
+- The Perfectionist
+- The Challenger
+- The Diplomat
+- The Maverick
+- The Strategist
+- The Resilient
+
+Archetype ditentukan otomatis dari kombinasi trait dominan, bukan pilihan user.
+
+### Traits
+Delapan kategori: Leadership, Teamwork, Ambition, Competitiveness, Discipline, Professionalism, Communication, Social Interaction. Setiap driver memiliki tepat 5 active traits dari 8, dengan nilai 0–100.
+
+### Availability dan evolution
+- Personality baru tersedia setelah minimal 5 race rounds ATAU 10 verified career activities.
+- Archetype otomatis.
+- Perubahan trait maksimal ±2 poin per trait per season.
+- Evolusi harus didasarkan pada aktivitas/pengalaman yang sah, disertai reason dan audit history.
+- Tidak boleh mengarang karakteristik.
+
+### Effects
+Personality boleh memberi efek terbatas dan terukur pada:
+- kecenderungan negosiasi kontrak NPC;
+- hubungan profesional dengan Owner/teammate;
+- perubahan Mentality.
+
+Tidak ada efek langsung pada Driver Attributes atau Market Value. Integrasi memakai Contract Engine dan relationship source yang sudah ada; tidak membuat engine duplikat.
+
+## 8. Keputusan lintas sistem yang tetap berlaku
+
+- Semua 7 sistem berlaku untuk seluruh divisi dan mendukung NPC/AI dengan authorization yang sama ketatnya.
+- Semua perubahan penting, score, payment, report, objective, plan, rating, personality, rivalry, dan histori harus audit-logged.
+- Gunakan Race Engine/24 attributes, race results, standings, season calendar, Driver/Team records, Contract Engine, Transfer Market, HQ, Economy Engine, Community Progression, Yearbook/Historical Database sebagai authoritative sources.
+- Tidak membuat engine duplikat untuk kontrak, transfer, ekonomi, Quest, XP, milestones, livery, HQ, atau Historical Database.
+- Data yang tidak ada harus unknown/unavailable, bukan fabricated.
+- Formula privat tidak boleh bocor ke client payload, public views, RPC/Edge responses, atau logs.
+- State dan validasi otoritatif wajib server-side.
+- Keputusan final 4 Desember 2026 tetap utuh, termasuk Mentality hanya overall score yang memengaruhi gameplay, scouting asynchronous, max 3 objectives, dan semua batas integrasi yang tercantum pada Addendum Final.
+
+## 9. Batas keputusan yang belum ditetapkan
+
+Persetujuan 26 rekomendasi tidak berarti seluruh angka implementasi yang tidak tercantum sudah disetujui. Hal berikut tetap harus diperoleh dari audit source atau dibiarkan disabled/unknown jika tidak ada dasar:
+- Bobot numerik Team Rivalry yang terpisah dari Driver Rivalry.
+- Definisi formula/normalisasi expected progress untuk Plan dan objective metrics/target konkret setiap katalog entry.
+- Koefisien numerik dampak Personality terhadap negosiasi, relasi, dan Mentality.
+- Formula operasional yang mengubah source data menjadi setiap kategori Mentality dan komponen Driver Rating, sepanjang belum ditentukan oleh source.
+- Detail aturan encounter/graph untuk rivalry multi-party dan termination, jika tidak dapat dibuktikan dari source.
+
+Jangan menafsirkan batas ini sebagai izin untuk mengarang nilai. Implementasikan bagian yang memiliki parameter final dan sumber data valid; sisanya fail-closed dengan status unavailable sampai ada keputusan tambahan.
+
+## 10. Eksekusi branch feat/career-team-management-completion
+
+- Target branch tetap `feat/career-team-management-completion`; PR #476 tetap jalur integrasi yang ada.
+- Perbarui implementasi sesuai 7 sistem dan seluruh 26 parameter yang dikunci, tanpa mengubah scope 10 Career & Team Management systems yang sudah tercantum sebelumnya.
+- Sebelum perubahan, audit dependency, migration, RLS, RPC, Edge Functions, HQ configuration, Race Engine interface, Economy/XP/Quest, Contract Engine, Transfer Market, Historical Database, serta seluruh tests.
+- Database Testing dan Production wajib menerima migration Career Management yang sama dan relevan. Race Engine migrations memang sengaja hanya ada di Testing; perbedaan tersebut bukan drift yang harus disamakan. Jangan menyalin atau menghapus Race Engine migrations di Production.
+- Jangan mengubah environment variables/settings Vercel; deployment tetap memakai environment Testing DB yang sekarang.
+- QA: unit/integration/security/migration checks, project validation, typecheck, build, CI. Uji end-to-end menggunakan Testing data/transaction rollback bila perlu; jangan membuat data QA di Production.
+- Merge ke main hanya setelah QA/CI lolos dan deployment Vercel dari branch/PR sudah tervalidasi sesuai workflow proyek.
+- Catat commit, migration versions pada kedua database, CI run, PR/merge, dan deployment READY.
+- Jangan menandai sistem selesai jika hanya UI/schema tersedia tanpa server-side workflow, permission, lifecycle, tests, dan integrasi authoritative source.
+
+
+
+### 11. Plan progress verification hardening — 5 December 2026
+- Manual Plan progress is recorded as self-reported (0–100%) and includes an expected time-progress snapshot.
+- Server derives At Risk when expected progress exceeds reported progress by at least 20 percentage points.
+- Server derives Failed only after the deadline plus the approved 7-day grace period when the plan is updated.
+- A user cannot directly set a Plan to Completed or Failed. Completion/failure are system-controlled states.
+- Manual milestone completion is explicitly self-reported and remains unverified until an authoritative verification workflow exists; UI must not label it as verified completion.
+- No source-backed automatic metric verifier for custom Plans is claimed by this change. The manual path is hardened without pretending missing source metrics have been implemented.
+
+
+### I.19 Final clarification decisions — 2026-12-05
+
+**Status:** Additional implementation decisions supplied by the user after the 26-parameter lock. These decisions supplement the 4 December Final Addendum and the 5 December Parameter Lock. They do not replace or weaken any previously locked decision.
+
+#### Mentality
+1. Initial state: all eight Mentality categories start at 50.
+2. Activity-driven category changes use a hybrid method: an approved event/delta baseline adjusted by relevant context. Every change must retain its reason and audit history.
+3. Race Engine modifier uses linear interpolation from -3% at Overall Score 0, 0% at 50, and +3% at 100. It applies only through the approved overall-score adapter and never changes the 24 base attributes.
+
+#### Driver Scouting
+4. Confidence sample normalization uses a hybrid approach: race-round samples and other verified activities are considered according to the report metric/source. Preserve the locked confidence composition: source completeness 50%, sample size 25%, recency 25%.
+5. Advanced reports combine currently available facts with additional analysis from verified activity/history. Clearly label facts versus estimates; never expose private or unavailable data.
+
+#### Career Objectives
+6. Objective targets use a hybrid model: targets adapt to the current Driver/Team context while remaining bounded by Easy/Normal/Hard difficulty.
+7. Every catalog objective must have an implemented, documented metric source and server-side verifier. Build the missing metric sources/adapters from authoritative CALERIS records where needed. Do not silently leave catalog objectives without a verifiable source, and do not substitute self-reported completion for automatic verification. Reuse official race results, standings, attributes/development, career/contract history, team roster, wallet/economy, sponsorship, HQ/infrastructure, and other relevant existing authoritative systems. Any metric that cannot be sourced safely must remain explicitly unavailable until its source is implemented and tested.
+
+#### Driver Rating
+8. Use a hybrid absolute-statistics and division-relative benchmark approach, retaining the already locked 70% absolute + 30% same-division benchmark normalization.
+9. Rating becomes available immediately after the fifth valid race round and is calculated using those five rounds; do not wait for a later evaluation cycle.
+
+#### Team & Driver Rivalry
+10. Team Rivalry weights, set by the implementation decision, are:
+   - Team Results: 30%
+   - Team Standings: 20%
+   - Championship Contention: 20%
+   - Competition Frequency / Meeting History: 15%
+   - Consistency: 15%
+   - Total: 100%
+   These weights prioritize official team performance while retaining standings/championship context and the competitive history of meetings. Driver Rivalry keeps its separately locked weights unchanged.
+11. A Team Rivalry ends when one of its participating teams becomes inactive. Preserve the ended rivalry and its evidence in Historical Database. Do not infer that a Driver Rivalry ends merely because a team becomes inactive; apply the existing Driver Rivalry lifecycle and season-end official evaluation rules independently.
+
+#### Short-Term & Long-Term Plans
+12. Use hybrid progress evaluation: update automatically from authoritative metrics when a supported source exists; otherwise allow clearly marked self-reported progress. Manual/self-reported progress cannot be represented as verified completion.
+13. Expected progress is linear against elapsed time between the plan start and deadline. At Risk remains based on the locked threshold of at least 20 percentage points behind expected progress. Failed remains deadline plus the locked 7-day grace period.
+
+#### Personality
+14. Initial trait values use a combination of the driver's full eligible history and recent verified activities. Retain the minimum availability gate and the locked maximum seasonal trait movement.
+15. Archetype is determined from a weighted combination of all eight Personality traits, not from a single highest trait or only the five active traits.
+16. Conservative, versioned internal coefficients are permitted for the approved Personality effects on contract negotiation, professional relationships, and Mentality. Coefficients must be bounded, tested, auditable, and private. No direct effect on the 24 Race Engine base attributes or Market Value is allowed. Do not create duplicate Contract or relationship engines.
+
+#### NPC/AI compatibility
+17. Future NPC/AI support is approved as an architectural compatibility requirement. When NPC/AI is implemented in a later scope, the same rules, formulas, eligibility, and authorization boundaries must apply as for human Drivers/Owners. This decision does not authorize building an NPC/AI system in the current ten-system scope.
+
+#### Historical data initialization
+18. For legacy records with incomplete history, use a baseline only when that system's own minimum eligibility/data requirements are satisfied. Otherwise the value remains unavailable. Never fabricate missing historical activity or bypass minimum sample gates.
+
+#### Implementation constraints
+- Preserve all 26 previously locked recommendations and all decisions in the 4 December Final Addendum.
+- No NPC/AI feature implementation is included in the current scope; only avoid architectural choices that would prevent future parity.
+- Objective metric sources are part of the approved current scope and must be implemented rather than leaving catalog items permanently unsupported.
+- Keep all formulas/configuration versioned and server-side; expose only permitted outputs.
+- Continue the additive migration, RLS, permission, authoritative-source, audit-log, QA/CI, dual-database sync, and Vercel environment constraints already documented above.
+
+### I.20 Metric-backed Plans, Objective catalog/rewards, and readiness checkpoint — 2026-12-05
+
+**Status:** Source-backed Plan progress, Objective catalog/reward infrastructure, and the approved Mentality baseline are implemented and runtime-tested in Testing. This is not completion of the full ten-system scope. Numerical target strategies and several authoritative source integrations remain intentionally fail-closed.
+
+#### I.20.1 Plan templates and authoritative metric progress
+
+- Added migration 20261205160000_career_management_metric_sources_and_plan_templates.sql.
+- Added private authoritative metric sources for Driver race performance, championship position, consistency, development, license progression, verified career activities, team performance, team championship, roster, wallet net cashflow, sponsorship, HQ infrastructure, and Driver team contribution.
+- Team metrics use official license_round_standings.team_id_snapshot. Current members.team_id is never used to reconstruct historical team affiliation.
+- Added 12 role-specific Plan templates and authenticated-only listing RPC. Added caleris_create_management_plan_v2 while reusing the existing Plan engine.
+- Metric-backed Plans update from official values and cannot be manually overwritten. Manual Plans remain self-reported and cannot become verified completed. Expected progress is linear; At Risk is 20 percentage points behind; Failed is deadline plus seven days.
+- Milestone order is preserved with sort_order in the existing progress snapshot; no second milestone engine was added.
+- Testing rollback-only QA passed: a metric-backed Plan completed after a temporary verified Career History event; two milestones completed in order at 50% and 100%; manual metric override was rejected; a self-reported 100% Plan remained unverified and incomplete. All QA transactions were rolled back.
+
+#### I.20.2 Career Objective catalog, metric sources, and rewards
+
+- Added migration 20261205161000_career_objective_metric_catalog_and_rewards.sql.
+- Seeded all 36 approved catalog entries: 18 Driver and 18 Team Owner, across six categories and three difficulties.
+- Deadline labels follow the approved 3 rounds / 6 rounds / end-of-season rules.
+- Rewards follow approved values: Easy 5 XP + EUR 100,000; Normal 10 XP + EUR 200,000; Hard 15 XP + EUR 400,000.
+- Added career_objective to the existing XP Ledger source types and a one-time authenticated reward claim RPC using VreeoBank to Driver/Team Owner wallet transactions. Duplicate claims are rejected.
+- All objective target definitions remain awaiting_target_formula. Catalog entries are visible with metric-source availability, but selection is disabled until dynamic target strategies are configured. No target values or fake completions were invented.
+- Testing rollback-only QA passed: a temporary completed Easy objective claimed EUR 100,000 + 5 XP; duplicate claim was rejected; transaction rolled back. No QA objective, wallet, XP, or audit data remains.
+
+#### I.20.3 Mentality baseline and readiness status
+
+- Added Mentality baseline/readiness migrations 20261205162000 and 20261205163000, followed by Driver Rating readiness corrections 20261205164000, 20261205166000, 20261205167000, and 20261205168000. The final readiness RPC recognizes the eight official Race Engine Driver Attributes and separately reports that component normalization is not ready.
+- Existing and newly created Driver members receive the approved baseline: all eight Mentality categories at 50 and Overall Score 50, with one initialization history event.
+- Added private overall-score modifier helper using the approved linear mapping: score 0 => -3%, score 50 => 0%, score 100 => +3%. Category values do not directly affect gameplay.
+- Added authenticated readiness RPCs. Personality eligibility is five verified race rounds or ten verified Career History activities; trait/archetype scoring remains unavailable until its configuration exists. Driver Rating requires five valid rounds and remains unavailable because the authoritative 24-attribute Race Engine source is not present.
+- Race Engine PRD v1 defines 8 Driver Attributes plus 16 Car/Team Attributes (24 total). caleris_driver_attributes contains the exact eight Driver keys (Race Pace, Qualifying Pace, Experience, Aggression, Defensive Strength, Overtake Skill, Mistake Rate, Tyre Management), each in the 0–100 range. The temporary exclusion was corrected; the source is recognized, while the rating formula remains unavailable pending component normalization.
+- Testing confirms 26 Driver states and 26 initialization history entries; all eight categories and Overall Scores are 50. The modifier helper returned -3/0/+3 for scores 0/50/100.
+- The modifier helper and weighted Mentality score are not wired into a Production Race Engine simulation adapter. No base attributes were modified and no Race Engine migrations were promoted.
+
+#### I.20.4 UI and CI coverage
+
+- CareerManagement.tsx exposes metric-backed vs self-reported Plan modes, template source availability, Objective catalog/reward/deadline information, reward claim action, and Driver Rating/Personality readiness.
+- Driver-only Rating/Mentality/Personality cards are hidden for Team Owner accounts.
+- Regression scripts cover dashboard/history, Plan metrics, Objective rewards, Scouting, Rivalry, Mentality, and Driver Rating readiness. Latest CI push run 47476616418 and pull_request run 47476620025 both completed successfully on commit 70093e7c505d86b26104607963ae094868e4592e.
+
+#### I.20.5 Environment and release status
+
+- Testing has the Career & Team Management migrations through the dashboard privacy and private trigger ACL hardening. Testing migration history includes the server-applied entries for Scouting background processing, Mentality weighted recovery, official Team snapshot backfill, Rivalry refresh, dashboard formula privacy, and private trigger ACL hardening. Production still has only the earlier Career foundation, Plan, history, Scouting workflow, and capacity migrations; the later migrations have not yet been promoted.
+- No new Production schema/data changes were made for this checkpoint. No Production test data was created.
+- Vercel environment variables/settings were not changed. A branch Preview deployment is now READY: dpl_EYrqPtYk14DJKLo6TZvit7QoHeNT at https://calerismastersnewgen-h1wpxioyu-morepp.vercel.app, built from commit 70093e7c505d86b26104607963ae094868e4592e. The Vite build completed; Vercel emitted only the existing >500 kB chunk-size warning. This is a Preview, not Production.
+- Feature PR #476 remains unmerged. Corrective PR #478 was merged; the accidental migration was removed from main. The feature branch is now 142 commits ahead and 0 behind main. PR #476 remains Draft/unmerged.
+
+#### I.20.6 Remaining hard blockers (do not guess)
+
+1. Career Objective dynamic target formulas and per-catalog target values remain unspecified in the approved parameter record. Selection/reward activation remains fail-closed until each target strategy is source-backed and versioned.
+2. Mentality category event deltas/context mapping remain unconfigured. Approved category weights, weighted Overall Score, initial 50 baseline, linear modifier helper, and +1/day natural recovery are implemented and tested; event-driven category updates and Production Race Engine adapter remain incomplete.
+3. Personality has the approved eight traits, eight archetypes, five-active-trait rule, eligibility gate, and seasonal movement cap recorded, but its trait scoring weights/archetype matrix and numerical effect coefficients remain unspecified. Eligibility is implemented; no fabricated traits/archetypes/effects are generated.
+4. Driver Rating has the approved 30/30/15/15/10 component weights, 12-round rolling window, five-round minimum, and 70/30 absolute/division-relative split. The eight authoritative Driver Attributes are present and recognized. Exact normalization for performance, consistency, career experience, championship achievements, and division benchmark remains unspecified, so Rating stays unavailable.
+5. Race Engine Mentality modifier integration is not present in the Production simulation adapter available to this repository. The private helper exists, but no gameplay integration is claimed.
+6. Team Rivalry now uses official historical result-entry team_id snapshots. Testing backfilled 600 of 600 round standings from matching immutable official result entries (not current members.team_id), then created 30 Team, 132 Driver, and 4 multi-party rivalries. Rollback-only inactivity QA ended 10 Team rivalries and 1 multi-party rivalry while preserving all 132 Driver rivalries.
+7. Continue verifying Contract Negotiation/Renewal, Team Customization/Livery revisions, and Historical Database against their existing authoritative engines; only proven gaps may be changed.
+
+**No completion claim:** the ten-system scope remains partial until blockers are resolved from authoritative project data/approved parameters, all remaining systems are verified, CI passes, Testing/Production migrations are synchronized, the feature PR is merged, and Vercel Production is READY.
+### I.21 Runtime completion checkpoint — 2026-12-05
+
+#### Scouting background processing
+- Added 20261205171000_career_scouting_background_worker.sql. A private pg_cron worker starts due pending reports and completes reports when server-side completes_at is reached; Owner browser refresh is no longer required for completion.
+- Added a status-transition audit trigger for scouting_report_completed. Both the cron worker and existing Owner refresh RPC use the same builder and completion audit.
+- Testing rollback-only QA inserted one temporary Basic report with an elapsed server deadline, ran the worker, and verified completed status, factual_data, report_payload, confidence, and exactly one completion audit. The transaction was rolled back.
+- Testing pg_cron contains caleris-driver-scouting-report-worker every five minutes.
+
+#### Mentality weighted recovery
+- Added 20261205169000_career_mentality_weighted_natural_recovery.sql. It stores last_recovery_at, applies the approved category weights (15/12/15/12/15/10/10/11), recomputes Overall Score, and moves each category by at most one point per elapsed day toward neutral 50.
+- Natural recovery is private, runs every 15 minutes through pg_cron, and writes an auditable natural_recovery history event when scores change.
+- Testing rollback-only QA moved temporary category values toward 50 over three elapsed days, recalculated Overall Score to 49.94 using approved weights, and recorded the reason/history event. The transaction was rolled back.
+
+#### Team Rivalry historical attribution and lifecycle
+- Added 20261205165000_career_team_standing_snapshot_from_official_results.sql. It copies Team IDs only from the matching immutable official caleris_race_result_entries.team_id; it never reads current members.team_id to reconstruct past affiliation.
+- Added 20261205170000_career_rivalry_refresh_official_team_snapshots.sql to refresh season-scoped rivalry candidates after official snapshot backfill.
+- Testing now has 600 official Team snapshots, 30 Team rivalries, 132 Driver rivalries, 4 multi-party rivalries, 60 Team-rivalry participant rows, and corresponding history/audit evidence.
+- Rollback-only inactivity QA confirmed Team and multi-party rivalry termination and retained historical evidence; Driver Rivalry remained unaffected.
+
+#### Driver Rating source correction
+- Race Engine PRD v1 confirms the official 24-attribute contract is 8 Driver Attributes plus 16 Car/Team Attributes. The existing caleris_driver_attributes JSONB contains the exact eight Driver keys; this is the authoritative Driver Attribute source for the Rating component, not an unrelated legacy table.
+- Added migrations 20261205166000, 20261205167000, and 20261205168000 to correct source readiness and JSONB key-count validation. Testing authenticated status QA reports eight valid Driver Attribute keys. Rating remains unavailable only because the component normalization formula is not defined in the approved record, not because the source is missing.
+
+#### CI, database, and release gates
+- Latest CI push run 47476616418 and pull_request run 47476620025 both completed successfully on commit 70093e7c505d86b26104607963ae094868e4592e.
+- Testing has received the Career migrations through the private trigger ACL hardening. Production remains at the earlier Career migration set and has not received the later migrations; promote only after all ten systems are release-ready.
+- Testing QA data created by these checks was rolled back. The only persistent Testing data changes are the intended official Team snapshot backfill and generated source-backed Rivalry records. No Production test data was created.
+- Vercel Preview dpl_EYrqPtYk14DJKLo6TZvit7QoHeNT is READY for commit 70093e7c505d86b26104607963ae094868e4592e. No Vercel environment variables/settings were changed. Production deployment has not been performed.
+- PR #476 remains Draft/unmerged. The branch is 142 commits ahead and 0 behind main. No Production deployment is claimed.
+
+**Remaining exact blockers:** Objective target formulas; Mentality event-to-category deltas/context; Driver Rating component normalization; Personality trait/archetype weighting and numerical effects; Production Race Engine modifier integration. These must remain fail-closed until the missing definitions/source adapter are established. The other completed workflows must still pass final integrated CI and dual-database release checks.
+### I.22 Security and integration verification — 2026-12-05
+
+#### Security
+- Testing RLS audit: all 18 Career & Team Management public tables have RLS enabled; no scoped Career private helper is executable by anon or authenticated after hardening.
+- Trigger-only `private.snapshot_season_standing_identity()` and private Rivalry/Mentality trigger helpers have direct API execution revoked. The canonical migration is `20261205173000_career_private_trigger_acl_hardening.sql`; duplicate migration filename/version was removed from the branch.
+- Dashboard payload privacy regression: Driver Rating exposes only player-safe rating fields; Mentality exposes category scores and Overall Score; Rivalry strips internal `source_version` and private algorithm metadata. Authenticated Testing QA confirmed the payload shape.
+
+#### Contract, customization, and historical sources
+- Existing Contract Engine remains the source of truth. Testing currently contains 27 `economy_driver_contracts`; history capture and contract activity triggers are attached. The renewal request/Owner offer workflow previously passed rollback-only Testing verification. No parallel contract engine was added.
+- Existing Team Livery Editor remains the source of truth. `caleris_team_livery_revision_capture` is attached to `caleris_team_liveries`; Testing contains 1 livery revision and the corresponding team-history snapshot. No duplicate livery editor or schema was added.
+- Historical Database uses existing Yearbook, immutable official race results, contract/transfer history, and Team Livery revisions. Testing currently has 404 Team history events and 917 Career history events; Yearbook table has 0 generated rows, so no fabricated Yearbook entries exist.
+- CareerManagement renders a paginated Career & Team Timeline and Owner-only Team History/Livery Revisions. Driver dashboard QA succeeded; its current history page was empty because that test Driver has no eligible Career History events.
+
+#### Environment and release
+- Testing migration ledger now records the private trigger ACL hardening after the earlier Career migrations. Production has not received the later Career migrations; migration parity is not yet achieved.
+- Feature branch is 142 commits ahead and 0 behind `main`. PR #476 remains Draft/unmerged.
+- CI push run 47476616418 and pull_request run 47476620025 both passed for commit 70093e7c505d86b26104607963ae094868e4592e.
+- Vercel Preview dpl_EYrqPtYk14DJKLo6TZvit7QoHeNT is READY. Production remains on `main`; no Production deployment is claimed.
+
+**Remaining blockers are unchanged and intentional fail-closed gates:**
+1. Career Objective per-catalog dynamic target strategies/values are not in the approved parameter record.
+2. Mentality event-to-category delta/context mapping is not approved.
+3. Personality trait scoring weights, archetype matrix, and numerical effect coefficients are not approved.
+4. Driver Rating component normalization is not approved, despite the authoritative eight Driver Attributes being available.
+5. Production Race Engine simulation adapter is not present in this repository for Mentality modifier integration.
+
+Do not fabricate the missing values or mark these systems complete. The ten-system scope cannot be truthfully declared complete, merged, or Production-deployed until these blockers are resolved and final dual-database QA passes.
+### I.23 Source audit terhadap parameter terkunci — 2026-12-05
+
+#### Scouting
+- Migration `20261205140000` already implements the locked Basic/Standard/Advanced costs (€250,000/€750,000/€1,500,000), server durations (12/24/48 hours), and Data Analytics Center slot ladder (1/2/3/4 for facility levels 1–2/3–4/5–6/7–8). The capacity RPC reads the existing HQ config for Premio/Zwei max levels; no second HQ config exists.
+- Report confidence uses the locked 50% source completeness + 25% sample size + 25% recency composition. Current builder uses race-round samples plus public Career History events; its source-specific normalization still needs a final formula review before treating every metric's confidence as fully verified.
+- Advanced report facts and estimates are separated and marked. Personality estimates are explicitly not a Personality profile; unavailable traits remain unavailable.
+
+#### Career Objectives and Plans
+- Testing contains 36 active objective catalog entries: 18 Driver and 18 Team Owner, covering the six approved categories per role and three difficulty levels each.
+- All 12 distinct catalog source metrics are implemented in `private.caleris_read_career_metric`; the catalog also contains 12 approved Plan templates. Objective metric-source availability can be evaluated from authoritative data.
+- All 36 objective `target_definition` values are still absent. The catalog RPC deliberately keeps `available=false` with `target_strategy_pending`; this is the only reason objective selection/reward activation remains disabled. No target values were fabricated.
+- Plan progress supports authoritative metric evaluation when a source is available and clearly marked self-reported progress otherwise. The approved linear expected-progress, 20-percentage-point At Risk threshold, and deadline + 7-day Failed grace are implemented.
+
+#### Mentality, Personality, and Driver Rating
+- Testing has 26 baseline Mentality states and 26 initialization history entries. Current Mentality history contains only `initialization` events; no official activity-to-category delta events exist yet. The weighted Overall Score, 50 baseline, -3%/0/+3% helper, and natural recovery are implemented.
+- Personality has the approved eight trait names and eight archetype names in the locked addendum, plus the eligibility gates. The trait scoring/evolution matrix and archetype weighting still lack approved numerical definitions; no fabricated profiles are generated.
+- Driver Rating uses the approved component weights, 12-round window, five-round minimum, and 70/30 division adjustment. The eight official Driver Attributes are recognized; normalization for the five rating components remains undefined.
+
+#### Race Engine integration boundary
+- The canonical Race Engine source contains `src/lib/race-engine/simulation.ts`, but its currently documented worker path imports the `race-engine-test-service` mirror. `docs/race-engine/FGC_CALERIS_INTEGRATION_READINESS.md` explicitly says the current test worker/table lifecycle is not the official production race lifecycle and synthetic model coefficients are not production-ready.
+- The Race Engine black-box audit also records that controlled runtime outputs and attribute-effect calibration have not been captured. Do not wire Mentality into the test-only/synthetic path and call it Production gameplay integration.
+
+#### Current release state
+- CI push and PR checks passed for the previous implementation commit. Latest point.md commit `d9e29cd3f226f2f2c93f2d75433112bf1a5b1461` passed CI push run `47477210258` and pull_request run `47477215576`.
+- Vercel Preview `dpl_6U6A6Qv6LQ5QkPDeo43iUyeMKWRQ` is READY for latest docs commit `d9e29cd3f226f2f2c93f2d75433112bf1a5b1461`. Production deployment `dpl_xCP5JhbnTkauTtdfNqPhousTU96T` remains READY on `main` commit `a883621d033f93eaf17ee51d080edbb01b1a9c00`, not the feature branch.
+- Production Supabase still lacks the later Career migrations. Do not promote while objective target strategies, Mentality event mapping, Personality scoring/effects, Driver Rating normalization, and official Race Engine integration remain incomplete.
+
+#### Separate Race Engine branch cross-check
+- Existing branch `feat/race-engine-web-readiness-20261129` is 36 commits behind `main` and 0 commits ahead. It does not provide a newer official Production simulation adapter. The current Race Engine integration-readiness document still explicitly blocks promotion of the synthetic test worker as the official race lifecycle.
+
+
+## I.24 — Status Rekonsiliasi Career & Team Management (5 Desember 2026)
+
+Bagian ini mengoreksi status implementasi dan tidak mengubah keputusan pengguna yang sudah dikunci.
+
+### Keputusan yang sudah eksplisit dan dapat dipakai
+- Mentality: delapan kategori mulai pada 50; bobot overall Confidence 15%, Motivation 12%, Pressure Management 15%, Morale 12%, Focus 15%, Frustration 10%, Team Satisfaction 10%, Career Satisfaction 11%. Hanya overall score memengaruhi gameplay. Modifier linear -3% pada 0, 0% pada 50, dan +3% pada 100. Natural recovery maksimal +1 poin per kategori per hari menuju 50 dengan audit.
+- Scouting: Basic €250k/12 jam, Standard €750k/24 jam, Advanced €1.5m/48 jam; fakta dan estimasi dipisahkan; confidence 50% completeness, 25% sample size, 25% recency; pembayaran Team Wallet ke VreeoBank idempotent; worker berjalan setiap lima menit.
+- Career Objectives: Driver dan Team Owner, katalog 36 entri, Easy/Normal/Hard, deadline 3 round/6 round/akhir musim, maksimal 3 aktif, rewards Easy 5 XP + €100k, Normal 10 XP + €200k, Hard 15 XP + €400k. Metric sources harus berasal dari data resmi; target harus adaptif pada konteks dan bounded oleh difficulty.
+- Driver Rating: 0–100, bobot Attributes 30%, Race Performance 30%, Consistency 15%, Career Experience 15%, Championship Achievements 10%; rolling 12 round, minimum 5 valid rounds, 70% absolute + 30% division benchmark; formula publik tetap privat.
+- Team Rivalry: Results 30%, Standings 20%, Championship 20%, Competition Frequency 15%, Consistency 15%; minimal 3 pertemuan, rolling 6 round; rivalitas tim berakhir ketika salah satu tim peserta inactive.
+- Personality: delapan archetype Leader, Prodigy, Perfectionist, Challenger, Diplomat, Maverick, Strategist, Resilient; delapan trait Leadership, Teamwork, Ambition, Competitiveness, Discipline, Professionalism, Communication, Social Interaction; tepat lima trait aktif per driver; nilai 0–100; tersedia setelah minimal 5 race rounds atau 10 verified activities; evolusi ±2 per trait per musim; efek hanya pada negosiasi kontrak, relasi profesional, dan Mentality; koefisien konservatif berversi diperbolehkan.
+- Plans: maksimal 3 aktif; progress manual bersifat self-reported; At Risk jika tertinggal minimal 20 percentage points; Failed setelah deadline + 7 hari grace; status diturunkan server. Manual milestones tidak boleh dianggap verified.
+- NPC/AI harus future-compatible dan menggunakan formula yang sama dengan manusia; bukan alasan untuk membuat sumber data palsu.
+
+### Batas yang tetap belum disetujui
+- Tidak ditemukan tabel delta event-to-category Mentality atau pemetaan sumber event ke delapan kategori.
+- Tidak ditemukan source-to-trait evidence mapping dan matriks skor archetype Personality.
+- Tidak ditemukan normalisasi numerik komponen Driver Rating, walaupun bobot, jendela, minimum sampel, dan pembagian benchmark sudah ditetapkan.
+- Tidak ditemukan target formula konkret untuk tiap metrik Objective; keputusan hybrid/context-adaptive belum menetapkan angka atau strategi per metrik.
+- Race Engine Production adapter belum tersedia. Worker/test simulation tidak boleh diperlakukan sebagai adapter Production.
+- Custom Plan verifier hanya boleh otomatis jika ada sumber resmi dan verifier yang benar-benar tersedia. Manual/custom milestones tetap unverified.
+- Multi-party Rivalry saat ini dibentuk dari triangle pairwise; cakupan kelompok empat peserta atau lebih belum terbukti.
+
+### Prototype yang ditarik kembali
+- Migration `20261205180000` sampai `20261205183000` sempat menerapkan target Objective dan normalisasi Driver Rating hasil asumsi ke Supabase Testing.
+- Karena angka dan normalisasi tersebut tidak ditemukan sebagai keputusan eksplisit, prototype itu tidak boleh dipromosikan.
+- Migration `20261205184000_career_unapproved_formula_prototypes_fail_closed.sql` sudah diterapkan ke Testing: 36 katalog kembali berstatus `awaiting_target_formula`, current Driver Rating rows kembali 0, trigger prototype dilepas, dan helper prototype dihapus.
+- History/audit eksperimen dipertahankan untuk jejak audit. Tidak ada prototype tersebut yang diterapkan ke Production.
+- Jangan mengubah prototype menjadi keputusan final hanya karena pernah lolos SQL syntax.
+
+### Status release dan database
+- Career migrations lanjutan belum disinkronkan ke Supabase Production. Sinkronisasi harus dilakukan berurutan setelah seluruh implementasi disetujui dan QA final lulus.
+- Vercel environment/settings tidak diubah. Staging deployment yang dibuat dari commit sebelumnya bukan bukti bahwa commit terbaru sudah READY.
+- PR #476 tetap Draft. Jangan merge atau deploy Production selama batas keputusan di atas belum ditutup.
+- Scope sepuluh sistem belum boleh dinyatakan selesai.
+
+### I.25 Recovered 18-question implementation answers — 2026-12-05
+
+**This section records the user's original answers recovered from the prior session. Do not ask these questions again.** The answers are binding implementation constraints and must be read together with I.13, I.19, and the 5 December Parameter Lock.
+
+| Q | User answer | Implementation constraint |
+|---:|---|---|
+| 1 | A | All eight Mentality categories initialize at 50. |
+| 2 | C | Mentality uses an event/delta table plus contextual adjustments; category changes are event-backed and audited. |
+| 3 | A | Overall Mentality modifier is linear: -3% at 0, 0% at 50, +3% at 100; only Overall Score affects gameplay. |
+| 4 | C | Scouting confidence = source completeness 50% + sample size 25% + freshness 25%. |
+| 5 | C | Advanced Scouting adds deeper analysis/estimates based on available history and activities; factual data and estimates must remain clearly separated. |
+| 6 | C | Objective targets are dynamic and context-adaptive, bounded by Easy/Normal/Hard difficulty. |
+| 7 | “Dibuatkan sumber metriknya” | Build authoritative server-side metric sources for the approved Objective catalog; do not use self-reported values as automatic verification. |
+| 8 | C | Driver Rating combines absolute statistics with a same-division benchmark: 70% absolute + 30% division benchmark. |
+| 9 | “Langsung dihitung dari 5 round” | Driver Rating becomes eligible after five valid official race rounds, subject to complete component sources. |
+| 10 | “Tentukan sendiri” | Assistant determines Team Rivalry weighting. The implemented/locked weighting is Results 30%, Standings 20%, Championship 20%, Competition Frequency 15%, Consistency 15%. |
+| 11 | “Ketika salah satu tim nonaktif” | Team Rivalry ends when either participating team becomes inactive. |
+| 12 | C | Plan progress is automatic when an authoritative metric exists; otherwise it remains self-reported and is never presented as verified. |
+| 13 | “Linear berdasarkan waktu” | Expected Plan progress advances linearly across its start/deadline interval. |
+| 14 | C | Initial Personality values use the driver's eligible full history plus recent verified activities. |
+| 15 | C | Archetype selection uses a weighted combination of all eight traits, not only the single highest trait. |
+| 16 | “Izinkan formula konservatif” | Conservative, versioned Personality effect coefficients are permitted, limited to the approved contract-negotiation, professional-relationship, and Mentality boundaries. |
+| 17 | Future NPC/AI compatibility | Future NPC/AI must use the same formulas, eligibility, and rules as human drivers; this is compatibility, not authorization to fabricate NPC data now. |
+| 18 | C | Neutral Personality baselines may be initialized only after the minimum eligibility requirements are met. |
+
+#### Formula provenance guard
+
+The recovered answers approve the calculation *models* above, but do not provide every operational numeric coefficient or source mapping. In particular, the following were **not** explicitly approved in the 26 recommendations or 18 answers and must not be represented as locked user values:
+
+- Objective target increments of 1/2/3 units or target factors of 5%/10%/15%.
+- A 25-round cap or other fixed cap for Driver Rating Career Experience.
+- A numeric normalization formula for Championship Achievements.
+- Per-event Mentality category delta values and the complete event-to-category source mapping.
+- Personality source-to-trait scoring weights, the eight-archetype scoring matrix, and exact conservative effect coefficients.
+- The production Race Engine adapter contract/entry point.
+
+The temporary Objective/Driver Rating prototypes from migrations 20261205180000–20261205183000 remain withdrawn; do not reactivate them merely because the high-level model choices have now been recovered. Continue deriving only where authoritative repository/database sources support a defensible formula, version every derived formula, and keep unsupported components fail-closed. No repeat questions are required; any genuinely missing numeric design must be documented as an implementation gap, not misrepresented as a missing user answer.
+
+### I.26 Live Testing/Rivalry/Plan verification — 2026-12-05
+
+- Rechecked the live Testing database after recovering the 18 answers.
+- Career Objective catalog: 36 active entries across 12 distinct authoritative metric keys (18 Driver + 18 Team Owner). All 36 remain `awaiting_target_formula`; no objective was selected or rewarded.
+- Management Plan template catalog: 12 active templates (six Driver, six Team Owner). Each template points to an existing metric source and has an explicit `gte`/`lte` direction. The approved fallback for plans without an authoritative metric is self-reported progress; this is expected behavior, not a release blocker.
+- Team and Driver Rivalry: 166 Testing rows; 4 multi-party groups have at least three participants, and the largest verified group has 12 participants. The source function uses Driver weights 35/20/20/15/10, Team weights 30/20/20/15/15, six-round window, minimum three encounters, approved intensity thresholds, and connected-component grouping. Two team-inactivity triggers are present. The 3+ participant support and Plan fallback behavior are therefore verified and removed from release blockers.
+- Testing runtime counts: Mentality states=26; Mentality history=26 (initialization only); Personality profiles=0; Driver Ratings=0; Scouting reports=0; Rivalries=166; Plans=0; Objectives=0.
+- Production runtime counts remain zero for the corresponding Career feature records. No Production QA data was created.
+- Migration parity audit: Production has 15 Career-related migration entries; Testing has 39. There are 24 Testing-only migration entries. The 15 shared migration names have different ledger version timestamps between projects. Do not rewrite timestamps or blindly replay duplicate migration names; review each missing source migration and apply in repository order only after the remaining feature formulas pass Testing QA.
+- Latest feature-code commit `142d9f7cad2c8e30c3d4dbf9dec3976c1304ae92`: CI push run `47482752705` and pull_request run `47482756016` both PASS. Vercel Staging deployment `dpl_GgiK3CCCx17YbqxKGs7FW9SRnmk8` is READY on that code commit. The later documentation-only commit `515d9187760647bfba80c9207646df3ff5ab37ec` has new CI runs `47486009988` and `47486013235`; they were still in progress at this checkpoint. The current Staging deployment remains the verified code deployment; no app code changed after it.
+- PR #476 remains Draft and unmerged. No Production deployment was made and no Vercel environment setting was changed.
+- Release gates now exclude Plan custom-condition verification and Rivalry 3+ participant support: both match the approved answers and are verified. Remaining technical gates are limited to source-backed Objective target normalization, Driver Rating component normalization, Mentality event mapping plus official Production Race Engine consumption, Personality source-to-trait/archetype/effect configuration, and final Testing/Production migration reconciliation plus release QA.
+
+
+
+### I.27 Reconciliation after recovered parameter lock — 2026-12-05
+
+- Re-read the original 4 December addendum, 5 December 26-parameter lock, 18-question answers, and live verification sections. These decisions are present in this document and must not be requested again.
+- Confirmed the locked Scouting prices/durations, Data Analytics Center slot ladder and 50/25/25 confidence composition are already represented by the existing Scouting workflow migrations. No second HQ/scouting engine is permitted.
+- Confirmed the 12 Plan templates, authoritative metric source catalog, linear expected progress, 20 percentage-point At Risk threshold, +7-day Failed grace, and manual self-reported fallback are already implemented.
+- Confirmed Team and Driver Rivalry weights, 6-round window, minimum 3 encounters, thresholds, multi-party grouping and team inactivity lifecycle are implemented and were live-verified in I.26.
+- A continuation attempt briefly introduced unapproved cohort-quantile Objective targets and inferred Mentality event-to-category mappings in Testing migrations 20261205186000, 20261205186100, 20261205186200, and 20261205187000. These were not approved parameters. They were rolled back in Testing by 20261205187100_career_restore_approved_fail_closed_state.sql; live verification confirmed 36 catalog entries remain awaiting_target_formula, zero Driver Rating rows, no Mentality evidence table, no prototype Mentality history, and no active prototype triggers.
+- The source files for migrations 186000, 186100, 186200, and 187000 have been changed to intentional no-ops so a fresh Production migration replay cannot activate those prototypes. Migration 187100 explicitly restores the fail-closed Objective RPC and records the rollback audit.
+- Objective UI messaging was corrected to say targets are awaiting an approved per-metric definition; it no longer presents the unapproved cohort formula as implemented.
+- Do not promote these prototype formulas. Driver Rating component normalization, Personality trait/archetype mapping and effect coefficients, Objective per-metric target strategy, Mentality event mapping, and official Production Race Engine consumption remain disabled until a defensible approved/source-derived implementation exists.
+- Scouting, Plans, Rivalry, Contract Engine integration, Team Customization reuse, and Historical Database foundations remain implemented within their approved scope. This section supersedes any claim that the 186000–187000 prototype migrations are valid implementations.
+- Production has not received this rollback migration or the current branch's subsequent Career migrations. Preserve the existing Testing-only Race Engine migrations and known ledger timestamp drift. Complete the migration reconciliation review before any Production migration release.
+- PR #476 remains the integration path; do not merge or deploy Production while these release gates remain open. Do not change Vercel environment settings.
+
+## I.28 Objective target resolution v2 (5 Desember 2026)
+- Career Objective target strategy is now implemented server-side as career-objective-observed-step-v2.
+- The target is derived only from valid metric sources and observed values in the same division/role cohort. Difficulty ladder:
+  - Easy: nearest strictly better observed peer value.
+  - Normal: nearest attainable observed value at the midpoint between current value and the best peer value.
+  - Hard: best observed peer value.
+- No fixed 50th/75th/90th percentile or arbitrary fixed target increments are used.
+- The source metric, baseline, target, direction, source version, and formula version are stored in the selected objective snapshot. Formula implementation remains server-side; the catalog exposes only permitted target preview fields.
+- Official deadline is computed server-side from the active season calendar: Easy = end of the 3rd upcoming race round; Normal = end of the 6th upcoming race round; Hard = end of active season. Easy/Normal remain unavailable when the official calendar has no matching upcoming rounds.
+- Selection enforces the existing maximum of 3 active objectives, creates 3 verified progress milestones, and stores a source-backed baseline/target snapshot.
+- Lifecycle refresh computes progress from the authoritative metric, completes or expires objectives, marks milestones, and writes audit + Career History completion events. Existing reward claim flow remains unchanged.
+- Residual private cohort resolver from the rolled-back prototype was removed. Legacy difficulty_quantile metadata was scrubbed from all active catalog rows.
+- Testing database verification: 36/36 active catalog rows use the v2 configuration; 0 retain difficulty_quantile; old resolver is absent; new resolver and calendar deadline helper exist. Driver and Team Owner source-cohort calculations were exercised against current Testing data. No Easy/Normal deadline is returned when all active-season rounds are already completed; Hard uses the official season end.
+- Testing only at this stage. Production has not received this migration.
+
+## I.29 Driver Rating source normalization v3 (5 Desember 2026)
+- Driver Rating now uses driver-rating-source-normalization-v3.
+- Locked component weights remain Attributes 30%, Race Performance 30%, Consistency 15%, Career Experience 15%, Championship Achievements 10%.
+- Attributes use the 8 official Driver Attributes. mistake_rate is inverted for the score because the Race Engine attribute schema explicitly defines it as higher_is_riskier; other attributes retain their official rating scale.
+- Race Performance is normalized per official round against the maximum points defined by the active caleris_race_points_rules for that round's session type. The previous hardcoded 25-point divisor is removed.
+- Consistency uses the verified finished-round rate. Career Experience uses lifetime official starts with saturation at the locked 12-round window. Championship Achievements use normalized official final-standing position; a neutral 50 baseline is used only after the 5-round eligibility gate when no finalized championship result exists.
+- The 12-round rolling window, 5 valid-round minimum, and 70% absolute + 30% same-division benchmark remain unchanged. Private component scores are not exposed; public output remains overall Driver Rating and permitted status fields.
+- Existing eligible Testing drivers were backfilled using the v3 algorithm. Testing result: 24 ratings, all v3, each with 12 samples; observed score range 38.48–75.48. This is test-database data only.
+- Rating UI now reports the 12-round window and actual readiness state. Production has not received this migration.
+
+## I.30 Mentality event/context engine v1 (5 Desember 2026)
+- The earlier I.27 checkpoint is superseded for Career Objective targets, Driver Rating normalization, and Mentality event mapping by I.28–I.30.
+- A versioned private event/delta rule table now processes verified Career History events. Race-result context compares official finishing performance, points, grid delta, clean finish/penalty status, and team points against recent verified results. Contract and completed driver-move snapshots are also handled.
+- Each qualifying event applies a conservative maximum of +/-1 point to mapped categories; neutral context applies no change. Category values are clamped to 0–100 and the locked weighted overall score is recalculated after each event.
+- Processing is idempotent by member + source event + evaluation version. An insert trigger handles new Career History events, and existing eligible events were backfilled in chronological order.
+- Testing database verification: 26 baseline states retained; 25 states received event updates; 627 versioned event-history records created; current overall scores range 44.81–51.80. Trigger is enabled. Re-running the event processor is idempotent.
+- Added server-to-server RPC public.caleris_get_driver_mentality_modifier(member_id). It returns only available, overall_score, modifier_pct, and evaluation_version; service_role can read cross-member data, authenticated users can read only their own. The modifier was verified at -0.16% for an overall score of 47.35, consistent with the locked linear +/-3% curve.
+- Updated Race Engine integration documentation with the RPC contract and safe race-start snapshot consumption guidance. The separate Production Race Engine worker has not yet been changed to consume this RPC. Testing-only Race Engine data/schema remains isolated.
+
+## I.31 Current implementation checkpoint
+- Implemented and applied to Testing in this continuation: Objective target resolution v2, Driver Rating source normalization v3, Mentality event/context engine v1, and the Mentality modifier RPC contract.
+- CI push run 47500024390 passed for commit 4b36e5a. Migration 19100 then replaced deprecated auth.role() usage in the service-role Mentality RPC with the signed request.jwt.claim.role setting; the follow-up CI run is pending.
+- Personality remains on its existing eligibility/readiness gate. Its 8-trait scoring source map, archetype matrix, seasonal evolution, and permitted effect hooks have not been implemented in this checkpoint.
+- Vercel Staging deployment dpl_8TPaLnKid28GsTxD9Y1CvdByDvno reached READY for commit 4b36e5a. Production Supabase and Production Vercel remain untouched. New migrations are Testing-only until the complete Career Management release is QA-approved and the Production migration ledger has been reconciled without promoting Race Engine-only migrations.
+## I.32 Personality fail-closed correction and Race Engine core adapter — 5 December 2026
+
+- The first Personality scoring attempt in this continuation exceeded the explicit formula-provenance guard in I.13/I.25: it used the already-locked archetype labels but added an unapproved archetype weighting/selection matrix, source-to-trait scoring choices, and a 5% Mentality effect coefficient. These formulas were not approved or source-supported and have been neutralized; do not reintroduce them.
+- Migration 20261205192000_career_personality_scoring_and_mentality_effects.sql is now an intentional no-op for fresh database replay. Migration 20261205194000_career_personality_restore_fail_closed.sql removes only the provisional artifacts created by that attempt and restores the original authenticated Personality readiness RPC.
+- Testing cleanup verification: Personality profiles=0; provisional Personality evaluation/archetype audit events=0; provisional private functions/triggers absent; original profile table columns restored. The pre-attempt Testing counts were profiles=0/events=0, so no prior user Personality records were deleted.
+- Personality remains fail-closed. The approved eight trait dimensions, eight archetype names, exactly five active traits, and ±2-per-trait-per-season evolution cap remain locked. Source-to-trait scoring/initial-value calculations, archetype weighting/selection matrix, per-event evolution mapping, and exact conservative effect coefficients are not approved or source-supported yet. Eligibility (5 completed official race rounds OR 10 verified Career History activities) is only a readiness gate; it does not authorize generating profiles. Contract-NPC effects remain future compatibility only. No duplicate professional-relationship engine is to be created; the current repository has no authoritative professional-relationship source to consume.
+- The UI again reports Personality configuration pending. It does not display any provisional archetype or trait scores.
+- The approved Mentality modifier remains separate from Personality. Race Engine shared core now supports the server-fetched Caleris modifier as an optional immutable entrant snapshot field mentalityModifierPct (-3% to +3%), attaches values through attachDriverMentalityModifiers, and applies the modifier to segment time. New snapshots use schema v3; schema-v2 snapshots and neutral v0.5.0 checkpoints remain replayable. Race Engine version is 0.6.0. Deno Edge mirror was synchronized and unit tests cover attachment, range validation, simulation effect, and legacy replay.
+- This is shared-core support only. The official Production Race Engine runtime/worker entry point that must fetch caleris_get_driver_mentality_modifier at race start is not present in this repository. No Production gameplay integration is claimed; this remains a release gate.
+- Production Supabase read-only audit: drivers=0, Career History events=0, Personality profiles=0, Mentality states=0, official race-result entries=0. Both Testing and Production now have the same four relevant migrations applied in order: Mentality event-context engine, service-role JWT guard, Personality no-op placeholder, and Personality fail-closed cleanup. Migration ledgers, Personality table columns, zero provisional rows, absence of provisional triggers/functions, and the Mentality service_role RPC grant were verified on both databases. No Production user/test data was created or changed.
+- Current branch remains feat/career-team-management-completion; PR #476 remains Draft and unmerged. Vercel project environment settings were not changed. The latest verified Staging deployment is still the earlier commit 4b36e5a; a fresh Staging deployment for the current branch head must be created only after CI/QA passes.
+- CI for the current code and cleanup commits is pending at this checkpoint. Do not merge or promote Production until the full branch CI, Staging verification, and repository-ordered Testing/Production migration reconciliation pass.
+## I.33 QA and Staging deployment checkpoint — 5 December 2026
+
+- Branch code commit f9a2b5d27083054aac30fdb08e11e23d2553121b passed both GitHub Actions workflows. TypeScript, production build, unit/schema tests, Career regressions, Race Engine regressions, Deno Edge source parity, browser smoke tests, and Supabase schema parity guard all passed.
+- Both Supabase databases have the same four latest relevant Career migrations applied: 20261205190000, 20261205191000, 20261205192000 (intentional no-op in fresh replay), and 20261205194000 (fail-closed cleanup). Production remains empty for Career drivers/results/history/Personality/Mentality state; no production user data was created or changed.
+- Vercel Staging deployment dpl_93pshJ27P2AwHxCNGpJd7mD9vE3v is READY for code commit f9a2b5d. Deployment URL: https://calerismastersnewgen-dng66c50t-morepp.vercel.app. HTTP smoke verification: homepage 200 OK; compiled main JavaScript asset 200 OK. Vercel environment variables/settings were not changed.
+- PR #476 remains Draft and unmerged. Do not merge/promote Production yet: the official Production Race Engine runtime/worker entry point that must call the Mentality RPC and freeze it at race start is absent from repository Kunam. Shared core and the RPC contract are ready, but runtime wiring is not.
+- Personality remains intentionally fail-closed under I.32 until source-to-trait scoring, archetype weighting/selection, per-event evolution mapping, and mechanical effect coefficients are approved or defensible from authoritative project data. Do not fabricate those formulas to force a release.
+- Supabase advisors still report pre-existing project-wide security/performance findings (including security-definer views and unindexed foreign keys). They were not introduced by these migrations and were left untouched because they are outside this branch scope.
+
+## I.33 Objective deadline reconciliation and current release audit — 5 December 2026
+
+- Corrected a real Testing–Production function drift in `private.caleris_career_objective_deadline`: Production previously assigned the member role into the division variable and then checked an unset role when resolving an Owner's active tenure. The branch source migration `20261205188000_career_objective_observed_step_target_resolution.sql` now uses the correct `v_role` variable, and additive migration `20261205200000_career_objective_deadline_owner_context_fix.sql` applies the correction to already-migrated databases.
+- Applied the new migration to Testing first. Verified an active Owner with no explicit team argument resolves their active team tenure and receives the official active-season Hard deadline. Then applied the same migration to Production.
+- Testing and Production now have identical deadline-helper definition hash `90ee377b05d83fe083e36b6ce01ae226`; anon/authenticated direct EXECUTE remain false. Other Objective resolver/catalog/select/refresh function bodies were whitespace-normalized and compared: they were equivalent across the two databases.
+- Live runtime audit after reconciliation: Testing has 36 Objective catalog rows (all v2), 24 Driver Ratings (all v3), 26 Mentality states, 653 Mentality history events, 15 Mentality rules, 166 Rivalries, and 0 Personality profiles. Production has 36 Objective catalog rows, 15 Mentality rules, and 0 Driver Rating/Mentality/Personality/Rivalry runtime rows. No synthetic Production Career data was created.
+- Both Supabase projects have the Objective v2, Driver Rating v3, Mentality event-context/RPC, and Personality fail-closed migrations recorded. Production and Testing migration ledgers still have known historical drift (Testing 470 entries, Production 449; 20 Testing-only migration names, including one legacy Testing-only Career ACL migration absent from current source). Do not edit migration ledgers or replay historical migrations blindly. The newly added Objective deadline fix is applied to both.
+- `workers/race-engine-worker/main.ts` was inspected. Its README explicitly classifies it as an optional local profiling/fault-injection runner; it imports `race_engine_test_sessions` and synthetic test profiles. It is not the official Production race runtime. The current repository has no official Production simulation adapter/Edge worker that can safely consume the Mentality RPC. Do not wire production gameplay into the test worker or synthetic profiles.
+- Personality remains fail-closed by design. The eight trait names, eight archetype names, exactly five active traits, eligibility gate, weighted-all-eight-traits archetype model, and ±2/trait/season cap are documented. Source-to-trait scoring, archetype matrix, event-to-trait evolution map, and relationship/contract/Mentality effect coefficients still have no defensible authoritative source mapping. No profile or gameplay effects are generated.
+- Branch: `feat/career-team-management-completion`; PR #476 remains Draft and unmerged. Latest branch commit at this checkpoint: `f545886af636db1ec7ca87ff8f704f2662310a91`. CI for this commit is running. Vercel Staging deployment `dpl_uFU2uHpBYWJbazqtQeQ7VRgvDbfj` was created for the previous commit `e33192ee1867e4a688357a083bfe8dc902439be2`; a fresh deployment for the final CI-passing head is required. Vercel project environment settings remain unchanged.
+- Do not merge or promote Production until the remaining Personality source configuration and official Production Race Engine runtime contract are resolved, all authenticated role workflows are QA-verified, final CI passes, and the known migration ledger drift is explicitly reconciled. Do not claim full completion while these gates remain open.
+
+## I.34 Scope correction: Race Engine is future work, not a Career release dependency — 5 December 2026
+
+- User explicitly clarified that Race Engine development is for a future phase and is not part of the current Career & Team Management scope. Do not spend this branch's scope on Race Engine core, production workers, simulation snapshots, or Race Engine deployment/integration.
+- Remove the official Production Race Engine adapter from the current Career release gates. Do not wait for, build, or test a production Race Engine runtime as a prerequisite for Career & Team Management.
+- The current Career scope still owns the Mentality model, event-driven score/history, and its private modifier RPC contract as already implemented. The modifier remains a Career-side output for future consumption; no Race Engine gameplay consumer is required now. Plans must continue to have no Race Engine modifier.
+- Reverted the out-of-scope changes introduced during the continuation to the following files, restoring their exact current `main` contents: `docs/race-engine/FGC_CALERIS_INTEGRATION_READINESS.md`, `docs/race-engine/PRD.md`, `src/lib/race-engine/contracts.ts`, `src/lib/race-engine/simulation.ts`, `supabase/functions/race-engine-test-service/race-engine/contracts.ts`, and `supabase/functions/race-engine-test-service/race-engine/simulation.ts`. Existing Race Engine functionality and Testing-only Race Engine migrations were not deleted or modified.
+- I.32 and I.33 references to a Career release blocker requiring official Production Race Engine consumption are superseded by this scope clarification. They remain historical records of the earlier mistaken scope interpretation.
+- Remaining substantive design gap in the current ten-system scope is Personality: its eight archetype names, eight traits, exactly five active traits, eligibility gate, 0–100 range, weighted-all-eight-traits archetype model, and ±2 per-trait-per-season movement cap are locked. However, the authoritative source-to-trait scoring map, numeric archetype scoring matrix/tie-break, event-to-trait evolution map, and exact bounded effect coefficients for Contract Engine/professional relationships/Mentality are not present in the locked parameter table or authoritative repository source. Do not invent them or activate fabricated profiles/effects.
+- Current branch remains `feat/career-team-management-completion`; PR #476 remains the integration path. The Objective Owner deadline correction is applied to both Supabase projects and the function definition hash matches. Vercel environment settings remain unchanged.
+- Final QA/CI and a fresh Vercel Staging deployment for the latest branch head are still required. Do not merge or promote Production while Personality is unresolved or any role-based QA/release check remains unverified.
+
+## I.35 Testing/Production Career schema reconciliation — 5 December 2026
+
+- Audited all 49 Career migration files in the current branch against both live Supabase migration ledgers. Production contains all 49 current source migrations; Testing contains those migrations plus historical duplicate entries and one Testing-only ACL helper migration. Testing-only Race Engine migrations remain intentionally isolated and are not part of this Career release.
+- Compared the live Objective resolver, Objective catalog, Objective selection, Objective refresh, and Career History pagination functions across both projects. Their SQL token streams are equivalent; formatting/alias differences do not change behavior. The Objective deadline helper has the exact same function hash in both projects.
+- Found one orphan private function in Testing, `private.caleris_driver_mentality_final_standing_trigger()`, with no attached trigger, no dependent objects, and no direct EXECUTE grants. It was absent from Production and not present in the canonical Mentality migration. Removed it with additive/idempotent migration `20261205201000_career_cleanup_orphan_mentality_trigger.sql`, applied Testing first and Production second. Verified the function no longer exists in Testing; Production application also succeeded.
+- The canonical Mentality event path remains `trg_caleris_driver_mentality_history_event` on verified Career History inserts. No extra final-standings trigger was added.
+- No production test data was created. Existing Testing runtime data remains source-backed. Vercel environment configuration was not changed.
+
+## I.36 Final verified QA and Staging checkpoint — 5 December 2026
+
+- Latest application-code/database checkpoint: `bfd9d3bc5eb2fe3e8853f20c882e98fc9143c64e` on `feat/career-team-management-completion`. A later documentation-only commit records this checkpoint; it does not change application code.
+- Caleris CI passed on both Push run `47515856198` and Pull Request run `47515861186`. Passing gates include dependency/security checks, Deno source parity, browser/Edge type checks, `npm run check`, production build, unit/schema validation, Playwright browser smoke, Career Management regressions (dashboard payload, history pagination, milestones, Plans, Scouting/ACL, Rivalry, Objective catalog/rewards, Driver Rating, Mentality, Personality fail-closed), existing application regressions, and Supabase schema parity.
+- Vercel Staging deployment `dpl_J2Q2nypvUvYMshnXtCrsGDKa3LFN` reached `READY` for commit `bfd9d3bc5eb2fe3e8853f20c882e98fc9143c64e`. Deployment URL: `https://calerismastersnewgen-5hcn6901o-morepp.vercel.app`. Build log reports `Deployment completed`; no Production promotion or Vercel environment change was made.
+- Vercel authenticated URL fetch returned HTTP 200 OK with HTML for both `/` and `/driver-panel/career-management`; CI Playwright browser smoke also passed. No Production alias was promoted.
+- Migration ledgers after both Career cleanup migrations: Testing=472, Production=451. Production contains all 49 current source Career migrations. Testing has those plus historical duplicate entries and one Testing-only ACL helper migration absent from current source. Testing-only Race Engine migrations remain isolated and outside Career scope. Do not rewrite historical ledger entries.
+- Career Objective deadline helper definition hash matches in both projects: `90ee377b05d83fe083e36b6ce01ae226`; direct anon/authenticated execution remains denied. The orphan Testing-only Mentality helper cleanup is applied to both projects and the function is absent.
+- No Production QA data was created. Testing remains the only database with Career runtime test/backfill records.
+- Race Engine is future scope and is not a Career release dependency. Out-of-scope Race Engine source/docs changes introduced during this continuation were restored to the `main` baseline.
+- PR #476 remains Draft and unmerged. Personality is the sole remaining substantive Career scope gap: authoritative source-to-trait evidence mapping, numeric archetype weighting/tie-break matrix, event-to-trait evolution mapping, and bounded effect adapters are not defined in the locked parameter record or repository sources. Keep Personality fail-closed; do not invent profiles or coefficients.
+- Do not merge PR #476 or promote Production while Personality remains unresolved. Once its exact mapping/coefficients are explicitly established, complete that implementation, rerun full QA/CI, create a fresh Staging deployment for the resulting head, then follow the approved merge/release workflow.

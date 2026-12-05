@@ -1,0 +1,6 @@
+-- Intentionally no-op.
+-- This version was prototyped only in Supabase Testing and was rolled back by
+-- 20261205184000_career_unapproved_formula_prototypes_fail_closed.sql.
+-- Concrete Objective target and Driver Rating normalization formulas were not
+-- found in the user's approved decision record. Keep this migration version
+-- in sequence, but never activate the prototype in Testing resets or Production.

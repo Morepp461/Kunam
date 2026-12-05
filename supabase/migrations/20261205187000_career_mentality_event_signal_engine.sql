@@ -1,0 +1,2 @@
+-- Intentionally no-op. No approved event-to-category mapping/delta table exists in the locked specification.
+-- Keep the approved baseline, weighted overall score, modifier helper, recovery, and history foundations intact.
