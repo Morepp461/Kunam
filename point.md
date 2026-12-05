@@ -4781,3 +4781,18 @@ The temporary Objective/Driver Rating prototypes from migrations 20261205180000�
 - PR #476 remains Draft and unmerged. No Production deployment was made and no Vercel environment setting was changed.
 - Release gates now exclude Plan custom-condition verification and Rivalry 3+ participant support: both match the approved answers and are verified. Remaining technical gates are limited to source-backed Objective target normalization, Driver Rating component normalization, Mentality event mapping plus official Production Race Engine consumption, Personality source-to-trait/archetype/effect configuration, and final Testing/Production migration reconciliation plus release QA.
 
+
+
+### I.27 Reconciliation after recovered parameter lock — 2026-12-05
+
+- Re-read the original 4 December addendum, 5 December 26-parameter lock, 18-question answers, and live verification sections. These decisions are present in this document and must not be requested again.
+- Confirmed the locked Scouting prices/durations, Data Analytics Center slot ladder and 50/25/25 confidence composition are already represented by the existing Scouting workflow migrations. No second HQ/scouting engine is permitted.
+- Confirmed the 12 Plan templates, authoritative metric source catalog, linear expected progress, 20 percentage-point At Risk threshold, +7-day Failed grace, and manual self-reported fallback are already implemented.
+- Confirmed Team and Driver Rivalry weights, 6-round window, minimum 3 encounters, thresholds, multi-party grouping and team inactivity lifecycle are implemented and were live-verified in I.26.
+- A continuation attempt briefly introduced unapproved cohort-quantile Objective targets and inferred Mentality event-to-category mappings in Testing migrations 20261205186000, 20261205186100, 20261205186200, and 20261205187000. These were not approved parameters. They were rolled back in Testing by 20261205187100_career_restore_approved_fail_closed_state.sql; live verification confirmed 36 catalog entries remain awaiting_target_formula, zero Driver Rating rows, no Mentality evidence table, no prototype Mentality history, and no active prototype triggers.
+- The source files for migrations 186000, 186100, 186200, and 187000 have been changed to intentional no-ops so a fresh Production migration replay cannot activate those prototypes. Migration 187100 explicitly restores the fail-closed Objective RPC and records the rollback audit.
+- Objective UI messaging was corrected to say targets are awaiting an approved per-metric definition; it no longer presents the unapproved cohort formula as implemented.
+- Do not promote these prototype formulas. Driver Rating component normalization, Personality trait/archetype mapping and effect coefficients, Objective per-metric target strategy, Mentality event mapping, and official Production Race Engine consumption remain disabled until a defensible approved/source-derived implementation exists.
+- Scouting, Plans, Rivalry, Contract Engine integration, Team Customization reuse, and Historical Database foundations remain implemented within their approved scope. This section supersedes any claim that the 186000–187000 prototype migrations are valid implementations.
+- Production has not received this rollback migration or the current branch's subsequent Career migrations. Preserve the existing Testing-only Race Engine migrations and known ledger timestamp drift. Complete the migration reconciliation review before any Production migration release.
+- PR #476 remains the integration path; do not merge or deploy Production while these release gates remain open. Do not change Vercel environment settings.
