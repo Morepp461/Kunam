@@ -41,10 +41,12 @@ const personalityStatusNote=(status:Record<string,unknown>|null)=>{
     low_evidence_confidence:"Kualitas bukti belum mencukupi",
     evaluation_unavailable:"Evaluasi belum tersedia"
   };
+  const traitLabels:Record<string,string>={leadership:"Leadership",teamwork:"Teamwork",ambition:"Ambition",competitiveness:"Competitiveness",discipline:"Discipline",professionalism:"Professionalism",communication:"Communication",social_interaction:"Social Interaction"};
+  const activeTraits=Array.isArray(status.active_traits)?(status.active_traits as string[]).map(key=>traitLabels[key]||key).join(", "):"";
   return String(status.verified_race_rounds??0)+"/5 race rounds · "+
     String(status.verified_career_activities??0)+"/10 aktivitas terverifikasi · "+
     String(status.trait_coverage??0)+"/8 trait memenuhi bukti (minimal 5) · "+
-    (status.available===true?"Profil tersedia":(reasonLabels[reason]||"Profil belum tersedia"));
+    (status.available===true?"Profil tersedia · Active Traits: "+activeTraits:(reasonLabels[reason]||"Profil belum tersedia"));
 };
 export default function CareerManagement(){
   const [data,setData]=useState<Dashboard|null>(null);
