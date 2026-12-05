@@ -1,4 +1,4 @@
--- Replace deprecated auth.role() helper with the signed JWT role claim.
+-- Use the signed JWT role claim for service-role authorization.
 create or replace function public.caleris_get_driver_mentality_modifier(p_member_id uuid)
 returns jsonb
 language plpgsql
