@@ -4796,3 +4796,28 @@ The temporary Objective/Driver Rating prototypes from migrations 20261205180000�
 - Scouting, Plans, Rivalry, Contract Engine integration, Team Customization reuse, and Historical Database foundations remain implemented within their approved scope. This section supersedes any claim that the 186000–187000 prototype migrations are valid implementations.
 - Production has not received this rollback migration or the current branch's subsequent Career migrations. Preserve the existing Testing-only Race Engine migrations and known ledger timestamp drift. Complete the migration reconciliation review before any Production migration release.
 - PR #476 remains the integration path; do not merge or deploy Production while these release gates remain open. Do not change Vercel environment settings.
+
+## I.28 Objective target resolution v2 (5 Desember 2026)
+- Career Objective target strategy is now implemented server-side as career-objective-observed-step-v2.
+- The target is derived only from valid metric sources and observed values in the same division/role cohort. Difficulty ladder:
+  - Easy: nearest strictly better observed peer value.
+  - Normal: nearest attainable observed value at the midpoint between current value and the best peer value.
+  - Hard: best observed peer value.
+- No fixed 50th/75th/90th percentile or arbitrary fixed target increments are used.
+- The source metric, baseline, target, direction, source version, and formula version are stored in the selected objective snapshot. Formula implementation remains server-side; the catalog exposes only permitted target preview fields.
+- Official deadline is computed server-side from the active season calendar: Easy = end of the 3rd upcoming race round; Normal = end of the 6th upcoming race round; Hard = end of active season. Easy/Normal remain unavailable when the official calendar has no matching upcoming rounds.
+- Selection enforces the existing maximum of 3 active objectives, creates 3 verified progress milestones, and stores a source-backed baseline/target snapshot.
+- Lifecycle refresh computes progress from the authoritative metric, completes or expires objectives, marks milestones, and writes audit + Career History completion events. Existing reward claim flow remains unchanged.
+- Residual private cohort resolver from the rolled-back prototype was removed. Legacy difficulty_quantile metadata was scrubbed from all active catalog rows.
+- Testing database verification: 36/36 active catalog rows use the v2 configuration; 0 retain difficulty_quantile; old resolver is absent; new resolver and calendar deadline helper exist. Driver and Team Owner source-cohort calculations were exercised against current Testing data. No Easy/Normal deadline is returned when all active-season rounds are already completed; Hard uses the official season end.
+- Testing only at this stage. Production has not received this migration.
+
+## I.29 Driver Rating source normalization v3 (5 Desember 2026)
+- Driver Rating now uses driver-rating-source-normalization-v3.
+- Locked component weights remain Attributes 30%, Race Performance 30%, Consistency 15%, Career Experience 15%, Championship Achievements 10%.
+- Attributes use the 8 official Driver Attributes. mistake_rate is inverted for the score because the Race Engine attribute schema explicitly defines it as higher_is_riskier; other attributes retain their official rating scale.
+- Race Performance is normalized per official round against the maximum points defined by the active caleris_race_points_rules for that round's session type. The previous hardcoded 25-point divisor is removed.
+- Consistency uses the verified finished-round rate. Career Experience uses lifetime official starts with saturation at the locked 12-round window. Championship Achievements use normalized official final-standing position; a neutral 50 baseline is used only after the 5-round eligibility gate when no finalized championship result exists.
+- The 12-round rolling window, 5 valid-round minimum, and 70% absolute + 30% same-division benchmark remain unchanged. Private component scores are not exposed; public output remains overall Driver Rating and permitted status fields.
+- Existing eligible Testing drivers were backfilled using the v3 algorithm. Testing result: 24 ratings, all v3, each with 12 samples; observed score range 38.48–75.48. This is test-database data only.
+- Rating UI now reports the 12-round window and actual readiness state. Production has not received this migration.
