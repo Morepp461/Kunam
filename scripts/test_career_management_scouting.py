@@ -27,7 +27,7 @@ for token in [
     "when v_facility.level between 5 and 6 then 3",
     "when v_facility.level between 7 and 8 then 4",
     "s.status in ('pending','in_progress')",
-    "s.completes_at<=now()",
+    "completes_at<=now()",
     "v_completeness*0.5+v_sample_size*0.25+v_recency*0.25",
     "50*least(1,v_round_count::numeric/12)",
     "50*least(1,v_activity_count::numeric/10)",
