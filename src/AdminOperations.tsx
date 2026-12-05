@@ -150,6 +150,14 @@ export default function AdminOperations({session}:{session:Session}){
  const personalityReadiness=personalityAudit?.readiness||{};
  const personalityCandidateEvidence=personalityAudit?.candidate_evidence||personalityAudit?.evidence||[];
  const personalityTraits=(personalityProfile?.traits||personalityState?.current_traits||personalityReadiness?.traits||{}) as Record<string,unknown>;
+ const personalityReadinessReasons:Record<string,string>={
+  minimum_data_not_met:"Belum memenuhi 5 race rounds atau 10 aktivitas terverifikasi.",
+  insufficient_trait_coverage:"Belum ada minimal lima trait dengan tiga bukti masing-masing.",
+  insufficient_source_diversity:"Bukti belum berasal dari minimal dua kelompok sumber.",
+  low_evidence_confidence:"Tingkat keyakinan bukti masih di bawah batas minimum."
+ };
+ const personalityReadinessReason=personalityReadinessReasons[String(personalityReadiness?.unavailable_reason||"")]||"Belum ada hasil evaluasi.";
+
  const divisionOptions=Array.from(new Map(divisions.map(d=>[d.division_key,d.division_name])).entries());
  const assignTeamTier=async(id:string,key:string)=>{if(!supabase)return;setSaving(true);const {error}=await supabase.rpc("admin_set_team_division",{p_team_id:id,p_division_key:key||null});setSaving(false);setNotice(error?.message||"Tier tim diperbarui.");await refresh()};
  return <section className="workspace ops-workspace">
@@ -234,7 +242,8 @@ export default function AdminOperations({session}:{session:Session}){
     <div className="economy-panel-heading"><div><span className="section-eyebrow">CURRENT PERSONALITY</span><h2>{personalityProfile?.archetype||"Belum tersedia"}</h2></div></div>
     {!personalityAudit?<p className="economy-empty">Pilih Driver lalu muat audit untuk melihat status dan bukti.</p>:<>
      <p className="economy-form-hint">Formula {personalityProfile?.evaluation_version||personalityState?.evaluation_version||personalityReadiness?.formula_version||"personality-v1.0.0"} · Confidence {personalityProfile?.confidence_score??personalityState?.confidence_score??personalityReadiness?.confidence_score??0}% · Trait coverage {personalityState?.trait_coverage??personalityReadiness?.trait_coverage??0}/8 · Evidence {personalityState?.evidence_count??personalityReadiness?.evidence_count??0} · Source groups {personalityState?.source_group_count??personalityReadiness?.source_group_count??0}</p>
-     <p className="economy-form-hint">Readiness: {personalityReadiness?.available===true?"Siap dipublikasikan":String(personalityReadiness?.unavailable_reason||"Belum dievaluasi")} · Candidate archetype: {String(personalityReadiness?.archetype||"Undetermined")}</p>
+     <p className="economy-form-hint">Readiness: {personalityReadiness?.available===true?"Siap dipublikasikan":personalityReadinessReason} · Candidate archetype: {String(personalityReadiness?.archetype||"Undetermined")}</p>
+     <p className="economy-form-hint">Eligibility: {personalityReadiness?.verified_race_rounds??0}/5 race rounds · {personalityReadiness?.verified_career_activities??0}/10 aktivitas terverifikasi.</p>
      <p className="economy-form-hint">Active Traits: {(personalityProfile?.active_traits||[]).join(", ")||"Belum dipublikasikan."}</p>
      <p className="economy-form-hint">{personalityProfile?"Skor profil aktif":"Skor kandidat internal, belum dipublikasikan."}</p>
      <div className="ops-record-list">{Object.entries(personalityTraits).map(([key,value])=><article key={key}><div><strong>{key.replaceAll("_"," ")}</strong><small>Score {Number(value||0).toFixed(2)}/100</small></div></article>)}</div>
