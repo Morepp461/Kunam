@@ -1,0 +1,47 @@
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+migration = ROOT / "supabase/migrations/20261205150000_career_management_rivalry_engine.sql"
+source = migration.read_text(encoding="utf-8").lower()
+
+required = [
+    "team rivalry: weights 30/20/20/15/15",
+    "0.30*s.results_score",
+    "0.20*s.standings_score",
+    "0.20*s.championship_score",
+    "0.15*s.frequency_score",
+    "0.15*s.consistency_score",
+    "rs.team_id_snapshot as team_id",
+    "rs.team_id_snapshot is not null",
+    "having count(*)>=3",
+    "round_rank<=6",
+    "private.caleris_rivalry_round_completed_trigger",
+    "private.caleris_rivalry_season_finalization_trigger",
+    "private.caleris_rivalry_team_inactive_trigger",
+    "set status='ended'",
+    "'ended_reason','team_inactive'",
+    "'team_rivalry_ended_inactive_team'",
+    "private.finalize_caleris_rivalries_for_season",
+    "private.refresh_caleris_rivalries_for_season",
+    "rivalry-v1",
+]
+missing = [token for token in required if token not in source]
+assert not missing, f"Rivalry migration is missing required behavior: {missing}"
+
+# Driver rivalry is deliberately separate from Team Rivalry's inactivity lifecycle.
+inactive_trigger = source.split("create or replace function private.caleris_rivalry_team_inactive_trigger()", 1)[1]
+inactive_trigger = inactive_trigger.split("$function$;", 1)[0]
+assert "r.rivalry_type in ('team','multi_party')" in inactive_trigger
+assert "participant_type='team'" in inactive_trigger
+
+# Team Rivalry must use the historical team snapshot, never current roster affiliation.
+team_section = source.split("-- team rivalry:", 1)[1].split("-- three-way", 1)[0]
+assert "members.team_id" not in team_section
+assert "rs.team_id_snapshot" in team_section
+assert "team_id_snapshot" in team_section
+
+# Round and season triggers only act on official lifecycle transitions.
+assert "new.race_lifecycle_status<>'completed'" in source
+assert "new.status='completed' and old.status is distinct from new.status" in source
+
+print("Career Management Team/Driver Rivalry engine contract: PASS")
