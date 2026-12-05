@@ -17,7 +17,7 @@ import {
 import type { RaceStartSnapshot } from "../../src/lib/race-engine/contracts";
 import { SeededRandom } from "../../src/lib/race-engine/random";
 import { createSyntheticRaceFixture } from "../../src/lib/race-engine/synthetic-fixture";
-import { RaceSimulation } from "../../src/lib/race-engine/simulation";
+import { NEUTRAL_PERFORMANCE_MODEL, RaceSimulation } from "../../src/lib/race-engine/simulation";
 
 const driverAttributes = Object.fromEntries(
   DRIVER_ATTRIBUTE_DEFINITIONS.map((definition) => [definition.key, 50])
@@ -106,6 +106,21 @@ describe("Race start snapshot validation", () => {
     const legacy = { ...validSnapshot(), schemaVersion: 2 as const };
     expect(validateRaceStartSnapshot(legacy).valid).toBe(true);
     expect(RACE_ENGINE_VERSION).toBe("0.6.0");
+  });
+
+  it("restores neutral v0.5 checkpoints without changing their historical engine version", () => {
+    const current = validSnapshot();
+    const legacy = {
+      ...current,
+      schemaVersion: 2 as const,
+      engineVersion: "0.5.0",
+      entrants: current.entrants.map(({ mentalityModifierPct: _modifier, ...entrant }) => entrant)
+    };
+    const checkpoint = new RaceSimulation(legacy).createCheckpoint();
+    expect(checkpoint.engineVersion).toBe("0.5.0");
+    const restored = RaceSimulation.restore(checkpoint, NEUTRAL_PERFORMANCE_MODEL);
+    expect(restored.snapshot.schemaVersion).toBe(2);
+    expect(restored.snapshot.engineVersion).toBe("0.5.0");
   });
 
   it("validates the frozen Caleris Mentality modifier without changing the 24 base attributes", () => {
