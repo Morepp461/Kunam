@@ -32,10 +32,6 @@ begin
   select * into v_team from public.teams where id=v_team_id;
   if not found then raise exception 'Team not found.'; end if;
 
-  select c.max_level_premio,c.max_level_zwei
-  into v_max_facility_level,v_max_facility_level
-  from public.caleris_team_hq_facility_configs c
-  where c.facility_key='data_analytics_center' and c.is_enabled;
   if lower(coalesce(v_team.division_key,'')) like '%zwei%' then
     select c.max_level_zwei into v_max_facility_level
     from public.caleris_team_hq_facility_configs c
