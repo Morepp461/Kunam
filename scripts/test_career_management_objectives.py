@@ -57,7 +57,7 @@ for token in [
     "observed_same_division_progression",
     "easy_nearest_better_normal_midpoint_hard_best",
     "public.caleris_list_career_objective_catalog()",
-    "public.caleris_select_career_objective(p_catalog_id uuid,p_deadline timestamptz)",
+    "create or replace function public.caleris_select_career_objective(",
     "public.caleris_refresh_career_objectives()",
     "insert into public.caleris_career_objective_milestones",
     "'career_objective_completed'",
