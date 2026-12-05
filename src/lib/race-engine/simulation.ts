@@ -1,6 +1,7 @@
 import {
   applyMentalityModifierToSegmentTime,
   createImmutableRaceStartSnapshot,
+  LEGACY_RACE_ENGINE_VERSION,
   RACE_ENGINE_VERSION,
   validateRaceStartSnapshot
 } from "./contracts";
@@ -472,7 +473,14 @@ export class RaceSimulation {
         checkpoint.schemaVersion !== LEGACY_SIMULATION_CHECKPOINT_SCHEMA_VERSION) {
       throw new Error("Unsupported simulation checkpoint schema version");
     }
-    if (checkpoint.engineVersion !== RACE_ENGINE_VERSION) {
+    const isLegacyNeutralCheckpoint =
+      checkpoint.engineVersion === LEGACY_RACE_ENGINE_VERSION
+      && checkpoint.snapshot.engineVersion === LEGACY_RACE_ENGINE_VERSION
+      && checkpoint.snapshot.schemaVersion === 2
+      && checkpoint.snapshot.entrants.every((entrant) =>
+        entrant.mentalityModifierPct === undefined || entrant.mentalityModifierPct === 0
+      );
+    if (checkpoint.engineVersion !== RACE_ENGINE_VERSION && !isLegacyNeutralCheckpoint) {
       throw new Error("Checkpoint engine version does not match this runtime");
     }
     if (checkpoint.raceId !== checkpoint.snapshot.raceId) {
@@ -1190,7 +1198,7 @@ export class RaceSimulation {
   createCheckpoint(): RaceSimulationCheckpoint {
     return {
       schemaVersion: SIMULATION_CHECKPOINT_SCHEMA_VERSION,
-      engineVersion: RACE_ENGINE_VERSION,
+      engineVersion: this.snapshot.engineVersion,
       raceId: this.snapshot.raceId,
       snapshot: this.snapshot as RaceStartSnapshot,
       config: {
