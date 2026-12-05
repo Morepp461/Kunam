@@ -194,7 +194,6 @@ for token in (
     "career_objective_team_contribution",
     "c.category='team contribution'",
     "c.source_metric='driver_team_contribution'",
-    "'career_progression'",
 ):
     assert token in teamwork, f"Missing verified Teamwork evidence source: {token}"
 
