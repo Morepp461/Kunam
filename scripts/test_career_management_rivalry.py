@@ -60,4 +60,21 @@ for token in [
 snapshot_sql = "\\n".join(line for line in snapshot_source.splitlines() if not line.lstrip().startswith("--"))
 assert "members.team_id" not in snapshot_sql, "Historical attribution must not use current member affiliation"
 
-print("Career Management Team/Driver Rivalry engine and official Team snapshot contract: PASS")
+
+refresh_migration = ROOT / "supabase/migrations/20261205170000_career_rivalry_refresh_official_team_snapshots.sql"
+refresh_source = refresh_migration.read_text(encoding="utf-8").lower()
+assert "private.refresh_caleris_rivalries_for_season(v_season.id)" in refresh_source
+assert "r.race_lifecycle_status='completed'" in refresh_source
+
+acl_migration = ROOT / "supabase/migrations/20261205173000_career_private_trigger_acl_hardening.sql"
+acl_source = acl_migration.read_text(encoding="utf-8").lower()
+for signature in (
+    "private.snapshot_season_standing_identity()",
+    "private.caleris_rivalry_round_completed_trigger()",
+    "private.caleris_rivalry_season_finalization_trigger()",
+    "private.caleris_rivalry_team_inactive_trigger()",
+    "private.caleris_initialize_driver_mentality()",
+):
+    assert f"revoke all on function {signature} from public,anon,authenticated" in acl_source
+
+print("Career Management Team/Driver Rivalry, official snapshots, refresh and ACL contract: PASS")
