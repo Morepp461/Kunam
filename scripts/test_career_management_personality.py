@@ -15,6 +15,7 @@ SNAPSHOT_DEDUPE = ROOT / "supabase/migrations/20261205210000_career_personality_
 TEAMWORK = ROOT / "supabase/migrations/20261205211000_career_personality_teamwork_source_v1.sql"
 TRIGGER_FIX = ROOT / "supabase/migrations/20261205212000_career_personality_trigger_dispatch_fix.sql"
 TEAMWORK_GROUP_FIX = ROOT / "supabase/migrations/20261205213000_career_personality_teamwork_source_group_fix.sql"
+CHAMPIONSHIP_DEDUP = ROOT / "supabase/migrations/20261205214000_career_personality_championship_and_event_dedup_v1.sql"
 COMPONENT = ROOT / "src/CareerManagement.tsx"
 ADMIN_COMPONENT = ROOT / "src/AdminOperations.tsx"
 
@@ -32,6 +33,7 @@ snapshot_dedupe = SNAPSHOT_DEDUPE.read_text(encoding="utf-8").lower()
 teamwork = TEAMWORK.read_text(encoding="utf-8").lower()
 trigger_fix = TRIGGER_FIX.read_text(encoding="utf-8").lower()
 teamwork_group_fix = TEAMWORK_GROUP_FIX.read_text(encoding="utf-8").lower()
+championship_dedup = CHAMPIONSHIP_DEDUP.read_text(encoding="utf-8").lower()
 component = COMPONENT.read_text(encoding="utf-8")
 admin_component = ADMIN_COMPONENT.read_text(encoding="utf-8")
 
@@ -206,6 +208,17 @@ assert "tg_table_name='caleris_race_result_entries' and tg_op<>'delete' and not 
 
 assert "set source_group='career_progression'" in teamwork_group_fix
 assert "source_group='official_team_performance'" not in teamwork_group_fix
+
+for token in (
+    "championship_objective",
+    "career_objective_championship",
+    "c.category='championship'",
+    "c.source_metric='driver_championship'",
+    "count(*)::integer as evidence_count",
+    "group by source_table,source_ref",
+    "distinct on (e.trait_key,e.source_table,e.source_ref)",
+):
+    assert token in championship_dedup, f"Missing Championship evidence or source-event deduplication: {token}"
 
 assert "personalityStatusNote(personalityStatus)" in component
 for token in (
