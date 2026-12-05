@@ -7,6 +7,7 @@ import {
   validateAttributeValues
 } from "../../src/lib/race-engine/attributes";
 import {
+  applyMentalityModifierToSegmentTime,
   createImmutableRaceStartSnapshot,
   MAX_RACE_ENTRANTS,
   RACE_ENGINE_VERSION,
@@ -97,6 +98,34 @@ describe("SeededRandom", () => {
 describe("Race start snapshot validation", () => {
   it("accepts a versioned, complete race-start snapshot", () => {
     expect(validateRaceStartSnapshot(validSnapshot()).valid).toBe(true);
+  });
+
+  it("keeps legacy schema-v2 snapshots replayable while using the current schema for new starts", () => {
+    const legacy = { ...validSnapshot(), schemaVersion: 2 as const };
+    expect(validateRaceStartSnapshot(legacy).valid).toBe(true);
+    expect(RACE_ENGINE_VERSION).toBe("0.6.0");
+  });
+
+  it("validates the frozen Caleris Mentality modifier without changing the 24 base attributes", () => {
+    const snapshot = validSnapshot();
+    const withModifier = {
+      ...snapshot,
+      entrants: snapshot.entrants.map((entrant) => ({ ...entrant, mentalityModifierPct: 3 }))
+    };
+    expect(validateRaceStartSnapshot(withModifier).valid).toBe(true);
+    const invalid = {
+      ...snapshot,
+      entrants: snapshot.entrants.map((entrant) => ({ ...entrant, mentalityModifierPct: 3.01 }))
+    };
+    expect(validateRaceStartSnapshot(invalid).valid).toBe(false);
+  });
+
+  it("applies the approved -3% to +3% Mentality curve to segment time", () => {
+    expect(applyMentalityModifierToSegmentTime(100_000, 3)).toBe(97_000);
+    expect(applyMentalityModifierToSegmentTime(100_000, 0)).toBe(100_000);
+    expect(applyMentalityModifierToSegmentTime(100_000, -3)).toBe(103_000);
+    expect(() => applyMentalityModifierToSegmentTime(100_000, 3.01)).toThrow(RangeError);
+    expect(() => applyMentalityModifierToSegmentTime(-1, 0)).toThrow(RangeError);
   });
 
   it("creates a deep-frozen snapshot without retaining mutable input references", () => {
