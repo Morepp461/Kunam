@@ -137,6 +137,8 @@ begin
   create temp table caleris_rivalry_candidates(
     rivalry_type text not null,
     pair_key text not null,
+    left_id uuid not null,
+    right_id uuid not null,
     division_key text not null,
     score numeric(6,2) not null,
     intensity text not null,
@@ -244,11 +246,11 @@ begin
     from scored s
   )
   insert into pg_temp.caleris_rivalry_candidates(
-    rivalry_type,pair_key,division_key,score,intensity,candidate_status,
+    rivalry_type,pair_key,left_id,right_id,division_key,score,intensity,candidate_status,
     encounters,started_at,statistics,participants
   )
   select 'driver',
-    w.left_id::text||':'||w.right_id::text,
+    w.left_id::text||':'||w.right_id::text,w.left_id,w.right_id,
     d.division_key,w.overall_score,
     case when w.overall_score>=80 then 'legendary'
       when w.overall_score>=65 then 'intense'
@@ -364,11 +366,11 @@ begin
     from scored s
   )
   insert into pg_temp.caleris_rivalry_candidates(
-    rivalry_type,pair_key,division_key,score,intensity,candidate_status,
+    rivalry_type,pair_key,left_id,right_id,division_key,score,intensity,candidate_status,
     encounters,started_at,statistics,participants
   )
   select 'team',
-    w.left_id::text||':'||w.right_id::text,
+    w.left_id::text||':'||w.right_id::text,w.left_id,w.right_id,
     d.division_key,w.overall_score,
     case when w.overall_score>=80 then 'legendary'
       when w.overall_score>=65 then 'intense'
@@ -416,11 +418,11 @@ begin
       and c.division_key=a.division_key
   )
   insert into pg_temp.caleris_rivalry_candidates(
-    rivalry_type,pair_key,division_key,score,intensity,candidate_status,
+    rivalry_type,pair_key,left_id,right_id,division_key,score,intensity,candidate_status,
     encounters,started_at,statistics,participants
   )
   select 'multi_party',
-    t.id1::text||':'||t.id2::text||':'||t.id3::text,
+    t.id1::text||':'||t.id2::text||':'||t.id3::text,t.id1,t.id2,
     t.division_key,t.overall_score,
     case when t.overall_score>=80 then 'legendary'
       when t.overall_score>=65 then 'intense'
