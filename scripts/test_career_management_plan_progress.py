@@ -2,10 +2,12 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 MIGRATION = ROOT / "supabase/migrations/20261205130000_career_management_plan_verified_progress.sql"
+REGEX_FIX = ROOT / "supabase/migrations/20261205131000_career_management_plan_progress_regex_fix.sql"
 COMPONENT = ROOT / "src/CareerManagement.tsx"
 
 migration = MIGRATION.read_text(encoding="utf-8")
 component = COMPONENT.read_text(encoding="utf-8")
+regex_fix = REGEX_FIX.read_text(encoding="utf-8")
 
 for token in [
     "p_status IS NULL OR p_status NOT IN ('not_started', 'in_progress', 'on_track', 'at_risk')",
@@ -32,4 +34,5 @@ for token in [
 assert '<option value="completed">Completed</option>' not in component
 assert '<option value="failed">Failed</option>' not in component
 
+assert "([.][0-9]{1,3})?" in regex_fix, "Progress decimal validation must not depend on SQL backslash escaping"
 print("Career Management plan manual progress and verification contract: PASS")
