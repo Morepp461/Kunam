@@ -11,6 +11,7 @@ ADMIN = ROOT / "supabase/migrations/20261205206000_career_personality_admin_audi
 ADMIN_CANDIDATE = ROOT / "supabase/migrations/20261205209000_career_personality_admin_candidate_evidence_v1.sql"
 RESTORE_LEDGER = ROOT / "supabase/migrations/20261205207000_career_personality_restore_ledger_v1.sql"
 AUDIT_SEQUENCE = ROOT / "supabase/migrations/20261205208000_career_personality_audit_sequence_v1.sql"
+SNAPSHOT_DEDUPE = ROOT / "supabase/migrations/20261205210000_career_personality_snapshot_deduplication_v1.sql"
 COMPONENT = ROOT / "src/CareerManagement.tsx"
 ADMIN_COMPONENT = ROOT / "src/AdminOperations.tsx"
 
@@ -24,6 +25,7 @@ admin = ADMIN.read_text(encoding="utf-8").lower()
 admin_candidate = ADMIN_CANDIDATE.read_text(encoding="utf-8").lower()
 restore_ledger = RESTORE_LEDGER.read_text(encoding="utf-8").lower()
 audit_sequence = AUDIT_SEQUENCE.read_text(encoding="utf-8").lower()
+snapshot_dedupe = SNAPSHOT_DEDUPE.read_text(encoding="utf-8").lower()
 component = COMPONENT.read_text(encoding="utf-8")
 admin_component = ADMIN_COMPONENT.read_text(encoding="utf-8")
 
@@ -168,6 +170,15 @@ for token in (
 assert "evidence_audit_sequence" in restore_ledger
 assert "a.audit_sequence<=v_evidence_audit_sequence" in audit_sequence
 assert "order by a.trait_key,a.source_type,a.source_ref,a.audit_sequence desc" in audit_sequence
+for token in (
+    "to_jsonb(old)-'updated_at'",
+    "to_jsonb(new)-'updated_at'",
+    "caleris_personality_dedupe_evaluation_snapshot_v1",
+    "s.evaluation_payload=new.evaluation_payload",
+    "return null",
+):
+    assert token in snapshot_dedupe, f"Missing Personality snapshot deduplication: {token}"
+
 assert "personalityStatusNote(personalityStatus)" in component
 for token in (
     '"personality"',
