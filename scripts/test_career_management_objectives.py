@@ -2,9 +2,11 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 MIGRATION = ROOT / "supabase/migrations/20261205161000_career_objective_metric_catalog_and_rewards.sql"
+TARGETS = ROOT / "supabase/migrations/20261205188000_career_objective_observed_step_target_resolution.sql"
 COMPONENT = ROOT / "src/CareerManagement.tsx"
 
 migration = MIGRATION.read_text(encoding="utf-8")
+targets = TARGETS.read_text(encoding="utf-8").lower()
 component = COMPONENT.read_text(encoding="utf-8")
 
 objective_codes = [
@@ -40,12 +42,33 @@ for token in [
 for token in [
     "caleris_refresh_career_objectives",
     "caleris_claim_career_objective_reward",
-    "target strategy dinamis",
+    "Target dihitung dari metrik resmi",
+    "target_preview",
+    "deadline_at",
     "Metric source tersedia",
     "Reward:",
     "Klaim Reward",
 ]:
     assert token in component, f"Missing Career Objective UI contract: {token}"
 
+for token in [
+    "private.caleris_resolve_career_objective_target_v2",
+    "private.caleris_career_objective_deadline",
+    "observed_same_division_progression",
+    "easy_nearest_better_normal_midpoint_hard_best",
+    "public.caleris_list_career_objective_catalog()",
+    "public.caleris_select_career_objective(p_catalog_id uuid,p_deadline timestamptz)",
+    "public.caleris_refresh_career_objectives()",
+    "insert into public.caleris_career_objective_milestones",
+    "'career_objective_completed'",
+    "'progress_pct',33.3333",
+    "'progress_pct',66.6667",
+    "'progress_pct',100",
+    "drop function if exists private.caleris_resolve_career_objective_target(",
+]:
+    assert token in targets, f"Missing source-derived objective target/lifecycle contract: {token}"
+
+assert "percentile_cont" not in targets and "difficulty_quantile" not in targets, "Objective targets must not use unapproved fixed quantiles"
 assert "drop table" not in migration.lower() and "drop column" not in migration.lower(), "Objective migration must remain additive"
-print("Career Objective catalog, target fail-closed behavior, deadlines, XP/EUR reward and claim UI: PASS")
+assert "drop table" not in targets and "drop column" not in targets, "Objective target migration must remain additive"
+print("Career Objective catalog, source-derived targets, official deadlines, milestones, verification, history and rewards: PASS")
