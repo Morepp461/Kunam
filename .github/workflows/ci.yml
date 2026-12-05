@@ -51,7 +51,7 @@ jobs:
         run: python3 -B scripts/test_career_management_milestones.py
       - name: Career plan manual progress and verification regression
         run: python3 -B scripts/test_career_management_plan_progress.py
-      - name: Career Management scouting workflow regression
+      - name: Career Management scouting workflow and ACL regression
         run: python3 -B scripts/test_career_management_scouting.py
       - name: Career Management Rivalry engine regression
         run: python3 -B scripts/test_career_management_rivalry.py
