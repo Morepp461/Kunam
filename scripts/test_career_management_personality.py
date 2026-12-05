@@ -16,6 +16,7 @@ TEAMWORK = ROOT / "supabase/migrations/20261205211000_career_personality_teamwor
 TRIGGER_FIX = ROOT / "supabase/migrations/20261205212000_career_personality_trigger_dispatch_fix.sql"
 TEAMWORK_GROUP_FIX = ROOT / "supabase/migrations/20261205213000_career_personality_teamwork_source_group_fix.sql"
 CHAMPIONSHIP_DEDUP = ROOT / "supabase/migrations/20261205214000_career_personality_championship_and_event_dedup_v1.sql"
+ACTIVE_SELF_VIEW = ROOT / "supabase/migrations/20261205215000_career_personality_active_traits_self_view.sql"
 COMPONENT = ROOT / "src/CareerManagement.tsx"
 ADMIN_COMPONENT = ROOT / "src/AdminOperations.tsx"
 
@@ -34,6 +35,7 @@ teamwork = TEAMWORK.read_text(encoding="utf-8").lower()
 trigger_fix = TRIGGER_FIX.read_text(encoding="utf-8").lower()
 teamwork_group_fix = TEAMWORK_GROUP_FIX.read_text(encoding="utf-8").lower()
 championship_dedup = CHAMPIONSHIP_DEDUP.read_text(encoding="utf-8").lower()
+active_self_view = ACTIVE_SELF_VIEW.read_text(encoding="utf-8").lower()
 component = COMPONENT.read_text(encoding="utf-8")
 admin_component = ADMIN_COMPONENT.read_text(encoding="utf-8")
 
@@ -220,6 +222,15 @@ for token in (
 ):
     assert token in championship_dedup, f"Missing Championship evidence or source-event deduplication: {token}"
 
+for token in (
+    "'active_traits'",
+    "'archetype'",
+    "to_jsonb(v_active_traits)",
+    "v_profile_exists:=found",
+):
+    assert token in active_self_view, f"Missing Driver-owned Personality self-view: {token}"
+
+assert "active_traits" in component.lower()
 assert "personalityStatusNote(personalityStatus)" in component
 for token in (
     '"personality"',
