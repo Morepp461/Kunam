@@ -5228,3 +5228,17 @@ All tables and columns referenced by the v1 Personality migrations exist in Prod
 - No Production data/schema, Vercel environment settings, Production deployment, or PR #476 merge has been changed.
 
 **Formula guard:** I.38 remains the governing locked formula. This section records implementation details and QA only; it does not change the locked trait/archetype names, evidence gates, score formula, matrix, seasonal cap, or effect boundaries.
+
+
+## I.42 Personality Admin interface and Production compatibility review — 5 December 2026
+
+- Added a **Personality Audit** tab to `src/AdminOperations.tsx`.
+  - Admin selects a Driver and loads the protected audit RPC.
+  - Displays current archetype, all eight scores, exactly five active traits, readiness/evidence counts, evidence ledger, and audit summary.
+  - Admin can request recalculation from authoritative sources and restore a prior state snapshot.
+  - Both actions require an explicit reason. No manual score or archetype editor is present.
+- The I.41 statement that a dedicated Admin UI remained pending is superseded. The Admin UI now consumes the three protected Admin RPCs.
+- Production compatibility review of `private.caleris_apply_driver_mentality_signal` found that Production still has the pre-Personality baseline and Testing has the intended v1 modifier extension. After removing the added Personality modifier calculation and audit-context additions, the existing Mentality update/idempotency/weighted-score logic is the same. No unrelated function-body divergence was found.
+- The Production schema audit remains compatible with the seven new Personality migrations; all referenced source tables/columns exist. Production's extra/missing result-entry fields are not used by this implementation.
+- Latest CI run for commit `c4f885c28c586c1dab84caf7f2678cda21444747` is running. The prior run failed only on a regression-test assertion that incorrectly expected the new eligibility alias in the legacy fail-closed migration; the assertion was corrected to check the legacy and v1 implementations separately.
+- Testing migrations through `20261205208000` remain applied. Production migration promotion, final CI, Staging deployment, and PR integration remain pending. No Vercel settings or Production data/schema have been changed.
