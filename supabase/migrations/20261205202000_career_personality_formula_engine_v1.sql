@@ -205,7 +205,7 @@ raw_evidence as (
     and v.created_at<=p.ends_at
 ),
 weighted_evidence as (
-  select r.trait_key,r.source_type,r.source_ref,r.source_table,
+  select cfg.trait_key,r.source_type,r.source_ref,r.source_table,
     cfg.source_group,r.evidence_score,cfg.source_trust,cfg.relevance_weight,
     r.occurred_at,r.season_id,
     case
