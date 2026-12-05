@@ -158,10 +158,17 @@ begin
       if p_member_id is null or not exists(
         select 1 from public.caleris_driver_development_attributes a where a.member_id=p_member_id
       ) then return jsonb_build_object('available',false,'reason','driver_development_source_unavailable'); end if;
-      select coalesce(sum(greatest(0,h.new_value-h.previous_value)),0)::numeric,count(*)::integer
+      with per_attribute as (
+        select h.attribute_key,
+          (array_agg(h.new_value order by h.created_at desc,h.id desc))[1] as last_value,
+          (array_agg(h.previous_value order by h.created_at asc,h.id asc))[1] as first_value
+        from public.caleris_driver_development_history h
+        where h.member_id=p_member_id and h.created_at>=coalesce(p_since,'-infinity'::timestamptz)
+        group by h.attribute_key
+      )
+      select coalesce(sum(greatest(0,last_value-first_value)),0)::numeric,count(*)::integer
       into v_current,v_sample
-      from public.caleris_driver_development_history h
-      where h.member_id=p_member_id and h.created_at>=coalesce(p_since,'-infinity'::timestamptz);
+      from per_attribute;
       return jsonb_build_object('available',true,'metric_key',p_metric_key,'current_value',v_current,
         'sample_size',v_sample,'unit','attribute_points_gained','source','caleris_driver_development_history',
         'support',jsonb_build_object('tracked_attributes',(select count(*) from public.caleris_driver_development_attributes a where a.member_id=p_member_id)),
@@ -562,6 +569,7 @@ declare
   v_milestone_total integer;
   v_milestone_index integer;
   v_threshold numeric;
+  v_meaningful_change boolean;
 begin
   if v_user is null then raise exception 'Authentication required.'; end if;
   select m.id into v_member_id from public.profiles p
@@ -653,6 +661,13 @@ begin
       'progress_pct',round(v_progress,2),'expected_progress_pct',round(v_expected,2)
     );
 
+    v_meaningful_change:=
+      v_plan.status is distinct from v_next_status
+      or v_plan.progress_snapshot->>'progress_pct' is distinct from v_snapshot->>'progress_pct'
+      or v_plan.progress_snapshot->>'current_value' is distinct from v_snapshot->>'current_value'
+      or v_plan.progress_snapshot->>'verified' is distinct from v_snapshot->>'verified'
+      or v_plan.progress_snapshot->>'metric_unavailable_reason' is distinct from v_snapshot->>'metric_unavailable_reason';
+
     update public.caleris_management_plans
     set status=v_next_status,progress_snapshot=v_snapshot,
         completed_at=case when v_next_status='completed' then coalesce(completed_at,now()) else null end,
@@ -662,13 +677,15 @@ begin
 
     if found then
       v_changed:=v_changed+1;
-      insert into public.caleris_career_management_audit(
-        actor_user_id,actor_member_id,entity_type,entity_id,action,before_state,after_state
-      ) values(
-        v_user,v_member_id,'management_plan',v_plan.id,'lifecycle_metric_evaluated',
-        jsonb_build_object('status',v_plan.status,'progress_snapshot',v_plan.progress_snapshot),
-        jsonb_build_object('status',v_next_status,'progress_snapshot',v_snapshot)
-      );
+      if v_meaningful_change then
+        insert into public.caleris_career_management_audit(
+          actor_user_id,actor_member_id,entity_type,entity_id,action,before_state,after_state
+        ) values(
+          v_user,v_member_id,'management_plan',v_plan.id,'lifecycle_metric_evaluated',
+          jsonb_build_object('status',v_plan.status,'progress_snapshot',v_plan.progress_snapshot),
+          jsonb_build_object('status',v_next_status,'progress_snapshot',v_snapshot)
+        );
+      end if;
     end if;
   end loop;
   return jsonb_build_object('evaluated_count',v_evaluated,'updated_count',v_changed);
