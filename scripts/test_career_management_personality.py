@@ -177,7 +177,7 @@ for token in (
 ):
     assert token in admin_candidate, f"Missing Admin candidate evidence view: {token}"
 
-assert "evidence_audit_sequence" in restore_ledger
+assert "evidence_audit_sequence" in audit_sequence
 assert "a.audit_sequence<=v_evidence_audit_sequence" in audit_sequence
 assert "order by a.trait_key,a.source_type,a.source_ref,a.audit_sequence desc" in audit_sequence
 for token in (
