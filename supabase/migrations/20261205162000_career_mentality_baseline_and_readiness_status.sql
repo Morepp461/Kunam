@@ -145,7 +145,6 @@ declare
   v_role text;
   v_rounds integer:=0;
   v_attribute_keys integer:=0;
-  v_has_attribute_row boolean:=false;
 begin
   if v_user is null then raise exception 'Authentication required.'; end if;
   select m.id,m.role into v_member_id,v_role
@@ -160,9 +159,10 @@ begin
   join public.license_rounds r on r.id=e.round_id
   where e.member_id=v_member_id and r.race_lifecycle_status='completed';
 
-  select jsonb_object_length(a.attributes),true
-  into v_attribute_keys,v_has_attribute_row
-  from public.caleris_driver_attributes a where a.member_id=v_member_id;
+  select count(*)::integer into v_attribute_keys
+  from public.caleris_driver_attributes a
+  cross join lateral jsonb_object_keys(a.attributes) as attribute_key
+  where a.member_id=v_member_id;
 
   return jsonb_build_object(
     'eligible',v_rounds>=5,
