@@ -35,6 +35,8 @@ export default function CareerManagement(){
   const [data,setData]=useState<Dashboard|null>(null);
   const [catalog,setCatalog]=useState<CatalogItem[]>([]);
   const [planTemplates,setPlanTemplates]=useState<PlanTemplate[]>([]);
+  const [personalityStatus,setPersonalityStatus]=useState<Record<string,unknown>|null>(null);
+  const [ratingStatus,setRatingStatus]=useState<Record<string,unknown>|null>(null);
   const [busy,setBusy]=useState(true);
   const [saving,setSaving]=useState(false);
   const [error,setError]=useState("");
@@ -90,6 +92,18 @@ export default function CareerManagement(){
       }else{
         setScoutingCandidates([]);
         setScoutingCapacity(null);
+      }
+      if(nextDashboard.identity.role==="Driver"){
+        const [personalityResult,ratingResult]=await Promise.all([
+          supabase.rpc("caleris_get_personality_status"),
+          supabase.rpc("caleris_get_driver_rating_status")
+        ]);
+        if(!personalityResult.error)setPersonalityStatus(personalityResult.data as Record<string,unknown>);
+        else setPersonalityStatus(null);
+        if(!ratingResult.error)setRatingStatus(ratingResult.data as Record<string,unknown>);
+        else setRatingStatus(null);
+      }else{
+        setPersonalityStatus(null);setRatingStatus(null);
       }
       setData(nextDashboard);
     }
@@ -210,9 +224,9 @@ export default function CareerManagement(){
     {error&&<div className="workspace-card"><p className="panel-table-empty">{error}</p></div>}
     {notice&&<div className="workspace-card"><p className="panel-note">{notice}</p></div>}
     <div className="panel-card-grid">
-      <Metric title="Overall Driver Rating" value={data.rating?Number(data.rating.overall_rating).toFixed(1)+"/100":"Belum tersedia"} note={data.rating?String(data.rating.sample_count)+" data observasi":"Menunggu data dan kalibrasi resmi"}/>
-      <Metric title="Mentality" value={data.mentality?.overall_score==null?"Belum dievaluasi":Number(data.mentality.overall_score).toFixed(1)+"/100"} note="Satu skor keseluruhan; kategori internal tidak memberi modifier langsung"/>
-      <Metric title="Personality" value={data.personality?.archetype||"Belum ditetapkan"} note={data.personality?Object.keys(data.personality.traits||{}).length+" traits tercatat":"Menunggu evaluasi berbasis aktivitas"}/>
+      {!isOwner&&<Metric title="Overall Driver Rating" value={data.rating?Number(data.rating.overall_rating).toFixed(1)+"/100":"Belum tersedia"} note={ratingStatus?String(ratingStatus.verified_race_rounds??0)+"/5 race rounds · "+(ratingStatus.unavailable_reason==="minimum_five_valid_race_rounds_not_met"?"Menunggu minimum sampel":ratingStatus.unavailable_reason==="authoritative_24_attribute_source_unavailable"?"Sumber 24 atribut Race Engine belum tersedia":"Kalibrasi komponen belum siap"):"Menunggu status rating"}/>}
+      {!isOwner&&<Metric title="Mentality" value={data.mentality?.overall_score==null?"Belum tersedia":Number(data.mentality.overall_score).toFixed(1)+"/100"} note="Baseline 50 · modifier linear −3% sampai +3% hanya dari skor keseluruhan"/>}
+      {!isOwner&&<Metric title="Personality" value={data.personality?.archetype||"Belum ditetapkan"} note={personalityStatus?String(personalityStatus.verified_race_rounds??0)+"/5 race rounds · "+String(personalityStatus.verified_career_activities??0)+"/10 aktivitas · "+(personalityStatus.eligible===true?"Formula trait/archetype menunggu konfigurasi":"Menunggu data minimum"):"Menunggu status Personality"}/>}
       <Metric title="Active Plans" value={activePlans.length+"/3"} note="Batas rencana aktif per pengguna"/>
       <Metric title="Active Objectives" value={activeObjectives.length+"/3"} note="Batas objective aktif per pengguna"/>
       {isOwner&&<Metric title="Scouting Queue" value={activeScouting.length.toString()} note="Laporan aktif untuk tim"/>}
