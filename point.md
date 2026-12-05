@@ -4692,3 +4692,51 @@ Do not fabricate the missing values or mark these systems complete. The ten-syst
 
 #### Separate Race Engine branch cross-check
 - Existing branch `feat/race-engine-web-readiness-20261129` is 36 commits behind `main` and 0 commits ahead. It does not provide a newer official Production simulation adapter. The current Race Engine integration-readiness document still explicitly blocks promotion of the synthetic test worker as the official race lifecycle.
+
+
+## I.24 — Implementasi Career Objectives dan Driver Rating (5 Desember 2026)
+
+Addendum ini memperbarui status implementasi setelah keputusan final I.19 dan tidak mengubah keputusan pengguna yang sudah dikunci.
+
+### Career Objectives — implementasi target v2
+- Seluruh 36 entri katalog Driver dan Team Owner memiliki resolver target adaptif versi `career-objective-target-v2`.
+- Target dibuat dari snapshot metrik resmi pada saat objective dipilih; klien tidak dapat mengirim target atau status penyelesaian.
+- Band kesulitan:
+  - Easy: 5% dari gap tersisa untuk metrik persentase, atau 1 unit alami untuk metrik diskrit.
+  - Normal: 10% dari gap tersisa, atau 2 unit alami.
+  - Hard: 15% dari gap tersisa, atau 3 unit alami.
+  - Metrik posisi memakai perbaikan 1/2/3 posisi; metrik persentase dibatasi 100; tier lisensi dan level fasilitas dibatasi kapasitas sumber resmi.
+  - Metrik poin dan EUR memakai perubahan relatif dari baseline dengan minimum satu unit.
+- Deadline dihitung server dari kalender resmi: 3 round mendatang, 6 round mendatang, atau akhir musim aktif. Parameter deadline dari klien tidak menjadi otoritas.
+- Tiga milestone otomatis pada 33,33%, 66,67%, dan 100%. Progress dan Completed hanya ditetapkan dari pembacaan ulang sumber resmi; audit dan Career History dicatat.
+- Ketersediaan katalog tetap bergantung pada ketersediaan sumber data, kapasitas target, dan kalender yang cukup. Status katalog ready bukan berarti semua objective selalu dapat dipilih.
+
+### Driver Rating — implementasi v1
+- Bobot keputusan: Driver Attributes 30%, Race Performance 30%, Consistency 15%, Career Experience 15%, Championship Achievements 10%.
+- Driver Attributes menggunakan delapan atribut resmi; Mistake Rate dibalik karena nilai lebih rendah merupakan hasil lebih baik.
+- Race Performance dinormalisasi terhadap maksimum poin resmi dari aturan poin aktif untuk jenis sesi round.
+- Consistency memakai rasio finish resmi; Career Experience memakai jumlah round resmi sepanjang karier dengan skala 25 round sebagai satu baseline musim dan batas 100.
+- Championship Achievements memakai posisi finis yang dinormalisasi terhadap ukuran grid pada jendela evaluasi.
+- Jendela evaluasi 12 round, minimum 5 round valid, evaluasi otomatis saat hasil resmi dipublikasikan, round menjadi completed, dan entry hasil resmi dikoreksi.
+- Skor akhir memakai 70% skor absolut dan 30% benchmark relatif divisi. Jika semua skor absolut di divisi seri, benchmark netral 50, bukan 0.
+- Formula internal tidak dikirim melalui penjelasan publik. Perubahan skor dicatat pada rating history dan career audit.
+
+### Rekonsiliasi sistem yang sudah ada
+- Team Rivalry menggunakan bobot Results 30%, Standings 20%, Championship 20%, Competition Frequency 15%, Consistency 15%; jendela 6 round dan minimum 3 pertemuan. Trigger mengakhiri Team/Multi-party Rivalry ketika salah satu tim peserta menjadi inactive. Multi-party saat ini dibentuk dari segitiga rivalitas pairwise yang memenuhi ambang.
+- Scouting sudah memiliki report builder asynchronous, biaya Basic/Standard/Advanced, pembayaran Team Wallet ke VreeoBank yang idempotent, worker lima-menit, serta confidence dari completeness 50%, sample size 25%, dan recency 25%. Confidence bukan penilaian kualitas pembalap.
+- Plan manual progress tetap self-reported. Status At Risk/Failed diturunkan server; milestone manual tidak boleh ditampilkan sebagai verified. Template dengan sumber metrik resmi dapat memakai verifikasi otomatis yang tersedia.
+
+### Status database dan release
+- Migration `20261205180000`, `20261205181000`, `20261205182000`, dan `20261205183000` sudah diterapkan pada Supabase Testing dan lolos pemeriksaan SQL dasar.
+- Testing menghasilkan 24 rating turunan dengan 12 round sampel; data uji menunjukkan seluruh absolute score seri sehingga benchmark 50 dipakai.
+- Migration Career lanjutan tersebut belum dipromosikan ke Supabase Production. Sinkronisasi Production harus dilakukan berurutan setelah seluruh scope selesai dan QA/CI final lulus.
+- Vercel environment tidak diubah. Deployment Preview terbaru untuk commit final masih harus diverifikasi sebelum merge/release.
+
+### Sisa pekerjaan yang masih wajib ditutup
+1. Mentality: event-to-category mapping dan delta engine yang bersumber dari event resmi, lalu adapter yang benar-benar dipakai Race Engine Production. Baseline delapan kategori, overall score, modifier linear ±3%, dan natural recovery sudah tersedia; simulasi Production belum mengonsumsi modifier.
+2. Personality: derivasi delapan trait dari histori/aktivitas terverifikasi, pemilihan tepat lima trait aktif, matriks delapan archetype, evolusi musiman, dan efek konservatif berversi pada negosiasi/relasi/Mentality.
+3. Plan: verifikasi kondisi otomatis hanya berlaku untuk metrik yang benar-benar memiliki verifier resmi. Custom/manual milestone tetap unverified sampai sumber dan verifier tersedia.
+4. Multi-party Rivalry saat ini menghasilkan grup tiga peserta dari triangle pairwise; cakupan grup dengan empat peserta atau lebih perlu diverifikasi sebelum mengklaim seluruh bentuk 3+ participant sudah ditangani.
+5. Supabase Production parity, CI push/PR final, Vercel staging Preview READY, merge PR #476, dan deployment Production belum dinyatakan selesai.
+
+Jangan menandai scope sepuluh sistem sebagai selesai atau merge ke main sebelum butir sisa tersebut ditutup dan QA final lulus.
