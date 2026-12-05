@@ -11,6 +11,7 @@ type Plan = {
   milestones?:PlanMilestone[];
 };
 type Objective = { id:string; catalog_id:string; status:string; deadline:string; progress_snapshot?:Record<string,unknown>; milestones?:ObjectiveMilestone[] };
+type PlanTemplate = { template_code:string; owner_role:string; title:string; description:string; source_metric:string; metric_direction:"gte"|"lte"; source_available:boolean; unavailable_reason:string|null };
 type Dashboard = {
   identity:{member_id:string;role:string;team_id:string|null;character_name:string|null};
   mentality: {overall_score:number|null;category_scores:Record<string,number>}|null;
@@ -33,13 +34,14 @@ const statusLabel=(value:string)=>value.replaceAll("_"," ").replace(/\b\w/g,(c)=
 export default function CareerManagement(){
   const [data,setData]=useState<Dashboard|null>(null);
   const [catalog,setCatalog]=useState<CatalogItem[]>([]);
+  const [planTemplates,setPlanTemplates]=useState<PlanTemplate[]>([]);
   const [busy,setBusy]=useState(true);
   const [saving,setSaving]=useState(false);
   const [error,setError]=useState("");
   const [notice,setNotice]=useState("");
   const [showPlan,setShowPlan]=useState(false);
   const [showObjective,setShowObjective]=useState(false);
-  const [form,setForm]=useState({horizon:"short_term",title:"",description:"",priority:"medium",deadline:""});
+  const [form,setForm]=useState({horizon:"short_term",templateCode:"",title:"",description:"",priority:"medium",deadline:"",targetValue:""});
   const [objectiveForm,setObjectiveForm]=useState({catalogId:"",deadline:""});
   const [milestones,setMilestones]=useState("");
   const [editingPlanId,setEditingPlanId]=useState("");
@@ -60,10 +62,11 @@ export default function CareerManagement(){
     if(!supabase){setError(missingSupabaseMessage());setData(null);setBusy(false);return;}
     const lifecycle=await supabase.rpc("caleris_refresh_management_plan_lifecycle");
     if(lifecycle.error){setError(lifecycle.error.message);setData(null);setBusy(false);return;}
-    const [dashboard,catalogResult,historyResult]=await Promise.all([
+    const [dashboard,catalogResult,historyResult,templateResult]=await Promise.all([
       supabase.rpc("caleris_get_career_management_dashboard"),
       supabase.rpc("caleris_list_career_objective_catalog"),
-      supabase.rpc("caleris_get_career_history_page",{p_before_at:null,p_before_id:null,p_limit:50})
+      supabase.rpc("caleris_get_career_history_page",{p_before_at:null,p_before_id:null,p_limit:50}),
+      supabase.rpc("caleris_list_management_plan_templates")
     ]);
     if(dashboard.error){setError(dashboard.error.message);setData(null);}
     else {
@@ -89,23 +92,33 @@ export default function CareerManagement(){
       setData(nextDashboard);
     }
     if(!catalogResult.error)setCatalog((catalogResult.data||[]) as CatalogItem[]);
+    if(!templateResult.error)setPlanTemplates((templateResult.data||[]) as PlanTemplate[]);
+    else {setPlanTemplates([]);setError(templateResult.error.message);}
     if(historyResult.error){setHistoryError(historyResult.error.message);setHistory([]);setHistoryCursor(null);setHistoryHasMore(false);}
     else {const page=historyResult.data as HistoryPage;setHistory(page.events||[]);setHistoryCursor(page.next_cursor||null);setHistoryHasMore(Boolean(page.has_more));setHistoryError("");}
     setBusy(false);
   },[]);
   useEffect(()=>{void load();},[load]);
 
+  const choosePlanTemplate=(templateCode:string)=>{
+    const template=planTemplates.find(item=>item.template_code===templateCode);
+    setForm(current=>({...current,templateCode,title:template?.title||current.title,description:template?.description||current.description,targetValue:""}));
+  };
   const createPlan=async(event:FormEvent)=>{
     event.preventDefault();setSaving(true);setError("");setNotice("");
     if(!supabase){setError(missingSupabaseMessage());setSaving(false);return;}
-    const parsed=milestones.split("\n").map(x=>x.trim()).filter(Boolean).map(title=>({title}));
-    const result=await supabase.rpc("caleris_create_management_plan",{
+    const parsed=milestones.split("\\n").map(x=>x.trim()).filter(Boolean).map(title=>({title}));
+    const result=await supabase.rpc("caleris_create_management_plan_v2",{
       p_horizon:form.horizon,p_title:form.title,p_description:form.description,p_priority:form.priority,
-      p_deadline:new Date(form.deadline).toISOString(),p_milestones:parsed
+      p_deadline:new Date(form.deadline).toISOString(),p_milestones:parsed,
+      p_template_code:form.templateCode||null,p_metric_key:null,
+      p_target_value:form.targetValue===""?null:Number(form.targetValue),p_direction:null
     });
     setSaving(false);
     if(result.error){setError(result.error.message);return;}
-    setNotice("Rencana berhasil dibuat.");setShowPlan(false);setForm({horizon:"short_term",title:"",description:"",priority:"medium",deadline:""});setMilestones("");await load();
+    setNotice("Rencana berhasil dibuat.");setShowPlan(false);
+    setForm({horizon:"short_term",templateCode:"",title:"",description:"",priority:"medium",deadline:"",targetValue:""});
+    setMilestones("");await load();
   };
   const createObjective=async(event:FormEvent)=>{
     event.preventDefault();setSaving(true);setError("");setNotice("");
