@@ -267,14 +267,15 @@ begin
   ),
   evidence_summary as (
     select
-      count(distinct (e.source_type,e.source_ref))::integer as evidence_count,
-      count(distinct e.source_group)::integer as source_group_count,
-      coalesce(sum(x.max_weight),0)::numeric as recency_weighted_evidence
-    from evidence e
-    join (
-      select source_type,source_ref,max(evidence_weight) as max_weight
-      from evidence group by source_type,source_ref
-    ) x on x.source_type=e.source_type and x.source_ref=e.source_ref
+      count(*)::integer as evidence_count,
+      count(distinct source_group)::integer as source_group_count,
+      coalesce(sum(max_weight),0)::numeric as recency_weighted_evidence
+    from (
+      select source_type,source_ref,max(source_group) as source_group,
+        max(evidence_weight) as max_weight
+      from evidence
+      group by source_type,source_ref
+    ) unique_evidence
   ),
   coverage as (
     select count(*) filter(where evidence_count>=3)::integer as trait_coverage
