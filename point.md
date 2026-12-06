@@ -5351,3 +5351,35 @@ All tables and columns referenced by the v1 Personality migrations exist in Prod
 - No Vercel environment settings were changed. No Production deployment or alias promotion is recorded in this checkpoint.
 
 **Release boundary:** No Race Engine implementation was added. Personality's five-trait evidence gate remains fail-closed; the absence of enough live evidence is not a release failure and must not be bypassed.
+## I.52 Career & Team Management production release — 6 December 2026
+
+**Status: MERGED TO MAIN, TESTING/PRODUCTION MIGRATIONS VERIFIED, PRODUCTION DEPLOYMENT READY, HTTP SMOKE PASSED.**
+
+### Git and CI
+- PR #476 (`feat(career): complete Career & Team Management foundations`) was marked ready and squash-merged to `main`.
+- Main merge commit: `7960448a8408cd2c1ff79d3d63405cef4f90e7b2`.
+- The integrated feature-branch Push CI and Pull Request CI both passed before merge (runs 7252 and 7253).
+- Post-merge Main Push CI run 7254 passed, including TypeScript checks, production build, unit/schema validation, Playwright browser smoke, all Career regressions (Plans, Objectives, Scouting, Rivalry, Driver Rating, Mentality, Personality), existing application regressions, security/privacy checks, and Supabase schema parity.
+- PR #476 is merged; no outstanding Career feature PR remains for this release.
+
+### Supabase migration verification
+- Audited the 65 Career migration files currently present in the merged repository against both live Supabase migration ledgers by migration name.
+- All 65/65 are present in Supabase Testing (`vxwvhyyvoipjwucbrvlu`) and Production (`asltczqrmoxnayusvjta`). No missing Career migration remained in Production, so no historical migration was blindly replayed.
+- Testing migration ledger count: 487. Production migration ledger count: 465. Testing contains two historical entries for `career_personality_teamwork_source_v1` due idempotent reapplication during earlier debugging. No ledger rows were manually edited.
+- No Testing data was copied to Production. Production has no synthetic Driver Rating, Mentality, Personality, or Rivalry QA records.
+- Personality function/security parity and the earlier Production compatibility/security checks are recorded in I.50. Authenticated role-specific RPC verification is recorded in I.51.
+
+### Vercel Production deployment
+- Git integration automatically created Production deployment `dpl_C9mLzxJWYLiwkYikPzHFZbk8L8pM` for Main commit `7960448a8408cd2c1ff79d3d63405cef4f90e7b2`.
+- Deployment state: `READY`; alias mapping completed without alias errors.
+- Production aliases: `https://calerismasters.com`, `https://www.calerismasters.com`, and `https://calerismastersnewgen-mu.vercel.app`.
+- HTTP smoke tests against `https://calerismasters.com/` and `https://calerismasters.com/driver-panel/career-management` both returned `200 OK`.
+- No Vercel environment variables, project settings, or deployment protection settings were changed.
+- Vite emitted a non-blocking bundle-size warning for several existing chunks above 500 kB. Build completed successfully; chunk splitting was not changed as part of this Career release.
+
+### Personality readiness boundary
+- Personality System v1 is implemented and released as documented in I.38–I.50. Its five-trait publication gate remains intentionally fail-closed.
+- Testing currently has 26 Drivers, 24 eligibility-qualified, and zero published profiles because the highest current qualifying coverage is 3/8 traits. No fabricated evidence or lowered gate was introduced.
+- Contract NPC negotiation and professional-relationship effects remain disabled until their authoritative source/consumer exists. This does not block the implemented v1 release.
+
+**Release result:** Career & Team Management is merged into `main`, all current Career migrations are present in both Supabase environments, post-merge CI passed, and the Vercel Production deployment is READY with HTTP 200 smoke checks. Race Engine remains outside this release scope.
