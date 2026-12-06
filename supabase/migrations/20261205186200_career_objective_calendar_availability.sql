@@ -1,0 +1,1 @@
+-- Intentionally no-op. Objective target availability must remain fail-closed while target formulas are unapproved.

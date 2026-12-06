@@ -1,0 +1,2 @@
+-- Intentionally no-op. This prototype cohort target strategy was not in the approved numeric lock.
+-- The fail-closed state is preserved by 20261205187100_career_restore_approved_fail_closed_state.sql.

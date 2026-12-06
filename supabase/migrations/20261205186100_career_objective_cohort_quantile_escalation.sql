@@ -1,0 +1,2 @@
+-- Intentionally no-op. Cohort quantile escalation was an unsupported implementation assumption.
+-- Do not activate until a per-metric target strategy is explicitly approved or source-derived.

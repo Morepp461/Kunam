@@ -43,6 +43,28 @@ jobs:
       - name: Browser smoke tests
         run: npm run test:e2e
       - run: python3 -B scripts/validate.py
+      - name: Career Management dashboard payload regression
+        run: python3 -B scripts/test_career_management_dashboard.py
+      - name: Career and team history pagination regression
+        run: python3 -B scripts/test_career_history_pagination.py
+      - name: Career management milestone regression
+        run: python3 -B scripts/test_career_management_milestones.py
+      - name: Career plan manual progress and verification regression
+        run: python3 -B scripts/test_career_management_plan_progress.py
+      - name: Career Management scouting workflow and ACL regression
+        run: python3 -B scripts/test_career_management_scouting.py
+      - name: Career Management Rivalry engine regression
+        run: python3 -B scripts/test_career_management_rivalry.py
+      - name: Career Management authoritative metric and Plan template regression
+        run: python3 -B scripts/test_career_management_metric_sources.py
+      - name: Career Management Objective catalog and reward regression
+        run: python3 -B scripts/test_career_management_objectives.py
+      - name: Career Management Driver Rating attribute readiness regression
+        run: python3 -B scripts/test_career_management_rating_readiness.py
+      - name: Career Management Mentality and readiness regression
+        run: python3 -B scripts/test_career_management_mentality_readiness.py
+      - name: Career Management Personality scoring and effects regression
+        run: python3 -B scripts/test_career_management_personality.py
       - name: PageSpeed optimized asset regression checks
         run: python3 -B scripts/test_pagespeed_webp_assets.py
       - name: Paddock Access CORS regression checks
