@@ -5325,3 +5325,29 @@ All tables and columns referenced by the v1 Personality migrations exist in Prod
 - Race Engine remains future scope and is not a Personality dependency, evidence source, consumer, or release gate.
 
 **Remaining operational note:** Personality profiles will appear only after individual Drivers accumulate enough verified evidence in at least five traits. Do not weaken the readiness gate or fabricate missing Leadership/Communication/Social Interaction evidence merely to populate profiles.
+
+## I.51 Career & Team Management role-based release QA — 6 December 2026
+
+**Status: Testing role-based RPC QA passed; no persistent QA data created.**
+
+### Authenticated role verification
+
+- Executed a rollback-only database QA transaction on Supabase Testing using the existing Admin Test Personas and the authenticated database role.
+- Switched the Admin test account through the existing `admin_switch_test_persona` RPC. The test did not bypass the permanent-character guard or directly rewrite profile identity.
+- **Team Owner context:** verified the dashboard identifies the active member as Owner; Owner dashboard sections are present; scouting capacity and candidate RPCs return their expected payload types; Career Objective catalog and Management Plan templates are scoped to `Team Owner`; Driver-only Rating and Personality status RPCs reject the Owner context.
+- **Driver context:** verified the dashboard identifies the active member as Driver; Owner scouting reports, Team History, and livery revisions are not exposed; Driver Personality and Driver Rating status RPCs return their expected payloads; Career Objective catalog and Management Plan templates are scoped to Driver; Career History pagination is available; Owner-only scouting capacity and candidate RPCs reject the Driver context.
+- **Admin context:** verified the Admin-only Personality audit RPC returns its readiness payload for the selected Driver.
+- The checks ran with `SET LOCAL ROLE authenticated` and the test account's authenticated JWT claims. The entire transaction was rolled back. A follow-up read confirmed the Admin account's active profile remained on its original Driver persona.
+- No profile, team, wallet, objective, scouting, Personality, Mentality, Career History, or audit test data was persisted.
+
+### Release gate status
+
+- Personality System v1 implementation, evidence-based readiness, privacy boundaries, Admin controls, and Driver self-view are recorded in I.38–I.50.
+- Latest feature-branch Push CI and Pull Request CI both pass on HEAD `4e7b25794190596ba2570d015d22518d9aaee1c9`.
+- Vercel Staging deployment for application commit `44bf70e790866b2101925777bac17d7fc04949fd` remains `READY`; HTTP smoke checks for `/` and `/driver-panel/career-management` returned 200.
+- Testing and Production already contain the same 14 Personality migrations. Existing historical migration-ledger differences are documented in I.50 and must not be rewritten.
+- The feature branch is 255 commits ahead of `main` and has no commits behind it. PR #476 is mergeable but remains Draft until explicitly marked ready.
+- This checkpoint records authenticated database/RPC role verification plus the existing CI browser smoke suite. It does not claim a separate manual browser session for every role; no role credentials were available for a distinct authenticated browser-session test.
+- No Vercel environment settings were changed. No Production deployment or alias promotion is recorded in this checkpoint.
+
+**Release boundary:** No Race Engine implementation was added. Personality's five-trait evidence gate remains fail-closed; the absence of enough live evidence is not a release failure and must not be bypassed.
