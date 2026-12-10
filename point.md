@@ -5406,6 +5406,7 @@ Only the ten corrections listed below are authorized. Do not modify unrelated fe
 **Status:** NOT STARTED
 
 ### 2. Simplify footer
+**Status: IMPLEMENTED — CI pending.**
 - Remove only the CALERIS MASTERS descriptive block.
 - Keep Community & Support content and arrange exactly: left = Help Center + Support Vreeo; center = Join Our Discord; right = Privacy Policy + Terms & Conditions.
 - Preserve destinations and responsive behavior; reduce footer vertical footprint without deleting legal/support routes.
@@ -5488,3 +5489,9 @@ Each point must be implemented and verified individually. Before starting the ne
 - No database migration is required. No dependencies were added.
 - GitHub Actions Caleris CI was triggered on the feature commits; latest run for this point is pending: `48630710310` (commit `185ff8ecb7125dd0c45f08d293a7598e2cfc7c71`). Earlier intermediate commit runs are also active and are not release evidence.
 - Browser/route QA remains part of the release gate; do not mark this point release-verified until the final branch CI passes.
+
+### Delivery 2 — Simplify footer
+- Updated `src/MainLayout.tsx`: removed the CALERIS MASTERS logo/description block from the footer and retained the requested destinations in three columns: Help Center + Support VREEO on the left, Join Our Discord in the center, and Privacy Policy + Terms & Conditions on the right.
+- Added responsive footer overrides in `src/styles.css` to reduce vertical padding and keep the three-column desktop composition; mobile layout stacks the same links without removing any.
+- Existing legal and support routes/URLs are unchanged. No database migration or dependency change.
+- CI validation is running on the branch; browser visual QA remains part of the release gate.
