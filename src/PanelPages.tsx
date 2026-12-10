@@ -170,6 +170,7 @@ function LiveEntityDirectory({kind}:{kind:"drivers"|"teams"}){
     if(!active)return;
     if(result.snapshot){
      snapshot=result.snapshot;directoryCache[kind]=snapshot;
+     if(kind==="drivers")directoryRatingsUpdatedAt=0;
      setDrivers(snapshot.drivers);setTeams(snapshot.teams);setMarketValues(snapshot.marketValues);setDriverRatings(snapshot.driverRatings);
      setError(result.error||"");
     }else if(!cached){setError(result.error||"Direktori gagal dimuat.");setDrivers([]);setTeams([]);setMarketValues({});setDriverRatings({});}
