@@ -63,7 +63,6 @@
 
 /* Keep Career Management focused on actionable game controls, not explanatory copy. */
 .career-management-workspace .section-title-row>div>p{display:none}
-.career-management-workspace .career-objective-catalog-row{display:none}
 .career-management-workspace .career-compact-note{border:0;background:rgba(198,163,58,.055)}
 .career-management-workspace .panel-feature-copy>small:last-child{display:none}
 .career-management-workspace .career-info-details>p{max-width:760px}
