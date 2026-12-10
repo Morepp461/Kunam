@@ -153,17 +153,18 @@ function LiveEntityDirectory({kind}:{kind:"drivers"|"teams"}){
     const teamDirectory=(teamResult.data||[]) as DirectoryTeam[];
     const values=Object.fromEntries(((marketResult.data||[]) as {member_id:string;market_value_eur:number}[]).map(row=>[row.member_id,Number(row.market_value_eur)]));
     setDrivers(directory);setTeams(teamDirectory);setMarketValues(values);setBusy(false);
-    const snapshot:DirectorySnapshot={updatedAt:Date.now(),drivers:directory,teams:teamDirectory,marketValues:values,driverRatings:cached?.driverRatings||{}};
+    const snapshot:DirectorySnapshot={updatedAt:0,drivers:directory,teams:teamDirectory,marketValues:values,driverRatings:cached?.driverRatings||{}};
     directoryCache.drivers=snapshot;
     if(directory.length){
      const ratingResult=await supabase.rpc("caleris_get_public_driver_ratings",{p_member_ids:directory.map(row=>row.id)});
      if(active&&!ratingResult.error){
       const ratings=Object.fromEntries(((ratingResult.data||[]) as {member_id:string;overall_rating:number}[]).map(row=>[row.member_id,Number(row.overall_rating)]));
       setDriverRatings(ratings);
-      directoryCache.drivers={...snapshot,updatedAt:Date.now(),driverRatings:ratings};
+      directoryCache.drivers={...snapshot,updatedAt:marketResult.error?0:Date.now(),driverRatings:ratings};
      }
-    }else{setDriverRatings({});directoryCache.drivers={...snapshot,driverRatings:{}};}
+    }else{setDriverRatings({});directoryCache.drivers={...snapshot,updatedAt:marketResult.error?0:Date.now(),driverRatings:{}};}
     if(active&&marketResult.error)setError("Market value sementara tidak tersedia.");
+    if(active&&directory.length&&!directoryCache.drivers?.updatedAt)directoryCache.drivers={...snapshot,updatedAt:0};
    }else{
     const result=await supabase.from("caleris_team_directory").select("id,name,division_key").order("name").limit(250);
     if(!active)return;
