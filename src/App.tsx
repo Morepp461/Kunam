@@ -98,6 +98,7 @@ const RaceWeekendInput = lazy(() => import("./RaceWeekendInput"));
 const LocationSelectors = lazy(() => import("./LocationSelectors"));
 const TeamDriverContracts = lazy(() => import("./TeamDriverContracts"));
 const TeamContractRenewal = lazy(() => import("./TeamContractRenewal"));
+const TeamRoadmapSuggestions = lazy(() => import("./TeamRoadmapSuggestions"));
 const JobSearch = lazy(() => import("./JobSearch"));
 const PaddockRoleDetails = lazy(() => import("./PaddockRoleDetails"));
 const AdminRegisteredMembers = lazy(() => import("./AdminRegisteredMembers"));
@@ -237,7 +238,7 @@ function Application(){
   <Route path="/team-panel/driver-contracts" element={session&&!needsPaddockAccess&&(isAdmin||panelAccess.team_panel)?<TeamDriverContracts session={session} isAdmin={isAdmin}/>:<Navigate to={session?(needsPaddockAccess?"/paddock-access":"/dashboard"):"/"} replace/>}/>
   <Route path="/team-panel/budget-guard" element={session&&!needsPaddockAccess&&panelAccess.member_role==="Owner"?<CalerisIntelligence session={session} scope="budget"/>:<Navigate to={session?(needsPaddockAccess?"/paddock-access":"/dashboard"):"/"} replace/>}/>
   <Route path="/team-panel/contract-renewals" element={session&&!needsPaddockAccess&&(isAdmin||panelAccess.member_role==="Owner")?<TeamContractRenewal session={session} isAdmin={isAdmin}/>:<Navigate to={session?(needsPaddockAccess?"/paddock-access":"/dashboard"):"/"} replace/>}/>
-  <Route path="/team-panel/roadmap-suggestions" element={session&&!needsPaddockAccess&&panelAccess.member_role==="Owner"?<CalerisIntelligence session={session} scope="roadmap"/>:<Navigate to={session?(needsPaddockAccess?"/paddock-access":"/dashboard"):"/"} replace/>}/>
+  <Route path="/team-panel/roadmap-suggestions" element={session&&!needsPaddockAccess&&(isAdmin||panelAccess.member_role==="Owner")?<TeamRoadmapSuggestions session={session} isAdmin={isAdmin}/>:<Navigate to={session?(needsPaddockAccess?"/paddock-access":"/dashboard"):"/"} replace/>}/>
   <Route path="/driver-panel/contract-renewals" element={session&&!needsPaddockAccess&&(isAdmin||panelAccess.member_role==="Driver")?<CalerisIntelligence session={session} scope="renewals"/>:<Navigate to={session?(needsPaddockAccess?"/paddock-access":"/dashboard"):"/"} replace/>}/>
   <Route path="/admin/operations-intelligence" element={session&&!needsPaddockAccess&&isAdmin?<CalerisIntelligence session={session} scope="operations"/>:<Navigate to={session?(needsPaddockAccess?"/paddock-access":"/dashboard"):"/"} replace/>}/>
   <Route path="/team-panel/custom-livery" element={session&&!needsPaddockAccess&&(isAdmin||panelAccess.member_role==="Owner"||panelAccess.member_role==="Principal")?<TeamLivery isAdmin={isAdmin}/>:<Navigate to={session?(needsPaddockAccess?"/paddock-access":"/dashboard"):"/"} replace/>}/>
