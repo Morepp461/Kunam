@@ -5439,6 +5439,7 @@ Only the ten corrections listed below are authorized. Do not modify unrelated fe
 **Status:** NOT STARTED
 
 ### 6. Job Advert license and salary validation
+**Status: IMPLEMENTED — both database verifications passed; CI pending.**
 - Replace manual minimum-license text entry with a dropdown populated from the official license catalog already used by the application.
 - Validate minimum salary against the minimum salary for the selected license, using the authoritative existing license/salary mapping.
 - Validate maximum salary only as greater than the entered minimum salary; do not impose license-tier validation on maximum salary.
@@ -5521,3 +5522,10 @@ Each point must be implemented and verified individually. Before starting the ne
 - The desk shows active roster/contract counts, pending requests, pending offers, and negotiation history. Salary range is checked against the selected Driver's official license band in the UI and remains authoritatively validated by the existing database RPC.
 - Verified the current `member_decide_driver_renewal` database function: acceptance writes the agreed terms to `caleris_driver_contract_terms` and creates the relevant `economy_driver_contracts` rows for the renewal seasons; rejection does not apply the new contract. No new migration or formula change was needed.
 - CI/browser interaction QA remains pending; no dependency changes.
+
+### Delivery 6 — Job Advert license and salary validation
+- Confirmed the authoritative license catalog is `caleris_driver_salary_bands`; its four canonical selectable labels are Bronze, Silver, Gold, and Super License. The legacy `A` alias is excluded from the visible options.
+- Updated `src/TeamJobAdvert.tsx` to retain the canonical dropdown, initialize salary minimum from the selected license floor, and validate: salary minimum >= selected license floor; salary maximum > salary minimum. Removed the prior Super License salary ceiling and all license-tier checks against salary maximum.
+- Added `supabase/migrations/20261211092000_team_job_advert_license_salary_validation.sql`. The authoritative trigger validates the selected official license and its minimum salary, and requires maximum salary strictly greater than minimum without applying a license maximum.
+- Applied migration successfully to Supabase Testing and Production. Read verification on both confirms the trigger definition and canonical four-license list. No table data was changed.
+- No dependency changes; CI/browser form QA remains pending.
