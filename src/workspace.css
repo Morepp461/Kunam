@@ -603,3 +603,10 @@ body.light .admin-workflow-link{background:rgba(255,255,255,.65);border-color:rg
 .panel-directory-pagination .action:disabled{opacity:.4;cursor:not-allowed}
 .panel-data-table tbody tr{content-visibility:auto;contain-intrinsic-size:auto 58px}
 @media(max-width:640px){.panel-directory-pagination{align-items:flex-start;flex-direction:column}.panel-directory-pagination>div{width:100%}.panel-directory-pagination .action{flex:1}}
+
+.driver-character-profile{gap:14px}
+.driver-character-rating{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 16px;margin-top:4px;padding:14px 16px;border:1px solid rgba(198,163,58,.32);border-radius:8px;background:linear-gradient(120deg,rgba(198,163,58,.1),rgba(0,0,0,.12))}
+.driver-character-rating>div{display:flex;flex-direction:column;gap:3px}
+.driver-character-rating>strong{grid-column:2;grid-row:1/3;color:#f1d77e;font:700 30px 'Barlow Condensed',sans-serif}
+.driver-character-rating>strong small{margin-left:4px;color:#aaa;font-size:12px}
+.driver-character-rating>.muted,.driver-character-rating>.panel-note{grid-column:1/-1;margin:0;font-size:10px}
