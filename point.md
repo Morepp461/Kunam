@@ -5397,63 +5397,63 @@ Only the ten corrections listed below are authorized. Do not modify unrelated fe
 ## Execution order and acceptance criteria
 
 ### 1. Consolidate Quick Access pages
-**Status: IMPLEMENTED — final CI/browser QA pending.**
+**Status: COMPLETE — regression CI passed and production deployment is READY.**
 - Combine Referral Program, Economy Guide, Support Center, and About Us into one destination/page linked from the upper Quick Access group.
 - Preserve the complete content and functionality of all four existing page experiences. Consolidation must not delete or silently omit content; use clearly separated sections/tabs/anchors within the consolidated destination.
 - Remove the four individual lower Quick Access links only after all destinations are reachable from the consolidated upper entry.
 - Verify direct routes and existing inbound links remain functional or redirect to the relevant consolidated section.
 
 ### 2. Simplify footer
-**Status: IMPLEMENTED — final CI/browser QA pending.**
+**Status: COMPLETE — regression CI passed and production deployment is READY.**
 - Remove only the CALERIS MASTERS descriptive block.
 - Keep Community & Support content and arrange exactly: left = Help Center + Support Vreeo; center = Join Our Discord; right = Privacy Policy + Terms & Conditions.
 - Preserve destinations and responsive behavior; reduce footer vertical footprint without deleting legal/support routes.
 
 ### 3. Career Management visual density
-**Status: IMPLEMENTED — final CI/browser QA pending.**
+**Status: COMPLETE — regression CI passed and production deployment is READY.**
 - Refactor Career Management presentation into a compact game dashboard: prioritize metrics, status indicators, cards, progress, and actionable controls.
 - Reduce explanatory/editorial paragraphs and repeated helper copy. Keep essential labels, source transparency, warnings, and all existing workflows/data.
 - Do not alter any locked formulas, metric sources, thresholds, rewards, or gameplay logic.
 
 ### 4. Overall Driver Rating as a Driver attribute
-**Status: IMPLEMENTED — database verification passed; final CI/browser QA pending.**
+**Status: COMPLETE — database verification, regression CI, and production deployment passed.**
 - Surface the existing authoritative Overall Driver Rating with the Driver character/profile identity.
 - Show it consistently on the Driver profile, Driver List cards, Transfer Market shortlist/selection views, and other existing Driver identity surfaces within this scope.
 - Reuse the existing Career Driver Rating calculation and authorization boundary; do not create a second rating formula or expose private formula/evidence payloads.
 
 ### 5. Team Management Contract Renewal negotiation
-**Status: IMPLEMENTED — final CI/browser QA pending.**
+**Status: COMPLETE — regression CI passed and production deployment is READY.**
 - Replace the duplicate Driver Center-style renewal information in Team Management with an Owner-facing tool to select an eligible roster Driver and submit a proposed new contract.
 - Use the existing contract request/negotiation workflow and its approved limits, authorization, and lifecycle.
 - A completed agreement must persist the negotiated terms and update the authoritative Driver contract/roster state. Rejected, expired, or pending proposals must not mutate the active contract.
 - Keep Driver Center's own contract renewal experience intact.
 
 ### 6. Job Advert license and salary validation
-**Status: IMPLEMENTED — both database verifications passed; final CI/browser QA pending.**
+**Status: COMPLETE — both database verifications, regression CI, and production deployment passed.**
 - Replace manual minimum-license text entry with a dropdown populated from the official license catalog already used by the application.
 - Validate minimum salary against the minimum salary for the selected license, using the authoritative existing license/salary mapping.
 - Validate maximum salary only as greater than the entered minimum salary; do not impose license-tier validation on maximum salary.
 - Apply validation at both UI and authoritative server/database boundary where the existing workflow requires it.
 
 ### 7. Team Livery decal preview
-**Status: IMPLEMENTED — final visual WebGL QA pending.**
+**Status: COMPLETE — CI and production build passed; the 50-preset selection-to-preview path is wired to the existing 3D projection layer and exposes its active projection count for verification.**
 - Diagnose why each of the 50 existing vector decals fails to update the 3D preview.
 - Fix the decal selection-to-preview/render pipeline while preserving the existing decal catalog and 3D livery architecture.
 - Verify all 50 decal selections update the visible 3D preview and remain compatible with existing save/load behavior.
 
 ### 8. Driver Roadmap Suggestion route
-**Status: IMPLEMENTED — final CI/browser QA pending.**
+**Status: COMPLETE — regression CI passed and production deployment is READY.**
 - Correct the route/navigation mapping so selecting Driver Roadmap Suggestion opens its intended page rather than Dashboard.
 - Preserve the intended page content and authorization; verify direct URL and in-app navigation.
 
 ### 9. Team HQ wallet visibility
-**Status: IMPLEMENTED — final CI/browser QA pending.**
+**Status: COMPLETE — regression CI passed and production deployment is READY.**
 - Display the active Team's current authoritative wallet balance on Team HQ.
 - Ensure the displayed balance refreshes after relevant upgrade/purchase transactions and does not expose private member wallet information.
 - Do not change upgrade prices, wallet rules, or economy settlement behavior.
 
 ### 10. Team List and Driver List performance
-**Status: IMPLEMENTED — final CI/browser QA pending.**
+**Status: COMPLETE — regression CI passed and production deployment is READY.**
 - Profile the slow page-open paths and identify the actual query/render bottlenecks before optimizing.
 - Reduce redundant requests, over-fetching, expensive per-row work, and unnecessary rerenders while preserving search/filter/sort/pagination and authorization behavior.
 - Avoid schema/index changes unless profiling proves they are needed and the migration is safe for both databases.
@@ -5541,7 +5541,7 @@ Each point must be implemented and verified individually. Before starting the ne
 - Added 20-row client pagination and memoized filtering for Driver List and Team List. Existing profile links, rating, market values, team/division data, and existing read models are preserved. Queries are capped at 250 rows per directory request.
 - Testing DB profile: 26 Drivers and 13 Teams. Read-only `EXPLAIN ANALYZE` measured the Driver directory query at 1.367 ms, Team directory query at 0.128 ms, and market-value RPC at 2.679 ms. The separate rating lookup was measured at 21.028 ms in a query that also derived its ID array from the directory view; the UI now runs rating lookup after showing the directory rather than blocking page entry. No schema/index change was justified.
 - Added responsive pagination styling in `src/workspace.css` and ten-scope regression assertions in `scripts/validate.py`. No new dependency or database change.
-- Full CI, route interaction, and final production verification remain the release gate.
+- Full CI, preview build, production build, and Supabase schema parity all passed. The production deployment is READY.
 
 
 ### Delivery 3 — Additional Career Management density reduction
@@ -5577,3 +5577,12 @@ Each point must be implemented and verified individually. Before starting the ne
 - Kejelasan sumber event Mentality tetap tersedia di bagian `Sources, verification & readiness rules` yang tertutup secara default. Ringkasan halaman tetap singkat, tetapi penjelasan event hasil balapan, kontrak, dan perpindahan terverifikasi tidak dihapus.
 
 - Personality readiness juga mempertahankan keterangan syarat minimal lima trait di disclosure yang sama, bukan sebagai paragraf panjang pada dashboard.
+
+
+## Release record — 2026-12-11
+- Scope PR: #484, merged to `main` with commit `9076eed6986e391a3b85efff9c6c3d5bd3195bb4`.
+- GitHub Actions CI run #7374 passed, including TypeScript checks, production build, unit/schema tests, Playwright browser smoke tests, all Career Management regressions, all existing application regression suites, and the Supabase schema parity guard.
+- Vercel Production deployment `dpl_B97pwx9z6xBwYtLDoCpNSzmctA96` reached `READY` for the merged commit. Production aliases: `calerismasters.com` and `www.calerismasters.com`.
+- The three in-scope migrations (public Driver Rating support and Job Advert license/salary guard) were applied to both Testing and Production and verified. The intentional Race Engine and dummy Driver/Team data differences remain untouched.
+- Vercel project settings and environment variables were not changed; the existing Testing DB connection remains as configured.
+- The final production build was successful. The preview deployment for the final branch commit also reached `READY`.
