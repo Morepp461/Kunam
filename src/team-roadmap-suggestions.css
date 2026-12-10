@@ -1,0 +1,21 @@
+.team-roadmap-suggestions{gap:16px}
+.team-roadmap-heading{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.team-roadmap-heading h1{margin:4px 0;font:700 clamp(28px,4vw,38px) 'Barlow Condensed',sans-serif;color:#f4f3ef}
+.team-roadmap-heading p{margin:0;color:#aeb1b4;font-size:12px}
+.team-roadmap-heading>svg{color:#e6c76b}
+.team-roadmap-notice{padding:10px 12px;border:1px solid rgba(198,163,58,.25);border-radius:7px;color:#e6d59b;background:rgba(198,163,58,.07);font-size:12px}
+.team-roadmap-suggestions label{display:flex;flex-direction:column;gap:7px;color:#dedbd2;font-size:12px;font-weight:600}
+.team-roadmap-suggestions select,.team-roadmap-suggestions input,.team-roadmap-suggestions textarea{width:100%;min-width:0;padding:10px 11px;border:1px solid rgba(255,255,255,.14);border-radius:6px;background:#101317;color:#f4f3ef;font:inherit}
+.team-roadmap-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.team-roadmap-note{grid-column:1/-1}
+.team-roadmap-form button{justify-self:start}
+.team-roadmap-record{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px 2px;border-bottom:1px solid rgba(255,255,255,.08)}
+.team-roadmap-record:last-child{border-bottom:0}
+.team-roadmap-record>div{display:flex;flex-direction:column;gap:5px;min-width:0}
+.team-roadmap-record strong{font-size:12px;color:#f4f3ef}
+.team-roadmap-record small,.team-roadmap-record p{margin:0;color:#aeb1b4;font-size:10px}
+.team-roadmap-status{flex:none;padding:5px 8px;border:1px solid rgba(255,255,255,.12);border-radius:5px;color:#c8c8c2;font-size:9px;font-weight:700}
+.team-roadmap-status.status-accepted{color:#a9d4b4;border-color:rgba(111,170,128,.35)}
+.team-roadmap-status.status-rejected{color:#e2a2a2;border-color:rgba(200,90,90,.35)}
+.team-roadmap-admin-note{display:flex;align-items:center;gap:8px;color:#aeb1b4;font-size:11px}
+@media(max-width:620px){.team-roadmap-form{grid-template-columns:1fr}.team-roadmap-note{grid-column:auto}.team-roadmap-record{align-items:flex-start;flex-direction:column}}
