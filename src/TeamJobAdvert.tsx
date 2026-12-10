@@ -39,7 +39,7 @@ export default function TeamJobAdvert(){
  };
  useEffect(()=>{void load()},[]);
  const selectedBand=useMemo(()=>bands.find(b=>b.license_label===license)||null,[bands,license]);
- const salaryCeiling=useMemo(()=>bands.reduce((max,b)=>Math.max(max,Number(b.salary_max_eur)),0),[bands]);
+
 
  const changePosition=(value:"Driver"|"Team Owner")=>{
   setPosition(value);
@@ -48,15 +48,15 @@ export default function TeamJobAdvert(){
  const changeLicense=(value:string)=>{
   setLicense(value);
   const band=bands.find(b=>b.license_label===value);
-  if(band){setSalaryMin(String(band.salary_min_eur));setSalaryMax(String(salaryCeiling));}
+  if(band){setSalaryMin(String(band.salary_min_eur));setSalaryMax(String(band.salary_max_eur));}
   else{setSalaryMin("");setSalaryMax("");}
  };
  const publish=async(e:FormEvent<HTMLFormElement>)=>{
   e.preventDefault();if(!supabase||!team)return;
   if(position==="Driver"){
    const min=Number(salaryMin),max=Number(salaryMax);
-   if(!selectedBand||!Number.isFinite(min)||!Number.isFinite(max)||min<Number(selectedBand.salary_min_eur)||max>salaryCeiling||max<min){
-    setNotice("Rentang gaji harus sesuai lisensi minimum dan batas maksimum Super License.");return;
+   if(!selectedBand||!Number.isFinite(min)||!Number.isFinite(max)||min<Number(selectedBand.salary_min_eur)||max<=min){
+    setNotice("Salary minimum harus minimal sesuai lisensi yang dipilih, dan salary maximum harus lebih besar dari salary minimum.");return;
    }
   }
   setSaving(true);setNotice("");
@@ -89,10 +89,10 @@ export default function TeamJobAdvert(){
      {position==="Driver"&&<>
       <label>Minimum driver license<select required value={license} onChange={e=>changeLicense(e.target.value)}><option value="">Pilih lisensi minimum</option>{bands.filter(b=>b.license_label!=="A").map(b=><option key={b.license_label} value={b.license_label}>{b.license_label}</option>)}</select></label>
       <div className="team-job-advert-row">
-       <label>Salary minimum (€)<input required type="number" min={selectedBand?.salary_min_eur||1} max={salaryCeiling||undefined} step="1000" value={salaryMin} onChange={e=>setSalaryMin(e.target.value)} placeholder="Minimum salary"/></label>
-       <label>Salary maximum (€)<input required type="number" min={salaryMin||selectedBand?.salary_min_eur||1} max={salaryCeiling||undefined} step="1000" value={salaryMax} onChange={e=>setSalaryMax(e.target.value)} placeholder="Maximum salary"/></label>
+       <label>Salary minimum (€)<input required type="number" min={selectedBand?.salary_min_eur||1} step="0.01" value={salaryMin} onChange={e=>setSalaryMin(e.target.value)} placeholder="Minimum salary"/></label>
+       <label>Salary maximum (€)<input required type="number" min={salaryMin?Number(salaryMin)+0.01:(selectedBand?Number(selectedBand.salary_min_eur)+0.01:1)} step="0.01" value={salaryMax} onChange={e=>setSalaryMax(e.target.value)} placeholder="Maximum salary"/></label>
       </div>
-      {selectedBand&&<p className="team-job-advert-muted">Lisensi {selectedBand.license_label}: minimum {euro(Number(selectedBand.salary_min_eur))}. Batas maksimum lowongan mengikuti Super License: {euro(salaryCeiling)}.</p>}
+      {selectedBand&&<p className="team-job-advert-muted">Lisensi {selectedBand.license_label}: salary minimum minimal {euro(Number(selectedBand.salary_min_eur))}. Salary maximum harus lebih besar dari salary minimum dan tidak dibatasi tier lisensi.</p>}
      </>}
      <label>Advert title<input value={title} onChange={e=>setTitle(e.target.value)} placeholder="Opsional"/></label>
      <label>Description<textarea rows={3} value={description} onChange={e=>setDescription(e.target.value)} placeholder="Informasi tambahan (opsional)"/></label>
