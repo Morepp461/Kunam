@@ -5397,86 +5397,67 @@ Only the ten corrections listed below are authorized. Do not modify unrelated fe
 ## Execution order and acceptance criteria
 
 ### 1. Consolidate Quick Access pages
-**Status: IMPLEMENTED — CI running.**
+**Status: IMPLEMENTED — final CI/browser QA pending.**
 - Combine Referral Program, Economy Guide, Support Center, and About Us into one destination/page linked from the upper Quick Access group.
 - Preserve the complete content and functionality of all four existing page experiences. Consolidation must not delete or silently omit content; use clearly separated sections/tabs/anchors within the consolidated destination.
 - Remove the four individual lower Quick Access links only after all destinations are reachable from the consolidated upper entry.
 - Verify direct routes and existing inbound links remain functional or redirect to the relevant consolidated section.
 
-**Status:** NOT STARTED
-
 ### 2. Simplify footer
-**Status: IMPLEMENTED — CI pending.**
+**Status: IMPLEMENTED — final CI/browser QA pending.**
 - Remove only the CALERIS MASTERS descriptive block.
 - Keep Community & Support content and arrange exactly: left = Help Center + Support Vreeo; center = Join Our Discord; right = Privacy Policy + Terms & Conditions.
 - Preserve destinations and responsive behavior; reduce footer vertical footprint without deleting legal/support routes.
 
-**Status:** NOT STARTED
-
 ### 3. Career Management visual density
-**Status: IMPLEMENTED — CI pending.**
+**Status: IMPLEMENTED — final CI/browser QA pending.**
 - Refactor Career Management presentation into a compact game dashboard: prioritize metrics, status indicators, cards, progress, and actionable controls.
 - Reduce explanatory/editorial paragraphs and repeated helper copy. Keep essential labels, source transparency, warnings, and all existing workflows/data.
 - Do not alter any locked formulas, metric sources, thresholds, rewards, or gameplay logic.
 
-**Status:** NOT STARTED
-
 ### 4. Overall Driver Rating as a Driver attribute
-**Status: IMPLEMENTED — database verification passed; CI pending.**
+**Status: IMPLEMENTED — database verification passed; final CI/browser QA pending.**
 - Surface the existing authoritative Overall Driver Rating with the Driver character/profile identity.
 - Show it consistently on the Driver profile, Driver List cards, Transfer Market shortlist/selection views, and other existing Driver identity surfaces within this scope.
 - Reuse the existing Career Driver Rating calculation and authorization boundary; do not create a second rating formula or expose private formula/evidence payloads.
 
-**Status:** NOT STARTED
-
 ### 5. Team Management Contract Renewal negotiation
-**Status: IMPLEMENTED — CI pending.**
+**Status: IMPLEMENTED — final CI/browser QA pending.**
 - Replace the duplicate Driver Center-style renewal information in Team Management with an Owner-facing tool to select an eligible roster Driver and submit a proposed new contract.
 - Use the existing contract request/negotiation workflow and its approved limits, authorization, and lifecycle.
 - A completed agreement must persist the negotiated terms and update the authoritative Driver contract/roster state. Rejected, expired, or pending proposals must not mutate the active contract.
 - Keep Driver Center's own contract renewal experience intact.
 
-**Status:** NOT STARTED
-
 ### 6. Job Advert license and salary validation
-**Status: IMPLEMENTED — both database verifications passed; CI pending.**
+**Status: IMPLEMENTED — both database verifications passed; final CI/browser QA pending.**
 - Replace manual minimum-license text entry with a dropdown populated from the official license catalog already used by the application.
 - Validate minimum salary against the minimum salary for the selected license, using the authoritative existing license/salary mapping.
 - Validate maximum salary only as greater than the entered minimum salary; do not impose license-tier validation on maximum salary.
 - Apply validation at both UI and authoritative server/database boundary where the existing workflow requires it.
 
-**Status:** NOT STARTED
-
 ### 7. Team Livery decal preview
-**Status: IMPLEMENTED — CI pending.**
+**Status: IMPLEMENTED — final visual WebGL QA pending.**
 - Diagnose why each of the 50 existing vector decals fails to update the 3D preview.
 - Fix the decal selection-to-preview/render pipeline while preserving the existing decal catalog and 3D livery architecture.
 - Verify all 50 decal selections update the visible 3D preview and remain compatible with existing save/load behavior.
 
-**Status:** NOT STARTED
-
 ### 8. Driver Roadmap Suggestion route
-**Status: IMPLEMENTED — CI pending.**
+**Status: IMPLEMENTED — final CI/browser QA pending.**
 - Correct the route/navigation mapping so selecting Driver Roadmap Suggestion opens its intended page rather than Dashboard.
 - Preserve the intended page content and authorization; verify direct URL and in-app navigation.
 
-**Status:** NOT STARTED
-
 ### 9. Team HQ wallet visibility
-**Status: IMPLEMENTED — CI pending.**
+**Status: IMPLEMENTED — final CI/browser QA pending.**
 - Display the active Team's current authoritative wallet balance on Team HQ.
 - Ensure the displayed balance refreshes after relevant upgrade/purchase transactions and does not expose private member wallet information.
 - Do not change upgrade prices, wallet rules, or economy settlement behavior.
 
-**Status:** NOT STARTED
-
 ### 10. Team List and Driver List performance
+**Status: IMPLEMENTED — final CI/browser QA pending.**
 - Profile the slow page-open paths and identify the actual query/render bottlenecks before optimizing.
 - Reduce redundant requests, over-fetching, expensive per-row work, and unnecessary rerenders while preserving search/filter/sort/pagination and authorization behavior.
 - Avoid schema/index changes unless profiling proves they are needed and the migration is safe for both databases.
 - Verify with targeted tests and repeatable query/render measurements.
-
-**Status:** NOT STARTED
 
 ## Per-point delivery log
 Each point must be implemented and verified individually. Before starting the next point, append its implementation summary, changed files, tests/QA evidence, and any migration IDs to this section. Do not mark a point complete without passing its targeted regression checks.
@@ -5506,7 +5487,8 @@ Each point must be implemented and verified individually. Before starting the ne
 ### Delivery 3 — Career Management visual density
 - Updated `src/CareerManagement.tsx` and `src/career-management.css` to prioritize compact metrics, short section descriptions, tighter cards/lists, and collapsible source/formula explanations.
 - Shortened status copy and removed the long introductory paragraph. Detailed integrity/readiness explanation remains available in a collapsed disclosure; scouting report scope remains available in a disclosure.
-- Preserved all existing RPC calls, objective/plan/scouting workflows, rating/mentality/personality sources, readiness gates, and formulas. No database migration or dependency change.
+- Converted objective catalog metadata and plan descriptions/metric details/milestones into compact disclosure rows. Primary objective/plan titles, status, deadline, rewards, and progress remain visible; explanatory source/verification detail is available on demand.
+- Preserved all existing RPC calls, objective/plan/scouting workflows, rating/mentality/personality sources, readiness gates, and formulas. No database migration or dependency change.n/scouting workflows, rating/mentality/personality sources, readiness gates, and formulas. No database migration or dependency change.
 - CI is triggered by the branch commits; visual/browser QA remains part of the release gate.
 
 ### Delivery 4 — Overall Driver Rating on Driver identity surfaces
