@@ -5537,7 +5537,9 @@ Each point must be implemented and verified individually. Before starting the ne
 ### Delivery 10 — Driver List and Team List responsiveness
 - Identified a blocking request chain in Driver List: the initial directory/market-value requests completed before the rating request started, and the page kept its loading state until the rating request returned.
 - Changed `src/PanelPages.tsx` so the core directory rows render as soon as the directory and team/market data return; Overall Driver Rating is loaded asynchronously afterward and no longer blocks the list from appearing.
-- Added a 45-second in-memory cache for the official directory read models, avoiding repeated database round trips when navigating away and back. Stale cached data remains visible while refresh runs.
-- Added 20-row client pagination and memoized filtering for Driver List and Team List. Existing profile links, rating, market values, team/division data, and the existing read models are preserved.
-- Added responsive compact pagination styling in `src/workspace.css`. No new dependency, migration, or database change.
-- CI, route interaction, and production-like performance verification remain pending.
+- Added a 45-second in-memory cache for official directory read models, avoiding repeated database round trips when navigating away and back. Stale cached data remains visible while refresh runs; incomplete market/rating responses remain stale so they are retried instead of being cached as complete.
+- Added 20-row client pagination and memoized filtering for Driver List and Team List. Existing profile links, rating, market values, team/division data, and existing read models are preserved. Queries are capped at 250 rows per directory request.
+- Testing DB profile: 26 Drivers and 13 Teams. Read-only `EXPLAIN ANALYZE` measured the Driver directory query at 1.367 ms, Team directory query at 0.128 ms, and market-value RPC at 2.679 ms. The separate rating lookup was measured at 21.028 ms in a query that also derived its ID array from the directory view; the UI now runs rating lookup after showing the directory rather than blocking page entry. No schema/index change was justified.
+- Added responsive pagination styling in `src/workspace.css` and ten-scope regression assertions in `scripts/validate.py`. No new dependency or database change.
+- Full CI, route interaction, and final production verification remain the release gate.
+
