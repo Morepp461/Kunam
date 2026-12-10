@@ -14,6 +14,7 @@ export default function PublicMemberId() {
   const [record, setRecord] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [unavailable, setUnavailable] = useState(false);
+  const [driverRating, setDriverRating] = useState<number | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -31,6 +32,10 @@ export default function PublicMemberId() {
       } else {
         setUnavailable(false);
         setRecord(data);
+        if (data.member?.role === "Driver" && data.member?.member_code) {
+          const ratingResult = await supabase.rpc("caleris_get_public_driver_rating_by_code", { p_member_code: data.member.member_code });
+          if (active) setDriverRating(ratingResult.error || ratingResult.data == null ? null : Number(ratingResult.data));
+        } else setDriverRating(null);
       }
       setLoading(false);
     };
@@ -73,6 +78,7 @@ export default function PublicMemberId() {
         <p>{member.team_name || "Independent"} · {member.member_code}</p>
         <p><strong>User Reputation:</strong> {member.user_reputation ? Number(member.user_reputation.score).toLocaleString("id-ID") + " / 9.999 · " + member.user_reputation.band : "Belum dihitung"}</p>
         <p><strong>Total Fans:</strong> {Number(member.total_fans || 0).toLocaleString("id-ID")}</p>
+        {member.role === "Driver" && <p><strong>Overall Driver Rating:</strong> {driverRating == null ? "Belum tersedia" : driverRating.toFixed(1) + " / 100"}</p>}
         {member.role === "Driver" && <p><strong>Market Value:</strong> {member.market_value_eur == null ? "Belum tersedia" : "€ " + Number(member.market_value_eur).toLocaleString("id-ID")}</p>}
         <div className="cp-id-level"><strong>LV {Number(progression.level ?? 0)}</strong><span>{Number(progression.xp ?? 0).toLocaleString("id-ID")} XP</span></div>
       </div>
