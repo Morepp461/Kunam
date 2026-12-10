@@ -5551,3 +5551,11 @@ Each point must be implemented and verified individually. Before starting the ne
 - The balance is refreshed by the existing `load()` flow after upgrades and maintenance transactions, and by the existing Refresh action. No wallet values are duplicated or calculated client-side.
 - Added a compact highlighted balance treatment in `src/team-hq.css`.
 - No schema migration, dependency change, or economy-rule change. CI/browser refresh QA remains pending.
+
+### Delivery 10 — Driver List and Team List responsiveness
+- Identified a blocking request chain in Driver List: the initial directory/market-value requests completed before the rating request started, and the page kept its loading state until the rating request returned.
+- Changed `src/PanelPages.tsx` so the core directory rows render as soon as the directory and team/market data return; Overall Driver Rating is loaded asynchronously afterward and no longer blocks the list from appearing.
+- Added a 45-second in-memory cache for the official directory read models, avoiding repeated database round trips when navigating away and back. Stale cached data remains visible while refresh runs.
+- Added 20-row client pagination and memoized filtering for Driver List and Team List. Existing profile links, rating, market values, team/division data, and the existing read models are preserved.
+- Added responsive compact pagination styling in `src/workspace.css`. No new dependency, migration, or database change.
+- CI, route interaction, and production-like performance verification remain pending.
