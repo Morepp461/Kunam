@@ -518,8 +518,8 @@ if __name__ == "__main__":
     for fragment in ['className="footer-column footer-support"', 'className="footer-column footer-discord"', 'className="footer-column footer-legal"', 'Join Our Discord', 'Privacy Policy', 'Terms &amp; Conditions']:
         assert fragment in main_layout, f"Compact footer structure missing: {fragment}"
     assert "footer-brand" not in main_layout[main_layout.index("function SiteFooter"):], "Legacy footer brand block remains"
-    assert "catalog.map(item=><div className=\"panel-list-row career-objective-catalog-row\"" not in career_ui, "Verbose duplicate Career Objective catalog list remains"
-    assert ".career-objective-catalog-row{display:none}" in career_css, "Career Management compact catalog styling missing"
+    assert "career-objective-catalog-row" in career_ui and "career-record-details" in career_ui, "Career Management objective and plan metadata must be compact disclosures"
+    assert ".career-objective-catalog-row{padding-block:10px}" in career_css, "Career Management compact catalog styling missing"
     assert "caleris_get_public_driver_ratings" in app_ui and "Overall Driver Rating" in app_ui, "Public Driver profile rating missing"
     assert "caleris_get_public_driver_ratings" in panel_ui and "Overall Rating" in panel_ui, "Driver List rating missing"
     assert "shortlistIds.includes(m.id)" in transfer_ui and "m.overallRating" in transfer_ui, "Transfer Market rating/shortlist integration missing"
