@@ -5463,6 +5463,7 @@ Only the ten corrections listed below are authorized. Do not modify unrelated fe
 **Status:** NOT STARTED
 
 ### 9. Team HQ wallet visibility
+**Status: IMPLEMENTED — CI pending.**
 - Display the active Team's current authoritative wallet balance on Team HQ.
 - Ensure the displayed balance refreshes after relevant upgrade/purchase transactions and does not expose private member wallet information.
 - Do not change upgrade prices, wallet rules, or economy settlement behavior.
@@ -5544,3 +5545,9 @@ Each point must be implemented and verified individually. Before starting the ne
 - Added dedicated `src/TeamRoadmapSuggestions.tsx` and `src/team-roadmap-suggestions.css`. Team Owners can submit Driver/attribute/target/note suggestions through the existing `caleris_driver_roadmap_suggestions` insert workflow; Admins receive a read-only team suggestion view consistent with the existing RLS policies.
 - Updated `src/App.tsx` to route the menu path directly to the dedicated page and allow both Team Owner and Admin access. Driver decision workflow and roadmap formulas are unchanged.
 - No migration or dependency changes. CI and browser route QA remain pending.
+
+### Delivery 9 — Team HQ Team Wallet balance
+- Updated `src/TeamHQ.tsx` to read the active season and call the existing owner-authorized `team_owner_get_budget_snapshot` RPC. The authoritative `wallet_balance` is displayed in the Team HQ summary for Team Owners.
+- The balance is refreshed by the existing `load()` flow after upgrades and maintenance transactions, and by the existing Refresh action. No wallet values are duplicated or calculated client-side.
+- Added a compact highlighted balance treatment in `src/team-hq.css`.
+- No schema migration, dependency change, or economy-rule change. CI/browser refresh QA remains pending.
