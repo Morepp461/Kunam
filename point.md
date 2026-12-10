@@ -5488,7 +5488,7 @@ Each point must be implemented and verified individually. Before starting the ne
 - Updated `src/CareerManagement.tsx` and `src/career-management.css` to prioritize compact metrics, short section descriptions, tighter cards/lists, and collapsible source/formula explanations.
 - Shortened status copy and removed the long introductory paragraph. Detailed integrity/readiness explanation remains available in a collapsed disclosure; scouting report scope remains available in a disclosure.
 - Converted objective catalog metadata and plan descriptions/metric details/milestones into compact disclosure rows. Primary objective/plan titles, status, deadline, rewards, and progress remain visible; explanatory source/verification detail is available on demand.
-- Preserved all existing RPC calls, objective/plan/scouting workflows, rating/mentality/personality sources, readiness gates, and formulas. No database migration or dependency change.n/scouting workflows, rating/mentality/personality sources, readiness gates, and formulas. No database migration or dependency change.
+- Preserved all existing RPC calls, objective/plan/scouting workflows, rating/mentality/personality sources, readiness gates, and formulas. No database migration or dependency change.
 - CI is triggered by the branch commits; visual/browser QA remains part of the release gate.
 
 ### Delivery 4 — Overall Driver Rating on Driver identity surfaces
