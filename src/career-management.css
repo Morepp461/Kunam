@@ -62,3 +62,15 @@
 .career-objective-catalog-row{padding-block:10px}
 .career-objective-catalog-row>div{min-width:0}
 .career-progress-line{display:block;margin-top:5px}
+
+/* Keep Career Management focused on actionable game controls, not explanatory copy. */
+.career-management-workspace .section-title-row>div>p{display:none}
+.career-management-workspace .career-objective-catalog-row{display:none}
+.career-management-workspace .career-compact-note{border:0;background:rgba(198,163,58,.055)}
+.career-management-workspace .panel-feature-copy>small:last-child{display:none}
+.career-management-workspace .career-info-details>p{max-width:760px}
+.career-management-workspace .panel-list-row{min-height:48px}
+.career-management-workspace .panel-list-row>div>small{line-height:1.25}
+.career-management-workspace .panel-scouting-payload{font-size:10px;max-height:260px}
+.public-driver-rating{display:inline-flex;align-items:baseline;gap:3px;color:#e9cc72;font-variant-numeric:tabular-nums}
+.public-driver-rating small{font-size:10px;color:#9fa4a8}
