@@ -507,3 +507,20 @@ if __name__ == "__main__":
         assert fragment in cale_ui, f"Cale assistant resize/dismissal missing: {fragment}"
     assert "cale-assistant__resize" in cale_css
     assert 'closest(".toast")' in app_ui, "Toast outside-click dismissal missing"
+
+    main_layout = (ROOT / "src/MainLayout.tsx").read_text(encoding="utf-8")
+    career_ui = (ROOT / "src/CareerManagement.tsx").read_text(encoding="utf-8")
+    career_css = (ROOT / "src/career-management.css").read_text(encoding="utf-8")
+    panel_ui = (ROOT / "src/PanelPages.tsx").read_text(encoding="utf-8")
+    transfer_ui = (ROOT / "src/DriverTransferMarket.tsx").read_text(encoding="utf-8")
+    for fragment in ['label:"Caleris Hub"', 'to:"/caleris-hub"', 'function groupQuickAccess']:
+        assert fragment in main_layout, f"Quick Access consolidation missing: {fragment}"
+    for fragment in ['className="footer-support"', 'className="footer-discord"', 'className="footer-legal"', 'Join Our Discord', 'Privacy Policy', 'Terms &amp; Conditions']:
+        assert fragment in main_layout, f"Compact footer structure missing: {fragment}"
+    assert "footer-brand" not in main_layout[main_layout.index("function SiteFooter"):], "Legacy footer brand block remains"
+    assert "catalog.map(item=><div className=\"panel-list-row career-objective-catalog-row\"" not in career_ui, "Verbose duplicate Career Objective catalog list remains"
+    assert ".career-objective-catalog-row{display:none}" in career_css, "Career Management compact catalog styling missing"
+    assert "caleris_get_public_driver_ratings" in app_ui and "Overall Driver Rating" in app_ui, "Public Driver profile rating missing"
+    assert "caleris_get_public_driver_ratings" in panel_ui and "Overall Rating" in panel_ui, "Driver List rating missing"
+    assert "shortlistIds.includes(m.id)" in transfer_ui and "m.overallRating" in transfer_ui, "Transfer Market rating/shortlist integration missing"
+    assert "directoryInFlight" in panel_ui and "DIRECTORY_CACHE_TTL=180_000" in panel_ui, "Directory request deduplication/cache missing"
