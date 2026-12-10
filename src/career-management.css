@@ -31,3 +31,23 @@
 @media(max-width:640px){.panel-milestone-row{align-items:flex-start;flex-direction:column}.panel-milestone-row>div{justify-content:flex-start}}
 
 .panel-scouting-payload{max-width:100%;max-height:420px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;margin:10px 0 0;padding:12px;border:1px solid rgba(198,163,58,.18);border-radius:6px;background:rgba(8,10,13,.7);color:#d8d7d2;font:11px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace}
+
+
+/* Compact game-dashboard presentation; gameplay and metric calculations stay untouched. */
+.career-management-workspace{gap:14px}
+.career-page-heading{display:flex;align-items:baseline;flex-wrap:wrap;gap:5px 12px;margin-bottom:2px}
+.career-page-heading .page-title{margin:0}
+.career-character-label{color:#aeb1b4;font-size:11px;font-weight:600}
+.career-management-workspace .panel-card-grid{gap:10px;margin-bottom:2px}
+.career-management-workspace .workspace-card{padding:clamp(13px,1.8vw,19px)}
+.career-management-workspace .section-title-row{margin-bottom:10px}
+.career-management-workspace .section-title-row p{margin:3px 0 0;color:#9fa4a8;font-size:11px;line-height:1.35}
+.career-management-workspace .career-compact-note{margin:0 0 10px;padding:8px 10px;font-size:10px;line-height:1.35}
+.career-management-workspace .panel-list-row{gap:10px;padding:10px 2px}
+.career-management-workspace .panel-list-row small{font-size:10px;line-height:1.35}
+.career-info-details{margin-top:4px;color:#b8b8b3;font-size:11px}
+.career-info-details summary{display:flex;align-items:center;gap:7px;min-height:30px;color:#d8c17a;font-weight:700;cursor:pointer;list-style:none}
+.career-info-details summary::-webkit-details-marker{display:none}
+.career-info-details>p,.career-info-details>small{display:block;margin:8px 0 0;color:#aeb1b4;font-size:11px;line-height:1.5}
+.career-integrity-card{padding-top:12px!important;padding-bottom:12px!important}
+@media(max-width:640px){.career-management-workspace{gap:10px}.career-management-workspace .workspace-card{padding:12px}.career-page-heading{gap:3px 8px}}
