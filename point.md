@@ -5543,3 +5543,27 @@ Each point must be implemented and verified individually. Before starting the ne
 - Added responsive pagination styling in `src/workspace.css` and ten-scope regression assertions in `scripts/validate.py`. No new dependency or database change.
 - Full CI, route interaction, and final production verification remain the release gate.
 
+
+### Delivery 3 — Additional Career Management density reduction
+- Follow-up visual cleanup: removed the always-visible duplicate Objective catalog list. The full official catalog remains available in the existing Objective selector when the user opens the create-objective form.
+- Reduced section helper text, metric footnotes, list density, and scouting payload height via `src/career-management.css`. Existing workflows and objective availability rules are unchanged.
+- No migration or dependency changes.
+
+### Delivery 4 — Public character profile rating integration
+- Added a public-profile lookup in `src/App.tsx` that resolves the Driver's directory member ID and reads only the numeric rating through the existing `caleris_get_public_driver_ratings` public read model.
+- The public character profile now shows Overall Driver Rating alongside character identity fields for Driver characters. Non-Driver profiles do not request or display a rating.
+- Confirmed existing surfaces already include rating on Driver List, the Driver Character panel, and Transfer Market rows. Transfer Market shortlist is already persisted per signed-in account and the shortlist filter retains the same rating-bearing rows. Those workflows were preserved.
+- No scoring formula, evidence disclosure, schema, or dependency change.
+
+### Delivery 10 — Additional directory performance hardening
+- Increased the in-memory directory cache freshness window from 45 seconds to 3 minutes.
+- Added per-directory in-flight request deduplication in `src/PanelPages.tsx`, preventing concurrent mounts/React development remounts from issuing duplicate directory, market-value, and rating requests.
+- Stale cached rows remain immediately visible while refresh proceeds; errors keep a short retry window instead of marking incomplete snapshots fresh.
+- The existing 20-row pagination, memoized filtering, read models, and 250-row upper fetch bound remain unchanged.
+
+### Scope 1–2 verification
+- Rechecked the current branch: Quick Access has exactly one consolidated `Caleris Hub` entry in the upper Quick Access group. The Hub reuses the original Referral Program, Economy Guide, Support Center, and About Us components as four sections; legacy URLs redirect to their corresponding Hub section. No original page content was deleted.
+- Rechecked `SiteFooter`: it contains only the three requested columns (Help Center + Support VREEO; Join Our Discord; Privacy Policy + Terms & Conditions). No CALERIS MASTERS descriptive block remains.
+- Reduced desktop and mobile footer vertical spacing again in `src/styles.css`. No database or dependency changes.
+- Added static regression assertions for the navigation, footer, Career Management density, public rating, shortlist, and directory cache in `scripts/validate.py`.
+
