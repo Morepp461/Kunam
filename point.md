@@ -5422,6 +5422,7 @@ Only the ten corrections listed below are authorized. Do not modify unrelated fe
 **Status:** NOT STARTED
 
 ### 4. Overall Driver Rating as a Driver attribute
+**Status: IMPLEMENTED — database verification passed; CI pending.**
 - Surface the existing authoritative Overall Driver Rating with the Driver character/profile identity.
 - Show it consistently on the Driver profile, Driver List cards, Transfer Market shortlist/selection views, and other existing Driver identity surfaces within this scope.
 - Reuse the existing Career Driver Rating calculation and authorization boundary; do not create a second rating formula or expose private formula/evidence payloads.
@@ -5502,3 +5503,12 @@ Each point must be implemented and verified individually. Before starting the ne
 - Shortened status copy and removed the long introductory paragraph. Detailed integrity/readiness explanation remains available in a collapsed disclosure; scouting report scope remains available in a disclosure.
 - Preserved all existing RPC calls, objective/plan/scouting workflows, rating/mentality/personality sources, readiness gates, and formulas. No database migration or dependency change.
 - CI is triggered by the branch commits; visual/browser QA remains part of the release gate.
+
+### Delivery 4 — Overall Driver Rating on Driver identity surfaces
+- Reused the existing v3 Overall Driver Rating calculation; no scoring formula, threshold, benchmark, or private evidence payload was changed.
+- Added public read-only RPCs through migrations `20261211090000_career_driver_rating_public_read_model.sql` and `20261211091000_career_driver_rating_public_digital_id.sql`. They expose only the numeric Overall Driver Rating, never component scores or evidence. The Digital ID lookup additionally requires an explicitly public Digital ID card.
+- Applied both migrations successfully to Supabase Testing and Production. Read verification: both RPCs exist in both databases; Testing returns 24 rating rows for its existing Driver dataset, Production returns 0 because it currently has no Driver records. No data was inserted or copied.
+- Updated `src/PanelPages.tsx`: Driver List now includes Overall Rating and the Driver Character panel reads the authenticated Driver's existing status RPC.
+- Updated `src/DriverTransferMarket.tsx` and `src/driver-transfer-market.css`: directory rows show Overall Rating and include a per-account browser-persisted shortlist with an All Drivers / Shortlist filter.
+- Updated `src/PublicMemberId.tsx`: public Driver Digital ID displays Overall Driver Rating only when the Digital ID is publicly visible.
+- No dependency changes. GitHub Actions CI is pending for the branch; end-to-end browser verification remains in the release gate.
