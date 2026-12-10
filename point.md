@@ -5545,13 +5545,13 @@ Each point must be implemented and verified individually. Before starting the ne
 
 
 ### Delivery 3 — Additional Career Management density reduction
-- Follow-up visual cleanup: removed the always-visible duplicate Objective catalog list. The full official catalog remains available in the existing Objective selector when the user opens the create-objective form.
+- Follow-up visual cleanup: removed the always-visible duplicate Objective catalog list. The full official catalog remains available in the existing Objective selector when the user opens the create-objective form. Once an objective is selected, its source metric, target preview, official deadline, and reward remain available in a compact disclosure; the existing objective regression contract remains intact.
 - Reduced section helper text, metric footnotes, list density, and scouting payload height via `src/career-management.css`. Existing workflows and objective availability rules are unchanged.
 - No migration or dependency changes.
 
 ### Delivery 4 — Public character profile rating integration
 - Added a public-profile lookup in `src/App.tsx` that resolves the Driver's directory member ID and reads only the numeric rating through the existing `caleris_get_public_driver_ratings` public read model.
-- The public character profile now shows Overall Driver Rating alongside character identity fields for Driver characters. Non-Driver profiles do not request or display a rating.
+- The public character profile now shows Overall Driver Rating alongside character identity fields for Driver characters. Non-Driver profiles do not request or display a rating. Its presentation style is loaded globally from `src/styles.css`, not conditionally with Career Management.
 - Confirmed existing surfaces already include rating on Driver List, the Driver Character panel, and Transfer Market rows. Transfer Market shortlist is already persisted per signed-in account and the shortlist filter retains the same rating-bearing rows. Those workflows were preserved.
 - No scoring formula, evidence disclosure, schema, or dependency change.
 
@@ -5567,3 +5567,8 @@ Each point must be implemented and verified individually. Before starting the ne
 - Reduced desktop and mobile footer vertical spacing again in `src/styles.css`. No database or dependency changes.
 - Added static regression assertions for the navigation, footer, Career Management density, public rating, shortlist, and directory cache in `scripts/validate.py`.
 
+
+### QA correction log
+- Initial CI exposed two stale static assertions: one expected the footer classes without their shared `footer-column` prefix; another expected the old always-visible Objective catalog markup. Updated the assertions to match the actual three-column footer and the new compact selected-objective disclosure.
+- The existing Career Objective regression also confirmed the official metric/target/deadline/reward detail must remain available. Restored that detail as a collapsed disclosure when a catalog item is selected; no objective formulas or reward logic changed.
+- Moved public profile rating styling to global CSS so it renders independently of whether Career Management has been opened.
