@@ -596,3 +596,10 @@ body.light .header-notification-item>a>strong{color:#40351d}
 body.light .admin-workflow-intro{background:linear-gradient(120deg,rgba(122,38,58,.09),rgba(255,255,255,.92))}body.light .admin-workflow-intro h2,body.light .admin-workflow-section .section-title-row h2,body.light .admin-workflow-link strong{color:#30291d}
 body.light .admin-workflow-link{background:rgba(255,255,255,.65);border-color:rgba(143,108,30,.16)}body.light .admin-workflow-notice{background:rgba(198,163,58,.07)}
 @media(max-width:760px){.admin-workflow-grid{grid-template-columns:1fr}.admin-workflow-intro{flex-direction:column}.admin-workflow-links{grid-template-columns:1fr}}
+
+.panel-directory-pagination{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;color:#aeb1b4;font-size:11px}
+.panel-directory-pagination>div{display:flex;gap:8px}
+.panel-directory-pagination .action{min-height:34px;padding:7px 11px;font-size:10px}
+.panel-directory-pagination .action:disabled{opacity:.4;cursor:not-allowed}
+.panel-data-table tbody tr{content-visibility:auto;contain-intrinsic-size:auto 58px}
+@media(max-width:640px){.panel-directory-pagination{align-items:flex-start;flex-direction:column}.panel-directory-pagination>div{width:100%}.panel-directory-pagination .action{flex:1}}
