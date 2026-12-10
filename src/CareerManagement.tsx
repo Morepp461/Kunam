@@ -43,10 +43,7 @@ const personalityStatusNote=(status:Record<string,unknown>|null)=>{
   };
   const traitLabels:Record<string,string>={leadership:"Kepemimpinan (Leadership)",teamwork:"Kerja Sama (Teamwork)",ambition:"Ambisi (Ambition)",competitiveness:"Daya Saing (Competitiveness)",discipline:"Disiplin (Discipline)",professionalism:"Profesionalisme (Professionalism)",communication:"Komunikasi (Communication)",social_interaction:"Interaksi Sosial (Social Interaction)"};
   const activeTraits=Array.isArray(status.active_traits)?(status.active_traits as string[]).map(key=>traitLabels[key]||key).join(", "):"";
-  return String(status.verified_race_rounds??0)+"/5 race rounds · "+
-    String(status.verified_career_activities??0)+"/10 aktivitas terverifikasi · "+
-    String(status.trait_coverage??0)+"/8 trait memenuhi bukti (minimal 5) · "+
-    (status.available===true?"Profil tersedia · Active Traits: "+activeTraits:(reasonLabels[reason]||"Profil belum tersedia"));
+  return String(status.verified_race_rounds??0)+"/5 rounds · "+String(status.verified_career_activities??0)+"/10 activities · "+String(status.trait_coverage??0)+"/8 traits · "+(status.available===true?"Ready · "+activeTraits:(reasonLabels[reason]||"Not ready"));
 };
 export default function CareerManagement(){
   const [data,setData]=useState<Dashboard|null>(null);
@@ -236,13 +233,13 @@ export default function CareerManagement(){
   const activeScouting=data.scouting.filter(s=>["pending","in_progress"].includes(String(s.status)));
   const teamHistory=data.team_history??[];
   const liveryRevisions=data.livery_revisions??[];
-  return <section className="workspace">
-    <header className="page-heading"><span className="section-eyebrow">CAREER DEVELOPMENT & MANAGEMENT</span><h1 className="page-title">Career & Team Management</h1><p className="page-description">Kelola target karier, rencana, performa, dan rekam jejak resmi {data.identity.character_name||"karakter"}.</p></header>
+  return <section className="workspace career-management-workspace">
+    <header className="page-heading career-page-heading"><span className="section-eyebrow">CAREER DEVELOPMENT</span><h1 className="page-title">Career Management</h1><span className="career-character-label">{data.identity.character_name||"Driver"} · {data.identity.role}</span></header>
     {error&&<div className="workspace-card"><p className="panel-table-empty">{error}</p></div>}
     {notice&&<div className="workspace-card"><p className="panel-note">{notice}</p></div>}
     <div className="panel-card-grid">
-      {!isOwner&&<Metric title="Overall Driver Rating" value={data.rating?Number(data.rating.overall_rating).toFixed(1)+"/100":"Belum tersedia"} note={ratingStatus?String(Math.min(Number(ratingStatus.verified_race_rounds??0),12))+"/12 rolling rounds · "+(ratingStatus.unavailable_reason==="minimum_five_valid_race_rounds_not_met"?"Menunggu minimum 5 race rounds":ratingStatus.unavailable_reason==="driver_attribute_source_incomplete"?"Delapan Driver Attributes Race Engine belum lengkap":ratingStatus.unavailable_reason==="same_division_benchmark_unavailable"?"Menunggu benchmark divisi":ratingStatus.available===true?"Statistik resmi dan benchmark divisi sudah dihitung":"Menunggu data rating resmi"):"Menunggu status rating"}/>}
-      {!isOwner&&<Metric title="Mentality" value={data.mentality?.overall_score==null?"Belum tersedia":Number(data.mentality.overall_score).toFixed(1)+"/100"} note="Event hasil balapan, kontrak, dan perpindahan terverifikasi · recovery +1/hari menuju 50 · modifier ±3%; RPC service_role tersedia untuk Race Engine"/>}
+      {!isOwner&&<Metric title="Overall Driver Rating" value={data.rating?Number(data.rating.overall_rating).toFixed(1)+"/100":"Belum tersedia"} note={ratingStatus?String(Math.min(Number(ratingStatus.verified_race_rounds??0),12))+"/12 rounds · "+(ratingStatus.available===true?"Official rating ready":ratingStatus.unavailable_reason==="minimum_five_valid_race_rounds_not_met"?"Need 5 valid rounds":ratingStatus.unavailable_reason==="same_division_benchmark_unavailable"?"Waiting for division benchmark":"Rating data pending"):"Rating pending"}/>}
+      {!isOwner&&<Metric title="Mentality" value={data.mentality?.overall_score==null?"Belum tersedia":Number(data.mentality.overall_score).toFixed(1)+"/100"} note="Official race and contract signals"/>}
       {!isOwner&&<Metric title="Personality" value={data.personality?.archetype||"Belum ditetapkan"} note={personalityStatusNote(personalityStatus)}/>}
       <Metric title="Active Plans" value={activePlans.length+"/3"} note="Batas rencana aktif per pengguna"/>
       <Metric title="Active Objectives" value={activeObjectives.length+"/3"} note="Batas objective aktif per pengguna"/>
@@ -250,8 +247,8 @@ export default function CareerManagement(){
     </div>
 
     <div className="workspace-card">
-      <div className="section-title-row"><div><span className="section-eyebrow">CAREER OBJECTIVES</span><h2>Career Objectives</h2><p>Katalog resmi sesuai role. Maksimal tiga objective aktif; deadline ditentukan dari kalender kompetisi.</p></div><button className="panel-action-button" onClick={()=>setShowObjective(v=>!v)} disabled={availableObjectiveCount===0||activeObjectives.length>=3}><Plus size={15}/> Pilih Objective</button></div>
-      <div className="panel-note">Metric source tersedia: {metricAvailableObjectiveCount}/{catalog.length}. Target dihitung dari metrik resmi dan pembanding pada divisi yang sama. Deadline mengikuti kalender resmi: Easy 3 race rounds, Normal 6 race rounds, Hard akhir musim.</div>
+      <div className="section-title-row"><div><span className="section-eyebrow">CAREER OBJECTIVES</span><h2>Career Objectives</h2><p>Pilih target dan pantau progres.</p></div><button className="panel-action-button" onClick={()=>setShowObjective(v=>!v)} disabled={availableObjectiveCount===0||activeObjectives.length>=3}><Plus size={15}/> Pilih Objective</button></div>
+      <div className="panel-note career-compact-note">Sources ready {metricAvailableObjectiveCount}/{catalog.length} · Official division benchmark · Calendar-based deadlines</div>
       {showObjective&&<form className="panel-form-grid" onSubmit={createObjective}>
         <label className="panel-form-wide">Objective<select required value={objectiveForm.catalogId} onChange={e=>setObjectiveForm(v=>({...v,catalogId:e.target.value}))}><option value="">Pilih katalog</option>{catalog.map(item=><option key={item.id} value={item.id} disabled={!item.available}>{item.title} · {item.difficulty} · {item.available?"Available":item.unavailable_reason}</option>)}</select></label>
         <button className="panel-action-button" type="submit" disabled={saving||!catalog.find(item=>item.id===objectiveForm.catalogId)?.available}>{saving?"Menyimpan...":"Aktifkan Objective"}</button>
@@ -264,7 +261,7 @@ export default function CareerManagement(){
     </div>
 
     <div className="workspace-card">
-      <div className="section-title-row"><div><span className="section-eyebrow">PERSONAL & TEAM PLANS</span><h2>Short-Term & Long-Term Plans</h2><p>Rencana manual sampai akhir musim atau lintas musim. Progress manual ditandai self-reported; penyelesaian final hanya melalui verifikasi sistem.</p></div><button className="panel-action-button" onClick={()=>setShowPlan(v=>!v)} disabled={activePlans.length>=3}><Plus size={15}/> Buat Rencana</button></div>
+      <div className="section-title-row"><div><span className="section-eyebrow">PERSONAL & TEAM PLANS</span><h2>Short-Term & Long-Term Plans</h2><p>Atur target jangka pendek dan panjang.</p></div><button className="panel-action-button" onClick={()=>setShowPlan(v=>!v)} disabled={activePlans.length>=3}><Plus size={15}/> Buat Rencana</button></div>
       {showPlan&&<form className="panel-form-grid" onSubmit={createPlan}>
         <label>Template<select value={form.templateCode} onChange={e=>choosePlanTemplate(e.target.value)}><option value="">Custom Plan · Self-reported</option>{planTemplates.map(template=><option key={template.template_code} value={template.template_code}>{template.title} · {template.source_available?"Metric tersedia":"Self-reported"}</option>)}</select></label>
         <label>Horizon<select value={form.horizon} onChange={e=>setForm(v=>({...v,horizon:e.target.value}))}><option value="short_term">Short-Term</option><option value="long_term">Long-Term</option></select></label>
@@ -282,12 +279,12 @@ export default function CareerManagement(){
     </div>
 
     {isOwner&&<div className="workspace-card">
-      <div className="section-title-row"><div><span className="section-eyebrow">DRIVER SCOUTING</span><h2>Scouting Reports</h2><p>Investigasi kandidat untuk Team Owner. Data faktual dan estimasi dipisahkan; informasi privat tidak dibuka.</p></div></div>
+      <div className="section-title-row"><div><span className="section-eyebrow">DRIVER SCOUTING</span><h2>Scouting Reports</h2><p>Evaluasi kandidat untuk kebutuhan tim.</p></div></div>
       <p className="panel-note">Data Analytics Center level {scoutingCapacity?.facility_level??0} · Active slots {scoutingCapacity?.active_slots??activeScouting.length}/{scoutingCapacity?.max_slots??0} · Available {scoutingCapacity?.available_slots??0}</p>
       <form className="panel-form-grid" onSubmit={createScouting}>
         <label>Driver Candidate<select required value={scoutingForm.targetMemberId} onChange={e=>setScoutingForm(v=>({...v,targetMemberId:e.target.value}))}><option value="">Pilih Driver</option>{scoutingCandidates.map(candidate=><option key={candidate.member_id} value={candidate.member_id}>{candidate.character_name||"Driver"} · {candidate.license||"No license"} · {candidate.is_free_agent?"Free Agent":candidate.team_name||"Team"}</option>)}</select></label>
         <label>Report Depth<select value={scoutingForm.reportDepth} onChange={e=>setScoutingForm(v=>({...v,reportDepth:e.target.value}))}><option value="basic">Basic · €250.000 · 12 jam</option><option value="standard">Standard · €750.000 · 24 jam</option><option value="advanced">Advanced · €1.500.000 · 48 jam</option></select></label>
-        <div className="panel-form-wide"><small className="panel-note">Basic: profil publik, atribut tersedia, hasil dan statistik dasar. Standard: tren performa, konsistensi, pengalaman, dan estimasi kualitas. Advanced: tambahan estimasi Personality, team fit, dan kecenderungan profesional berdasarkan data terverifikasi.</small></div>
+        <div className="panel-form-wide"><details className="career-info-details"><summary>What's included in each report</summary><small>Basic: public profile, available attributes, results, and core statistics. Standard: performance trends, consistency, and experience. Advanced: verified Personality, team fit, and professional tendencies.</small></details></div>
         <button className="panel-action-button" type="submit" disabled={scoutingBusy||!scoutingForm.targetMemberId||!scoutingCapacity||scoutingCapacity.available_slots<=0}>{scoutingBusy?"Memproses...":"Mulai Scouting"}</button>
       </form>
       {data.scouting.length?data.scouting.slice(0,10).map(row=>{
@@ -319,7 +316,7 @@ export default function CareerManagement(){
       <h3>Career & Team Timeline</h3>{historyError&&<p className="panel-note">{historyError}</p>}{history.length?history.map(item=><div className="panel-list-row" key={item.event_scope+item.id}><div><strong>{item.summary||statusLabel(item.event_type)}</strong><small>{item.event_scope==="team"?"Team":"Career"}{item.team_name?" · "+item.team_name:""} · {dateLabel(item.occurred_at)}</small></div></div>):<Empty text="Belum ada riwayat yang dapat ditampilkan untuk akun ini."/>}{historyHasMore&&<button className="panel-action-button" onClick={()=>void loadMoreHistory()} disabled={historyBusy}>{historyBusy?"Memuat...":"Muat Riwayat Berikutnya"}</button>}
       {isOwner&&<><h3>Team History</h3>{teamHistory.length?teamHistory.map((row,i)=><div className="panel-list-row" key={String(row.id||i)}><div><strong>{String(row.summary||row.event_type||"Team event")}</strong><small>{dateLabel(String(row.occurred_at||""))}</small></div></div>):<Empty text="Riwayat tim akan terbentuk dari kontrak, transfer, dan perubahan livery."/>}<h3>Livery Revisions</h3>{liveryRevisions.length?liveryRevisions.map((row,i)=><div className="panel-list-row" key={String(row.id||i)}><div><strong>Revision #{String(row.revision_number)}</strong><small>{dateLabel(String(row.created_at||""))}</small></div></div>):<Empty text="Belum ada revisi livery yang tercatat."/>}</>}
     </div>
-    <div className="workspace-card"><div className="section-title-row"><div><span className="section-eyebrow">SYSTEM INTEGRITY</span><h2>Data & Formula Status</h2></div><button className="icon-button" aria-label="Refresh" onClick={()=>void load()}><RefreshCw size={16}/></button></div><p className="panel-note"><ShieldAlert size={15}/> Career Objective memakai target kontekstual dari metrik resmi dan kalender musim. Plan memakai metrik otoritatif bila tersedia; fallback manual tetap ditandai self-reported. Driver Rating dan Mentality memakai sumber resmi setelah syarat data terpenuhi. Personality hanya memakai bukti terverifikasi; profil baru tersedia setelah minimal lima trait memiliki bukti yang cukup. Trait tanpa sumber sah tetap tidak dinilai.</p></div>
+    <div className="workspace-card career-integrity-card"><div className="section-title-row"><div><span className="section-eyebrow">SYSTEM</span><h2>Data & Formula Status</h2></div><button className="icon-button" aria-label="Refresh" onClick={()=>void load()}><RefreshCw size={16}/></button></div><details className="career-info-details"><summary><ShieldAlert size={14}/> Sources, verification & readiness rules</summary><p>Career Objectives use official metrics and the competition calendar. Plans use authoritative metrics when available; manual fallback remains self-reported. Driver Rating and Mentality use official sources after eligibility requirements are met. Personality uses verified evidence and requires at least five traits with sufficient evidence. Traits without a valid source remain unscored.</p></details></div>
   </section>;
 }
 function Heading({title}:{title:string}){return <header className="page-heading"><span className="section-eyebrow">CALERIS MASTERS</span><h1 className="page-title">{title}</h1></header>}
