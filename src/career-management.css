@@ -51,3 +51,14 @@
 .career-info-details>p,.career-info-details>small{display:block;margin:8px 0 0;color:#aeb1b4;font-size:11px;line-height:1.5}
 .career-integrity-card{padding-top:12px!important;padding-bottom:12px!important}
 @media(max-width:640px){.career-management-workspace{gap:10px}.career-management-workspace .workspace-card{padding:12px}.career-page-heading{gap:3px 8px}}
+
+.career-record-details{margin-top:7px;color:var(--muted);font-size:11px}
+.career-record-details summary{display:inline-flex;align-items:center;gap:6px;cursor:pointer;color:#c8b16b;font-size:10px;font-weight:700;letter-spacing:.04em;list-style:none}
+.career-record-details summary::-webkit-details-marker{display:none}
+.career-record-details summary::before{content:"+";display:inline-grid;place-items:center;width:15px;height:15px;border:1px solid rgba(198,163,58,.35);border-radius:4px}
+.career-record-details[open] summary::before{content:"−"}
+.career-record-details>small{display:block;margin-top:5px;line-height:1.4}
+.career-record-details>p{margin:7px 0;color:var(--muted);font-size:11px;line-height:1.45}
+.career-objective-catalog-row{padding-block:10px}
+.career-objective-catalog-row>div{min-width:0}
+.career-progress-line{display:block;margin-top:5px}
