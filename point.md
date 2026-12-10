@@ -5572,3 +5572,6 @@ Each point must be implemented and verified individually. Before starting the ne
 - Initial CI exposed two stale static assertions: one expected the footer classes without their shared `footer-column` prefix; another expected the old always-visible Objective catalog markup. Updated the assertions to match the actual three-column footer and the new compact selected-objective disclosure.
 - The existing Career Objective regression also confirmed the official metric/target/deadline/reward detail must remain available. Restored that detail as a collapsed disclosure when a catalog item is selected; no objective formulas or reward logic changed.
 - Moved public profile rating styling to global CSS so it renders independently of whether Career Management has been opened.
+
+### Career Management compact disclosure regression
+- Kejelasan sumber event Mentality tetap tersedia di bagian `Sources, verification & readiness rules` yang tertutup secara default. Ringkasan halaman tetap singkat, tetapi penjelasan event hasil balapan, kontrak, dan perpindahan terverifikasi tidak dihapus.
