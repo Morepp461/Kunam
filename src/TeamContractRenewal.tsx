@@ -2,7 +2,6 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { FileSignature, RefreshCw, Send, CheckCircle2, Clock3 } from "lucide-react";
 import type { Session } from "@supabase/supabase-js";
 import { supabase } from "./lib/supabase";
-import { MemberProfileLink, TeamProfileLink } from "./EntityProfileLink";
 import "./team-contract-renewal.css";
 
 type Row = Record<string, any>;
@@ -16,7 +15,6 @@ const cash=(value:number)=>"€ "+Number(value||0).toLocaleString("id-ID",{maxim
 const licenseName=(value:string|null|undefined)=>String(value||"").trim().toUpperCase()==="A"?"Super License":String(value||"");
 
 export default function TeamContractRenewal({session,isAdmin=false}:{session:Session;isAdmin?:boolean}){
- const [member,setMember]=useState<Row|null>(null);
  const [teamId,setTeamId]=useState("");
  const [teams,setTeams]=useState<Row[]>([]);
  const [season,setSeason]=useState<Row|null>(null);
@@ -46,7 +44,6 @@ export default function TeamContractRenewal({session,isAdmin=false}:{session:Ses
   const own=profile.data?.member_id?await supabase.from("members").select("id,role,team_id,character_name").eq("id",profile.data.member_id).maybeSingle():{data:null,error:null};
   if(own.error){setNotice(own.error.message);setBusy(false);return;}
   const actor=(own.data||null) as Row|null;
-  setMember(actor);
   const nextTeams=(teamRows.data||[]) as Row[];
   setTeams(nextTeams);
   const chosenTeam=actor?.role==="Owner"&&actor.team_id?String(actor.team_id):(isAdmin?(teamId||String(nextTeams[0]?.id||"")):"");
