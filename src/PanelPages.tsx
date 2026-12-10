@@ -167,6 +167,23 @@ function LiveEntityDirectory({kind}:{kind:"drivers"|"teams"}){
   <p className="panel-note">Data berasal dari read model direktori CALERIS. Nama Driver hanya menjadi tautan profil jika Public Member ID tersedia; nama tim membuka profil tim.</p>
  </div>;
 }
+function DriverRatingCard(){
+ const [status,setStatus]=useState<Record<string,unknown>|null>(null);
+ const [busy,setBusy]=useState(true);
+ useEffect(()=>{
+  let active=true;
+  async function load(){
+   if(!supabase){if(active)setBusy(false);return;}
+   const result=await supabase.rpc("caleris_get_driver_rating_status");
+   if(active){setStatus(result.error?null:result.data as Record<string,unknown>);setBusy(false);}
+  }
+  void load();return()=>{active=false};
+ },[]);
+ const available=status?.available===true&&typeof status.overall_rating==="number";
+ const reason=String(status?.unavailable_reason||"rating_calculation_pending");
+ const labels:Record<string,string>={minimum_five_valid_race_rounds_not_met:"Menunggu 5 race rounds valid",driver_attribute_source_incomplete:"Driver Attributes belum lengkap",same_division_benchmark_unavailable:"Benchmark divisi belum tersedia",rating_calculation_pending:"Perhitungan menunggu data resmi"};
+ return <div className="workspace-card"><span className="section-eyebrow">OVERALL DRIVER RATING</span><div style={{display:"flex",alignItems:"baseline",gap:8,marginTop:8}}><strong style={{fontSize:28,color:"#e6c76b"}}>{busy?"…":available?Number(status.overall_rating).toFixed(1)+"/100":"—"}</strong><span className="muted">{available?"Official rating":labels[reason]||"Belum tersedia"}</span></div>{!busy&&status&&<small className="panel-note">{Number(status.verified_race_rounds??0)}/12 rolling rounds · Minimum 5 valid rounds</small>}</div>;
+}
 function AttributePage({ title, attributes }: { title: string; attributes: string[] }) {
   return <><Heading eyebrow="Development" title={title} description="Panel pengembangan atribut. Nilai atribut dibatasi pada rentang 50 sampai 100."/><AttributeChart attributes={attributes} title={title}/></>;
 }
@@ -204,7 +221,7 @@ export default function PanelPage() {
   if(group.path==="driver-panel"){
     if(tab.path==="career-management")return <Suspense fallback={<div className="workspace-card"><p className="muted">Memuat Career Management...</p></div>}><CareerManagement/></Suspense>;
     if(tab.path==="development")return <section className="workspace"><AttributePage title="Driver Development" attributes={driverAttributes}/></section>;
-    if(tab.path==="character")return <section className="workspace"><Heading eyebrow="Driver Panel" title={title} description={tab.description}/><div className="dashboard-lower-grid"><div className="workspace-card"><span className="section-eyebrow">DRIVER IDENTITY</span><h2>Character Profile</h2><EmptyPanel title="Profil driver belum terhubung" body="Identitas, lisensi, tim, divisi, dan statistik karakter akan ditampilkan di sini."/></div><div className="workspace-card"><span className="section-eyebrow">CONTRACT</span><h2>Contract Overview</h2><EmptyPanel title="Belum ada data kontrak" body="Durasi, gaji, target, klausul pelepasan, dan status kontrak akan ditampilkan di sini."/></div></div></section>;
+    if(tab.path==="character")return <section className="workspace"><Heading eyebrow="Driver Panel" title={title} description={tab.description}/><div className="dashboard-lower-grid"><div className="workspace-card"><span className="section-eyebrow">DRIVER IDENTITY</span><h2>Character Profile</h2><EmptyPanel title="Profil driver belum terhubung" body="Identitas, lisensi, tim, divisi, dan statistik karakter akan ditampilkan di sini."/></div><DriverRatingCard/><div className="workspace-card"><span className="section-eyebrow">CONTRACT</span><h2>Contract Overview</h2><EmptyPanel title="Belum ada data kontrak" body="Durasi, gaji, target, klausul pelepasan, dan status kontrak akan ditampilkan di sini."/></div></div></section>;
     const descriptions:Record<string,string>={sponsorship:"Sponsor aktif, penawaran brand lain, nilai kerja sama, serta progress target sponsor.",quest:"Daily Quest dan Period Quest dengan reward saldo wallet Driver.", "career-history":"Riwayat season, tim, posisi klasemen, front row, pole rate, sprint win rate, dan race win rate.","financial-centre":"Ringkasan pemasukan, pengeluaran, saldo, dan riwayat transaksi driver."};
     return <section className="workspace"><Heading eyebrow="Driver Panel" title={title} description={tab.description}/><EmptyPanel title={title+" belum diaktifkan"} body={descriptions[tab.path]||tab.description}/></section>;
   }
