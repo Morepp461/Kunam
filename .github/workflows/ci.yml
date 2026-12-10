@@ -39,7 +39,9 @@ jobs:
       - name: Unit and schema validation tests
         run: npm run test
       - name: Install Playwright Chromium
-        run: npx playwright install --with-deps chromium
+        # ubuntu-latest 26.04 no longer publishes several optional Playwright font packages.
+        # Browser runtime libraries are already present on the hosted runner.
+        run: npx playwright install chromium
       - name: Browser smoke tests
         run: npm run test:e2e
       - run: python3 -B scripts/validate.py

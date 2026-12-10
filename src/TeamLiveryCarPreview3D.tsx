@@ -16,6 +16,7 @@ export function F1Car2026Preview({ design, sponsors }: Props) {
   const appearance = useMemo(() => buildF1Appearance(design, sponsors), [design, sponsors]);
   const appearanceRef = useRef(appearance);
   const [error, setError] = useState("");
+  const [decalLayerCount, setDecalLayerCount] = useState(0);
 
   appearanceRef.current = appearance;
 
@@ -101,6 +102,7 @@ export function F1Car2026Preview({ design, sponsors }: Props) {
       car.group.name = "CALERIS_2026_TEAM_CHASSIS";
       scene.add(car.group);
       carRef.current = car;
+      setDecalLayerCount(car.getTeamDecalCount());
 
       controls = new OrbitControls(camera, renderer.domElement);
       controls.target.set(0, 0.48, 0);
@@ -196,12 +198,15 @@ export function F1Car2026Preview({ design, sponsors }: Props) {
   }, []);
 
   useEffect(() => {
-    carRef.current?.setAppearance(appearance);
+    const current = carRef.current;
+    if (!current) return;
+    current.setAppearance(appearance);
+    setDecalLayerCount(current.getTeamDecalCount());
   }, [appearance]);
 
   return (
     <div className="team-livery-3d" ref={hostRef}>
-      <span>2026 CHASSIS · GAME LOD · DRAG TO ORBIT · SCROLL TO ZOOM</span>
+      <span>2026 CHASSIS · GAME LOD · {decalLayerCount} DECAL PROJECTIONS · DRAG TO ORBIT</span>
       {error && <div className="team-livery-3d-error" role="status">{error}</div>}
     </div>
   );

@@ -113,52 +113,134 @@ function FilterDirectory({ title, description, fields, columns = [] }: { title: 
 }
 type DirectoryDriver={id:string;character_name:string|null;role:string|null;team_id:string|null;license:string|null;public_member_id:string|null};
 type DirectoryTeam={id:string;name:string;division_key:string|null};
+type DirectorySnapshot={updatedAt:number;drivers:DirectoryDriver[];teams:DirectoryTeam[];marketValues:Record<string,number>;driverRatings:Record<string,number>};
+const DIRECTORY_CACHE_TTL=180_000;
+const directoryInFlight:Partial<Record<"drivers"|"teams",Promise<{snapshot?:DirectorySnapshot;error?:string}>>>={};
+let directoryRatingsUpdatedAt=0;
+let directoryRatingsInFlight:Promise<{ratings?:Record<string,number>;error?:string}>|null=null;
+const DIRECTORY_PAGE_SIZE=20;
+const directoryCache:Partial<Record<"drivers"|"teams",DirectorySnapshot>>={};
+
 function LiveEntityDirectory({kind}:{kind:"drivers"|"teams"}){
  const [drivers,setDrivers]=useState<DirectoryDriver[]>([]);
  const [teams,setTeams]=useState<DirectoryTeam[]>([]);
  const [marketValues,setMarketValues]=useState<Record<string,number>>({});
+ const [driverRatings,setDriverRatings]=useState<Record<string,number>>({});
  const [query,setQuery]=useState("");
+ const [page,setPage]=useState(0);
  const [busy,setBusy]=useState(true);
  const [error,setError]=useState("");
  useEffect(()=>{
   let active=true;
   async function load(){
    if(!supabase){setError("Koneksi database belum tersedia.");setBusy(false);return;}
-   setBusy(true);setError("");
-   if(kind==="drivers"){
-    const [driverResult,teamResult,marketResult]=await Promise.all([
-     supabase.from("caleris_driver_market_directory").select("id,character_name,role,team_id,license,public_member_id").eq("role","Driver").order("character_name"),
-     supabase.from("caleris_team_directory").select("id,name,division_key").order("name"),
-     supabase.rpc("member_get_driver_market_values")
-    ]);
+   const cached=directoryCache[kind];
+   let snapshot=cached;
+   if(cached){
+    setDrivers(cached.drivers);setTeams(cached.teams);setMarketValues(cached.marketValues);setDriverRatings(cached.driverRatings);
+    setBusy(false);
+   }else setBusy(true);
+   if(!cached||Date.now()-cached.updatedAt>=DIRECTORY_CACHE_TTL){
+    setError("");
+    let request=directoryInFlight[kind];
+    if(!request){
+     request=(async()=>{
+      try{
+       if(kind==="drivers"){
+        const [driverResult,teamResult,marketResult]=await Promise.all([
+         supabase.from("caleris_driver_market_directory").select("id,character_name,role,team_id,license,public_member_id").eq("role","Driver").order("character_name").limit(250),
+         supabase.from("caleris_team_directory").select("id,name,division_key").order("name").limit(250),
+         supabase.rpc("member_get_driver_market_values")
+        ]);
+        if(driverResult.error||teamResult.error)return {error:driverResult.error?.message||teamResult.error?.message||"Direktori gagal dimuat."};
+        const directory=(driverResult.data||[]) as DirectoryDriver[];
+        const teamDirectory=(teamResult.data||[]) as DirectoryTeam[];
+        const values=Object.fromEntries(((marketResult.data||[]) as {member_id:string;market_value_eur:number}[]).map(row=>[row.member_id,Number(row.market_value_eur)]));
+        return {snapshot:{updatedAt:marketResult.error?Date.now()-DIRECTORY_CACHE_TTL+15_000:Date.now(),drivers:directory,teams:teamDirectory,marketValues:values,driverRatings:directoryCache.drivers?.driverRatings||{}},error:marketResult.error?"Market value sementara tidak tersedia.":""};
+       }
+       const result=await supabase.from("caleris_team_directory").select("id,name,division_key").order("name").limit(250);
+       if(result.error)return {error:result.error.message};
+       return {snapshot:{updatedAt:Date.now(),drivers:[],teams:(result.data||[]) as DirectoryTeam[],marketValues:{},driverRatings:{}}};
+      }catch(error){return {error:error instanceof Error?error.message:"Direktori gagal dimuat."};}
+     })();
+     directoryInFlight[kind]=request;
+    }
+    const result=await request;
+    if(directoryInFlight[kind]===request)delete directoryInFlight[kind];
     if(!active)return;
-    if(driverResult.error||teamResult.error){setError(driverResult.error?.message||teamResult.error?.message||"Direktori gagal dimuat.");setDrivers([]);setTeams([]);}
-    else{setDrivers((driverResult.data||[]) as DirectoryDriver[]);setTeams((teamResult.data||[]) as DirectoryTeam[]);setMarketValues(Object.fromEntries(((marketResult.data||[]) as {member_id:string;market_value_eur:number}[]).map(row=>[row.member_id,Number(row.market_value_eur)])));}
-   }else{
-    const result=await supabase.from("caleris_team_directory").select("id,name,division_key").order("name");
-    if(!active)return;
-    if(result.error){setError(result.error.message);setTeams([]);}
-    else setTeams((result.data||[]) as DirectoryTeam[]);
+    if(result.snapshot){
+     snapshot=result.snapshot;directoryCache[kind]=snapshot;
+     if(kind==="drivers")directoryRatingsUpdatedAt=0;
+     setDrivers(snapshot.drivers);setTeams(snapshot.teams);setMarketValues(snapshot.marketValues);setDriverRatings(snapshot.driverRatings);
+     setError(result.error||"");
+    }else if(!cached){setError(result.error||"Direktori gagal dimuat.");setDrivers([]);setTeams([]);setMarketValues({});setDriverRatings({});}
+    setBusy(false);
    }
-   setBusy(false);
+   if(kind==="teams"||!snapshot)return;
+   if(snapshot.drivers.length===0){directoryRatingsUpdatedAt=Date.now();setDriverRatings({});return;}
+   if(Date.now()-directoryRatingsUpdatedAt<DIRECTORY_CACHE_TTL)return;
+   let ratingRequest=directoryRatingsInFlight;
+   if(!ratingRequest){
+    ratingRequest=(async()=>{
+     try{
+      const result=await supabase.rpc("caleris_get_public_driver_ratings",{p_member_ids:snapshot!.drivers.map(row=>row.id)});
+      if(result.error)return {error:result.error.message};
+      return {ratings:Object.fromEntries(((result.data||[]) as {member_id:string;overall_rating:number}[]).map(row=>[row.member_id,Number(row.overall_rating)]))};
+     }catch(error){return {error:error instanceof Error?error.message:"Overall Driver Rating sementara tidak tersedia."};}
+    })();
+    directoryRatingsInFlight=ratingRequest;
+   }
+   const ratingResult=await ratingRequest;
+   if(directoryRatingsInFlight===ratingRequest)directoryRatingsInFlight=null;
+   if(!active)return;
+   if(ratingResult.ratings){
+    directoryRatingsUpdatedAt=Date.now();setDriverRatings(ratingResult.ratings);
+    const latest=directoryCache.drivers;
+    if(latest)directoryCache.drivers={...latest,driverRatings:ratingResult.ratings};
+   }else setError(ratingResult.error||"Overall Driver Rating sementara tidak tersedia.");
   }
-  void load();
+  void load().catch(error=>{if(active){setError(error instanceof Error?error.message:"Direktori gagal dimuat.");setBusy(false);}});
   return()=>{active=false};
  },[kind]);
+ useEffect(()=>{setPage(0)},[query,kind]);
  const teamById=useMemo(()=>new Map(teams.map(team=>[team.id,team])),[teams]);
  const needle=query.trim().toLocaleLowerCase("id-ID");
- const filteredDrivers=drivers.filter(driver=>[driver.character_name,driver.license,teamById.get(driver.team_id||"")?.name].some(value=>String(value||"").toLocaleLowerCase("id-ID").includes(needle)));
- const filteredTeams=teams.filter(team=>[team.name,team.division_key].some(value=>String(value||"").toLocaleLowerCase("id-ID").includes(needle)));
- const columns=kind==="drivers"?["Driver","Market Value","License","Team","Division"]:["Team","Division"];
- return <div className="workspace-card">
-  <div className="section-title-row"><div><span className="section-eyebrow">OFFICIAL DIRECTORY</span><h2>{kind==="drivers"?"Driver List":"Team List"}</h2><p>{busy?"Memuat data resmi...":kind==="drivers"?filteredDrivers.length+" driver ditemukan":filteredTeams.length+" tim terdaftar"}</p></div></div>
+ const filteredDrivers=useMemo(()=>drivers.filter(driver=>[driver.character_name,driver.license,teamById.get(driver.team_id||"")?.name].some(value=>String(value||"").toLocaleLowerCase("id-ID").includes(needle))),[drivers,teamById,needle]);
+ const filteredTeams=useMemo(()=>teams.filter(team=>[team.name,team.division_key].some(value=>String(value||"").toLocaleLowerCase("id-ID").includes(needle))),[teams,needle]);
+ const total=kind==="drivers"?filteredDrivers.length:filteredTeams.length;
+ const pageCount=Math.max(1,Math.ceil(total/DIRECTORY_PAGE_SIZE));
+ const visibleDrivers=filteredDrivers.slice(page*DIRECTORY_PAGE_SIZE,(page+1)*DIRECTORY_PAGE_SIZE);
+ const visibleTeams=filteredTeams.slice(page*DIRECTORY_PAGE_SIZE,(page+1)*DIRECTORY_PAGE_SIZE);
+ useEffect(()=>{if(page>=pageCount)setPage(Math.max(0,pageCount-1))},[page,pageCount]);
+ const columns=kind==="drivers"?["Driver","Overall Rating","Market Value","License","Team","Division"]:["Team","Division"];
+ return <div className="workspace-card" aria-busy={busy}>
+  <div className="section-title-row"><div><span className="section-eyebrow">OFFICIAL DIRECTORY</span><h2>{kind==="drivers"?"Driver List":"Team List"}</h2><p>{busy?"Memuat data resmi...":total+" "+(kind==="drivers"?"driver":"tim")+" ditemukan"}</p></div></div>
   <div className="panel-filter-bar"><label className="panel-search"><Search size={16}/><input value={query} onChange={event=>setQuery(event.target.value)} placeholder={kind==="drivers"?"Cari nama driver, lisensi, atau tim...":"Cari nama tim atau divisi..."}/></label></div>
-  {error?<p className="panel-table-empty">{error}</p>:busy?<p className="panel-table-empty">Menghubungkan direktori resmi...</p>:<div className="panel-table-wrap"><table className="panel-data-table"><thead><tr>{columns.map(column=><th key={column}>{column}</th>)}</tr></thead><tbody>
-   {kind==="drivers"?filteredDrivers.map(driver=>{const team=teamById.get(driver.team_id||"");return <tr key={driver.id}><td><MemberProfileLink memberId={driver.public_member_id}>{driver.character_name||"Driver"}</MemberProfileLink></td><td>{marketValues[driver.id]===undefined?"—":"€ "+marketValues[driver.id].toLocaleString("id-ID")}</td><td>{driver.license||"Belum ditetapkan"}</td><td>{team?<TeamProfileLink teamId={team.id}>{team.name}</TeamProfileLink>:"Independent"}</td><td>{team?.division_key||"—"}</td></tr>}):filteredTeams.map(team=><tr key={team.id}><td><TeamProfileLink teamId={team.id}>{team.name}</TeamProfileLink></td><td>{team.division_key||"—"}</td></tr>)}
-   {((kind==="drivers"&&!filteredDrivers.length)||(kind==="teams"&&!filteredTeams.length))&&<tr><td colSpan={columns.length}><span className="panel-table-empty">{query?"Tidak ada hasil yang cocok.":"Belum ada data direktori."}</span></td></tr>}
+  {error&&<p className="panel-table-empty" role="status">{error}</p>}
+  {busy&&!total?<p className="panel-table-empty">Menghubungkan direktori resmi...</p>:<div className="panel-table-wrap"><table className="panel-data-table"><thead><tr>{columns.map(column=><th key={column}>{column}</th>)}</tr></thead><tbody>
+   {kind==="drivers"?visibleDrivers.map(driver=>{const team=teamById.get(driver.team_id||"");return <tr key={driver.id}><td><MemberProfileLink memberId={driver.public_member_id}>{driver.character_name||"Driver"}</MemberProfileLink></td><td>{driverRatings[driver.id]===undefined?"—":driverRatings[driver.id].toFixed(1)+"/100"}</td><td>{marketValues[driver.id]===undefined?"—":"€ "+marketValues[driver.id].toLocaleString("id-ID")}</td><td>{driver.license||"Belum ditetapkan"}</td><td>{team?<TeamProfileLink teamId={team.id}>{team.name}</TeamProfileLink>:"Independent"}</td><td>{team?.division_key||"—"}</td></tr>}):visibleTeams.map(team=><tr key={team.id}><td><TeamProfileLink teamId={team.id}>{team.name}</TeamProfileLink></td><td>{team.division_key||"—"}</td></tr>)}
+   {!total&&<tr><td colSpan={columns.length}><span className="panel-table-empty">{query?"Tidak ada hasil yang cocok.":"Belum ada data direktori."}</span></td></tr>}
   </tbody></table></div>}
+  {pageCount>1&&<div className="panel-directory-pagination"><span>Halaman {page+1} dari {pageCount}</span><div><button type="button" className="action" disabled={page===0} onClick={()=>setPage(value=>Math.max(0,value-1))}>Sebelumnya</button><button type="button" className="action" disabled={page+1>=pageCount} onClick={()=>setPage(value=>Math.min(pageCount-1,value+1))}>Berikutnya</button></div></div>}
   <p className="panel-note">Data berasal dari read model direktori CALERIS. Nama Driver hanya menjadi tautan profil jika Public Member ID tersedia; nama tim membuka profil tim.</p>
  </div>;
+}
+function DriverRatingCard(){
+ const [status,setStatus]=useState<Record<string,unknown>|null>(null);
+ const [busy,setBusy]=useState(true);
+ useEffect(()=>{
+  let active=true;
+  async function load(){
+   if(!supabase){if(active)setBusy(false);return;}
+   const result=await supabase.rpc("caleris_get_driver_rating_status");
+   if(active){setStatus(result.error?null:result.data as Record<string,unknown>);setBusy(false);}
+  }
+  void load();return()=>{active=false};
+ },[]);
+ const available=status?.available===true&&typeof status.overall_rating==="number";
+ const reason=String(status?.unavailable_reason||"rating_calculation_pending");
+ const labels:Record<string,string>={minimum_five_valid_race_rounds_not_met:"Menunggu 5 race rounds valid",driver_attribute_source_incomplete:"Driver Attributes belum lengkap",same_division_benchmark_unavailable:"Benchmark divisi belum tersedia",rating_calculation_pending:"Perhitungan menunggu data resmi"};
+ return <div className="driver-character-rating"><div><span className="section-eyebrow">OVERALL DRIVER RATING</span><small className="muted">Official character attribute</small></div><strong>{busy?"…":available?Number(status.overall_rating).toFixed(1):"—"}<small>/100</small></strong><span className="muted">{available?"Official rating":labels[reason]||"Belum tersedia"}</span>{!busy&&status&&<small className="panel-note">{Number(status.verified_race_rounds??0)}/12 rolling rounds · Minimum 5 valid rounds</small>}</div>;
 }
 function AttributePage({ title, attributes }: { title: string; attributes: string[] }) {
   return <><Heading eyebrow="Development" title={title} description="Panel pengembangan atribut. Nilai atribut dibatasi pada rentang 50 sampai 100."/><AttributeChart attributes={attributes} title={title}/></>;
@@ -197,7 +279,7 @@ export default function PanelPage() {
   if(group.path==="driver-panel"){
     if(tab.path==="career-management")return <Suspense fallback={<div className="workspace-card"><p className="muted">Memuat Career Management...</p></div>}><CareerManagement/></Suspense>;
     if(tab.path==="development")return <section className="workspace"><AttributePage title="Driver Development" attributes={driverAttributes}/></section>;
-    if(tab.path==="character")return <section className="workspace"><Heading eyebrow="Driver Panel" title={title} description={tab.description}/><div className="dashboard-lower-grid"><div className="workspace-card"><span className="section-eyebrow">DRIVER IDENTITY</span><h2>Character Profile</h2><EmptyPanel title="Profil driver belum terhubung" body="Identitas, lisensi, tim, divisi, dan statistik karakter akan ditampilkan di sini."/></div><div className="workspace-card"><span className="section-eyebrow">CONTRACT</span><h2>Contract Overview</h2><EmptyPanel title="Belum ada data kontrak" body="Durasi, gaji, target, klausul pelepasan, dan status kontrak akan ditampilkan di sini."/></div></div></section>;
+    if(tab.path==="character")return <section className="workspace"><Heading eyebrow="Driver Panel" title={title} description={tab.description}/><div className="dashboard-lower-grid"><div className="workspace-card driver-character-profile"><span className="section-eyebrow">DRIVER IDENTITY</span><h2>Character Profile</h2><EmptyPanel title="Profil driver belum terhubung" body="Identitas, lisensi, tim, divisi, dan statistik karakter akan ditampilkan di sini."/><DriverRatingCard/></div><div className="workspace-card"><span className="section-eyebrow">CONTRACT</span><h2>Contract Overview</h2><EmptyPanel title="Belum ada data kontrak" body="Durasi, gaji, target, klausul pelepasan, dan status kontrak akan ditampilkan di sini."/></div></div></section>;
     const descriptions:Record<string,string>={sponsorship:"Sponsor aktif, penawaran brand lain, nilai kerja sama, serta progress target sponsor.",quest:"Daily Quest dan Period Quest dengan reward saldo wallet Driver.", "career-history":"Riwayat season, tim, posisi klasemen, front row, pole rate, sprint win rate, dan race win rate.","financial-centre":"Ringkasan pemasukan, pengeluaran, saldo, dan riwayat transaksi driver."};
     return <section className="workspace"><Heading eyebrow="Driver Panel" title={title} description={tab.description}/><EmptyPanel title={title+" belum diaktifkan"} body={descriptions[tab.path]||tab.description}/></section>;
   }

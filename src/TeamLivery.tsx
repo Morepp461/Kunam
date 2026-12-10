@@ -171,6 +171,20 @@ export default function TeamLivery({isAdmin=false}:{isAdmin?:boolean}){
       update({logoDataUrl:data});setError("");setNotice("Logo dikompres menjadi "+Math.round(optimized.compressedSize/1024)+" KB. Simpan livery untuk menyimpan perubahan.");
     }catch(error){setError(error instanceof Error?error.message:"Logo gagal diproses.");}
   };
+  const selectDecalPreset=(id:string)=>{
+    setDecalPreset(id);
+    if(selectedDecalIndex!==null&&design.decals[selectedDecalIndex]){
+      updateDecal(selectedDecalIndex,{id});
+      setNotice("Preset diperbarui dan langsung diterapkan ke preview 3D.");
+      return;
+    }
+    if(design.decals.length>=50){setError("Maksimal 50 decal per livery.");return;}
+    const nextIndex=design.decals.length;
+    const decal:TeamLiveryDecal={id,color:decalColor,scale:1,rotation:0,x:50,y:50,surface:decalSurface};
+    setDesign(current=>({...current,decals:[...current.decals,decal]}));
+    setSelectedDecalIndex(nextIndex);
+    setNotice("Decal langsung diterapkan ke preview 3D. Atur posisi melalui UV atlas.");
+  };
   const addDecal=()=>{
     if(design.decals.length>=50){setError("Maksimal 50 decal per livery.");return;}
     const decal:TeamLiveryDecal={id:decalPreset,color:decalColor,scale:1,rotation:0,x:50,y:50,surface:decalSurface};
@@ -207,12 +221,12 @@ export default function TeamLivery({isAdmin=false}:{isAdmin?:boolean}){
           </div>
         </article>)}</div>}
         <div className="team-livery-section-title subsection"><div><span>03 / DECAL STUDIO</span><h2>50 Vector Decals</h2></div><Palette size={18}/></div>
-        <p className="team-livery-note">Pilih salah satu desain, tentukan warna, lalu tambahkan ke livery. Color picker menyediakan 24-bit RGB (lebih dari 16 juta kombinasi warna).</p>
-        <div className="team-livery-decal-grid">{TEAM_LIVERY_DECAL_CATALOG.map((item,index)=><button type="button" key={item.id} className={decalPreset===item.id?"is-selected":""} aria-pressed={decalPreset===item.id} onClick={()=>setDecalPreset(item.id)}><span>{String(index+1).padStart(2,"0")}</span><small>{item.name}</small></button>)}</div>
+        <p className="team-livery-note">Pilih salah satu dari 50 preset untuk langsung menerapkannya ke preview 3D. Pilih preset lain saat decal terpilih untuk menggantinya. Color picker menyediakan 24-bit RGB.</p>
+        <div className="team-livery-decal-grid">{TEAM_LIVERY_DECAL_CATALOG.map((item,index)=><button type="button" key={item.id} className={decalPreset===item.id?"is-selected":""} aria-pressed={decalPreset===item.id} onClick={()=>selectDecalPreset(item.id)}><span>{String(index+1).padStart(2,"0")}</span><small>{item.name}</small></button>)}</div>
         <div className="team-livery-decal-controls">
           <label className="team-livery-field"><span>Warna decal · {decalColor.toUpperCase()}</span><input type="color" value={decalColor} onChange={e=>setDecalColor(e.target.value)}/></label>
           <label className="team-livery-field"><span>Panel awal</span><select value={decalSurface} onChange={e=>setDecalSurface(e.target.value as DecalSurface)}><option value="sidepod">Sidepod kiri & kanan</option><option value="nose">Nose / monocoque</option><option value="frontWing">Front wing</option><option value="rearWing">Rear wing</option></select></label>
-          <button type="button" className="action primary" onClick={addDecal} disabled={design.decals.length>=50}><Plus size={15}/> Tambahkan decal ({design.decals.length}/50)</button>
+          <button type="button" className="action primary" onClick={addDecal} disabled={design.decals.length>=50}><Plus size={15}/> Tambah decal lain ({design.decals.length}/50)</button>
         </div>
         {selectedDecal&&selectedDecalIndex!==null&&<div className="team-livery-selected-decal">
           <div className="team-livery-section-title"><div><span>SELECTED DECAL #{selectedDecalIndex+1}</span><h2>{TEAM_LIVERY_DECAL_CATALOG.find(item=>item.id===selectedDecal.id)?.name}</h2></div><button type="button" className="team-livery-remove" onClick={()=>removeDecal(selectedDecalIndex)}><Trash2 size={14}/> Hapus</button></div>

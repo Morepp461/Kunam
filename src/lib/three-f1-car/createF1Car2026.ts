@@ -45,6 +45,7 @@ export interface F1Car2026Asset {
   setModuleVisibility: (id: ChassisModuleId, visible: boolean) => void;
   updateAnimation: (dt: number, speedKmh: number, steerNormalized: number) => void;
   getStats: () => AssetMeshStats;
+  getTeamDecalCount: () => number;
   dispose: () => void;
 }
 
@@ -1390,6 +1391,9 @@ export function createF1Car2026(options: CreateF1CarOptions = {}): F1Car2026Asse
         wheelRL.spinPivot.rotation.x += deltaSpin;
         wheelRR.spinPivot.rotation.x += deltaSpin;
       }
+    },
+    getTeamDecalCount() {
+      return teamDecalLayers.count;
     },
     getStats(): AssetMeshStats {
       let meshes = 0;

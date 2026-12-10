@@ -104,10 +104,50 @@ def main():
     quick_access_start = layout_module.find("function groupQuickAccess")
     quick_access_end = layout_module.find("export default function MainLayout", quick_access_start)
     quick_access_module = layout_module[quick_access_start:quick_access_end]
-    for nav_path in ["/dashboard", "/community", "/assets", "/shop", "/referrals", "/economy-guide", "/support", "/about-us"]:
-        assert nav_path in quick_access_module, f"{nav_path} must remain in Quick Access"
-    assert "quickAccess.slice(0,4)" in layout_module and "quickAccess.slice(4)" in layout_module, "Quick Access must be split above and below Navigation"
-    assert layout_module.find("quickAccess.slice(4)") > layout_module.find("</nav>"), "Secondary Quick Access links must appear after Administration navigation"
+    hub_module = (ROOT / "src/CalerisHub.tsx").read_text(encoding="utf-8")
+    for nav_path in ["/dashboard", "/community", "/assets", "/shop", "/caleris-hub"]:
+        assert nav_path in quick_access_module, f"{nav_path} must remain in upper Quick Access"
+    for legacy_path in ["/referrals", "/economy-guide", "/support", "/about-us"]:
+        assert legacy_path not in quick_access_module, f"{legacy_path} must be consolidated into Caleris Hub"
+        assert legacy_path in app, f"Legacy route {legacy_path} must remain compatible"
+    for section_id in ["referrals", "economy", "support", "about"]:
+        assert f'id: "{section_id}"' in hub_module, f"Caleris Hub missing preserved section: {section_id}"
+    assert 'to:"/caleris-hub"' in quick_access_module, "Caleris Hub must be linked from the upper Quick Access group"
+    assert "quickAccess.slice(" not in layout_module, "There must be no separate lower Quick Access group"
+    assert 'className="sidebar-quick"' in layout_module and layout_module.find('className="sidebar-quick"') < layout_module.find('className="sidebar-navigation"'), "Combined Quick Access must appear above Navigation"
+    footer_start = layout_module.find("function SiteFooter()")
+    footer_module = layout_module[footer_start:]
+    assert all(part in footer_module for part in ["footer-column footer-support", "footer-column footer-discord", "footer-column footer-legal"])
+    assert "footer-brand" not in footer_module and "A Motorsport Roleplay Experience" not in footer_module
+    hub_module = (ROOT / "src/CalerisHub.tsx").read_text(encoding="utf-8")
+    for preserved_component in ["<ReferralCenter/>", "<EconomyGuide/>", "<SupportCenter", "<AboutUs/>"]:
+        assert preserved_component in hub_module, f"Caleris Hub must preserve {preserved_component}"
+
+    career_module = (ROOT / "src/CareerManagement.tsx").read_text(encoding="utf-8")
+    panel_module = (ROOT / "src/PanelPages.tsx").read_text(encoding="utf-8")
+    transfer_module = (ROOT / "src/DriverTransferMarket.tsx").read_text(encoding="utf-8")
+    public_id_module = (ROOT / "src/PublicMemberId.tsx").read_text(encoding="utf-8")
+    contract_module = (ROOT / "src/TeamContractRenewal.tsx").read_text(encoding="utf-8")
+    job_module = (ROOT / "src/TeamJobAdvert.tsx").read_text(encoding="utf-8")
+    job_migration = (ROOT / "supabase/migrations/20261211092000_team_job_advert_license_salary_validation.sql").read_text(encoding="utf-8")
+    livery_module = (ROOT / "src/TeamLivery.tsx").read_text(encoding="utf-8")
+    decal_catalog = (ROOT / "src/lib/team-livery-decals.ts").read_text(encoding="utf-8")
+    livery_preview = (ROOT / "src/TeamLiveryCarPreview3D.tsx").read_text(encoding="utf-8")
+    roadmap_module = (ROOT / "src/TeamRoadmapSuggestions.tsx").read_text(encoding="utf-8")
+    team_hq_module = (ROOT / "src/TeamHQ.tsx").read_text(encoding="utf-8")
+    assert "career-record-details" in career_module and "career-progress-line" in career_module, "Career Management should keep secondary explanation compact"
+    assert "driver-character-rating" in panel_module and "driver-character-profile" in panel_module, "Overall Driver Rating must sit inside Character Profile"
+    assert "overall_rating" in transfer_module and "shortlist" in transfer_module.lower(), "Transfer Market must expose rating and shortlist"
+    assert "Overall Driver Rating" in public_id_module, "Public Driver Digital ID must expose the public rating"
+    for rpc_name in ["team_owner_offer_driver_renewal", "team_owner_offer_driver_renewal_from_request"]:
+        assert rpc_name in contract_module, f"Team Contract Renewal must use {rpc_name}"
+    assert "caleris_driver_salary_bands" in job_module and "max<=min" in job_module, "Job Advert must use official license bands and validate maximum > minimum"
+    assert "new.salary_max<=new.salary_min" in job_migration and "v_band.salary_min_eur" in job_migration, "Job Advert database guard must enforce salary rules"
+    assert "Array.from({length:50}" in decal_catalog and "selectDecalPreset" in livery_module and "getTeamDecalCount" in livery_preview, "All 50 decal presets must feed the live preview"
+    assert "caleris_driver_roadmap_suggestions" in roadmap_module and "TeamRoadmapSuggestions" in app, "Driver Roadmap Suggestions must have its own route and page"
+    assert "team_owner_get_budget_snapshot" in team_hq_module and "teamWalletBalance" in team_hq_module, "Team HQ must show authoritative Team Wallet balance"
+    assert "DIRECTORY_CACHE_TTL" in panel_module and "DIRECTORY_PAGE_SIZE" in panel_module, "Driver and Team directories must cache and paginate"
+
     assert "memberAdministrationItems" not in layout_module, "Member links must not be nested inside Administration"
     assert 'Meet VREEO &amp; CALERIS' not in layout_module, "About Us must not be linked from the footer"
     assert 'footer-column footer-vreeo' not in layout_module, "About VREEO footer section must be removed"
@@ -121,7 +161,7 @@ def main():
     for founder, instagram in founder_links:
         assert founder in about_module and instagram in about_module, f"Missing About Us founder link: {founder}"
     assert "DIRECTOR OF VREEO.ID" not in layout_module and "instagram.com" not in layout_module, "Founder social links must live on About Us, not in the global footer"
-    assert 'Join our Discord' in layout_module and 'Official Partners' not in (app + layout_module)
+    assert 'Join Our Discord' in layout_module and 'Official Partners' not in (app + layout_module)
     assert 'CALERIS MASTERS · POWERED BY VREEO' in layout_module
     assert 'A Motorsport Roleplay Experience' not in (app + layout_module)
     assert 'footer-main' in styles and 'footer-support nav' in styles
@@ -467,3 +507,20 @@ if __name__ == "__main__":
         assert fragment in cale_ui, f"Cale assistant resize/dismissal missing: {fragment}"
     assert "cale-assistant__resize" in cale_css
     assert 'closest(".toast")' in app_ui, "Toast outside-click dismissal missing"
+
+    main_layout = (ROOT / "src/MainLayout.tsx").read_text(encoding="utf-8")
+    career_ui = (ROOT / "src/CareerManagement.tsx").read_text(encoding="utf-8")
+    career_css = (ROOT / "src/career-management.css").read_text(encoding="utf-8")
+    panel_ui = (ROOT / "src/PanelPages.tsx").read_text(encoding="utf-8")
+    transfer_ui = (ROOT / "src/DriverTransferMarket.tsx").read_text(encoding="utf-8")
+    for fragment in ['label:"Caleris Hub"', 'to:"/caleris-hub"', 'function groupQuickAccess']:
+        assert fragment in main_layout, f"Quick Access consolidation missing: {fragment}"
+    for fragment in ['className="footer-column footer-support"', 'className="footer-column footer-discord"', 'className="footer-column footer-legal"', 'Join Our Discord', 'Privacy Policy', 'Terms &amp; Conditions']:
+        assert fragment in main_layout, f"Compact footer structure missing: {fragment}"
+    assert "footer-brand" not in main_layout[main_layout.index("function SiteFooter"):], "Legacy footer brand block remains"
+    assert "career-info-details" in career_ui and "career-record-details" in career_ui, "Career Management objective and plan metadata must be compact disclosures"
+    assert ".career-record-details{margin-top:7px" in career_css, "Career Management compact details styling missing"
+    assert "caleris_get_public_driver_ratings" in app_ui and "Overall Driver Rating" in app_ui, "Public Driver profile rating missing"
+    assert "caleris_get_public_driver_ratings" in panel_ui and "Overall Rating" in panel_ui, "Driver List rating missing"
+    assert "shortlistIds.includes(m.id)" in transfer_ui and "m.overallRating" in transfer_ui, "Transfer Market rating/shortlist integration missing"
+    assert "directoryInFlight" in panel_ui and "DIRECTORY_CACHE_TTL=180_000" in panel_ui, "Directory request deduplication/cache missing"

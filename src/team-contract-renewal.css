@@ -1,0 +1,30 @@
+.team-renewal-workspace{gap:16px}
+.team-renewal-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:5px 0}
+.team-renewal-heading h1{margin:4px 0;font:700 clamp(28px,4vw,38px) 'Barlow Condensed',sans-serif;color:#f4f3ef}
+.team-renewal-heading p{margin:0;color:#aeb1b4;font-size:12px}
+.team-renewal-heading-icon{display:grid;place-items:center;width:46px;height:46px;border:1px solid rgba(198,163,58,.3);border-radius:9px;color:#e6c76b;background:rgba(198,163,58,.08)}
+.team-renewal-notice{padding:11px 13px;border:1px solid rgba(198,163,58,.28);border-radius:7px;background:rgba(198,163,58,.08);color:#e6d59b;font-size:12px}
+.team-renewal-team-select label,.team-renewal-form label{display:flex;flex-direction:column;gap:7px;color:#dedbd2;font-size:12px;font-weight:600}
+.team-renewal-team-select select,.team-renewal-form select,.team-renewal-form input,.team-renewal-form textarea{width:100%;min-width:0;padding:10px 11px;border:1px solid rgba(255,255,255,.15);border-radius:6px;background:#101317;color:#f4f3ef;font:inherit}
+.team-renewal-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.team-renewal-form small{color:#aeb1b4;font-size:10px;font-weight:400}
+.team-renewal-note{grid-column:1/-1}
+.team-renewal-current{display:flex;flex-direction:column;gap:4px;padding:12px;border:1px solid rgba(198,163,58,.2);border-radius:7px;background:rgba(198,163,58,.06)}
+.team-renewal-current span,.team-renewal-current small{color:#aeb1b4;font-size:10px}
+.team-renewal-current strong{color:#f1d77e;font-size:17px}
+.team-renewal-warning{grid-column:1/-1;margin:0;color:#d7b96b;font-size:11px}
+.team-renewal-submit{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:10px 16px;border:1px solid rgba(198,163,58,.5);border-radius:6px;background:rgba(198,163,58,.14);color:#f1d77e;font-size:12px;font-weight:700;cursor:pointer}
+.team-renewal-submit:disabled{opacity:.45;cursor:not-allowed}
+.team-renewal-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.team-renewal-stats article{display:flex;flex-direction:column;gap:5px;padding:13px;border:1px solid rgba(198,163,58,.17);border-radius:8px;background:rgba(12,15,19,.72)}
+.team-renewal-stats span{color:#aeb1b4;font-size:9px;letter-spacing:.1em}
+.team-renewal-stats strong{color:#f4f3ef;font-size:22px}
+.team-renewal-record{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px 2px;border-bottom:1px solid rgba(255,255,255,.08)}
+.team-renewal-record:last-child{border-bottom:0}
+.team-renewal-record>div{display:flex;flex-direction:column;gap:5px;min-width:0}
+.team-renewal-record strong{color:#f4f3ef;font-size:13px}
+.team-renewal-record small,.team-renewal-record p{margin:0;color:#aeb1b4;font-size:10px;line-height:1.4}
+.team-renewal-status{display:inline-flex;align-items:center;gap:5px;flex:none;padding:6px 8px;border:1px solid rgba(255,255,255,.12);border-radius:5px;color:#c8c8c2;font-size:9px;font-weight:700}
+.team-renewal-status.status-accepted{border-color:rgba(111,170,128,.35);color:#a9d4b4}
+.team-renewal-status.status-offered{border-color:rgba(198,163,58,.35);color:#e6c76b}
+@media(max-width:640px){.team-renewal-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.team-renewal-form{grid-template-columns:1fr}.team-renewal-note,.team-renewal-warning{grid-column:auto}.team-renewal-record{align-items:flex-start;flex-direction:column}}

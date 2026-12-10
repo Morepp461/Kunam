@@ -69,21 +69,23 @@ export default function TeamHQ() {
   const [submittingMaintenance, setSubmittingMaintenance] = useState<string | null>(null);
   const [submittingDemolition, setSubmittingDemolition] = useState(false);
   const [clock, setClock] = useState(Date.now());
+  const [teamWalletBalance, setTeamWalletBalance] = useState<number | null>(null);
 
   const load = useCallback(async () => {
     if (!supabase) { setError("Koneksi Supabase belum tersedia."); setLoading(false); return; }
     setLoading(true); setError("");
     const { data: auth } = await supabase.auth.getUser();
     if (!auth.user) { setError("Login diperlukan untuk membuka Team HQ."); setLoading(false); return; }
-    const [profileResult, configResult, adminResult] = await Promise.all([
+    const [profileResult, configResult, adminResult, activeSeasonResult] = await Promise.all([
       supabase.from("profiles").select("member_id").eq("user_id", auth.user.id).maybeSingle(),
       supabase.from("caleris_team_hq_facility_configs").select("*").order("title"),
-      supabase.from("site_admins").select("user_id").eq("user_id", auth.user.id).maybeSingle()
+      supabase.from("site_admins").select("user_id").eq("user_id", auth.user.id).maybeSingle(),
+      supabase.from("license_seasons").select("id").eq("status","active").order("starts_on",{ascending:false}).limit(1).maybeSingle()
     ]);
     if (configResult.error) setError(configResult.error.message);
     else setConfigs((configResult.data ?? []) as FacilityConfig[]);
     const memberId = profileResult.data?.member_id;
-    if (!memberId) { setTeam(null); setFacilities([]); setProjects([]); setShopInventory([]); setProjectCapacity(null); setAuditLogs([]); setIsFia(Boolean(adminResult.data?.user_id)); setIsAdmin(Boolean(adminResult.data?.user_id)); setIsOwner(false); setIsDemolitionOwner(false); setIsMerchOwner(false); setLoading(false); return; }
+    if (!memberId) { setTeam(null); setTeamWalletBalance(null); setFacilities([]); setProjects([]); setShopInventory([]); setProjectCapacity(null); setAuditLogs([]); setIsFia(Boolean(adminResult.data?.user_id)); setIsAdmin(Boolean(adminResult.data?.user_id)); setIsOwner(false); setIsDemolitionOwner(false); setIsMerchOwner(false); setLoading(false); return; }
     const { data: member, error: memberError } = await supabase.from("members").select("id,team_id,role").eq("id", memberId).maybeSingle();
     if (memberError) setError(memberError.message);
     const role = String(member?.role ?? "");
@@ -92,15 +94,20 @@ export default function TeamHQ() {
     setIsOwner(role === "Owner" || role === "Principal");
     setIsDemolitionOwner(role === "Owner");
     setIsMerchOwner(role === "Owner");
-    if (!member?.team_id) { setTeam(null); setFacilities([]); setProjects([]); setProjectCapacity(null); setAuditLogs([]); setIsMerchOwner(false); setLoading(false); return; }
-    const [teamResult, facilityResult, projectResult, auditResult] = await Promise.all([
+    if (!member?.team_id) { setTeam(null); setTeamWalletBalance(null); setFacilities([]); setProjects([]); setProjectCapacity(null); setAuditLogs([]); setIsMerchOwner(false); setLoading(false); return; }
+    const [teamResult, facilityResult, projectResult, auditResult, walletResult] = await Promise.all([
       supabase.from("teams").select("id,name,division_key").eq("id", member.team_id).maybeSingle(),
       supabase.from("caleris_team_hq_facilities").select("*").eq("team_id", member.team_id),
       supabase.from("caleris_team_hq_projects").select("*").eq("team_id", member.team_id).order("created_at", { ascending: false }).limit(10),
-      supabase.from("caleris_team_hq_audit_logs").select("id,facility_key,event_type,previous_level,new_level,previous_condition,new_condition,amount,metadata,created_at").eq("team_id", member.team_id).order("created_at", { ascending: false }).limit(30)
+      supabase.from("caleris_team_hq_audit_logs").select("id,facility_key,event_type,previous_level,new_level,previous_condition,new_condition,amount,metadata,created_at").eq("team_id", member.team_id).order("created_at", { ascending: false }).limit(30),
+      role === "Owner" && activeSeasonResult.data?.id
+        ? supabase.rpc("team_owner_get_budget_snapshot", { p_season_id: activeSeasonResult.data.id })
+        : Promise.resolve({ data: null, error: null })
     ]);
     if (teamResult.error) setError(teamResult.error.message);
     else setTeam(teamResult.data as Team | null);
+    if (walletResult.error) { setTeamWalletBalance(null); setError(walletResult.error.message); }
+    else setTeamWalletBalance(walletResult.data ? Number((walletResult.data as {wallet_balance?:number}).wallet_balance ?? 0) : null);
     if (facilityResult.error) setError(facilityResult.error.message);
     else setFacilities((facilityResult.data ?? []) as Facility[]);
     if (projectResult.error) setError(projectResult.error.message);
@@ -239,7 +246,7 @@ export default function TeamHQ() {
       <button className="team-hq-refresh" onClick={() => void load()}><RefreshCw size={15}/> Refresh</button>
     </div>
     {error && <p className="team-hq-error">{error}</p>}{notice && <p className="team-hq-notice">{notice}</p>}
-    {team && <div className="team-hq-summary"><div><span>DIVISION MAX LEVEL</span><strong>{maxLevel}</strong></div><div><span>FACILITIES</span><strong>{facilities.length}/{configs.length}</strong></div><div><span>ACTIVE PROJECT</span><strong>{activeProjects.length}/{projectCapacity?.max_projects ?? 2}</strong></div></div>}
+    {team && <div className="team-hq-summary">{teamWalletBalance!==null&&<div className="team-hq-wallet-summary"><span>TEAM WALLET</span><strong>€{money(teamWalletBalance)}</strong></div>}<div><span>DIVISION MAX LEVEL</span><strong>{maxLevel}</strong></div><div><span>FACILITIES</span><strong>{facilities.length}/{configs.length}</strong></div><div><span>ACTIVE PROJECT</span><strong>{activeProjects.length}/{projectCapacity?.max_projects ?? 2}</strong></div></div>}
     {team && <div className="team-hq-maintenance-reminder"><Wrench size={14}/><span>End Season adalah pengingat maintenance, bukan batas wajib. Maintenance bisa dibayar kapan saja saat condition fasilitas di bawah 50%.</span></div>}
     <div className="team-hq-section-title"><div><span className="section-eyebrow">FACILITY DIRECTORY</span><h2>{isFia ? "Facility Oversight" : "Facilities"}</h2></div><span className="empty-tag">9 FACILITIES</span></div>
     <div className="team-hq-grid">

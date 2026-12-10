@@ -5383,3 +5383,197 @@ All tables and columns referenced by the v1 Personality migrations exist in Prod
 - Contract NPC negotiation and professional-relationship effects remain disabled until their authoritative source/consumer exists. This does not block the implemented v1 release.
 
 **Release result:** Career & Team Management is merged into `main`, all current Career migrations are present in both Supabase environments, post-merge CI passed, and the Vercel Production deployment is READY with HTTP 200 smoke checks. Race Engine remains outside this release scope.
+
+---
+
+# CALERIS MASTERS — 10-point UX and workflow correction release
+**Scope opened: 11 December 2026**  
+**Branch:** `fix/ten-caleris-quality-gaps`  
+**Base:** `main` at `747a9824f490556a554dc95b54e22c432417fe52`
+
+## Scope boundary and database policy
+Only the ten corrections listed below are authorized. Do not modify unrelated features, Race Engine, existing scoring/formulas, economy rules, or unrelated visual systems. The known Production/Testing schema differences for Race Engine and intentional Testing-only dummy Driver/Team data are expected and must be preserved. New schema changes required by these ten points must be migrated to both Production and Testing; never copy dummy Testing data to Production. Do not change Vercel project environment variables or settings.
+
+## Execution order and acceptance criteria
+
+### 1. Consolidate Quick Access pages
+**Status: IMPLEMENTED — final CI/browser QA pending.**
+- Combine Referral Program, Economy Guide, Support Center, and About Us into one destination/page linked from the upper Quick Access group.
+- Preserve the complete content and functionality of all four existing page experiences. Consolidation must not delete or silently omit content; use clearly separated sections/tabs/anchors within the consolidated destination.
+- Remove the four individual lower Quick Access links only after all destinations are reachable from the consolidated upper entry.
+- Verify direct routes and existing inbound links remain functional or redirect to the relevant consolidated section.
+
+### 2. Simplify footer
+**Status: IMPLEMENTED — final CI/browser QA pending.**
+- Remove only the CALERIS MASTERS descriptive block.
+- Keep Community & Support content and arrange exactly: left = Help Center + Support Vreeo; center = Join Our Discord; right = Privacy Policy + Terms & Conditions.
+- Preserve destinations and responsive behavior; reduce footer vertical footprint without deleting legal/support routes.
+
+### 3. Career Management visual density
+**Status: IMPLEMENTED — final CI/browser QA pending.**
+- Refactor Career Management presentation into a compact game dashboard: prioritize metrics, status indicators, cards, progress, and actionable controls.
+- Reduce explanatory/editorial paragraphs and repeated helper copy. Keep essential labels, source transparency, warnings, and all existing workflows/data.
+- Do not alter any locked formulas, metric sources, thresholds, rewards, or gameplay logic.
+
+### 4. Overall Driver Rating as a Driver attribute
+**Status: IMPLEMENTED — database verification passed; final CI/browser QA pending.**
+- Surface the existing authoritative Overall Driver Rating with the Driver character/profile identity.
+- Show it consistently on the Driver profile, Driver List cards, Transfer Market shortlist/selection views, and other existing Driver identity surfaces within this scope.
+- Reuse the existing Career Driver Rating calculation and authorization boundary; do not create a second rating formula or expose private formula/evidence payloads.
+
+### 5. Team Management Contract Renewal negotiation
+**Status: IMPLEMENTED — final CI/browser QA pending.**
+- Replace the duplicate Driver Center-style renewal information in Team Management with an Owner-facing tool to select an eligible roster Driver and submit a proposed new contract.
+- Use the existing contract request/negotiation workflow and its approved limits, authorization, and lifecycle.
+- A completed agreement must persist the negotiated terms and update the authoritative Driver contract/roster state. Rejected, expired, or pending proposals must not mutate the active contract.
+- Keep Driver Center's own contract renewal experience intact.
+
+### 6. Job Advert license and salary validation
+**Status: IMPLEMENTED — both database verifications passed; final CI/browser QA pending.**
+- Replace manual minimum-license text entry with a dropdown populated from the official license catalog already used by the application.
+- Validate minimum salary against the minimum salary for the selected license, using the authoritative existing license/salary mapping.
+- Validate maximum salary only as greater than the entered minimum salary; do not impose license-tier validation on maximum salary.
+- Apply validation at both UI and authoritative server/database boundary where the existing workflow requires it.
+
+### 7. Team Livery decal preview
+**Status: IMPLEMENTED — final visual WebGL QA pending.**
+- Diagnose why each of the 50 existing vector decals fails to update the 3D preview.
+- Fix the decal selection-to-preview/render pipeline while preserving the existing decal catalog and 3D livery architecture.
+- Verify all 50 decal selections update the visible 3D preview and remain compatible with existing save/load behavior.
+
+### 8. Driver Roadmap Suggestion route
+**Status: IMPLEMENTED — final CI/browser QA pending.**
+- Correct the route/navigation mapping so selecting Driver Roadmap Suggestion opens its intended page rather than Dashboard.
+- Preserve the intended page content and authorization; verify direct URL and in-app navigation.
+
+### 9. Team HQ wallet visibility
+**Status: IMPLEMENTED — final CI/browser QA pending.**
+- Display the active Team's current authoritative wallet balance on Team HQ.
+- Ensure the displayed balance refreshes after relevant upgrade/purchase transactions and does not expose private member wallet information.
+- Do not change upgrade prices, wallet rules, or economy settlement behavior.
+
+### 10. Team List and Driver List performance
+**Status: IMPLEMENTED — final CI/browser QA pending.**
+- Profile the slow page-open paths and identify the actual query/render bottlenecks before optimizing.
+- Reduce redundant requests, over-fetching, expensive per-row work, and unnecessary rerenders while preserving search/filter/sort/pagination and authorization behavior.
+- Avoid schema/index changes unless profiling proves they are needed and the migration is safe for both databases.
+- Verify with targeted tests and repeatable query/render measurements.
+
+## Per-point delivery log
+Each point must be implemented and verified individually. Before starting the next point, append its implementation summary, changed files, tests/QA evidence, and any migration IDs to this section. Do not mark a point complete without passing its targeted regression checks.
+
+## Release gate
+- [ ] All ten points implemented and documented individually.
+- [ ] Targeted unit/integration/browser checks pass; full project QA and CI pass.
+- [ ] Required migrations are applied and verified on both Supabase projects; expected Race Engine and Testing dummy-data differences remain untouched.
+- [ ] PR merged to `main` only after CI passes.
+- [ ] Vercel Production deployment for the merge commit is READY and production HTTP smoke checks pass.
+- [ ] Vercel environment/settings unchanged.
+
+### Delivery 1 — Consolidate Quick Access pages
+- Added `src/CalerisHub.tsx` and `src/caleris-hub.css`. The combined page exposes the existing Referral Program, Economy Guide, Support Center, and About Us components as four selectable sections; original component content and behavior are reused rather than rewritten.
+- Updated `src/MainLayout.tsx`: the four separate lower Quick Access links are removed and replaced by one **Caleris Hub** link in the upper group. Dashboard, Community, Assets, and Shop remain accessible in the same upper group.
+- Updated `src/App.tsx`: authenticated legacy routes for Referral, Economy Guide, Support, and About Us resolve to the corresponding Caleris Hub section; the dedicated Admin Support Inbox remains unchanged. Public About Us/Economy Guide routes remain available when signed out.
+- No database migration is required. No dependencies were added.
+- GitHub Actions Caleris CI was triggered on the feature commits; latest run for this point is pending: `48630710310` (commit `185ff8ecb7125dd0c45f08d293a7598e2cfc7c71`). Earlier intermediate commit runs are also active and are not release evidence.
+- Browser/route QA remains part of the release gate; do not mark this point release-verified until the final branch CI passes.
+
+### Delivery 2 — Simplify footer
+- Updated `src/MainLayout.tsx`: removed the CALERIS MASTERS logo/description block from the footer and retained the requested destinations in three columns: Help Center + Support VREEO on the left, Join Our Discord in the center, and Privacy Policy + Terms & Conditions on the right.
+- Added responsive footer overrides in `src/styles.css` to reduce vertical padding and keep the three-column desktop composition; mobile layout stacks the same links without removing any.
+- Existing legal and support routes/URLs are unchanged. No database migration or dependency change.
+- CI validation is running on the branch; browser visual QA remains part of the release gate.
+
+### Delivery 3 — Career Management visual density
+- Updated `src/CareerManagement.tsx` and `src/career-management.css` to prioritize compact metrics, short section descriptions, tighter cards/lists, and collapsible source/formula explanations.
+- Shortened status copy and removed the long introductory paragraph. Detailed integrity/readiness explanation remains available in a collapsed disclosure; scouting report scope remains available in a disclosure.
+- Converted objective catalog metadata and plan descriptions/metric details/milestones into compact disclosure rows. Primary objective/plan titles, status, deadline, rewards, and progress remain visible; explanatory source/verification detail is available on demand.
+- Preserved all existing RPC calls, objective/plan/scouting workflows, rating/mentality/personality sources, readiness gates, and formulas. No database migration or dependency change.
+- CI is triggered by the branch commits; visual/browser QA remains part of the release gate.
+
+### Delivery 4 — Overall Driver Rating on Driver identity surfaces
+- Reused the existing v3 Overall Driver Rating calculation; no scoring formula, threshold, benchmark, or private evidence payload was changed.
+- Added public read-only RPCs through migrations `20261211090000_career_driver_rating_public_read_model.sql` and `20261211091000_career_driver_rating_public_digital_id.sql`. They expose only the numeric Overall Driver Rating, never component scores or evidence. The Digital ID lookup additionally requires an explicitly public Digital ID card.
+- Applied both migrations successfully to Supabase Testing and Production. Supabase ledger versions: Testing `20261210194441` + `20261210194731`; Production `20261210194442` + `20261210194733`. Read verification: both RPCs exist in both databases; Testing returns 24 rating rows for its existing Driver dataset, Production returns 0 because it currently has no Driver records. No data was inserted or copied.
+- Updated `src/PanelPages.tsx`: Driver List now includes Overall Rating and the Driver Character panel reads the authenticated Driver's existing status RPC.
+- Updated `src/DriverTransferMarket.tsx` and `src/driver-transfer-market.css`: directory rows show Overall Rating and include a per-account browser-persisted shortlist with an All Drivers / Shortlist filter.
+- Updated `src/PublicMemberId.tsx`: public Driver Digital ID displays Overall Driver Rating only when the Digital ID is publicly visible.
+- No dependency changes. GitHub Actions CI is pending for the branch; end-to-end browser verification remains in the release gate.
+
+### Delivery 5 — Owner Contract Renewal negotiation desk
+- Added `src/TeamContractRenewal.tsx` and `src/team-contract-renewal.css` as a dedicated Team Owner-facing contract desk.
+- Updated `src/App.tsx` so `/team-panel/contract-renewals` opens the new owner desk. The Driver Center route continues to use the existing Driver-facing renewal experience unchanged.
+- Owners can select a roster Driver with an active contract, propose salary/duration/note, and send an offer through the existing `team_owner_offer_driver_renewal` RPC. Pending Driver contract requests can also be reviewed and answered through `team_owner_offer_driver_renewal_from_request`.
+- The desk shows active roster/contract counts, pending requests, pending offers, and negotiation history. Salary range is checked against the selected Driver's official license band in the UI and remains authoritatively validated by the existing database RPC.
+- Verified the current `member_decide_driver_renewal` database function: acceptance writes the agreed terms to `caleris_driver_contract_terms` and creates the relevant `economy_driver_contracts` rows for the renewal seasons; rejection does not apply the new contract. No new migration or formula change was needed.
+- CI/browser interaction QA remains pending; no dependency changes.
+
+### Delivery 6 — Job Advert license and salary validation
+- Confirmed the authoritative license catalog is `caleris_driver_salary_bands`; its four canonical selectable labels are Bronze, Silver, Gold, and Super License. The legacy `A` alias is excluded from the visible options.
+- Updated `src/TeamJobAdvert.tsx` to retain the canonical dropdown, initialize salary minimum from the selected license floor, and validate: salary minimum >= selected license floor; salary maximum > salary minimum. Removed the prior Super License salary ceiling and all license-tier checks against salary maximum.
+- Added `supabase/migrations/20261211092000_team_job_advert_license_salary_validation.sql`. The authoritative trigger validates the selected official license and its minimum salary, and requires maximum salary strictly greater than minimum without applying a license maximum.
+- Applied migration successfully to Supabase Testing and Production. Read verification on both confirms the trigger definition and canonical four-license list. No table data was changed.
+- No dependency changes; CI/browser form QA remains pending.
+
+### Delivery 7 — Vector Decal live 3D preview
+- Traced the full pipeline: the 50-preset catalog feeds `TeamLivery.tsx`, then `buildF1Appearance`, `F1Car2026Preview`, `createF1Car2026.setAppearance`, and `createTeamLiveryDecalLayers`. The existing projection layer targets the named Sidepod, Nose, Front Wing, and Rear Wing meshes; those target mesh names were verified against the chassis source.
+- Fixed the selection UX in `src/TeamLivery.tsx`: choosing a preset now immediately adds it to the active design and updates the 3D preview; choosing another preset while a decal is selected replaces that decal live. The separate action is now explicitly for adding another decal.
+- Updated `src/lib/three-f1-car/createF1Car2026.ts` to expose the number of active decal projections, and `src/TeamLiveryCarPreview3D.tsx` displays that count so a failed projection is observable instead of silently appearing unchanged.
+- Preserved all 50 catalog entries, decal data format, UV placement, save/load/import/export, and existing 3D chassis implementation. No dependency or database change.
+- CI and visual WebGL verification remain pending; all existing target mesh identifiers are present in the chassis implementation.
+
+### Delivery 8 — Driver Roadmap Suggestions route
+- Root cause: the existing route was coupled to `CalerisIntelligence` and only admitted `panelAccess.member_role === "Owner"`; Admin users were redirected to Dashboard. The generic page also mixed roadmap tools with unrelated Intelligence scopes.
+- Added dedicated `src/TeamRoadmapSuggestions.tsx` and `src/team-roadmap-suggestions.css`. Team Owners can submit Driver/attribute/target/note suggestions through the existing `caleris_driver_roadmap_suggestions` insert workflow; Admins receive a read-only team suggestion view consistent with the existing RLS policies.
+- Updated `src/App.tsx` to route the menu path directly to the dedicated page and allow both Team Owner and Admin access. Driver decision workflow and roadmap formulas are unchanged.
+- No migration or dependency changes. CI and browser route QA remain pending.
+
+### Delivery 9 — Team HQ Team Wallet balance
+- Updated `src/TeamHQ.tsx` to read the active season and call the existing owner-authorized `team_owner_get_budget_snapshot` RPC. The authoritative `wallet_balance` is displayed in the Team HQ summary for Team Owners.
+- The balance is refreshed by the existing `load()` flow after upgrades and maintenance transactions, and by the existing Refresh action. No wallet values are duplicated or calculated client-side.
+- Added a compact highlighted balance treatment in `src/team-hq.css`.
+- No schema migration, dependency change, or economy-rule change. CI/browser refresh QA remains pending.
+
+### Delivery 10 — Driver List and Team List responsiveness
+- Identified a blocking request chain in Driver List: the initial directory/market-value requests completed before the rating request started, and the page kept its loading state until the rating request returned.
+- Changed `src/PanelPages.tsx` so the core directory rows render as soon as the directory and team/market data return; Overall Driver Rating is loaded asynchronously afterward and no longer blocks the list from appearing. The separate rating lookup is also deduplicated and refreshed when the directory snapshot changes.
+- Added a three-minute in-memory cache for official directory read models plus in-flight request deduplication for concurrent mounts. Stale cached data remains visible while refresh runs; incomplete market/rating responses remain stale so they are retried instead of being cached as complete.
+- Added 20-row client pagination and memoized filtering for Driver List and Team List. Existing profile links, rating, market values, team/division data, and existing read models are preserved. Queries are capped at 250 rows per directory request.
+- Testing DB profile: 26 Drivers and 13 Teams. Read-only `EXPLAIN ANALYZE` measured the Driver directory query at 1.367 ms, Team directory query at 0.128 ms, and market-value RPC at 2.679 ms. The separate rating lookup was measured at 21.028 ms in a query that also derived its ID array from the directory view; the UI now runs rating lookup after showing the directory rather than blocking page entry. No schema/index change was justified.
+- Added responsive pagination styling in `src/workspace.css` and ten-scope regression assertions in `scripts/validate.py`. No new dependency or database change.
+- Full CI, route interaction, and final production verification remain the release gate.
+
+
+### Delivery 3 — Additional Career Management density reduction
+- Follow-up visual cleanup: removed the always-visible duplicate Objective catalog list. The full official catalog remains available in the existing Objective selector when the user opens the create-objective form. Once an objective is selected, its source metric, target preview, official deadline, and reward remain available in a compact disclosure; the existing objective regression contract remains intact.
+- Reduced section helper text, metric footnotes, list density, and scouting payload height via `src/career-management.css`. Existing workflows and objective availability rules are unchanged.
+- No migration or dependency changes.
+
+### Delivery 4 — Public character profile rating integration
+- Added a public-profile lookup in `src/App.tsx` that resolves the Driver's directory member ID and reads only the numeric rating through the existing `caleris_get_public_driver_ratings` public read model.
+- The public character profile now shows Overall Driver Rating alongside character identity fields for Driver characters. Non-Driver profiles do not request or display a rating. Its presentation style is loaded globally from `src/styles.css`, not conditionally with Career Management.
+- Confirmed existing surfaces already include rating on Driver List, the Driver Character panel, and Transfer Market rows. Transfer Market shortlist is already persisted per signed-in account and the shortlist filter retains the same rating-bearing rows. Those workflows were preserved.
+- No scoring formula, evidence disclosure, schema, or dependency change.
+
+### Delivery 10 — Additional directory performance hardening
+- Increased the in-memory directory cache freshness window from 45 seconds to 3 minutes.
+- Added per-directory in-flight request deduplication in `src/PanelPages.tsx`, preventing concurrent mounts/React development remounts from issuing duplicate directory, market-value, and rating requests.
+- Stale cached rows remain immediately visible while refresh proceeds; errors keep a short retry window instead of marking incomplete snapshots fresh.
+- The existing 20-row pagination, memoized filtering, read models, and 250-row upper fetch bound remain unchanged.
+
+### Scope 1–2 verification
+- Rechecked the current branch: Quick Access has exactly one consolidated `Caleris Hub` entry in the upper Quick Access group. The Hub reuses the original Referral Program, Economy Guide, Support Center, and About Us components as four sections; legacy URLs redirect to their corresponding Hub section. No original page content was deleted.
+- Rechecked `SiteFooter`: it contains only the three requested columns (Help Center + Support VREEO; Join Our Discord; Privacy Policy + Terms & Conditions). No CALERIS MASTERS descriptive block remains.
+- Reduced desktop and mobile footer vertical spacing again in `src/styles.css`. No database or dependency changes.
+- Added static regression assertions for the navigation, footer, Career Management density, public rating, shortlist, and directory cache in `scripts/validate.py`.
+
+
+### QA correction log
+- Initial CI exposed two stale static assertions: one expected the footer classes without their shared `footer-column` prefix; another expected the old always-visible Objective catalog markup. Updated the assertions to match the actual three-column footer and the new compact selected-objective disclosure.
+- The existing Career Objective regression also confirmed the official metric/target/deadline/reward detail must remain available. Restored that detail as a collapsed disclosure when a catalog item is selected; no objective formulas or reward logic changed.
+- Moved public profile rating styling to global CSS so it renders independently of whether Career Management has been opened.
+
+### Career Management compact disclosure regression
+- Kejelasan sumber event Mentality tetap tersedia di bagian `Sources, verification & readiness rules` yang tertutup secara default. Ringkasan halaman tetap singkat, tetapi penjelasan event hasil balapan, kontrak, dan perpindahan terverifikasi tidak dihapus.
+
+- Personality readiness juga mempertahankan keterangan syarat minimal lima trait di disclosure yang sama, bukan sebagai paragraf panjang pada dashboard.
