@@ -5430,6 +5430,7 @@ Only the ten corrections listed below are authorized. Do not modify unrelated fe
 **Status:** NOT STARTED
 
 ### 5. Team Management Contract Renewal negotiation
+**Status: IMPLEMENTED — CI pending.**
 - Replace the duplicate Driver Center-style renewal information in Team Management with an Owner-facing tool to select an eligible roster Driver and submit a proposed new contract.
 - Use the existing contract request/negotiation workflow and its approved limits, authorization, and lifecycle.
 - A completed agreement must persist the negotiated terms and update the authoritative Driver contract/roster state. Rejected, expired, or pending proposals must not mutate the active contract.
@@ -5512,3 +5513,11 @@ Each point must be implemented and verified individually. Before starting the ne
 - Updated `src/DriverTransferMarket.tsx` and `src/driver-transfer-market.css`: directory rows show Overall Rating and include a per-account browser-persisted shortlist with an All Drivers / Shortlist filter.
 - Updated `src/PublicMemberId.tsx`: public Driver Digital ID displays Overall Driver Rating only when the Digital ID is publicly visible.
 - No dependency changes. GitHub Actions CI is pending for the branch; end-to-end browser verification remains in the release gate.
+
+### Delivery 5 — Owner Contract Renewal negotiation desk
+- Added `src/TeamContractRenewal.tsx` and `src/team-contract-renewal.css` as a dedicated Team Owner-facing contract desk.
+- Updated `src/App.tsx` so `/team-panel/contract-renewals` opens the new owner desk. The Driver Center route continues to use the existing Driver-facing renewal experience unchanged.
+- Owners can select a roster Driver with an active contract, propose salary/duration/note, and send an offer through the existing `team_owner_offer_driver_renewal` RPC. Pending Driver contract requests can also be reviewed and answered through `team_owner_offer_driver_renewal_from_request`.
+- The desk shows active roster/contract counts, pending requests, pending offers, and negotiation history. Salary range is checked against the selected Driver's official license band in the UI and remains authoritatively validated by the existing database RPC.
+- Verified the current `member_decide_driver_renewal` database function: acceptance writes the agreed terms to `caleris_driver_contract_terms` and creates the relevant `economy_driver_contracts` rows for the renewal seasons; rejection does not apply the new contract. No new migration or formula change was needed.
+- CI/browser interaction QA remains pending; no dependency changes.
