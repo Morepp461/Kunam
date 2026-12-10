@@ -70,11 +70,11 @@ function groupNavigation(groups:NavCategory[]):NavCategory[]{
 }
 function groupQuickAccess(groups:NavCategory[]):NavItem[]{
  const main=groups.find(g=>g.title==="MAIN");
- return [...(main?.items||[]).filter(item=>["/dashboard","/community","/assets","/shop"].includes(item.to)),
-  {to:"/referrals",label:"Referral Program",description:"Bagikan invite link dan pantau reward referral.",icon:<UserPlus size={17}/>},
-  {to:"/economy-guide",label:"Economy Guide",description:"Panduan saldo, reward, pajak, dan mekanisme keuangan CALERIS.",icon:<Wallet size={17}/>},
-  {to:"/support",label:"Support Center",description:"Kirim bug report dan pantau tiket bantuan.",icon:<LifeBuoy size={17}/>},
-  {to:"/about-us",label:"About Us",description:"Kenali VREEO dan CALERIS MASTERS.",icon:<Info size={17}/>},
+ const primary=(main?.items||[]).filter(item=>["/dashboard","/community"].includes(item.to));
+ const secondary=(main?.items||[]).filter(item=>["/assets","/shop"].includes(item.to));
+ return [...primary,
+  {to:"/caleris-hub",label:"Caleris Hub",description:"Referral, economy guide, support, dan informasi CALERIS dalam satu halaman.",icon:<Globe size={17}/>},
+  ...secondary,
  ];
 }
 
@@ -101,7 +101,7 @@ export default function MainLayout({children,theme,setTheme,session,profile,memb
  const renderSidebar=(mobile=false)=><aside className={"caleris-sidebar"+(collapsed&&!mobile?" is-collapsed":"")+(mobile?" is-mobile-drawer":"")}>
   <div className="sidebar-topline"><span className="sidebar-brand-label">CALERIS NAVIGATION</span>{mobile?<button className="sidebar-icon-button" aria-label="Tutup navigasi" onClick={()=>setNavOpen(false)}><X size={19}/></button>:<button className="sidebar-icon-button sidebar-collapse" aria-label={collapsed?"Perluas sidebar":"Perkecil sidebar"} title={collapsed?"Perluas sidebar":"Perkecil sidebar"} onClick={()=>setCollapsed(v=>!v)}>{collapsed?<PanelLeftOpen size={18}/>:<PanelLeftClose size={18}/>}</button>}</div>
   <label className="sidebar-search" onClick={()=>{if(collapsed)setCollapsed(false)}}><Search size={16}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Cari halaman..." aria-label="Cari halaman navigasi"/>{search&&<button type="button" aria-label="Hapus pencarian" onClick={()=>setSearch("")}><X size={14}/></button>}</label>
-  <div className="sidebar-quick"><span className="sidebar-section-label">QUICK ACCESS</span>{quickAccess.slice(0,4).map(item=><NavLink key={item.to} to={item.to} title={collapsed?item.label:undefined} onClick={()=>setNavOpen(false)} className={({isActive})=>"sidebar-quick-link"+(isActive?" active":"")}><span className="sidebar-item-icon">{item.icon}</span><span className="sidebar-item-label">{item.label}</span></NavLink>)}</div>
+  <div className="sidebar-quick"><span className="sidebar-section-label">QUICK ACCESS</span>{quickAccess.map(item=><NavLink key={item.to} to={item.to} title={collapsed?item.label:undefined} onClick={()=>setNavOpen(false)} className={({isActive})=>"sidebar-quick-link"+(isActive?" active":"")}><span className="sidebar-item-icon">{item.icon}</span><span className="sidebar-item-label">{item.label}</span></NavLink>)}</div>
   <nav className="sidebar-navigation" aria-label="Navigasi utama">
    <span className="sidebar-section-label">NAVIGATION</span>
    {filteredCategories.map(group=>{const isExpanded=search.trim().length>0||expanded===group.title;const buckets=mainCategories[group.title]||["Pages"];return <section className={"sidebar-category"+(isExpanded?" is-open":"")} key={group.title}>
@@ -110,7 +110,6 @@ export default function MainLayout({children,theme,setTheme,session,profile,memb
    </section>})}
    {filteredCategories.length===0&&<p className="sidebar-no-results">Tidak ada halaman yang cocok.</p>}
   </nav>
-  <div className="sidebar-quick sidebar-quick-secondary"><span className="sidebar-section-label">QUICK ACCESS</span>{quickAccess.slice(4).map(item=><NavLink key={item.to} to={item.to} title={collapsed?item.label:undefined} onClick={()=>setNavOpen(false)} className={({isActive})=>"sidebar-quick-link"+(isActive?" active":"")}><span className="sidebar-item-icon">{item.icon}</span><span className="sidebar-item-label">{item.label}</span></NavLink>)}</div>
   <div className="sidebar-account"><span className="sidebar-section-label">ACCOUNT</span>{menuOpen&&<div className="sidebar-account-dropdown"><div className="sidebar-account-identity"><strong>{nickname}</strong><small>{session?.user.email}</small></div><Link to="/profile" onClick={()=>{setMenuOpen(false);setNavOpen(false)}}><UserCircle size={16}/>Kunjungi profil</Link><Link to="/account/settings" onClick={()=>{setMenuOpen(false);setNavOpen(false)}}><Settings size={16}/>Pengaturan akun</Link><button type="button" onClick={()=>{setNavOpen(false);void logout()}}><LogOut size={16}/>Logout</button></div>}<button type="button" className="sidebar-user sidebar-user-trigger" aria-label="Buka menu akun" aria-expanded={menuOpen} onClick={()=>setMenuOpen(v=>!v)}>{avatar?<img src={avatar} alt=""/>:<UserCircle size={24}/>}<span><strong>{nickname}</strong><small>{session?.user.email}</small></span><ChevronDown className={menuOpen?"is-open":""} size={15}/></button></div>
  </aside>;
 
