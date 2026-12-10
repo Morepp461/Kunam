@@ -9,3 +9,7 @@
 .transfer-recruit-modal .takeover-form label{display:flex;flex-direction:column;gap:6px;color:var(--muted);font-size:13px}
 .transfer-recruit-modal .takeover-form input,.transfer-recruit-modal .takeover-form select,.transfer-recruit-modal .takeover-form textarea{width:100%;border:1px solid var(--line-bright);border-radius:9px;padding:11px;background:rgba(8,10,14,.78);color:var(--text);font:inherit}
 @media(max-width:560px){.transfer-recruit-overlay{padding:10px;align-items:flex-end}.transfer-recruit-modal{max-height:92vh;border-radius:16px 16px 0 0}}
+
+.market-shortlist-toggle{display:inline-grid;place-items:center;width:30px;height:30px;border:1px solid rgba(198,163,58,.28);border-radius:6px;background:rgba(255,255,255,.03);color:#9fa4a8;cursor:pointer}
+.market-shortlist-toggle:hover,.market-shortlist-toggle.is-active{border-color:rgba(198,163,58,.7);background:rgba(198,163,58,.12);color:#e6c76b}
+.transfer-market-workspace .s5-table th:nth-child(2),.transfer-market-workspace .s5-table td:nth-child(2){white-space:nowrap}
