@@ -5414,6 +5414,7 @@ Only the ten corrections listed below are authorized. Do not modify unrelated fe
 **Status:** NOT STARTED
 
 ### 3. Career Management visual density
+**Status: IMPLEMENTED — CI pending.**
 - Refactor Career Management presentation into a compact game dashboard: prioritize metrics, status indicators, cards, progress, and actionable controls.
 - Reduce explanatory/editorial paragraphs and repeated helper copy. Keep essential labels, source transparency, warnings, and all existing workflows/data.
 - Do not alter any locked formulas, metric sources, thresholds, rewards, or gameplay logic.
@@ -5495,3 +5496,9 @@ Each point must be implemented and verified individually. Before starting the ne
 - Added responsive footer overrides in `src/styles.css` to reduce vertical padding and keep the three-column desktop composition; mobile layout stacks the same links without removing any.
 - Existing legal and support routes/URLs are unchanged. No database migration or dependency change.
 - CI validation is running on the branch; browser visual QA remains part of the release gate.
+
+### Delivery 3 — Career Management visual density
+- Updated `src/CareerManagement.tsx` and `src/career-management.css` to prioritize compact metrics, short section descriptions, tighter cards/lists, and collapsible source/formula explanations.
+- Shortened status copy and removed the long introductory paragraph. Detailed integrity/readiness explanation remains available in a collapsed disclosure; scouting report scope remains available in a disclosure.
+- Preserved all existing RPC calls, objective/plan/scouting workflows, rating/mentality/personality sources, readiness gates, and formulas. No database migration or dependency change.
+- CI is triggered by the branch commits; visual/browser QA remains part of the release gate.
