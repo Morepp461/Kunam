@@ -5383,3 +5383,99 @@ All tables and columns referenced by the v1 Personality migrations exist in Prod
 - Contract NPC negotiation and professional-relationship effects remain disabled until their authoritative source/consumer exists. This does not block the implemented v1 release.
 
 **Release result:** Career & Team Management is merged into `main`, all current Career migrations are present in both Supabase environments, post-merge CI passed, and the Vercel Production deployment is READY with HTTP 200 smoke checks. Race Engine remains outside this release scope.
+
+---
+
+# CALERIS MASTERS — 10-point UX and workflow correction release
+**Scope opened: 11 December 2026**  
+**Branch:** `fix/ten-caleris-quality-gaps`  
+**Base:** `main` at `747a9824f490556a554dc95b54e22c432417fe52`
+
+## Scope boundary and database policy
+Only the ten corrections listed below are authorized. Do not modify unrelated features, Race Engine, existing scoring/formulas, economy rules, or unrelated visual systems. The known Production/Testing schema differences for Race Engine and intentional Testing-only dummy Driver/Team data are expected and must be preserved. New schema changes required by these ten points must be migrated to both Production and Testing; never copy dummy Testing data to Production. Do not change Vercel project environment variables or settings.
+
+## Execution order and acceptance criteria
+
+### 1. Consolidate Quick Access pages
+- Combine Referral Program, Economy Guide, Support Center, and About Us into one destination/page linked from the upper Quick Access group.
+- Preserve the complete content and functionality of all four existing page experiences. Consolidation must not delete or silently omit content; use clearly separated sections/tabs/anchors within the consolidated destination.
+- Remove the four individual lower Quick Access links only after all destinations are reachable from the consolidated upper entry.
+- Verify direct routes and existing inbound links remain functional or redirect to the relevant consolidated section.
+
+**Status:** NOT STARTED
+
+### 2. Simplify footer
+- Remove only the CALERIS MASTERS descriptive block.
+- Keep Community & Support content and arrange exactly: left = Help Center + Support Vreeo; center = Join Our Discord; right = Privacy Policy + Terms & Conditions.
+- Preserve destinations and responsive behavior; reduce footer vertical footprint without deleting legal/support routes.
+
+**Status:** NOT STARTED
+
+### 3. Career Management visual density
+- Refactor Career Management presentation into a compact game dashboard: prioritize metrics, status indicators, cards, progress, and actionable controls.
+- Reduce explanatory/editorial paragraphs and repeated helper copy. Keep essential labels, source transparency, warnings, and all existing workflows/data.
+- Do not alter any locked formulas, metric sources, thresholds, rewards, or gameplay logic.
+
+**Status:** NOT STARTED
+
+### 4. Overall Driver Rating as a Driver attribute
+- Surface the existing authoritative Overall Driver Rating with the Driver character/profile identity.
+- Show it consistently on the Driver profile, Driver List cards, Transfer Market shortlist/selection views, and other existing Driver identity surfaces within this scope.
+- Reuse the existing Career Driver Rating calculation and authorization boundary; do not create a second rating formula or expose private formula/evidence payloads.
+
+**Status:** NOT STARTED
+
+### 5. Team Management Contract Renewal negotiation
+- Replace the duplicate Driver Center-style renewal information in Team Management with an Owner-facing tool to select an eligible roster Driver and submit a proposed new contract.
+- Use the existing contract request/negotiation workflow and its approved limits, authorization, and lifecycle.
+- A completed agreement must persist the negotiated terms and update the authoritative Driver contract/roster state. Rejected, expired, or pending proposals must not mutate the active contract.
+- Keep Driver Center's own contract renewal experience intact.
+
+**Status:** NOT STARTED
+
+### 6. Job Advert license and salary validation
+- Replace manual minimum-license text entry with a dropdown populated from the official license catalog already used by the application.
+- Validate minimum salary against the minimum salary for the selected license, using the authoritative existing license/salary mapping.
+- Validate maximum salary only as greater than the entered minimum salary; do not impose license-tier validation on maximum salary.
+- Apply validation at both UI and authoritative server/database boundary where the existing workflow requires it.
+
+**Status:** NOT STARTED
+
+### 7. Team Livery decal preview
+- Diagnose why each of the 50 existing vector decals fails to update the 3D preview.
+- Fix the decal selection-to-preview/render pipeline while preserving the existing decal catalog and 3D livery architecture.
+- Verify all 50 decal selections update the visible 3D preview and remain compatible with existing save/load behavior.
+
+**Status:** NOT STARTED
+
+### 8. Driver Roadmap Suggestion route
+- Correct the route/navigation mapping so selecting Driver Roadmap Suggestion opens its intended page rather than Dashboard.
+- Preserve the intended page content and authorization; verify direct URL and in-app navigation.
+
+**Status:** NOT STARTED
+
+### 9. Team HQ wallet visibility
+- Display the active Team's current authoritative wallet balance on Team HQ.
+- Ensure the displayed balance refreshes after relevant upgrade/purchase transactions and does not expose private member wallet information.
+- Do not change upgrade prices, wallet rules, or economy settlement behavior.
+
+**Status:** NOT STARTED
+
+### 10. Team List and Driver List performance
+- Profile the slow page-open paths and identify the actual query/render bottlenecks before optimizing.
+- Reduce redundant requests, over-fetching, expensive per-row work, and unnecessary rerenders while preserving search/filter/sort/pagination and authorization behavior.
+- Avoid schema/index changes unless profiling proves they are needed and the migration is safe for both databases.
+- Verify with targeted tests and repeatable query/render measurements.
+
+**Status:** NOT STARTED
+
+## Per-point delivery log
+Each point must be implemented and verified individually. Before starting the next point, append its implementation summary, changed files, tests/QA evidence, and any migration IDs to this section. Do not mark a point complete without passing its targeted regression checks.
+
+## Release gate
+- [ ] All ten points implemented and documented individually.
+- [ ] Targeted unit/integration/browser checks pass; full project QA and CI pass.
+- [ ] Required migrations are applied and verified on both Supabase projects; expected Race Engine and Testing dummy-data differences remain untouched.
+- [ ] PR merged to `main` only after CI passes.
+- [ ] Vercel Production deployment for the merge commit is READY and production HTTP smoke checks pass.
+- [ ] Vercel environment/settings unchanged.
