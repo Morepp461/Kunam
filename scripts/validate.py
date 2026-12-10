@@ -104,10 +104,17 @@ def main():
     quick_access_start = layout_module.find("function groupQuickAccess")
     quick_access_end = layout_module.find("export default function MainLayout", quick_access_start)
     quick_access_module = layout_module[quick_access_start:quick_access_end]
-    for nav_path in ["/dashboard", "/community", "/assets", "/shop", "/referrals", "/economy-guide", "/support", "/about-us"]:
-        assert nav_path in quick_access_module, f"{nav_path} must remain in Quick Access"
-    assert "quickAccess.slice(0,4)" in layout_module and "quickAccess.slice(4)" in layout_module, "Quick Access must be split above and below Navigation"
-    assert layout_module.find("quickAccess.slice(4)") > layout_module.find("</nav>"), "Secondary Quick Access links must appear after Administration navigation"
+    hub_module = (ROOT / "src/CalerisHub.tsx").read_text(encoding="utf-8")
+    for nav_path in ["/dashboard", "/community", "/assets", "/shop", "/caleris-hub"]:
+        assert nav_path in quick_access_module, f"{nav_path} must remain in upper Quick Access"
+    for legacy_path in ["/referrals", "/economy-guide", "/support", "/about-us"]:
+        assert legacy_path not in quick_access_module, f"{legacy_path} must be consolidated into Caleris Hub"
+        assert legacy_path in app, f"Legacy route {legacy_path} must remain compatible"
+    for section_id in ["referrals", "economy", "support", "about"]:
+        assert f'id: "{section_id}"' in hub_module, f"Caleris Hub missing preserved section: {section_id}"
+    assert 'to:"/caleris-hub"' in quick_access_module, "Caleris Hub must be linked from the upper Quick Access group"
+    assert "quickAccess.slice(" not in layout_module, "There must be no separate lower Quick Access group"
+    assert 'className="sidebar-quick"' in layout_module and layout_module.find('className="sidebar-quick"') < layout_module.find('className="sidebar-navigation"'), "Combined Quick Access must appear above Navigation"
     assert "memberAdministrationItems" not in layout_module, "Member links must not be nested inside Administration"
     assert 'Meet VREEO &amp; CALERIS' not in layout_module, "About Us must not be linked from the footer"
     assert 'footer-column footer-vreeo' not in layout_module, "About VREEO footer section must be removed"
@@ -121,7 +128,7 @@ def main():
     for founder, instagram in founder_links:
         assert founder in about_module and instagram in about_module, f"Missing About Us founder link: {founder}"
     assert "DIRECTOR OF VREEO.ID" not in layout_module and "instagram.com" not in layout_module, "Founder social links must live on About Us, not in the global footer"
-    assert 'Join our Discord' in layout_module and 'Official Partners' not in (app + layout_module)
+    assert 'Join Our Discord' in layout_module and 'Official Partners' not in (app + layout_module)
     assert 'CALERIS MASTERS · POWERED BY VREEO' in layout_module
     assert 'A Motorsport Roleplay Experience' not in (app + layout_module)
     assert 'footer-main' in styles and 'footer-support nav' in styles
