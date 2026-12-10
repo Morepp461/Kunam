@@ -116,6 +116,8 @@ type DirectoryTeam={id:string;name:string;division_key:string|null};
 type DirectorySnapshot={updatedAt:number;drivers:DirectoryDriver[];teams:DirectoryTeam[];marketValues:Record<string,number>;driverRatings:Record<string,number>};
 const DIRECTORY_CACHE_TTL=180_000;
 const directoryInFlight:Partial<Record<"drivers"|"teams",Promise<{snapshot?:DirectorySnapshot;error?:string}>>>={};
+let directoryRatingsUpdatedAt=0;
+let directoryRatingsInFlight:Promise<{ratings?:Record<string,number>;error?:string}>|null=null;
 const DIRECTORY_PAGE_SIZE=20;
 const directoryCache:Partial<Record<"drivers"|"teams",DirectorySnapshot>>={};
 
@@ -133,49 +135,68 @@ function LiveEntityDirectory({kind}:{kind:"drivers"|"teams"}){
   async function load(){
    if(!supabase){setError("Koneksi database belum tersedia.");setBusy(false);return;}
    const cached=directoryCache[kind];
+   let snapshot=cached;
    if(cached){
     setDrivers(cached.drivers);setTeams(cached.teams);setMarketValues(cached.marketValues);setDriverRatings(cached.driverRatings);
     setBusy(false);
-    if(Date.now()-cached.updatedAt<DIRECTORY_CACHE_TTL)return;
    }else setBusy(true);
-   setError("");
-   let request=directoryInFlight[kind];
-   if(!request){
-    request=(async()=>{
-     if(kind==="drivers"){
-      const [driverResult,teamResult,marketResult]=await Promise.all([
-       supabase.from("caleris_driver_market_directory").select("id,character_name,role,team_id,license,public_member_id").eq("role","Driver").order("character_name").limit(250),
-       supabase.from("caleris_team_directory").select("id,name,division_key").order("name").limit(250),
-       supabase.rpc("member_get_driver_market_values")
-      ]);
-      if(driverResult.error||teamResult.error)return {error:driverResult.error?.message||teamResult.error?.message||"Direktori gagal dimuat."};
-      const directory=(driverResult.data||[]) as DirectoryDriver[];
-      const teamDirectory=(teamResult.data||[]) as DirectoryTeam[];
-      const values=Object.fromEntries(((marketResult.data||[]) as {member_id:string;market_value_eur:number}[]).map(row=>[row.member_id,Number(row.market_value_eur)]));
-      let ratings:Record<string,number>={};
-      let ratingError="";
-      if(directory.length){
-       const ratingResult=await supabase.rpc("caleris_get_public_driver_ratings",{p_member_ids:directory.map(row=>row.id)});
-       if(!ratingResult.error)ratings=Object.fromEntries(((ratingResult.data||[]) as {member_id:string;overall_rating:number}[]).map(row=>[row.member_id,Number(row.overall_rating)]));
-       else ratingError=ratingResult.error.message;
-      }
-      return {snapshot:{updatedAt:marketResult.error||ratingError?Date.now()-DIRECTORY_CACHE_TTL+15_000:Date.now(),drivers:directory,teams:teamDirectory,marketValues:values,driverRatings:ratings},error:marketResult.error?"Market value sementara tidak tersedia.":ratingError?"Overall Driver Rating sementara tidak tersedia.":""};
-     }
-     const result=await supabase.from("caleris_team_directory").select("id,name,division_key").order("name").limit(250);
-     if(result.error)return {error:result.error.message};
-     return {snapshot:{updatedAt:Date.now(),drivers:[],teams:(result.data||[]) as DirectoryTeam[],marketValues:{},driverRatings:{}}};
-    })();
-    directoryInFlight[kind]=request;
+   if(!cached||Date.now()-cached.updatedAt>=DIRECTORY_CACHE_TTL){
+    setError("");
+    let request=directoryInFlight[kind];
+    if(!request){
+     request=(async()=>{
+      try{
+       if(kind==="drivers"){
+        const [driverResult,teamResult,marketResult]=await Promise.all([
+         supabase.from("caleris_driver_market_directory").select("id,character_name,role,team_id,license,public_member_id").eq("role","Driver").order("character_name").limit(250),
+         supabase.from("caleris_team_directory").select("id,name,division_key").order("name").limit(250),
+         supabase.rpc("member_get_driver_market_values")
+        ]);
+        if(driverResult.error||teamResult.error)return {error:driverResult.error?.message||teamResult.error?.message||"Direktori gagal dimuat."};
+        const directory=(driverResult.data||[]) as DirectoryDriver[];
+        const teamDirectory=(teamResult.data||[]) as DirectoryTeam[];
+        const values=Object.fromEntries(((marketResult.data||[]) as {member_id:string;market_value_eur:number}[]).map(row=>[row.member_id,Number(row.market_value_eur)]));
+        return {snapshot:{updatedAt:marketResult.error?Date.now()-DIRECTORY_CACHE_TTL+15_000:Date.now(),drivers:directory,teams:teamDirectory,marketValues:values,driverRatings:directoryCache.drivers?.driverRatings||{}},error:marketResult.error?"Market value sementara tidak tersedia.":""};
+       }
+       const result=await supabase.from("caleris_team_directory").select("id,name,division_key").order("name").limit(250);
+       if(result.error)return {error:result.error.message};
+       return {snapshot:{updatedAt:Date.now(),drivers:[],teams:(result.data||[]) as DirectoryTeam[],marketValues:{},driverRatings:{}}};
+      }catch(error){return {error:error instanceof Error?error.message:"Direktori gagal dimuat."};}
+     })();
+     directoryInFlight[kind]=request;
+    }
+    const result=await request;
+    if(directoryInFlight[kind]===request)delete directoryInFlight[kind];
+    if(!active)return;
+    if(result.snapshot){
+     snapshot=result.snapshot;directoryCache[kind]=snapshot;
+     setDrivers(snapshot.drivers);setTeams(snapshot.teams);setMarketValues(snapshot.marketValues);setDriverRatings(snapshot.driverRatings);
+     setError(result.error||"");
+    }else if(!cached){setError(result.error||"Direktori gagal dimuat.");setDrivers([]);setTeams([]);setMarketValues({});setDriverRatings({});}
+    setBusy(false);
    }
-   const result=await request;
-   if(directoryInFlight[kind]===request)delete directoryInFlight[kind];
+   if(kind==="teams"||!snapshot)return;
+   if(snapshot.drivers.length===0){directoryRatingsUpdatedAt=Date.now();setDriverRatings({});return;}
+   if(Date.now()-directoryRatingsUpdatedAt<DIRECTORY_CACHE_TTL)return;
+   let ratingRequest=directoryRatingsInFlight;
+   if(!ratingRequest){
+    ratingRequest=(async()=>{
+     try{
+      const result=await supabase.rpc("caleris_get_public_driver_ratings",{p_member_ids:snapshot!.drivers.map(row=>row.id)});
+      if(result.error)return {error:result.error.message};
+      return {ratings:Object.fromEntries(((result.data||[]) as {member_id:string;overall_rating:number}[]).map(row=>[row.member_id,Number(row.overall_rating)]))};
+     }catch(error){return {error:error instanceof Error?error.message:"Overall Driver Rating sementara tidak tersedia."};}
+    })();
+    directoryRatingsInFlight=ratingRequest;
+   }
+   const ratingResult=await ratingRequest;
+   if(directoryRatingsInFlight===ratingRequest)directoryRatingsInFlight=null;
    if(!active)return;
-   if(result.snapshot){
-    directoryCache[kind]=result.snapshot;
-    setDrivers(result.snapshot.drivers);setTeams(result.snapshot.teams);setMarketValues(result.snapshot.marketValues);setDriverRatings(result.snapshot.driverRatings);
-    setError(result.error||"");
-   }else if(!cached){setError(result.error||"Direktori gagal dimuat.");setDrivers([]);setTeams([]);setMarketValues({});setDriverRatings({});}
-   setBusy(false);
+   if(ratingResult.ratings){
+    directoryRatingsUpdatedAt=Date.now();setDriverRatings(ratingResult.ratings);
+    const latest=directoryCache.drivers;
+    if(latest)directoryCache.drivers={...latest,driverRatings:ratingResult.ratings};
+   }else setError(ratingResult.error||"Overall Driver Rating sementara tidak tersedia.");
   }
   void load().catch(error=>{if(active){setError(error instanceof Error?error.message:"Direktori gagal dimuat.");setBusy(false);}});
   return()=>{active=false};
