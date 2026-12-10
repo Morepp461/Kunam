@@ -515,7 +515,7 @@ if __name__ == "__main__":
     transfer_ui = (ROOT / "src/DriverTransferMarket.tsx").read_text(encoding="utf-8")
     for fragment in ['label:"Caleris Hub"', 'to:"/caleris-hub"', 'function groupQuickAccess']:
         assert fragment in main_layout, f"Quick Access consolidation missing: {fragment}"
-    for fragment in ['className="footer-support"', 'className="footer-discord"', 'className="footer-legal"', 'Join Our Discord', 'Privacy Policy', 'Terms &amp; Conditions']:
+    for fragment in ['className="footer-column footer-support"', 'className="footer-column footer-discord"', 'className="footer-column footer-legal"', 'Join Our Discord', 'Privacy Policy', 'Terms &amp; Conditions']:
         assert fragment in main_layout, f"Compact footer structure missing: {fragment}"
     assert "footer-brand" not in main_layout[main_layout.index("function SiteFooter"):], "Legacy footer brand block remains"
     assert "catalog.map(item=><div className=\"panel-list-row career-objective-catalog-row\"" not in career_ui, "Verbose duplicate Career Objective catalog list remains"
