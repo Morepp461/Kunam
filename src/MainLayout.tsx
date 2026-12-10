@@ -130,8 +130,8 @@ export default function MainLayout({children,theme,setTheme,session,profile,memb
 
 function SiteFooter(){
  return <footer className="site-footer"><div className="footer-main">
-  <section className="footer-column footer-caleris"><Link to="/" className="footer-brand footer-brand-caleris" aria-label="Caleris Masters"><img src="/assets/Add%20a%20heading_20260907_003952_0000.png" alt="Logo Caleris Masters" width={500} height={500} loading="lazy" decoding="async"/></Link><p>Platform Motorsport Roleplay yang menghubungkan pembalap, tim, dan pengelola dalam satu ekosistem kompetisi.</p></section>
-  
-  <section className="footer-column footer-support"><h2>COMMUNITY &amp; SUPPORT</h2><nav aria-label="Community and support"><Link to="/help-center">Help Center</Link><a href="https://sociabuzz.com/vreeo/support" target="_blank" rel="noreferrer">Support VREEO ↗</a><a href="https://discord.gg/yat2qWuyy" target="_blank" rel="noreferrer">Join our Discord ↗</a><Link to="/privacy-policy">Privacy Policy</Link><Link to="/terms-and-conditions">Terms &amp; Conditions</Link></nav></section>
+  <section className="footer-column footer-support"><h2>COMMUNITY &amp; SUPPORT</h2><nav aria-label="Community and support"><Link to="/help-center">Help Center</Link><a href="https://sociabuzz.com/vreeo/support" target="_blank" rel="noreferrer">Support VREEO ↗</a></nav></section>
+  <section className="footer-column footer-discord"><a href="https://discord.gg/yat2qWuyy" target="_blank" rel="noreferrer" aria-label="Join Our Discord">Join Our Discord <span aria-hidden="true">↗</span></a></section>
+  <section className="footer-column footer-legal"><nav aria-label="Legal"><Link to="/privacy-policy">Privacy Policy</Link><Link to="/terms-and-conditions">Terms &amp; Conditions</Link></nav></section>
  </div><div className="footer-bottom">© {new Date().getFullYear()} CALERIS MASTERS · POWERED BY VREEO</div></footer>;
 }
