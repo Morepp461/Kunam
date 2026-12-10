@@ -111,6 +111,7 @@ const SupportCenter = lazy(() => import("./SupportCenter"));
 const EconomyGuide = lazy(() => import("./EconomyGuide"));
 const HelpCenter = lazy(() => import("./HelpCenter"));
 const ReferralCenter = lazy(() => import("./ReferralCenter"));
+const CalerisHub = lazy(() => import("./CalerisHub"));
 
 type Kind="success"|"error"|"warning"|"info";
 type Notice={id:number;kind:Kind;title:string;message?:string};
@@ -189,21 +190,22 @@ function Application(){
  if(session&&!profileReady)return <GlobalLoading />;
  const needsPaddockAccess=Boolean(session&&!isAdmin&&profile?.onboarding_completed!==true);
  if(session&&profile?.account_status==="suspended")return <SuspendedAccountPage session={session}/>;
- return <MainLayout theme={theme} setTheme={setTheme} session={session} profile={profile} memberId={profile?.member_id??null} isAdmin={isAdmin} isPrimaryOwner={isPrimaryOwner} panelAccess={panelAccess} globalSearch={<GlobalSearch isAdmin={isAdmin} panelAccess={panelAccess}/>} toast={toast} loading={loading}><SeoManager/><UiLanguageBridge language={profile?.preferred_language??"id"} isAboutUs={location.pathname.startsWith("/about-us")}/><CalerisSelectOverlay/><AnalyticsTracker/><Suspense fallback={<GlobalLoading />}><Routes>
+ return <MainLayout theme={theme} setTheme={setTheme} session={session} profile={profile} memberId={profile?.member_id??null} isAdmin={isAdmin} isPrimaryOwner={isPrimaryOwner} panelAccess={panelAccess} globalSearch={<GlobalSearch isAdmin={isAdmin} panelAccess={panelAccess}/>} toast={toast} loading={loading}><SeoManager/><UiLanguageBridge language={profile?.preferred_language??"id"} isAboutUs={location.pathname.startsWith("/about-us")||(location.pathname==="/caleris-hub"&&new URLSearchParams(location.search).get("section")==="about")}/><CalerisSelectOverlay/><AnalyticsTracker/><Suspense fallback={<GlobalLoading />}><Routes>
   <Route path="/" element={session?<Navigate to={needsPaddockAccess?"/paddock-access"+location.search:"/dashboard"} replace/>:<Home/>}/>
   <Route path="/paddock-access" element={session&&!isAdmin&&(needsPaddockAccess||panelAccess.member_role===null)?<PaddockAccess session={session} onComplete={refreshProfile}/>:<Navigate to={session?"/dashboard":"/"} replace/>}/>
   <Route path="/dashboard" element={session?(needsPaddockAccess?<Navigate to="/paddock-access" replace/>:<DashboardModule session={session} profile={profile} profileReady={profileReady} toast={toast}/>):<Navigate to="/" replace/>}/>
   <Route path="/community" element={session&&!needsPaddockAccess?<CommunityProgression session={session} profile={profile} toast={toast}/>:<Navigate to={session?"/paddock-access":"/"} replace/>}/>
   <Route path="/assets" element={session&&!needsPaddockAccess?<AssetsMarketplace/>:<Navigate to={session?(needsPaddockAccess?"/paddock-access":"/dashboard"):"/"} replace/>}/>
   <Route path="/shop" element={session&&!needsPaddockAccess?<ShopPage session={session}/>:<Navigate to={session?(needsPaddockAccess?"/paddock-access":"/dashboard"):"/"} replace/>}/>
-  <Route path="/referrals" element={session&&!needsPaddockAccess?<ReferralCenter/>:<Navigate to={session?(needsPaddockAccess?"/paddock-access":"/dashboard"):"/"} replace/>}/>
+  <Route path="/caleris-hub" element={session&&!needsPaddockAccess?<CalerisHub session={session} isAdmin={isAdmin}/>:<Navigate to={session?(needsPaddockAccess?"/paddock-access":"/dashboard"):"/"} replace/>}/>
+  <Route path="/referrals" element={session&&!needsPaddockAccess?<Navigate to="/caleris-hub?section=referrals" replace/>:<Navigate to={session?(needsPaddockAccess?"/paddock-access":"/dashboard"):"/"} replace/>}/>
   <Route path="/caleris-intelligence" element={session&&!needsPaddockAccess?<PremiumIntelligence session={session}/>:<Navigate to={session?(needsPaddockAccess?"/paddock-access":"/dashboard"):"/"} replace/>}/>
   <Route path="/financial-centre" element={<Navigate to={session?(needsPaddockAccess?"/paddock-access":"/dashboard"):"/"} replace/>}/>
   <Route path="/race-checkin" element={session&&!needsPaddockAccess?<MemberRaceCheckIn session={session}/>:<Navigate to={session?(needsPaddockAccess?"/paddock-access":"/dashboard"):"/"} replace/>}/>
-  <Route path="/economy-guide" element={<EconomyGuide/>}/>
+  <Route path="/economy-guide" element={session&&!needsPaddockAccess?<Navigate to="/caleris-hub?section=economy" replace/>:<EconomyGuide/>}/>
   <Route path="/help-center" element={<HelpCenter/>}/>
   <Route path="/transactions" element={<Navigate to="/economy-guide" replace/>}/>
-  <Route path="/support" element={session&&!needsPaddockAccess?<SupportCenter session={session} isAdmin={false}/>:<Navigate to={session?(needsPaddockAccess?"/paddock-access":"/dashboard"):"/"} replace/>}/>
+  <Route path="/support" element={session&&!needsPaddockAccess?<Navigate to="/caleris-hub?section=support" replace/>:<Navigate to={session?(needsPaddockAccess?"/paddock-access":"/dashboard"):"/"} replace/>}/>
   <Route path="/admin/support" element={session&&!needsPaddockAccess&&isAdmin?<SupportCenter session={session} isAdmin/>:<Navigate to={session?(needsPaddockAccess?"/paddock-access":"/dashboard"):"/"} replace/>}/>
   <Route path="/admin-workflow" element={session&&!needsPaddockAccess&&isAdmin?<AdminWorkflow session={session}/>:<Navigate to={session?(needsPaddockAccess?"/paddock-access":"/dashboard"):"/"} replace/>}/>
   <Route path="/admin/configuration" element={session&&!needsPaddockAccess&&isAdmin?<AdminConfiguration session={session}/>:<Navigate to={session?(needsPaddockAccess?"/paddock-access":"/dashboard"):"/"} replace/>}/>
@@ -249,7 +251,7 @@ function Application(){
   <Route path="/team/:teamId" element={<PublicTeamProfile/>}/>
    <Route path="/member-id/:memberCode" element={<PublicMemberId/>}/>
   <Route path="/account/settings" element={session&&!needsPaddockAccess?<AccountSettings session={session} profile={profile} profileReady={profileReady} onSaved={refreshProfile} theme={theme} setTheme={setTheme}/>:<Navigate to={session?"/paddock-access":"/"} replace/>}/>
-  <Route path="/about-us" element={<AboutUs/>}/>
+  <Route path="/about-us" element={session&&!needsPaddockAccess?<Navigate to="/caleris-hub?section=about" replace/>:<AboutUs/>}/>
   <Route path="/rules" element={<Rules/>}/>
   <Route path="/main-event/circuit-pool" element={session&&!needsPaddockAccess&&(isAdmin||panelAccess.main_event)?<CircuitPool/>:<Navigate to={session?(needsPaddockAccess?"/paddock-access":"/dashboard"):"/"} replace/>}/>
    <Route path="/fia-panel/circuit-pool-input" element={session&&!needsPaddockAccess&&(isAdmin||panelAccess.fia_panel)?<CircuitPoolInput/>:<Navigate to={session?(needsPaddockAccess?"/paddock-access":"/dashboard"):"/"} replace/>}/>
