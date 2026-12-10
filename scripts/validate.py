@@ -115,6 +115,39 @@ def main():
     assert 'to:"/caleris-hub"' in quick_access_module, "Caleris Hub must be linked from the upper Quick Access group"
     assert "quickAccess.slice(" not in layout_module, "There must be no separate lower Quick Access group"
     assert 'className="sidebar-quick"' in layout_module and layout_module.find('className="sidebar-quick"') < layout_module.find('className="sidebar-navigation"'), "Combined Quick Access must appear above Navigation"
+    footer_start = layout_module.find("function SiteFooter()")
+    footer_module = layout_module[footer_start:]
+    assert all(part in footer_module for part in ["footer-column footer-support", "footer-column footer-discord", "footer-column footer-legal"])
+    assert "footer-brand" not in footer_module and "A Motorsport Roleplay Experience" not in footer_module
+    hub_module = (ROOT / "src/CalerisHub.tsx").read_text(encoding="utf-8")
+    for preserved_component in ["<ReferralCenter/>", "<EconomyGuide/>", "<SupportCenter", "<AboutUs/>"]:
+        assert preserved_component in hub_module, f"Caleris Hub must preserve {preserved_component}"
+
+    career_module = (ROOT / "src/CareerManagement.tsx").read_text(encoding="utf-8")
+    panel_module = (ROOT / "src/PanelPages.tsx").read_text(encoding="utf-8")
+    transfer_module = (ROOT / "src/DriverTransferMarket.tsx").read_text(encoding="utf-8")
+    public_id_module = (ROOT / "src/PublicMemberId.tsx").read_text(encoding="utf-8")
+    contract_module = (ROOT / "src/TeamContractRenewal.tsx").read_text(encoding="utf-8")
+    job_module = (ROOT / "src/TeamJobAdvert.tsx").read_text(encoding="utf-8")
+    job_migration = (ROOT / "supabase/migrations/20261211092000_team_job_advert_license_salary_validation.sql").read_text(encoding="utf-8")
+    livery_module = (ROOT / "src/TeamLivery.tsx").read_text(encoding="utf-8")
+    decal_catalog = (ROOT / "src/lib/team-livery-decals.ts").read_text(encoding="utf-8")
+    livery_preview = (ROOT / "src/TeamLiveryCarPreview3D.tsx").read_text(encoding="utf-8")
+    roadmap_module = (ROOT / "src/TeamRoadmapSuggestions.tsx").read_text(encoding="utf-8")
+    team_hq_module = (ROOT / "src/TeamHQ.tsx").read_text(encoding="utf-8")
+    assert "career-record-details" in career_module and "career-progress-line" in career_module, "Career Management should keep secondary explanation compact"
+    assert "driver-character-rating" in panel_module and "driver-character-profile" in panel_module, "Overall Driver Rating must sit inside Character Profile"
+    assert "overall_rating" in transfer_module and "shortlist" in transfer_module.lower(), "Transfer Market must expose rating and shortlist"
+    assert "Overall Driver Rating" in public_id_module, "Public Driver Digital ID must expose the public rating"
+    for rpc_name in ["team_owner_offer_driver_renewal", "team_owner_offer_driver_renewal_from_request"]:
+        assert rpc_name in contract_module, f"Team Contract Renewal must use {rpc_name}"
+    assert "caleris_driver_salary_bands" in job_module and "max<=min" in job_module, "Job Advert must use official license bands and validate maximum > minimum"
+    assert "new.salary_max<=new.salary_min" in job_migration and "v_band.salary_min_eur" in job_migration, "Job Advert database guard must enforce salary rules"
+    assert "Array.from({length:50}" in decal_catalog and "selectDecalPreset" in livery_module and "getTeamDecalCount" in livery_preview, "All 50 decal presets must feed the live preview"
+    assert "caleris_driver_roadmap_suggestions" in roadmap_module and "TeamRoadmapSuggestions" in app, "Driver Roadmap Suggestions must have its own route and page"
+    assert "team_owner_get_budget_snapshot" in team_hq_module and "teamWalletBalance" in team_hq_module, "Team HQ must show authoritative Team Wallet balance"
+    assert "DIRECTORY_CACHE_TTL" in panel_module and "DIRECTORY_PAGE_SIZE" in panel_module, "Driver and Team directories must cache and paginate"
+
     assert "memberAdministrationItems" not in layout_module, "Member links must not be nested inside Administration"
     assert 'Meet VREEO &amp; CALERIS' not in layout_module, "About Us must not be linked from the footer"
     assert 'footer-column footer-vreeo' not in layout_module, "About VREEO footer section must be removed"
