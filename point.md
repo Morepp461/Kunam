@@ -5397,6 +5397,7 @@ Only the ten corrections listed below are authorized. Do not modify unrelated fe
 ## Execution order and acceptance criteria
 
 ### 1. Consolidate Quick Access pages
+**Status: IMPLEMENTED — CI running.**
 - Combine Referral Program, Economy Guide, Support Center, and About Us into one destination/page linked from the upper Quick Access group.
 - Preserve the complete content and functionality of all four existing page experiences. Consolidation must not delete or silently omit content; use clearly separated sections/tabs/anchors within the consolidated destination.
 - Remove the four individual lower Quick Access links only after all destinations are reachable from the consolidated upper entry.
@@ -5479,3 +5480,11 @@ Each point must be implemented and verified individually. Before starting the ne
 - [ ] PR merged to `main` only after CI passes.
 - [ ] Vercel Production deployment for the merge commit is READY and production HTTP smoke checks pass.
 - [ ] Vercel environment/settings unchanged.
+
+### Delivery 1 — Consolidate Quick Access pages
+- Added `src/CalerisHub.tsx` and `src/caleris-hub.css`. The combined page exposes the existing Referral Program, Economy Guide, Support Center, and About Us components as four selectable sections; original component content and behavior are reused rather than rewritten.
+- Updated `src/MainLayout.tsx`: the four separate lower Quick Access links are removed and replaced by one **Caleris Hub** link in the upper group. Dashboard, Community, Assets, and Shop remain accessible in the same upper group.
+- Updated `src/App.tsx`: authenticated legacy routes for Referral, Economy Guide, Support, and About Us resolve to the corresponding Caleris Hub section; the dedicated Admin Support Inbox remains unchanged. Public About Us/Economy Guide routes remain available when signed out.
+- No database migration is required. No dependencies were added.
+- GitHub Actions Caleris CI was triggered on the feature commits; latest run for this point is pending: `48630710310` (commit `185ff8ecb7125dd0c45f08d293a7598e2cfc7c71`). Earlier intermediate commit runs are also active and are not release evidence.
+- Browser/route QA remains part of the release gate; do not mark this point release-verified until the final branch CI passes.
