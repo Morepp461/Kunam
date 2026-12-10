@@ -5448,6 +5448,7 @@ Only the ten corrections listed below are authorized. Do not modify unrelated fe
 **Status:** NOT STARTED
 
 ### 7. Team Livery decal preview
+**Status: IMPLEMENTED — CI pending.**
 - Diagnose why each of the 50 existing vector decals fails to update the 3D preview.
 - Fix the decal selection-to-preview/render pipeline while preserving the existing decal catalog and 3D livery architecture.
 - Verify all 50 decal selections update the visible 3D preview and remain compatible with existing save/load behavior.
@@ -5529,3 +5530,10 @@ Each point must be implemented and verified individually. Before starting the ne
 - Added `supabase/migrations/20261211092000_team_job_advert_license_salary_validation.sql`. The authoritative trigger validates the selected official license and its minimum salary, and requires maximum salary strictly greater than minimum without applying a license maximum.
 - Applied migration successfully to Supabase Testing and Production. Read verification on both confirms the trigger definition and canonical four-license list. No table data was changed.
 - No dependency changes; CI/browser form QA remains pending.
+
+### Delivery 7 — Vector Decal live 3D preview
+- Traced the full pipeline: the 50-preset catalog feeds `TeamLivery.tsx`, then `buildF1Appearance`, `F1Car2026Preview`, `createF1Car2026.setAppearance`, and `createTeamLiveryDecalLayers`. The existing projection layer targets the named Sidepod, Nose, Front Wing, and Rear Wing meshes; those target mesh names were verified against the chassis source.
+- Fixed the selection UX in `src/TeamLivery.tsx`: choosing a preset now immediately adds it to the active design and updates the 3D preview; choosing another preset while a decal is selected replaces that decal live. The separate action is now explicitly for adding another decal.
+- Updated `src/lib/three-f1-car/createF1Car2026.ts` to expose the number of active decal projections, and `src/TeamLiveryCarPreview3D.tsx` displays that count so a failed projection is observable instead of silently appearing unchanged.
+- Preserved all 50 catalog entries, decal data format, UV placement, save/load/import/export, and existing 3D chassis implementation. No dependency or database change.
+- CI and visual WebGL verification remain pending; all existing target mesh identifiers are present in the chassis implementation.
