@@ -5456,6 +5456,7 @@ Only the ten corrections listed below are authorized. Do not modify unrelated fe
 **Status:** NOT STARTED
 
 ### 8. Driver Roadmap Suggestion route
+**Status: IMPLEMENTED — CI pending.**
 - Correct the route/navigation mapping so selecting Driver Roadmap Suggestion opens its intended page rather than Dashboard.
 - Preserve the intended page content and authorization; verify direct URL and in-app navigation.
 
@@ -5537,3 +5538,9 @@ Each point must be implemented and verified individually. Before starting the ne
 - Updated `src/lib/three-f1-car/createF1Car2026.ts` to expose the number of active decal projections, and `src/TeamLiveryCarPreview3D.tsx` displays that count so a failed projection is observable instead of silently appearing unchanged.
 - Preserved all 50 catalog entries, decal data format, UV placement, save/load/import/export, and existing 3D chassis implementation. No dependency or database change.
 - CI and visual WebGL verification remain pending; all existing target mesh identifiers are present in the chassis implementation.
+
+### Delivery 8 — Driver Roadmap Suggestions route
+- Root cause: the existing route was coupled to `CalerisIntelligence` and only admitted `panelAccess.member_role === "Owner"`; Admin users were redirected to Dashboard. The generic page also mixed roadmap tools with unrelated Intelligence scopes.
+- Added dedicated `src/TeamRoadmapSuggestions.tsx` and `src/team-roadmap-suggestions.css`. Team Owners can submit Driver/attribute/target/note suggestions through the existing `caleris_driver_roadmap_suggestions` insert workflow; Admins receive a read-only team suggestion view consistent with the existing RLS policies.
+- Updated `src/App.tsx` to route the menu path directly to the dedicated page and allow both Team Owner and Admin access. Driver decision workflow and roadmap formulas are unchanged.
+- No migration or dependency changes. CI and browser route QA remain pending.
