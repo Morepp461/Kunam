@@ -69,5 +69,3 @@
 .career-management-workspace .panel-list-row{min-height:48px}
 .career-management-workspace .panel-list-row>div>small{line-height:1.25}
 .career-management-workspace .panel-scouting-payload{font-size:10px;max-height:260px}
-.public-driver-rating{display:inline-flex;align-items:baseline;gap:3px;color:#e9cc72;font-variant-numeric:tabular-nums}
-.public-driver-rating small{font-size:10px;color:#9fa4a8}
