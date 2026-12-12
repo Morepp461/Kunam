@@ -5617,3 +5617,12 @@ Each point must be implemented and verified individually. Before starting the ne
 - [x] Vercel Preview deployment dpl_3CSg2VZMSJvk4jPsepoA1j6ZAHrB reached READY. Route-by-route manual fetch was blocked by Vercel Deployment Protection; no protection setting was changed.
 - [x] Production deployment dpl_DpU2vYh9mq31rkHsRJaqN7rvezzZ reached READY on commit e68cda3999290dbc7142cf643dcdc389be31b232; calerismasters.com and www.calerismasters.com are verified, with www redirecting to the apex domain. Main CI run #7434 passed.
 - [ ] AdSense account-level Auto Ads setting manually checked. No AdSense account credentials or settings are changed by this repository PR.
+
+
+## User Guide Quick Access — 13 December 2026
+
+- Added a dedicated **User Guide** link to the shared sidebar **Quick Access** group, immediately after Dashboard/Community shortcuts and before Caleris Hub.
+- The shortcut is included for both anonymous visitors and authenticated members; it points to the existing public `/user-guide` route and uses the existing BookOpen icon.
+- No page content, route access policy, AdSense placement, navigation categories, database schema, economy, Quest, or other application scope was changed.
+- Added a static validation assertion to prevent the User Guide Quick Access entry from being accidentally removed.
+- Branch: `fix/user-guide-quick-access`.
