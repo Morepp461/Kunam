@@ -5600,6 +5600,7 @@ Each point must be implemented and verified individually. Before starting the ne
 - The User Guide is a standalone public knowledge-base page with practical onboarding, role navigation, competition, Quest, wallet, security guidance, and FAQ.
 - Add the User Guide to public SEO metadata and sitemap. Exclude authenticated application routes from robots crawling while preserving the six existing public Main Event route exceptions.
 - Audit the repository's Auto Ads implementation. Account-level Auto Ads settings cannot be confirmed from repository source and must be verified in the AdSense account before review.
+- Do not hard-code the homepage canonical or OG URL in the SPA shell. SeoManager supplies the route-specific canonical and OG URL after client-side route resolution, avoiding an initial homepage canonical on every public URL.
 
 ### Rewarded Ads policy boundary
 - Existing Rewarded Ads Quest and its Google Ad Manager configuration are not modified by this scope.
@@ -5612,7 +5613,7 @@ Each point must be implemented and verified individually. Before starting the ne
 - [x] Help Center links to the User Guide; User Guide FAQ and troubleshooting copy included in the production build.
 - [x] Home still contains exactly the original three actions, with one underlined text link beneath them.
 - [x] Public metadata, sitemap, and robots directives updated; Help Center remains noindex and private application routes are excluded from crawling.
-- [x] TypeScript, unit tests, production build, browser smoke, schema checks, and full Caleris CI pass on commit d37c29cc4386e697ef70ff80b1d48fe8efd6c840 (CI run #7430).
+- [x] TypeScript, unit tests, production build, browser smoke, schema checks, and full Caleris CI pass on commit d37c29cc4386e697ef70ff80b1d48fe8efd6c840 (CI run #7433).
 - [x] Vercel Preview deployment dpl_3CSg2VZMSJvk4jPsepoA1j6ZAHrB reached READY. Route-by-route manual fetch was blocked by Vercel Deployment Protection; no protection setting was changed.
-- [ ] Production deployment READY and production aliases verified after merge.
+- [x] Production deployment dpl_DpU2vYh9mq31rkHsRJaqN7rvezzZ reached READY on commit e68cda3999290dbc7142cf643dcdc389be31b232; calerismasters.com and www.calerismasters.com are verified, with www redirecting to the apex domain. Main CI run #7434 passed.
 - [ ] AdSense account-level Auto Ads setting manually checked. No AdSense account credentials or settings are changed by this repository PR.
