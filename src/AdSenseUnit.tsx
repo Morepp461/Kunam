@@ -1,14 +1,19 @@
 import { useEffect, useRef } from "react";
+import { useLocation } from "react-router-dom";
+import { isAdSenseEligiblePage } from "./lib/adsensePolicy";
 import "./adsense.css";
 
-type Props = { slot: string; label: string };
+type Props = { slot: string; label: string; enabled?: boolean };
 
-export default function AdSenseUnit({ slot, label }: Props) {
+export default function AdSenseUnit({ slot, label, enabled = true }: Props) {
   const adRef = useRef<HTMLModElement | null>(null);
+  const { pathname } = useLocation();
+  const eligible = enabled && isAdSenseEligiblePage(pathname, false);
 
   useEffect(() => {
     const element = adRef.current;
-    if (!element || element.dataset.calAdsInitialized === "true") return;
+    if (!eligible || !element || element.dataset.calAdsInitialized === "true") return;
+    if (!document.querySelector('script[data-caleris-adsense="true"]')) return;
     element.dataset.calAdsInitialized = "true";
 
     try {
@@ -18,7 +23,9 @@ export default function AdSenseUnit({ slot, label }: Props) {
     } catch (error) {
       console.warn(`AdSense unit ${slot} could not be initialized.`, error);
     }
-  }, [slot]);
+  }, [eligible, slot]);
+
+  if (!eligible) return null;
 
   return (
     <section className="cal-adsense-placement" aria-label={label}>
