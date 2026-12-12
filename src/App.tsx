@@ -10,7 +10,7 @@ import "./workspace.css";
 import "./stage5-panel.css";
 import PanelPage,{panelGroups} from "./PanelPages";
 import MainLayout from "./MainLayout";
-import AdSenseUnit from "./AdSenseUnit";
+import AdSenseLoader from "./AdSenseLoader";
 import UiLanguageBridge from "./UiLanguageBridge";
 import SeoManager from "./SeoManager";
 
@@ -112,6 +112,7 @@ const CircuitPoolInput = lazy(() => import("./CircuitPool").then((module) => ({ 
 const SupportCenter = lazy(() => import("./SupportCenter"));
 const EconomyGuide = lazy(() => import("./EconomyGuide"));
 const HelpCenter = lazy(() => import("./HelpCenter"));
+const UserGuide = lazy(() => import("./UserGuide"));
 const ReferralCenter = lazy(() => import("./ReferralCenter"));
 const CalerisHub = lazy(() => import("./CalerisHub"));
 
@@ -191,8 +192,8 @@ function Application(){
  if(!authReady)return <GlobalLoading />;
  if(session&&!profileReady)return <GlobalLoading />;
  const needsPaddockAccess=Boolean(session&&!isAdmin&&profile?.onboarding_completed!==true);
- if(session&&profile?.account_status==="suspended")return <SuspendedAccountPage session={session}/>;
- return <MainLayout theme={theme} setTheme={setTheme} session={session} profile={profile} memberId={profile?.member_id??null} isAdmin={isAdmin} isPrimaryOwner={isPrimaryOwner} panelAccess={panelAccess} globalSearch={<GlobalSearch isAdmin={isAdmin} panelAccess={panelAccess}/>} toast={toast} loading={loading}><SeoManager/><UiLanguageBridge language={profile?.preferred_language??"id"} isAboutUs={location.pathname.startsWith("/about-us")||(location.pathname==="/caleris-hub"&&new URLSearchParams(location.search).get("section")==="about")}/><CalerisSelectOverlay/><AnalyticsTracker/><Suspense fallback={<GlobalLoading />}><Routes>
+ if(session&&profile?.account_status==="suspended")return <><AdSenseLoader session={session}/><SuspendedAccountPage session={session}/></>;
+ return <MainLayout theme={theme} setTheme={setTheme} session={session} profile={profile} memberId={profile?.member_id??null} isAdmin={isAdmin} isPrimaryOwner={isPrimaryOwner} panelAccess={panelAccess} globalSearch={<GlobalSearch isAdmin={isAdmin} panelAccess={panelAccess}/>} toast={toast} loading={loading}><AdSenseLoader session={session}/><SeoManager/><UiLanguageBridge language={profile?.preferred_language??"id"} isAboutUs={location.pathname.startsWith("/about-us")||(location.pathname==="/caleris-hub"&&new URLSearchParams(location.search).get("section")==="about")}/><CalerisSelectOverlay/><AnalyticsTracker/><Suspense fallback={<GlobalLoading />}><Routes>
   <Route path="/" element={session?<Navigate to={needsPaddockAccess?"/paddock-access"+location.search:"/dashboard"} replace/>:<Home/>}/>
   <Route path="/paddock-access" element={session&&!isAdmin&&(needsPaddockAccess||panelAccess.member_role===null)?<PaddockAccess session={session} onComplete={refreshProfile}/>:<Navigate to={session?"/dashboard":"/"} replace/>}/>
   <Route path="/dashboard" element={session?(needsPaddockAccess?<Navigate to="/paddock-access" replace/>:<DashboardModule session={session} profile={profile} profileReady={profileReady} toast={toast}/>):<Navigate to="/" replace/>}/>
@@ -206,6 +207,7 @@ function Application(){
   <Route path="/race-checkin" element={session&&!needsPaddockAccess?<MemberRaceCheckIn session={session}/>:<Navigate to={session?(needsPaddockAccess?"/paddock-access":"/dashboard"):"/"} replace/>}/>
   <Route path="/economy-guide" element={session&&!needsPaddockAccess?<Navigate to="/caleris-hub?section=economy" replace/>:<EconomyGuide/>}/>
   <Route path="/help-center" element={<HelpCenter/>}/>
+  <Route path="/user-guide" element={<UserGuide adsEnabled={!session}/>}/>
   <Route path="/transactions" element={<Navigate to="/economy-guide" replace/>}/>
   <Route path="/support" element={session&&!needsPaddockAccess?<Navigate to="/caleris-hub?section=support" replace/>:<Navigate to={session?(needsPaddockAccess?"/paddock-access":"/dashboard"):"/"} replace/>}/>
   <Route path="/admin/support" element={session&&!needsPaddockAccess&&isAdmin?<SupportCenter session={session} isAdmin/>:<Navigate to={session?(needsPaddockAccess?"/paddock-access":"/dashboard"):"/"} replace/>}/>
@@ -303,7 +305,7 @@ function Home(){
  useEffect(()=>{if(!supabase)return;supabase.from("site_settings").select("value").eq("key","community_invite_url").maybeSingle().then(({data,error})=>{if(error)toast("error","Link komunitas gagal dimuat",error.message);else if(typeof data?.value==="string")setInvite(data.value)})},[toast]);
  const login=async()=>{if(!supabase){toast("error","Login belum tersedia",missingSupabaseMessage());return;}const referralCode=new URLSearchParams(window.location.search).get("ref");const callbackUrl=new URL("/auth/callback",window.location.origin);if(referralCode)callbackUrl.searchParams.set("ref",referralCode);loading(true);const {error}=await supabase.auth.signInWithOAuth({provider:"discord",options:{redirectTo:callbackUrl.toString(),scopes:"identify email"}});loading(false);if(error)toast("error","Discord login gagal",error.message)};
  const join=()=>{if(!/^https:\/\/(discord\.gg|discord\.com\/invite)\/[\w-]+$/i.test(invite)){toast("warning","Link komunitas belum tersedia","Admin belum mengatur tautan undangan Discord yang valid.");return;}window.open(invite,"_blank","noopener,noreferrer")};
- return <section className="hero-copy"><p className="kicker">The race begins here</p><h1>Build your legacy<span>On and off the track</span></h1><p className="description">A world where every decision shapes your career. Join the grid, develop your team, and write your own motorsport story.</p><div className="actions"><Link className="action" to="/rules"><BookOpen/> Rules</Link><button className="action primary" onClick={login}><LogIn/> Login with Discord</button><button className="action" onClick={join}><Users/> Join Our Community <ExternalLink size={14}/></button></div></section>;
+ return <section className="hero-copy"><p className="kicker">The race begins here</p><h1>Build your legacy<span>On and off the track</span></h1><p className="description">A world where every decision shapes your career. Join the grid, develop your team, and write your own motorsport story.</p><div className="actions"><Link className="action" to="/rules"><BookOpen/> Rules</Link><button className="action primary" onClick={login}><LogIn/> Login with Discord</button><button className="action" onClick={join}><Users/> Join Our Community <ExternalLink size={14}/></button></div><Link to="/about-us" className="hero-more-link" style={{display:"inline-block",marginTop:18,fontSize:".84rem",textDecoration:"underline",textUnderlineOffset:"5px"}}>Kenali lebih dekat CALERIS MASTERS</Link></section>;
 }
 function PageHeading({eyebrow,title,description}:{eyebrow:string;title:string;description:string}){return <div className="page-heading"><p className="kicker">{eyebrow}</p><h1 className="page-title">{title}</h1><p className="page-description">{description}</p></div>}
 function EmptyPanel({icon,title,body}:{icon:ReactNode;title:string;body:string}){return <div className="empty-panel">{icon}<strong>{title}</strong><p>{body}</p></div>}
