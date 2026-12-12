@@ -73,6 +73,7 @@ function groupQuickAccess(groups:NavCategory[]):NavItem[]{
  const primary=(main?.items||[]).filter(item=>["/dashboard","/community"].includes(item.to));
  const secondary=(main?.items||[]).filter(item=>["/assets","/shop"].includes(item.to));
  return [...primary,
+  {to:"/user-guide",label:"User Guide",description:"Panduan penggunaan CALERIS MASTERS, Quest, wallet, kompetisi, dan bantuan.",icon:<BookOpen size={17}/>},
   {to:"/caleris-hub",label:"Caleris Hub",description:"Referral, economy guide, support, dan informasi CALERIS dalam satu halaman.",icon:<Globe size={17}/>},
   ...secondary,
  ];

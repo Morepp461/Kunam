@@ -515,6 +515,7 @@ if __name__ == "__main__":
     transfer_ui = (ROOT / "src/DriverTransferMarket.tsx").read_text(encoding="utf-8")
     for fragment in ['label:"Caleris Hub"', 'to:"/caleris-hub"', 'function groupQuickAccess']:
         assert fragment in main_layout, f"Quick Access consolidation missing: {fragment}"
+    assert 'to:"/user-guide",label:"User Guide"' in main_layout, "User Guide must be available in Quick Access for both guests and authenticated members"
     for fragment in ['className="footer-column footer-support"', 'className="footer-column footer-discord"', 'className="footer-column footer-legal"', 'Join Our Discord', 'Privacy Policy', 'Terms &amp; Conditions']:
         assert fragment in main_layout, f"Compact footer structure missing: {fragment}"
     assert "footer-brand" not in main_layout[main_layout.index("function SiteFooter"):], "Legacy footer brand block remains"
