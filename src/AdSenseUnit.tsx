@@ -1,24 +1,67 @@
 import { useEffect, useRef } from "react";
+import { useLocation } from "react-router-dom";
+import { isAdSenseEligiblePage } from "./lib/adsensePolicy";
 import "./adsense.css";
 
-type Props = { slot: string; label: string };
+type Props = { slot: string; label: string; enabled?: boolean };
 
-export default function AdSenseUnit({ slot, label }: Props) {
+declare global {
+  interface Window {
+    adsbygoogle?: unknown[];
+    __calerisAdSenseScriptActive?: boolean;
+  }
+}
+
+const ADSENSE_SCRIPT =
+  "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9534343314074858";
+
+export default function AdSenseUnit({ slot, label, enabled = true }: Props) {
   const adRef = useRef<HTMLModElement | null>(null);
+  const { pathname } = useLocation();
+  const eligible = enabled && isAdSenseEligiblePage(pathname, false);
 
   useEffect(() => {
     const element = adRef.current;
-    if (!element || element.dataset.calAdsInitialized === "true") return;
-    element.dataset.calAdsInitialized = "true";
+    if (!eligible || !element || element.dataset.calAdsInitialized === "true") return;
 
-    try {
-      const adsWindow = window as typeof window & { adsbygoogle?: unknown[] };
-      adsWindow.adsbygoogle = adsWindow.adsbygoogle || [];
-      adsWindow.adsbygoogle.push({});
-    } catch (error) {
-      console.warn(`AdSense unit ${slot} could not be initialized.`, error);
+    let script = document.querySelector<HTMLScriptElement>('script[data-caleris-adsense="true"]');
+    if (!script) {
+      script = document.createElement("script");
+      script.async = true;
+      script.crossOrigin = "anonymous";
+      script.dataset.calerisAdsense = "true";
+      script.src = ADSENSE_SCRIPT;
+      script.onerror = () => {
+        window.__calerisAdSenseScriptActive = false;
+        script?.remove();
+      };
+      window.__calerisAdSenseScriptActive = true;
+      document.head.appendChild(script);
+    } else {
+      window.__calerisAdSenseScriptActive = true;
     }
-  }, [slot]);
+
+    const initialize = () => {
+      if (!element.isConnected || element.dataset.calAdsInitialized === "true") return;
+      try {
+        window.adsbygoogle = window.adsbygoogle || [];
+        window.adsbygoogle.push({});
+        element.dataset.calAdsInitialized = "true";
+      } catch (error) {
+        console.warn(`AdSense unit ${slot} could not be initialized.`, error);
+      }
+    };
+
+    if (script.dataset.calerisLoaded === "true") initialize();
+    else {
+      script.addEventListener("load", () => {
+        script!.dataset.calerisLoaded = "true";
+        initialize();
+      }, { once: true });
+    }
+  }, [eligible, slot]);
+
+  if (!eligible) return null;
 
   return (
     <section className="cal-adsense-placement" aria-label={label}>

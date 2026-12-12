@@ -5586,3 +5586,33 @@ Each point must be implemented and verified individually. Before starting the ne
 - The three in-scope migrations (public Driver Rating support and Job Advert license/salary guard) were applied to both Testing and Production and verified. The intentional Race Engine and dummy Driver/Team data differences remain untouched.
 - Vercel project settings and environment variables were not changed; the existing Testing DB connection remains as configured.
 - The final production build was successful. The preview deployment for the final branch commit also reached `READY`.
+
+
+## AdSense policy compliance and public content quality — 13 December 2026
+
+**Scope:** six approved AdSense/content-quality corrections only. No database migration, Supabase data/configuration, economy rules, Race Engine, Quest Engine, or unrelated application workflow changes.
+
+### Approved implementation boundaries
+- Remove the AdSense loader from the global HTML shell. Load the publisher script only on the explicitly approved anonymous public content routes: /about-us, /economy-guide, and /user-guide.
+- The home page remains a three-action landing page. Add one underlined informational link below the existing three actions; do not add another button or an ad unit.
+- Do not load AdSense on authenticated sessions, Caleris Hub, dashboard, role panels, admin, authentication, onboarding, navigation, support, or other utility screens. AdSense units also independently check the current route.
+- Keep Help Center as a concise entry point to the dedicated User Guide and support destinations. Help Center itself is not an ad placement and remains noindex.
+- The User Guide is a standalone public knowledge-base page with practical onboarding, role navigation, competition, Quest, wallet, security guidance, and FAQ.
+- Add the User Guide to public SEO metadata and sitemap. Exclude authenticated application routes from robots crawling while preserving the six existing public Main Event route exceptions.
+- Audit the repository's Auto Ads implementation. Account-level Auto Ads settings cannot be confirmed from repository source and must be verified in the AdSense account before review.
+
+### Rewarded Ads policy boundary
+- Existing Rewarded Ads Quest and its Google Ad Manager configuration are not modified by this scope.
+- Google-served rewarded inventory does not permit direct monetary rewards such as cash, cryptocurrency, or gift cards. Do not activate or represent a cash payout as a Google rewarded-ad reward. Any future Quest reward design requires a policy-compliant non-transferable in-platform reward or a separate non-Google funding model.
+
+### QA checklist
+- [x] AdSense script absent from index.html and only loaded on approved anonymous public routes.
+- [x] AdSense units render only on About Us, Economy Guide, and User Guide; none on Help Center, Home, or authenticated/internal pages (route policy unit tests pass).
+- [x] SPA navigation out of an approved public route forces a clean document load before entering an internal/utility route, preventing the page-level AdSense script from carrying over.
+- [x] Help Center links to the User Guide; User Guide FAQ and troubleshooting copy included in the production build.
+- [x] Home still contains exactly the original three actions, with one underlined text link beneath them.
+- [x] Public metadata, sitemap, and robots directives updated; Help Center remains noindex and private application routes are excluded from crawling.
+- [x] TypeScript, unit tests, production build, browser smoke, schema checks, and full Caleris CI pass on commit d37c29cc4386e697ef70ff80b1d48fe8efd6c840 (CI run #7430).
+- [x] Vercel Preview deployment dpl_3CSg2VZMSJvk4jPsepoA1j6ZAHrB reached READY. Route-by-route manual fetch was blocked by Vercel Deployment Protection; no protection setting was changed.
+- [ ] Production deployment READY and production aliases verified after merge.
+- [ ] AdSense account-level Auto Ads setting manually checked. No AdSense account credentials or settings are changed by this repository PR.

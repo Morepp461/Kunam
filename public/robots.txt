@@ -1,6 +1,19 @@
 User-agent: *
 Allow: /
 Disallow: /dashboard
+Disallow: /caleris-hub
+Disallow: /community
+Disallow: /assets
+Disallow: /shop
+Disallow: /caleris-intelligence
+Disallow: /financial-centre
+Disallow: /race-checkin
+Disallow: /quests
+Disallow: /referrals
+Disallow: /transactions
+Disallow: /support
+Disallow: /admin-workflow
+Disallow: /auth/
 Disallow: /profile
 Disallow: /account/
 Disallow: /admin
@@ -8,7 +21,6 @@ Disallow: /admin/
 Disallow: /driver-panel/
 Disallow: /team-panel/
 Disallow: /fia-panel/
-Disallow: /shop
 Disallow: /paddock-access
 Disallow: /main-event/
 Allow: /main-event/global$
