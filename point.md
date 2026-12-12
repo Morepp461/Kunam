@@ -5606,12 +5606,13 @@ Each point must be implemented and verified individually. Before starting the ne
 - Google-served rewarded inventory does not permit direct monetary rewards such as cash, cryptocurrency, or gift cards. Do not activate or represent a cash payout as a Google rewarded-ad reward. Any future Quest reward design requires a policy-compliant non-transferable in-platform reward or a separate non-Google funding model.
 
 ### QA checklist
-- [ ] AdSense script absent from index.html and only loaded on approved anonymous public routes.
-- [ ] AdSense units render only on About Us, Economy Guide, and User Guide; none on Help Center, Home, or authenticated/internal pages.
-- [ ] SPA navigation out of an approved public route forces a clean document load before entering an internal/utility route, preventing the page-level AdSense script from carrying over.
-- [ ] Help Center links to the User Guide; User Guide FAQ and troubleshooting copy verified.
-- [ ] Home still contains exactly the original three actions, with one underlined text link beneath them.
-- [ ] Public metadata, sitemap, and robots directives verified; private application routes remain noindex.
-- [ ] TypeScript, unit tests, production build, browser smoke, and full Caleris CI pass.
-- [ ] Vercel Preview and Production deployment readiness checked; Production aliases verified after merge.
+- [x] AdSense script absent from index.html and only loaded on approved anonymous public routes.
+- [x] AdSense units render only on About Us, Economy Guide, and User Guide; none on Help Center, Home, or authenticated/internal pages (route policy unit tests pass).
+- [x] SPA navigation out of an approved public route forces a clean document load before entering an internal/utility route, preventing the page-level AdSense script from carrying over.
+- [x] Help Center links to the User Guide; User Guide FAQ and troubleshooting copy included in the production build.
+- [x] Home still contains exactly the original three actions, with one underlined text link beneath them.
+- [x] Public metadata, sitemap, and robots directives updated; Help Center remains noindex and private application routes are excluded from crawling.
+- [x] TypeScript, unit tests, production build, browser smoke, schema checks, and full Caleris CI pass on commit d37c29cc4386e697ef70ff80b1d48fe8efd6c840 (CI run #7430).
+- [x] Vercel Preview deployment dpl_3CSg2VZMSJvk4jPsepoA1j6ZAHrB reached READY. Route-by-route manual fetch was blocked by Vercel Deployment Protection; no protection setting was changed.
+- [ ] Production deployment READY and production aliases verified after merge.
 - [ ] AdSense account-level Auto Ads setting manually checked. No AdSense account credentials or settings are changed by this repository PR.
