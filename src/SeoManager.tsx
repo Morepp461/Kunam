@@ -40,6 +40,14 @@ const PUBLIC_PAGES: Record<string, PageMetadata> = {
     title: "Economy Guide | CALERIS MASTERS",
     description: "Understand the CALERIS MASTERS in-game economy, wallets, race rewards, operating costs, wealth tax and team valuation.",
   },
+  "/help-center": {
+    title: "Help Center | CALERIS MASTERS",
+    description: "Find official help resources for CALERIS MASTERS accounts, competition, quests, wallet, and technical support.",
+  },
+  "/user-guide": {
+    title: "User Guide | CALERIS MASTERS",
+    description: "A practical guide to joining CALERIS MASTERS, setting up Paddock Access, using member features, quests, and getting support.",
+  },
   "/rules": {
     title: "Official Rules | CALERIS MASTERS",
     description: "Read the official rules and sporting regulations governing CALERIS MASTERS competitions.",
