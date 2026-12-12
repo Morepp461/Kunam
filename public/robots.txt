@@ -21,7 +21,6 @@ Disallow: /admin/
 Disallow: /driver-panel/
 Disallow: /team-panel/
 Disallow: /fia-panel/
-Disallow: /shop
 Disallow: /paddock-access
 Disallow: /main-event/
 Allow: /main-event/global$
