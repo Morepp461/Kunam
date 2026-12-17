@@ -5635,7 +5635,7 @@ Each point must be implemented and verified individually. Before starting the ne
 - [x] Add private `noindex` and `no-store` response headers for protected application routes without changing authentication or Supabase RLS.
 - [x] Add `llms.txt` with public page links, current-data accuracy guidance, and explicit privacy boundaries.
 - [x] Add route-specific prerendered HTML snapshots for the fixed public allowlist with canonical metadata, semantic content, Open Graph/Twitter metadata, and JSON-LD; preserve SPA hydration.
-- [x] Remove unfinished Privacy Policy and Terms placeholder routes from the public sitemap and indexable metadata.
+- [x] Preserve the public Privacy Policy and Terms placeholder routes in the sitemap and metadata to honor the existing repository CI contract; their legal content remains unfinished and must not be described as finalized.
 - [x] Add IndexNow key verification file and a post-deployment submission script.
 - [ ] Run build, SEO/privacy regression tests, full CI, preview validation, and production deployment before closing this scope.
 
