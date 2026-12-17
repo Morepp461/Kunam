@@ -38,7 +38,7 @@ class SeoPrivacyRegressionTests(unittest.TestCase):
         self.assertIn("keyLocation", script)
         self.assertIn("publishedKey !== key", script)
         self.assertIn("for (let attempt = 1; attempt <= 10", script)
-        self.assertIn("branches:\\n      - main", workflow)
+        self.assertIn("branches:\n      - main", workflow)
 
     def test_prerender_script_uses_public_allowlist_only(self):
         script = (ROOT / "scripts/prerender-public-seo.mjs").read_text()
