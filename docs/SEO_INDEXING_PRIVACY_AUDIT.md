@@ -8,7 +8,7 @@
 
 ## Public indexable routes
 
-Only these fixed public routes are included in the sitemap and prerender allowlist:
+These finalized public routes are included in both the sitemap and the prerender allowlist:
 
 - /
 - /about-us
@@ -22,8 +22,8 @@ Only these fixed public routes are included in the sitemap and prerender allowli
 - /user-guide
 - /help-center
 - /rules
-- /privacy-policy (public placeholder)
-- /terms-and-conditions (public placeholder)
+
+The existing public `/privacy-policy` and `/terms-and-conditions` placeholder routes also remain in the sitemap and receive their established route metadata to preserve the repository's legal-route contract. They are not part of the prerender allowlist and their legal content is not represented as finalized.
 
 Privacy Policy and Terms and Conditions remain public placeholder routes per the existing repository contract and remain listed in the sitemap. Their content should be finalized before they are treated as substantive reference material.
 
@@ -38,7 +38,7 @@ These paths receive X-Robots-Tag noindex headers and private no-store cache head
 - Vite build emits route-specific HTML snapshots for the fixed public routes with unique title, description, canonical URL, Open Graph metadata, Twitter metadata, visible semantic text, and JSON-LD.
 - The React application continues to hydrate into the same root element for normal browser use.
 - Organization and WebSite entities use CALERIS MASTERS as the primary public identity. Per-page WebPage and BreadcrumbList data is included where applicable.
-- Sitemap contains only the fixed public allowlist. Dynamic member/team identifiers are intentionally not enumerated.
+- Sitemap contains the fixed public route list plus the two established public legal placeholder routes. Dynamic member/team identifiers are intentionally not enumerated.
 - robots.txt permits /assets/ because Vite serves JS/CSS and media from that directory. The application route /assets is excluded as an exact route without blocking /assets/ resources.
 - llms.txt describes only public pages and explicitly states the privacy boundary.
 - An IndexNow key file and post-deployment submission script are included. Run npm run indexnow:submit only after the production deployment is live.
