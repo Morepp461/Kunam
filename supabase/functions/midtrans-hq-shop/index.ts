@@ -133,7 +133,7 @@ Deno.serve(async (req: Request) => {
           first_name: String(prepared.buyer_name || "CALERIS Member").slice(0, 40),
           email: authData.user.email || undefined,
         },
-        callbacks: { finish: origin + "/shop?payment=processing" },
+
         credit_card: { secure: true },
       };
 
