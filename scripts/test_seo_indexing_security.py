@@ -32,6 +32,14 @@ class SeoPrivacyRegressionTests(unittest.TestCase):
         self.assertNotIn("/dashboard](", llms)
         self.assertNotIn("/admin](", llms)
 
+    def test_indexnow_automation_waits_for_published_key_and_sitemap(self):
+        script = (ROOT / "scripts/submit-indexnow.mjs").read_text()
+        workflow = (ROOT / ".github/workflows/indexnow-submit.yml").read_text()
+        self.assertIn("keyLocation", script)
+        self.assertIn("publishedKey !== key", script)
+        self.assertIn("for (let attempt = 1; attempt <= 10", script)
+        self.assertIn("branches:\\n      - main", workflow)
+
     def test_prerender_script_uses_public_allowlist_only(self):
         script = (ROOT / "scripts/prerender-public-seo.mjs").read_text()
         self.assertIn("/main-event/global", script)
