@@ -22,7 +22,7 @@ class SeoPrivacyRegressionTests(unittest.TestCase):
     def test_private_vercel_headers_are_noindex_and_no_store(self):
         config = json.loads((ROOT / "vercel.json").read_text())
         routes = {entry["source"]: {h["key"].lower(): h["value"] for h in entry["headers"]} for entry in config["headers"]}
-        for path in ["/dashboard", "/admin", "/driver-panel", "/team-panel", "/fia-panel", "/account", "/paddock-access", "/member/:memberId", "/member-id/:memberCode", "/team/:teamId"]:
+        for path in ["/dashboard", "/admin", "/driver-panel", "/team-panel", "/fia-panel", "/account", "/paddock-access", "/transfer-market", "/member/:memberId", "/member-id/:memberCode", "/team/:teamId"]:
             self.assertIn("noindex", routes[path]["x-robots-tag"])
             self.assertIn("no-store", routes[path]["cache-control"])
 

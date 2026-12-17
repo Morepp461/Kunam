@@ -19,6 +19,7 @@ Disallow: /caleris-intelligence
 Disallow: /financial-centre
 Disallow: /race-checkin
 Disallow: /transactions
+Disallow: /transfer-market
 Disallow: /support
 Disallow: /admin
 Disallow: /driver-panel
