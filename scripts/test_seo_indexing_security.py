@@ -13,9 +13,11 @@ class SeoPrivacyRegressionTests(unittest.TestCase):
 
     def test_sitemap_contains_only_public_routes(self):
         sitemap = (ROOT / "public/sitemap.xml").read_text()
-        for private in ["/dashboard", "/admin", "/member-id/", "/privacy-policy", "/terms-and-conditions"]:
+        for private in ["/dashboard", "/admin", "/member-id/"]:
             self.assertNotIn(private, sitemap)
         self.assertIn("/help-center", sitemap)
+        self.assertIn("https://calerismasters.com/privacy-policy", sitemap)
+        self.assertIn("https://calerismasters.com/terms-and-conditions", sitemap)
 
     def test_private_vercel_headers_are_noindex_and_no_store(self):
         config = json.loads((ROOT / "vercel.json").read_text())
