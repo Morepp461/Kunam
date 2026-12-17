@@ -32,7 +32,5 @@ Disallow: /member/
 Disallow: /team/
 Disallow: /member-id/
 Disallow: /main-event/
-Disallow: /privacy-policy
-Disallow: /terms-and-conditions
 
 Sitemap: https://calerismasters.com/sitemap.xml
