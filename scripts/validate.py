@@ -16,7 +16,8 @@ def main():
         path = ROOT / item
         assert path.is_file() and path.stat().st_size > 0, f"Missing required file: {item}"
     package = json.loads((ROOT / "package.json").read_text(encoding="utf-8"))
-    assert package["scripts"]["build"] == "tsc -b && vite build"
+    assert package["scripts"]["build"] == "tsc -b && vite build && node scripts/prerender-public-seo.mjs"
+    assert (ROOT / "scripts/prerender-public-seo.mjs").is_file(), "Missing public SEO prerender build step"
     vite_config = (ROOT / "vite.config.ts").read_text(encoding="utf-8")
     assert "copy-caleris-static-assets" in vite_config and "cpSync(source, destination" in vite_config
     history_aligned_migrations = [
