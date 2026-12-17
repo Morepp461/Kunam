@@ -643,58 +643,6 @@
       ]
     },
     {
-      "source": "/privacy-policy",
-      "headers": [
-        {
-          "key": "X-Robots-Tag",
-          "value": "noindex, nofollow, noarchive"
-        },
-        {
-          "key": "Cache-Control",
-          "value": "private, no-store, max-age=0"
-        }
-      ]
-    },
-    {
-      "source": "/privacy-policy/:path*",
-      "headers": [
-        {
-          "key": "X-Robots-Tag",
-          "value": "noindex, nofollow, noarchive"
-        },
-        {
-          "key": "Cache-Control",
-          "value": "private, no-store, max-age=0"
-        }
-      ]
-    },
-    {
-      "source": "/terms-and-conditions",
-      "headers": [
-        {
-          "key": "X-Robots-Tag",
-          "value": "noindex, nofollow, noarchive"
-        },
-        {
-          "key": "Cache-Control",
-          "value": "private, no-store, max-age=0"
-        }
-      ]
-    },
-    {
-      "source": "/terms-and-conditions/:path*",
-      "headers": [
-        {
-          "key": "X-Robots-Tag",
-          "value": "noindex, nofollow, noarchive"
-        },
-        {
-          "key": "Cache-Control",
-          "value": "private, no-store, max-age=0"
-        }
-      ]
-    },
-    {
       "source": "/member/:memberId",
       "headers": [
         {
