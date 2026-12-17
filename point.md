@@ -5637,6 +5637,7 @@ Each point must be implemented and verified individually. Before starting the ne
 - [x] Add route-specific prerendered HTML snapshots for the fixed public allowlist with canonical metadata, semantic content, Open Graph/Twitter metadata, and JSON-LD; preserve SPA hydration.
 - [x] Preserve the public Privacy Policy and Terms placeholder routes in the sitemap and metadata to honor the existing repository CI contract; their legal content remains unfinished and must not be described as finalized.
 - [x] Add IndexNow key verification file and a post-deployment submission script.
+- [x] Automate IndexNow submission on pushes to `main`, with production readiness retries and key-file verification.
 - [ ] Run build, SEO/privacy regression tests, full CI, preview validation, and production deployment before closing this scope.
 
 **Privacy contract:** Crawler directives and noindex headers are not authorization. Existing session/role guards and Supabase RLS remain authoritative. No member-specific or admin content may be placed in prerendered HTML, `llms.txt`, or the sitemap. Do not expose test database content or modify database schemas for this SEO scope.
