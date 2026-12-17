@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite --host 0.0.0.0",
-    "build": "tsc -b && vite build",
+    "build": "tsc -b && vite build && node scripts/prerender-public-seo.mjs",
     "check": "tsc -b",
     "preview": "vite preview --host 0.0.0.0",
     "test": "vitest run",
@@ -13,7 +13,9 @@
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui",
     "sync:race-engine-edge": "node scripts/sync-race-engine-edge.mjs",
-    "audit:lighthouse": "npm run build && npx --yes @lhci/cli@0.15.1 autorun"
+    "audit:lighthouse": "npm run build && npx --yes @lhci/cli@0.15.1 autorun",
+    "seo:prerender": "node scripts/prerender-public-seo.mjs",
+    "indexnow:submit": "node scripts/submit-indexnow.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "2.57.4",
