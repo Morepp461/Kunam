@@ -85,6 +85,7 @@ const DevelopmentTokens = lazy(() => import("./DevelopmentTokens"));
 const CalerisIntelligence = lazy(() => import("./CalerisIntelligence"));
 const DriverTraining = lazy(() => import("./DriverTraining"));
 const ShopPage = lazy(() => import("./ShopPage"));
+const PaymentStatusPage = lazy(() => import("./PaymentStatusPage"));
 const AdminShop = lazy(() => import("./AdminShop"));
 const PremiumIntelligence = lazy(() => import("./PremiumIntelligence"));
 const AssetsMarketplace = lazy(() => import("./AssetsMarketplace"));
@@ -200,6 +201,8 @@ function Application(){
   <Route path="/dashboard" element={session?(needsPaddockAccess?<Navigate to="/paddock-access" replace/>:<DashboardModule session={session} profile={profile} profileReady={profileReady} toast={toast}/>):<Navigate to="/" replace/>}/>
   <Route path="/community" element={session&&!needsPaddockAccess?<CommunityProgression session={session} profile={profile} toast={toast}/>:<Navigate to={session?"/paddock-access":"/"} replace/>}/>
   <Route path="/assets" element={session&&!needsPaddockAccess?<AssetsMarketplace/>:<Navigate to={session?(needsPaddockAccess?"/paddock-access":"/dashboard"):"/"} replace/>}/>
+  <Route path="/payment/success" element={session&&!needsPaddockAccess?<PaymentStatusPage status="success"/>:<Navigate to={session?(needsPaddockAccess?"/paddock-access":"/dashboard"):"/"} replace/>}/>
+  <Route path="/payment/failed" element={session&&!needsPaddockAccess?<PaymentStatusPage status="failed"/>:<Navigate to={session?(needsPaddockAccess?"/paddock-access":"/dashboard"):"/"} replace/>}/>
   <Route path="/shop" element={session&&!needsPaddockAccess?<ShopPage session={session}/>:<Navigate to={session?(needsPaddockAccess?"/paddock-access":"/dashboard"):"/"} replace/>}/>
   <Route path="/caleris-hub" element={session&&!needsPaddockAccess?<CalerisHub session={session} isAdmin={isAdmin}/>:<Navigate to={session?(needsPaddockAccess?"/paddock-access":"/dashboard"):"/"} replace/>}/>
   <Route path="/referrals" element={session&&!needsPaddockAccess?<Navigate to="/caleris-hub?section=referrals" replace/>:<Navigate to={session?(needsPaddockAccess?"/paddock-access":"/dashboard"):"/"} replace/>}/>
