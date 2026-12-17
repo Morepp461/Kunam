@@ -127,6 +127,8 @@ jobs:
         run: python3 -B scripts/test_team_inactivity_freeze.py
       - name: Member Directory rate-limit regression checks
         run: python3 -B scripts/test_member_directory_rate_limits.py
+      - name: Validate IndexNow submission script syntax
+        run: node --check scripts/submit-indexnow.mjs
       - name: SEO indexing and private-route regression checks
         run: python3 -B scripts/test_seo_indexing_security.py
       - name: Supabase schema parity guard
