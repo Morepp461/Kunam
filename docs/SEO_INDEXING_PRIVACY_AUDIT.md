@@ -41,7 +41,7 @@ These paths receive X-Robots-Tag noindex headers and private no-store cache head
 - Sitemap contains the fixed public route list plus the two established public legal placeholder routes. Dynamic member/team identifiers are intentionally not enumerated.
 - robots.txt permits /assets/ because Vite serves JS/CSS and media from that directory. The application route /assets is excluded as an exact route without blocking /assets/ resources.
 - llms.txt describes only public pages and explicitly states the privacy boundary.
-- An IndexNow key file and post-deployment submission script are included. Run npm run indexnow:submit only after the production deployment is live.
+- An IndexNow key file and submission script are included. A dedicated GitHub Actions workflow runs after pushes to main, waits until the production sitemap and key file are available, verifies the public key, and submits only sitemap URLs to IndexNow.
 
 ## External verification requiring account ownership
 
