@@ -105,7 +105,7 @@ Deno.serve(async (req: Request) => {
           transaction_details: { order_id: prepared.order_id, gross_amount: amount },
           item_details: [{ id: productKey, price: Number(prepared.unit_price_idr), quantity: Number(prepared.quantity), name: String(prepared.product_name || productKey).slice(0, 50) }],
           customer_details: { first_name: String(prepared.buyer_name || "CALERIS Member").slice(0, 40), email: userData.user.email || undefined },
-          callbacks: { finish: origin + "/shop?payment=processing" },
+
           credit_card: { secure: true },
         }),
       });
