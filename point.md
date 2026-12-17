@@ -5626,3 +5626,17 @@ Each point must be implemented and verified individually. Before starting the ne
 - No page content, route access policy, AdSense placement, navigation categories, database schema, economy, Quest, or other application scope was changed.
 - Added a static validation assertion to prevent the User Guide Quick Access entry from being accidentally removed.
 - Branch: `fix/user-guide-quick-access`.
+
+## SEO, Search Indexing, and AI Discoverability
+
+- [x] Audit the Vite/React SPA route model, public route allowlist, authenticated application route guards, robots directives, sitemap, canonical metadata, and existing public-only Supabase SEO read views.
+- [x] Remove the crawler block on `/assets/` while excluding the exact authenticated `/assets` marketplace route.
+- [x] Keep dashboard, community, shop, Caleris Hub, account, admin, Driver, Team, FIA, onboarding, member-specific, and protected Main Event routes out of the public sitemap and AI-readable content.
+- [x] Add private `noindex` and `no-store` response headers for protected application routes without changing authentication or Supabase RLS.
+- [x] Add `llms.txt` with public page links, current-data accuracy guidance, and explicit privacy boundaries.
+- [x] Add route-specific prerendered HTML snapshots for the fixed public allowlist with canonical metadata, semantic content, Open Graph/Twitter metadata, and JSON-LD; preserve SPA hydration.
+- [x] Remove unfinished Privacy Policy and Terms placeholder routes from the public sitemap and indexable metadata.
+- [x] Add IndexNow key verification file and a post-deployment submission script.
+- [ ] Run build, SEO/privacy regression tests, full CI, preview validation, and production deployment before closing this scope.
+
+**Privacy contract:** Crawler directives and noindex headers are not authorization. Existing session/role guards and Supabase RLS remain authoritative. No member-specific or admin content may be placed in prerendered HTML, `llms.txt`, or the sitemap. Do not expose test database content or modify database schemas for this SEO scope.
