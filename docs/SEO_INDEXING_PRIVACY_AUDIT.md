@@ -22,8 +22,10 @@ Only these fixed public routes are included in the sitemap and prerender allowli
 - /user-guide
 - /help-center
 - /rules
+- /privacy-policy (public placeholder)
+- /terms-and-conditions (public placeholder)
 
-Privacy Policy and Terms and Conditions remain placeholders according to project requirements; they are excluded from the sitemap and receive noindex headers until finalized.
+Privacy Policy and Terms and Conditions remain public placeholder routes per the existing repository contract and remain listed in the sitemap. Their content should be finalized before they are treated as substantive reference material.
 
 ## Private and non-indexable routes
 
