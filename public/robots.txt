@@ -29,6 +29,7 @@ Disallow: /profile
 Disallow: /account
 Disallow: /auth
 Disallow: /member/
+Disallow: /team/
 Disallow: /member-id/
 Disallow: /main-event/
 Disallow: /privacy-policy
