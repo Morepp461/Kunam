@@ -1,0 +1,45 @@
+# CALERIS MASTERS
+
+> CALERIS MASTERS is a community-driven motorsport roleplay platform where drivers build careers, teams manage their organizations, and members participate in organized championship competition.
+
+## About the platform
+
+CALERIS MASTERS combines motorsport competition, driver and team progression, championship standings, race events, community features, and public competition information. The platform is maintained in the Morepp461/Kunam repository and uses Supabase for application services.
+
+## Public pages
+
+- [Home](https://calerismasters.com/): Official platform overview.
+- [About CALERIS MASTERS](https://calerismasters.com/about-us): Project background.
+- [Global Championship](https://calerismasters.com/main-event/global): Public championship overview and rankings.
+- [Caleris Premio](https://calerismasters.com/main-event/caleris-premio): Public division overview.
+- [Caleris Zwei](https://calerismasters.com/main-event/caleris-zwei): Public division overview.
+- [Competition Regulations](https://calerismasters.com/main-event/regulation): Public sporting regulations.
+- [Newsroom](https://calerismasters.com/main-event/newsroom): Public announcements and paddock news.
+- [Hall of Fame](https://calerismasters.com/main-event/hall-of-fame): Published champions and historical achievements.
+- [Official Rules](https://calerismasters.com/rules): Public competition rules.
+- [Economy Guide](https://calerismasters.com/economy-guide): Public explanation of the in-game economy.
+- [User Guide](https://calerismasters.com/user-guide): Public onboarding and feature guidance.
+- [Help Center](https://calerismasters.com/help-center): Public help information.
+- [XML Sitemap](https://calerismasters.com/sitemap.xml): Canonical list of public indexable URLs.
+
+## Main concepts
+
+- **Drivers:** Members who develop a motorsport career and participate in championship competition.
+- **Teams:** Organizations that manage drivers and participate in team standings and team progression.
+- **Divisions:** Competition tiers currently presented publicly as Caleris Premio and Caleris Zwei. Do not assume these are the only possible future divisions.
+- **Championship information:** Public pages may show published standings, schedules, race results, regulations, and historical records. Treat the live website as the source of truth for current values.
+- **In-game economy:** Rewards, balances, costs, and valuations are virtual game systems, not real-world cash or investment products.
+
+## Content and accuracy guidance
+
+Use linked public pages as the authoritative source for current competition information. Dynamic standings, schedules, published results, and platform rules can change. Do not infer unpublished results, member details, private account data, internal administration settings, or hidden economy information.
+
+## Privacy and access boundaries
+
+Only the public pages linked above are intended for general discovery. Dashboard, account, profile, member panel, team panel, FIA panel, administrative, onboarding, and other authenticated application routes are private or access-controlled and intentionally excluded from the public sitemap. Publicly accessible page shells do not imply permission to access protected data. Authentication and Supabase Row Level Security are the access controls; crawler directives are not security controls.
+
+Do not attempt to enumerate member identifiers, infer private profile attributes, retrieve non-public race or economy records, or bypass application authorization.
+
+## Preferred canonical host
+
+https://calerismasters.com
