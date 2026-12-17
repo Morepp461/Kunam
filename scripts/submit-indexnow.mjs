@@ -14,7 +14,7 @@ for (let attempt = 1; attempt <= 10; attempt += 1) {
     const publishedKey = (await keyFile.text()).trim();
     if (publishedKey !== key) throw new Error("IndexNow verification key does not match the published key file.");
     const xml = await sitemap.text();
-    urls = [...xml.matchAll(/<loc>([^<]+)<\\/loc>/g)].map((match) => match[1]);
+    urls = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
     if (!urls.length) throw new Error("Production sitemap contains no URLs.");
     break;
   } catch (error) {
