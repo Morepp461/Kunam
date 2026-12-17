@@ -2,7 +2,6 @@ const key = process.env.INDEXNOW_KEY || "calerismasters-indexnow-2026-12-17";
 const host = "calerismasters.com";
 const sitemapUrl = "https://" + host + "/sitemap.xml";
 const keyUrl = "https://" + host + "/" + key + ".txt";
-let sitemapResponse;
 let urls = [];
 
 for (let attempt = 1; attempt <= 10; attempt += 1) {
@@ -14,7 +13,6 @@ for (let attempt = 1; attempt <= 10; attempt += 1) {
     if (!sitemap.ok || !keyFile.ok) throw new Error("Production SEO files are not ready yet.");
     const publishedKey = (await keyFile.text()).trim();
     if (publishedKey !== key) throw new Error("IndexNow verification key does not match the published key file.");
-    sitemapResponse = sitemap;
     const xml = await sitemap.text();
     urls = [...xml.matchAll(/<loc>([^<]+)<\\/loc>/g)].map((match) => match[1]);
     if (!urls.length) throw new Error("Production sitemap contains no URLs.");
