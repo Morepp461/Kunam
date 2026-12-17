@@ -29,7 +29,7 @@ Privacy Policy and Terms and Conditions remain public placeholder routes per the
 
 ## Private and non-indexable routes
 
-Authenticated routes include dashboard, community, shop, assets marketplace, Caleris Hub, referrals, intelligence, financial centre, race check-in, transactions, support, admin, Driver panel, Team panel, FIA panel, Paddock Access, profile, account settings, and auth callback. Main Event circuit pool, job search, takeover, transfer market, and registration routes are access-controlled. Member profile and Digital ID routes are excluded from the indexable sitemap because they may contain member-specific information and/or depend on explicit publication settings.
+Authenticated routes include dashboard, community, shop, assets marketplace, Caleris Hub, referrals, intelligence, financial centre, race check-in, transactions, support, admin, Driver panel, Team panel, FIA panel, Paddock Access, profile, account settings, and auth callback. Main Event circuit pool, job search, takeover, transfer market, and registration routes are access-controlled. The `/transfer-market` compatibility redirect is also excluded. Member profile and Digital ID routes are excluded from the indexable sitemap because they may contain member-specific information and/or depend on explicit publication settings.
 
 These paths receive X-Robots-Tag noindex headers and private no-store cache headers. robots.txt excludes them from routine crawler discovery. These directives are defense-in-depth only; application authorization and Supabase RLS remain the actual security boundary.
 
