@@ -1,0 +1,11 @@
+const key = process.env.INDEXNOW_KEY || "calerismasters-indexnow-2026-12-17";
+const sitemapUrl = "https://calerismasters.com/sitemap.xml";
+const sitemap = await fetch(sitemapUrl);
+if (!sitemap.ok) throw new Error("Unable to read production sitemap: HTTP " + sitemap.status);
+const xml = await sitemap.text();
+const urls = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
+if (!urls.length) throw new Error("Production sitemap contains no URLs.");
+const payload = { host: "calerismasters.com", key, keyLocation: "https://calerismasters.com/" + key + ".txt", urlList: urls };
+const response = await fetch("https://api.indexnow.org/indexnow", { method: "POST", headers: { "content-type": "application/json; charset=utf-8" }, body: JSON.stringify(payload) });
+if (![200, 202].includes(response.status)) throw new Error("IndexNow rejected submission: HTTP " + response.status + " " + await response.text());
+console.log("IndexNow accepted " + urls.length + " public sitemap URLs (HTTP " + response.status + ").");

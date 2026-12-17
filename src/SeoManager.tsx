@@ -44,9 +44,9 @@ const PUBLIC_PAGES: Record<string, PageMetadata> = {
     title: "User Guide | CALERIS MASTERS",
     description: "A practical guide to joining CALERIS MASTERS, setting up Paddock Access, using member features, quests, and getting support.",
   },
-  "/rules": {
-    title: "Official Rules | CALERIS MASTERS",
-    description: "Read the official rules and sporting regulations governing CALERIS MASTERS competitions.",
+  "/help-center": {
+    title: "Help Center | CALERIS MASTERS",
+    description: "Find public help articles and guidance for using CALERIS MASTERS, understanding platform features, and getting support.",
   },
   "/privacy-policy": {
     title: "Privacy Policy | CALERIS MASTERS",
@@ -55,6 +55,10 @@ const PUBLIC_PAGES: Record<string, PageMetadata> = {
   "/terms-and-conditions": {
     title: "Terms and Conditions | CALERIS MASTERS",
     description: "Review the terms for using CALERIS MASTERS, including accounts, membership, competition conduct and virtual assets.",
+  },
+  "/rules": {
+    title: "Official Rules | CALERIS MASTERS",
+    description: "Read the official rules and sporting regulations governing CALERIS MASTERS competitions.",
   },
 };
 
@@ -120,7 +124,7 @@ export default function SeoManager() {
       description,
       url: canonical,
       isPartOf: { "@type": "WebSite", name: "CALERIS MASTERS", url: SITE_URL },
-      ...(path === "/" ? { publisher: { "@type": "Organization", name: "VREEO.ID", url: SITE_URL + "/about-us" } } : {}),
+      ...(path === "/" ? { publisher: { "@type": "Organization", name: "CALERIS MASTERS", url: SITE_URL } } : {}),
     });
   }, [location.pathname]);
 

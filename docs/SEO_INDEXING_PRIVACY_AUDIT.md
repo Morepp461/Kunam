@@ -1,0 +1,63 @@
+# CALERIS MASTERS SEO, Indexing, and Privacy Audit
+
+## Canonical public host
+
+- Canonical host: https://calerismasters.com
+- www host: redirects to the apex host with HTTP 308.
+- Vercel project: caleris_masters_newgen.
+
+## Public indexable routes
+
+These finalized public routes are included in both the sitemap and the prerender allowlist:
+
+- /
+- /about-us
+- /main-event/global
+- /main-event/caleris-premio
+- /main-event/caleris-zwei
+- /main-event/regulation
+- /main-event/newsroom
+- /main-event/hall-of-fame
+- /economy-guide
+- /user-guide
+- /help-center
+- /rules
+
+The existing public `/privacy-policy` and `/terms-and-conditions` placeholder routes also remain in the sitemap and receive their established route metadata to preserve the repository's legal-route contract. They are not part of the prerender allowlist and their legal content is not represented as finalized.
+
+Privacy Policy and Terms and Conditions remain public placeholder routes per the existing repository contract and remain listed in the sitemap. Their content should be finalized before they are treated as substantive reference material.
+
+## Private and non-indexable routes
+
+Authenticated routes include dashboard, community, shop, assets marketplace, Caleris Hub, referrals, intelligence, financial centre, race check-in, transactions, support, admin, Driver panel, Team panel, FIA panel, Paddock Access, profile, account settings, and auth callback. Main Event circuit pool, job search, takeover, transfer market, and registration routes are access-controlled. Member profile and Digital ID routes are excluded from the indexable sitemap because they may contain member-specific information and/or depend on explicit publication settings.
+
+These paths receive X-Robots-Tag noindex headers and private no-store cache headers. robots.txt excludes them from routine crawler discovery. These directives are defense-in-depth only; application authorization and Supabase RLS remain the actual security boundary.
+
+## SEO implementation
+
+- Vite build emits route-specific HTML snapshots for the fixed public routes with unique title, description, canonical URL, Open Graph metadata, Twitter metadata, visible semantic text, and JSON-LD.
+- The React application continues to hydrate into the same root element for normal browser use.
+- Organization and WebSite entities use CALERIS MASTERS as the primary public identity. Per-page WebPage and BreadcrumbList data is included where applicable.
+- Sitemap contains the fixed public route list plus the two established public legal placeholder routes. Dynamic member/team identifiers are intentionally not enumerated.
+- robots.txt permits /assets/ because Vite serves JS/CSS and media from that directory. The application route /assets is excluded as an exact route without blocking /assets/ resources.
+- llms.txt describes only public pages and explicitly states the privacy boundary.
+- An IndexNow key file and post-deployment submission script are included. Run npm run indexnow:submit only after the production deployment is live.
+
+## External verification requiring account ownership
+
+Google Search Console and Bing Webmaster Tools ownership cannot be established from repository code alone. A verified owner must add the domain property, complete DNS/HTML verification, submit https://calerismasters.com/sitemap.xml, and inspect representative public and private URLs. Do not claim indexing or webmaster verification until provider dashboards confirm it.
+
+## Performance validation
+
+The repository already includes Lighthouse CI configuration. Run the production build and Lighthouse against the deployed canonical host. Record field Core Web Vitals (LCP, INP, CLS) from Search Console or CrUX when data becomes available; Lighthouse lab scores are not field Core Web Vitals.
+
+## Security validation checklist
+
+- [ ] Anonymous requests to protected routes do not return protected member/admin data.
+- [ ] Authenticated requests remain governed by existing role checks and Supabase RLS.
+- [ ] No private routes appear in sitemap or llms.txt.
+- [ ] Private route responses carry noindex and no-store headers.
+- [ ] Static /assets/ JS/CSS resources remain crawl-accessible.
+- [ ] Public route HTML contains unique metadata and public-only text before JavaScript execution.
+- [ ] Production robots.txt, sitemap.xml, llms.txt, and IndexNow key file return HTTP 200.
+- [ ] Google and Bing verification and sitemap submission are completed by an account owner.
