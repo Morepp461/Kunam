@@ -2,7 +2,7 @@
 
 > **Document type:** Living scope and implementation tracker  
 > **Status:** Draft / discussion approved for documentation only  
-> **Last updated:** 2026-12-18  
+> **Last updated:** 2026-12-19  
 > **Repository:** `Morepp461/Kunam`  
 > **Scope branch:** `docs/ai-population-division-lifecycle-scope`  
 > **Implementation status:** Not started. This commit adds documentation only.
@@ -49,7 +49,9 @@ This document is a living tracker. Every implementation milestone must update th
 - AI Drivers are not deleted when an AI Team is displaced, becomes bankrupt, changes division, or leaves an active slot.
 - AI Drivers displaced with a replaced AI Team receive the temporary continuity placement described in Section 5 until the relevant contract ends or a valid replacement roster is completed.
 - AI Driver and Human Driver records are separate entity types/ownership identities, but both participate in the same competition ecosystem.
-- The initial allocation of the 84 AI Drivers between AI Team rosters and the unassigned Free Agent pool must be confirmed before seed data is created.
+- At initial release, **all 84 AI Drivers enter the shared Free Agent pool** and are eligible for recruitment by either AI Teams or Human Teams.
+- AI Teams recruit from the same shared pool as Human Teams; there is no separate AI-only driver pool.
+- Once an AI Driver signs a valid contract, that Driver's status changes from Free Agent to contracted/rostered and the Driver is no longer shown as an available Free Agent. On valid contract expiry/release, the Driver returns to the shared Free Agent pool.
 
 ### 3.3 Complete identity and AI badge
 
@@ -124,18 +126,18 @@ The implementation must distinguish a Human Team directly replacing an AI Team (
 
 When an AI Team is displaced by a newly registered Human Team, its AI Drivers must temporarily fill the new Human Team's Driver roster so the team has an interim roster while its owner recruits Drivers.
 
-**Proposed rule: Temporary Continuity Assignment**
-- Assign the displaced AI Drivers to the incoming Human Team through a system-managed temporary assignment.
+**Approved rule: Temporary Continuity Assignment (approved 2026-12-19)**
+- Assign **all AI Drivers displaced with the replaced AI Team** to the incoming Human Team through a system-managed temporary assignment, as the interim roster.
 - Preserve the AI Driver's identity and complete history. Do not convert the AI Driver into a Human Driver.
 - Preserve the existing contract's remaining duration and agreed terms.
 - No transfer fee or fresh recruitment negotiation is charged for this emergency placement.
-- The receiving Human Team assumes the contract's salary obligation during the temporary assignment, using the existing agreed salary and payroll rules.
+- The receiving Human Team assumes the contract's salary obligation during the temporary assignment, using the existing agreed salary and payroll rules. This is confirmed.
 - The temporary assignment cannot be sold, loaned onward, or extended automatically.
 - The Human Team Owner may recruit/register permanent replacement Drivers through the ordinary Driver market and registration flow.
 - When the temporary contract expires, release the AI Driver to the Free Agent pool unless a new valid contract has been completed through the normal workflow.
-- If the owner completes a valid replacement roster before expiry, the temporary AI Driver is removed only through a contract-safe roster transition; do not terminate or rewrite the contract silently.
-
-**Approval required:** confirm whether the receiving Human Team should assume the AI Driver's existing salary obligation and whether all displaced AI Drivers move together or only enough Drivers to fill the receiving team's 2-driver roster. This proposal is documented for discussion and is not yet an approved contract rule.
+- If the owner recruits/registers permanent replacement Drivers before the temporary AI contracts expire, transition the temporary AI Drivers out of the active roster only through a contract-safe process. Do not terminate, shorten, or rewrite their existing contracts silently.
+- The temporary assignment does not make the AI Drivers Human entities and does not transfer their identity or career history.
+- The temporary assignment ends according to the existing contract expiry or a valid, explicitly supported contract-safe roster transition; no automatic extension is allowed.
 
 ## 6. Division capacity, promotion, and relegation
 
@@ -296,7 +298,7 @@ Applies every fifth season: Seasons 5, 10, 15, 20, and so on, during Off Season.
 - After all eligible entities and attributes have been successfully processed, publish one global notification confirming the Global Reset completed.
 - Do not publish a success notification for a partial or failed reset.
 
-**Outstanding clarification:** confirm whether the 20 Development Points are granted to every individual Team and every individual Driver, or once per Human owner/account. The current scope records the bonus but does not assume its allocation target.
+**Approved allocation (2026-12-19):** grant 20 Development Points to every individual Team entity and every individual Driver entity, including both Human and AI entities. The bonus is entity-scoped, separately ledgered, and usable for instant attribute upgrades without normal development duration. Do not grant it once per owner/account.
 
 ### 9.3 Reset safety and audit
 
@@ -396,20 +398,66 @@ These are audit starting points, not permission to assume every listed feature i
 
 The following must be resolved before their implementation begins:
 
-1. **Temporary continuity assignment:** Does the incoming Human Team assume the displaced AI Driver's existing salary obligation? Do all displaced AI Drivers move, or only enough to fill the new team's two-driver roster?
-2. **AI development pace:** Exact multiplier or duration adjustment for AI Driver/Team attribute development.
-3. **AI HQ pace:** Exact multiplier or duration adjustment for AI HQ upgrades.
-4. **Global reset bonus allocation:** 20 Development Points per Team and per Driver entity, or once per Human owner/account? Define how AI entities receive/use their bonus.
-5. **AI Team lowest-points tie:** Which existing official standings tie-break rule selects the replacement target when multiple AI Teams have equal points? Reuse the official rule if it is already authoritative; otherwise obtain a decision.
-6. **AI seed data:** Final list of 36 AI Team identities and 84 AI Driver identities, including complete profile fields and initial attributes.
-7. **Simulation cadence and order:** Define which categories are processed per button run, their order/dependencies, and whether one click represents one game-day/tick or processes all currently due actions. The initial UI remains one button.
-8. **Takeover voting tie/withdrawal:** Define handling if applicants tie at the selection cutoff, withdraw, or fail Admin validation after voting.
-9. **Division activation fallback:** Confirm the Admin alert/recovery path if fewer than 12 eligible reserve AI Teams are available for a new division.
-10. **AI Driver roster transition:** Confirm whether temporary continuity assignments end immediately when the Human Team registers two replacement Drivers, or only at the AI Driver's contract expiry. Contract safety must be preserved either way.
+1. **AI development pace:** Exact multiplier or duration adjustment for AI Driver/Team attribute development.
+2. **AI HQ pace:** Exact multiplier or duration adjustment for AI HQ upgrades.
+3. **AI Team lowest-points tie:** Which existing official standings tie-break rule selects the replacement target when multiple AI Teams have equal points? Reuse the official rule if it is already authoritative; otherwise obtain a decision.
+4. **AI seed data:** Final list of 36 AI Team identities and 84 AI Driver identities, including complete profile fields and initial attributes.
+5. **Simulation cadence and order:** Define which categories are processed per button run, their order/dependencies, and whether one click represents one game-day/tick or processes all currently due actions. The initial UI remains one button.
+6. **Takeover voting tie/withdrawal:** Define handling if applicants tie at the selection cutoff, withdraw, or fail Admin validation after voting.
+7. **Division activation fallback:** Confirm the Admin alert/recovery path if fewer than 12 eligible reserve AI Teams are available for a new division.
+8. **Reset bonus operational details:** Confirm how entity-scoped Development Points are represented in the existing Team and Driver development ledgers and how AI entities spend them through the same instant-upgrade validation. The allocation itself is approved.
 
 Do not silently decide these items during implementation. Update this list when each decision is approved.
 
-## 15. Implementation checklist
+## 15. Delivery workflow — five mandatory stages
+
+The implementation is divided into **five stages**. Each stage must be completed end-to-end in one focused work session before starting the next stage. Do not stop a stage merely to send progress chatter. Continue through implementation, required migrations, QA/CI, and stage documentation updates until that stage is complete or a genuine blocker requiring user approval is discovered. A stage is not complete while its required tests fail or its database migration is unsynchronized.
+
+### Stage 1 — Repository audit, decisions, architecture, and database foundation
+- Re-audit `point.md`, repository code, dependencies, existing schemas, RLS, RPCs, Edge Functions, and season lifecycle.
+- Resolve or explicitly isolate remaining formulas and tie-break decisions before implementation.
+- Design AI/Human entity identity, shared Driver Free Agent pool, AI badge, division configuration, active roster vs standings history, reset ledger, and AI simulation run model.
+- Prepare versioned Supabase migrations and seed strategy.
+- Apply and verify schema migrations in **Testing Supabase first**, then synchronize the same compatible schema migrations to **Production Supabase** after validation.
+- Keep production free of dummy/test seed records. Seed operational AI population only through a reviewed, idempotent, production-safe seed migration/process.
+- Update `point.md` for approved gameplay rules and formulas before implementing them.
+- **Exit gate:** architecture/dependency audit documented; migrations applied and verified in both databases; no legacy Race Engine/OCR regression; technical design approved.
+
+### Stage 2 — AI entities, shared Driver pool, replacement, and temporary continuity
+- Implement 36 AI Teams and 84 persistent AI Drivers with complete profiles and reusable AI badges.
+- Make all 84 AI Drivers initially available in one shared Free Agent pool; AI and Human Teams recruit from the same pool.
+- Implement AI progression and HQ pace only after exact approved values are documented.
+- Implement Human Team registration replacement, lowest-points AI selection, bankruptcy state, waiting-list fill, standings-history preservation, and zero-point entry.
+- Implement the approved Temporary Continuity Assignment: all displaced AI Drivers move temporarily to the new Human Team; the Human Team assumes existing salary obligations; original contracts and AI identities remain intact.
+- **Exit gate:** AI/Human identity and recruitment flows pass tests; active slots remain exactly 12 teams/24 driver capacity; historical standings remain intact; migrations remain synchronized to both databases.
+
+### Stage 3 — Division lifecycle, promotion/relegation, takeover, and division pages
+- Implement configurable D1–D5 definitions and exact 12-team slot rules.
+- Implement automatic promotion/relegation and lowest-active-division protection.
+- Implement End Season takeover notification, adjacent-division applications, optional reuse of Community Voting, Admin approval, atomic team exchange, and cascading eligibility.
+- Build Division 3 Caleris Tres, Division 4 Caleris Rookies, and Division 5 Caleris Development pages, with Admin-only inactive visibility and public visibility after activation.
+- Implement End Season/Off Season dynamic division activation with 12 reserve AI Teams, idempotency, and Admin recovery alerts.
+- **Exit gate:** promotion, relegation, takeover, voting, division creation, access control, and history tests pass; all active divisions have exactly 12 teams and no cross-division data leakage.
+
+### Stage 4 — Season resets and Admin AI Simulation
+- Implement Seasonal Reset and every-fifth-season Global Reset.
+- Global Reset sets all Team/Driver attributes to 50 and grants 20 entity-scoped Development Points to every Team and every Driver (Human and AI).
+- Implement server-side random seasonal reductions, minimum attribute 50, auditability, idempotency, and success-only global notifications.
+- Implement one Admin-only Run AI Simulation button, server-side orchestration, phase-aware activities, run locks, idempotency, resumability, and audit history. No scheduled worker is required for initial release.
+- **Exit gate:** reset boundary, bonus-ledger, duplicate-prevention, simulation concurrency/recovery, authorization, and notification tests pass; migrations are synchronized to both databases.
+
+### Stage 5 — Full QA, security, dual-database verification, deployment, and merge
+- Run all relevant unit, integration, regression, authorization/RLS, build, and full CI checks.
+- Verify both Supabase databases have the intended migration versions and compatible schema; verify production has no dummy/test seed data.
+- Verify Vercel Preview and production deployment behavior without changing the existing Vercel-to-database connection configuration.
+- Verify legacy Race Engine/OCR and unrelated Caleris systems remain unaffected.
+- Update this scope document and `point.md` with final implementation evidence and remaining limitations.
+- Merge the implementation branch to `main` only after QA and CI pass; verify the post-merge deployment and database state.
+- **Exit gate:** QA/CI green, both databases synchronized, deployment verified, documentation current, and merge completed.
+
+**One-session rule:** Each of the five stages is a complete work unit. Finish all feasible work and fix QA/CI failures within that stage before moving on. If a true dependency, security, data-integrity, or scope ambiguity blocks safe completion, stop that stage and report the exact blocker and required decision rather than shipping a partial or unsafe implementation.
+
+## 16. Implementation checklist
 
 All items begin as **Not started**. Update status and evidence as work progresses.
 
@@ -510,16 +558,25 @@ All items begin as **Not started**. Update status and evidence as work progresse
 
 ## 16. Progress Log
 
+### 2026-12-19 — User decisions confirmed and five-stage workflow added
+
+- **Approved:** Temporary Continuity Assignment. All AI Drivers displaced with the replaced AI Team move to the incoming Human Team temporarily; the Human Team assumes their existing contract salary obligations; original AI identities/contracts are preserved; no transfer fee or automatic contract extension; expiry/release and replacement roster transitions must remain contract-safe.
+- **Approved:** All 84 AI Drivers start in one shared Free Agent pool and can be recruited by either AI Teams or Human Teams. A signed Driver is no longer an available Free Agent until valid release/contract expiry.
+- **Approved:** Global Reset grants 20 Development Points to every individual Team entity and every individual Driver entity, Human and AI, not once per owner/account.
+- **Completed:** Added five mandatory delivery stages, each required to finish in one focused work session with implementation, migrations, QA/CI, and documentation updates before proceeding.
+- **Completed:** Explicitly required Supabase migrations to be applied and verified in Testing first and then synchronized to Production; no dummy/test seed data in Production.
+- **Not started:** Application implementation, database migrations, seed data, UI, AI simulation, resets, QA, and deployment.
+
 ### 2026-12-18 — Scope documentation created
 
 - **Completed:** Reviewed current `point.md` and README season lifecycle, contract, voting, quota, and development notes.
 - **Completed:** Recorded the user-provided AI population, replacement, division, takeover, reset, and Admin simulation scope.
-- **Clarified:** The 84 AI Drivers are the total persistent AI Driver population; only unassigned AI Drivers appear as Free Agents. Initial roster/free-agent allocation remains an open seed-data decision.
+- **Clarified:** The 84 AI Drivers are the total persistent AI Driver population and all start in the shared Free Agent pool; AI and Human Teams recruit from the same pool.
 - **Completed:** Confirmed documented season durations: Pre Season 7 days; Break Balancing Periods 2 days each; End Season 5 days; Off Season 7 days. Race Period duration follows scheduled round mapping.
 - **Completed:** Created this dedicated living scope document on a new documentation branch.
 - **Not started:** All application code, UI, database schema/migrations, seed data, AI simulation, reset, and deployment work.
-- **Open:** Temporary continuity contract details and the other decisions listed in Section 14.
-- **Next:** Resolve outstanding decisions, then prepare a technical implementation plan and update `point.md` with approved formulas/contracts before implementation.
+- **Open:** Remaining items are listed in Section 14, including AI development/HQ speed values and tie-break/cadence edge cases.
+- **Next:** Complete Stage 1 audit/design and dual-database migration planning before feature implementation.
 
 ### Update template for every future work session
 
@@ -528,7 +585,7 @@ Append a dated entry with:
 - Work attempted but not completed, including reason.
 - QA/CI results and run links/identifiers.
 - Preview/production deployment state when relevant.
-- Database migration state (Testing/Production) without exposing secrets.
+- Database migration state for **both Testing and Production Supabase** without exposing secrets; record migration identifiers and verification results separately.
 - Remaining checklist items and the next concrete step.
 - Any newly discovered risks or decisions requiring user approval.
 
@@ -539,3 +596,5 @@ Append a dated entry with:
 - Record decisions in Sections 5 and 14 and in the relevant scope section; do not rely on chat history alone.
 - When a previously unresolved decision is approved, mark it as approved with the date and update the implementation requirements before coding.
 - Keep `point.md` synchronized with approved gameplay formulas and contracts. Do not change unrelated project documentation or systems.
+- Every schema migration in this scope must be versioned, tested against Testing Supabase first, then applied and verified against Production Supabase. Keep both databases synchronized with the same intended schema version. Never seed dummy/test records into Production.
+- Do not alter the existing Vercel database connection as part of migration work.
