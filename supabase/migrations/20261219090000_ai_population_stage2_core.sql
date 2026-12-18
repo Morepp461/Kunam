@@ -53,6 +53,7 @@ begin
 end;
 $function$;
 revoke all on function private.caleris_ai_adjust_duration_seconds(text,uuid,numeric) from public,anon,authenticated;
+grant execute on function private.caleris_ai_adjust_duration_seconds(text,uuid,numeric) to service_role;
 
 CREATE OR REPLACE FUNCTION private.guard_driver_contract()
  RETURNS trigger
@@ -104,7 +105,7 @@ begin
  end if;
  return new;
 end;
-$function$
+$function$;
 
 CREATE OR REPLACE FUNCTION private.release_driver_role_after_contract_end()
  RETURNS trigger
@@ -128,7 +129,7 @@ begin
   where driver_member_id=new.member_id and status in ('offered','negotiating','seller_accepted','pending_fia','approved_waiting_window','approved','loan_active');
   return new;
 end;
-$function$
+$function$;
 
 CREATE OR REPLACE FUNCTION private.sync_caleris_referral_code()
  RETURNS trigger
@@ -147,7 +148,7 @@ begin
   end if;
   return new;
 end;
-$function$
+$function$;
 
 CREATE OR REPLACE FUNCTION private.caleris_award_role_achievement()
  RETURNS trigger
@@ -167,7 +168,7 @@ begin
   end case;
   return new;
 end;
-$function$
+$function$;
 
 CREATE OR REPLACE FUNCTION private.caleris_referral_qualification_from_member()
  RETURNS trigger
@@ -191,7 +192,7 @@ begin
 
   return new;
 end;
-$function$
+$function$;
 
 create or replace function private.caleris_ai_bench_continuity_drivers()
 returns trigger language plpgsql security definer set search_path=''
