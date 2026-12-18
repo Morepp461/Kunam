@@ -1,11 +1,11 @@
 # CALERIS MASTERS — AI Population & Division Lifecycle Scope
 
 > **Document type:** Living scope and implementation tracker  
-> **Status:** Approved scope; Stage 1 audit in progress  
+> **Status:** Approved scope; Stage 1 foundation applied; Stage 2 implementation pending  
 > **Last updated:** 2026-12-19  
 > **Repository:** `Morepp461/Kunam`  
 > **Implementation branch:** `feat/ai-population-stage-1-2`  
-> **Implementation status:** Stage 1 audit in progress; AI identity schema foundation is applied and verified in both databases. Stage 2 implementation is not started; active AI Team allocation is blocked by the existing Testing roster conflict. No AI population seed has been applied yet.
+> **Implementation status:** AI identity schema foundation is applied and verified in both databases; the Testing roster conflict is resolved as dummy fixtures by user confirmation. Stage 2 implementation has not yet been applied; no AI population seed has been applied.
 
 ## 1. Purpose
 
@@ -431,7 +431,7 @@ These are audit starting points, not permission to assume every listed feature i
 
 The following are not blockers for the AI identity schema, but must be resolved before their corresponding later stages begin:
 
-1. **Existing Testing roster versus initial AI Team allocation (Stage 2 blocker):** Testing currently contains 13 existing Team records assigned to the two active divisions (7 Premio, 6 Zwei). The authoritative point.md audit confirms those existing teams and 25 completed rounds per division. There is no explicit test-fixture flag on these Team records. If all 13 remain eligible for the next competition season, only 11 AI Team slots can be active while preserving exactly 12 total active Team slots (5 Premio, 6 Zwei), leaving 25 AI Teams in reserve. Seeding 24 active AI Teams on top of the existing 13 would create 19 Premio and 18 Zwei teams and violate the 12-slot rule. Do not delete, reassign, or silently exclude the existing Teams. The user must confirm whether these 13 TEST-prefixed Teams are fixtures that should be excluded from the next live season, or whether they remain in the active competition and AI population must fill only the vacant slots.
+1. **Resolved — existing Testing roster are dummy fixtures (confirmed 2026-12-19):** The user confirmed that all 13 existing TEST-prefixed Teams and their associated Driver records are temporary testing data and must be replaced by the AI population. They are not eligible for the next competition season. Preserve all existing completed-round results, season standings, snapshots, contracts, and audit history; do not hard-delete canonical records or historical data. Stage 2 must transition the fixture roster out of active competition through a versioned, auditable, idempotent migration/process, then seed exactly 24 active AI Teams (12 Premio, 12 Zwei), 12 reserve AI Teams, and 84 AI Drivers in the shared Free Agent pool. Testing is the live Vercel-connected database, so fixture deactivation and replacement must be coordinated with complete application support and verified atomically; do not run an intermediate destructive data update before the replacement flow is ready. Production currently has no Team/Driver fixture records and must receive schema only, not Testing seed data.
 
 2. **Simulation cadence and order (Stage 4):** Define which categories are processed per button run, their order/dependencies, and whether one click represents one game-day/tick or processes all currently due actions. The initial UI remains one button.
 3. **Takeover voting tie/withdrawal (Stage 3):** Define handling if applicants tie at the selection cutoff, withdraw, or fail Admin validation after voting.
@@ -440,7 +440,7 @@ The following are not blockers for the AI identity schema, but must be resolved 
 
 **Resolved by approved rules/source audit:** AI development/HQ speed is 1.10× Human duration; all 84 AI Drivers start in the shared Free Agent pool; Temporary Continuity Assignment is approved with all displaced AI Drivers moving temporarily and salary obligation assumed by the receiving Human Team; Global Reset DP is granted per individual Team and Driver entity; Team replacement tie selection reuses the last eligible AI Team in the authoritative official standings order when points tie; every AI entity has a distinct persistent profile and independently evaluated behavior/development.
 
-Do not proceed with the Testing AI Team active/reserve seed allocation until item 1 is confirmed. Schema-only work and non-destructive AI Driver profile preparation may proceed, but do not alter the existing 13 Teams or their history.
+The Testing AI Team active/reserve seed allocation may proceed after the replacement implementation and its atomic fixture-transition path are ready. Do not alter the existing 13 Teams or their associated Driver/contract state in isolation.
 
 ## 15. Delivery workflow — five mandatory stages
 
@@ -647,3 +647,12 @@ Append a dated entry with:
 - Keep `point.md` synchronized with approved gameplay formulas and contracts. Do not change unrelated project documentation or systems.
 - Every schema migration in this scope must be versioned, tested against Testing Supabase first, then applied and verified against Production Supabase. Keep both databases synchronized with the same intended schema version. Never seed dummy/test records into Production.
 - Do not alter the existing Vercel database connection as part of migration work.
+
+
+### 2026-12-19 — Testing fixture status confirmed
+
+- **Resolved:** User confirmed the 13 existing TEST-prefixed Teams and their associated Driver records are dummy testing fixtures and must be replaced by the AI population.
+- **Required preservation:** Completed race results, historical standings/snapshots, contracts, and audit history must remain intact. Fixture canonical records must not be hard-deleted.
+- **Target allocation confirmed:** 24 active AI Teams (12 Premio + 12 Zwei), 12 reserve AI Teams, and 84 AI Drivers in the shared Free Agent pool.
+- **Safety constraint:** Testing is connected to the current live Vercel app. Do not deactivate or detach fixture records in isolation; Stage 2 must deploy the complete replacement flow and perform the transition atomically. Production receives schema only and no test seed.
+- **Next:** Implement Stage 2 against the audited canonical Team/Driver, contract, wallet, development, and season-snapshot lifecycles; then run QA/CI and deploy Preview before any live roster transition.
