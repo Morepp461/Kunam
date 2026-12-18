@@ -43,11 +43,13 @@ This document is a living tracker. Every implementation milestone must update th
 
 ### 3.2 AI Driver population
 
-- Initial AI Driver pool: **84 AI Drivers**.
-- AI Drivers are persistent entities and remain recruitable as Free Agents by either AI Teams or Human Teams, subject to the same ordinary recruitment/contract rules.
+- Initial AI Driver population: **84 AI Drivers total**.
+- AI Drivers are persistent entities. An AI Driver with no active team contract is available as a Free Agent and can be recruited by either an AI Team or a Human Team through the same ordinary recruitment/contract rules.
+- AI Drivers who have been recruited/registered to a team are not simultaneously listed as unassigned Free Agents.
 - AI Drivers are not deleted when an AI Team is displaced, becomes bankrupt, changes division, or leaves an active slot.
 - AI Drivers displaced with a replaced AI Team receive the temporary continuity placement described in Section 5 until the relevant contract ends or a valid replacement roster is completed.
 - AI Driver and Human Driver records are separate entity types/ownership identities, but both participate in the same competition ecosystem.
+- The initial allocation of the 84 AI Drivers between AI Team rosters and the unassigned Free Agent pool must be confirmed before seed data is created.
 
 ### 3.3 Complete identity and AI badge
 
@@ -512,6 +514,7 @@ All items begin as **Not started**. Update status and evidence as work progresse
 
 - **Completed:** Reviewed current `point.md` and README season lifecycle, contract, voting, quota, and development notes.
 - **Completed:** Recorded the user-provided AI population, replacement, division, takeover, reset, and Admin simulation scope.
+- **Clarified:** The 84 AI Drivers are the total persistent AI Driver population; only unassigned AI Drivers appear as Free Agents. Initial roster/free-agent allocation remains an open seed-data decision.
 - **Completed:** Confirmed documented season durations: Pre Season 7 days; Break Balancing Periods 2 days each; End Season 5 days; Off Season 7 days. Race Period duration follows scheduled round mapping.
 - **Completed:** Created this dedicated living scope document on a new documentation branch.
 - **Not started:** All application code, UI, database schema/migrations, seed data, AI simulation, reset, and deployment work.
