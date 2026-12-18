@@ -411,6 +411,19 @@ The current project documentation records:
 These are audit starting points, not permission to assume every listed feature is fully data-backed or production-ready. Verify actual code, migrations, RPCs, and tests before implementation.
 
 
+
+### 13.1 Stage 1 implementation audit findings — 2026-12-19
+
+- **Active registration path:** Paddock Access uses submit_main_event_registration_v2 and Admin Registered Member approval uses admin_review_main_event_registration_v2. The older admin_review_member_registration function is called internally to create the canonical Team/Member records.
+- **Existing quota mismatch:** both active registration RPCs currently enforce 12 Premio slots and 14 Zwei slots. The approved AI scope requires exactly 12 for every active division. Both submission-time and approval-time checks must be updated together, including pending applications and AI replacement reservations.
+- **Initial capital/engine flow:** the existing Human Owner approval flow funds Driver wallet at €10m, Team wallet at €800m in Premio or €500m in Zwei, and charges €80m for a newly manufactured engine. AI Team initialization must use the same configured Human Team economics and the same engine lifecycle, not invent a separate economy.
+- **Season snapshots:** private.sync_season_roster reads canonical members, effective Driver team contracts, and teams.division_key. It creates immutable season Driver/Team snapshots and zero-point standings. AI Drivers should use canonical members IDs and valid economy_driver_contracts; AI Teams should use canonical teams IDs. Reserve AI Teams must not be assigned an active division key.
+- **AI interaction boundary:** the existing Driver Training, Team Development, and Team HQ start RPCs require a Human auth profile/Owner identity. AI entities have no auth.users account by design, so AI actions must use narrowly scoped server-side/service-role routines with the same underlying validations and ledgers. Do not create fake Human profiles to bypass this.
+- **Development durations audited:** Driver Training uses the configured mode duration_seconds; Team Development uses 3 hours per requested attribute point; Team HQ uses the configured construction_days_by_level. The approved 1.10× multiplier must be applied only to AI task duration, with ceiling-to-minute rounding where the task uses minutes/seconds; all costs and outcomes stay unchanged.
+- **Registration/season interaction:** a Human Owner selects initial_division in Paddock Access; Admin approval creates the Team and assigns its division. admin_set_team_division remains Off Season-only and must not be weakened globally. The AI replacement must be a dedicated atomic path in the registration approval flow, not a broad change to the existing division-assignment guard.
+- **Database environment differences:** Testing intentionally contains Race Engine test tables/functions and circuit geometry revision schema not present in Production. Do not remove or copy those objects. The AI foundation migration is the same version in both migration ledgers; the legacy ledger histories remain environment-specific.
+
+
 ## 14. Remaining decisions and verified implementation blockers
 
 The following are not blockers for the AI identity schema, but must be resolved before their corresponding later stages begin:
@@ -587,6 +600,7 @@ All items begin as **Not started**. Update status and evidence as work progresse
 - **Blocker:** The existing 13 Testing Teams have no explicit test-fixture flag. Seeding 24 AI Teams as active on top of them would violate the 12-team-per-division rule. The exact treatment of those 13 TEST-prefixed Teams must be confirmed before active AI Team seeding. No existing data has been changed.
 - **Branch:** feat/ai-population-stage-1-2, created from current main.
 - **Completed:** Added migration `20261218171521_ai_population_identity_foundation.sql` with separate AI Team/Driver subtype metadata, public read-only identity policies, service-role-only writes, persistent per-entity decision seeds, and the 1.10× AI duration helper. Applied to Testing and Production; both migration ledgers now record the same version `20261218171521`.
+- **Completed:** Audited the active Paddock Access registration path, division quota checks, initial Team/Driver capital and engine costs, season snapshot sync, and current Driver Training/Team Development/Team HQ duration sources. Detailed findings are in Section 13.1.
 - **Verified:** Both databases expose the two AI subtype tables with RLS enabled; anon/authenticated can read but cannot insert; AI subtype row counts remain zero in both environments. No Human records, wallets, season standings, or Race Engine tables were changed.
 - **Not yet done:** AI population seed, application code, full Stage 1 dependency audit, QA/CI, deployment, and merge.
 
