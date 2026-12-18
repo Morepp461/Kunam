@@ -5,7 +5,7 @@
 > **Last updated:** 2026-12-19  
 > **Repository:** `Morepp461/Kunam`  
 > **Implementation branch:** `feat/ai-population-stage-1-2`  
-> **Implementation status:** Stage 1 audit in progress; Stage 2 implementation not started. AI Team seeding is blocked by the existing Testing roster allocation conflict. No database schema or population seed has been applied yet.
+> **Implementation status:** Stage 1 audit in progress; AI identity schema foundation is applied and verified in both databases. Stage 2 implementation is not started; active AI Team allocation is blocked by the existing Testing roster conflict. No AI population seed has been applied yet.
 
 ## 1. Purpose
 
@@ -586,7 +586,9 @@ All items begin as **Not started**. Update status and evidence as work progresse
 - **Database audit:** Testing contains 13 Teams (7 Premio, 6 Zwei), 41 Members, 24 contracts, and 25 completed rounds per division; Production contains no Team/Member/season rows. Testing-only Race Engine test tables/functions and circuit revision schema are intentional and must remain untouched. Core Team/Driver/season functions audited so far have matching definitions between environments. Migration ledgers differ historically (Testing 490, Production 469); do not normalize by dropping environment-specific Race Engine entries.
 - **Blocker:** The existing 13 Testing Teams have no explicit test-fixture flag. Seeding 24 AI Teams as active on top of them would violate the 12-team-per-division rule. The exact treatment of those 13 TEST-prefixed Teams must be confirmed before active AI Team seeding. No existing data has been changed.
 - **Branch:** feat/ai-population-stage-1-2, created from current main.
-- **Not yet done:** No schema migration, AI population seed, application code, deployment, or merge has been applied in this audit pass.
+- **Completed:** Added migration `20261218171521_ai_population_identity_foundation.sql` with separate AI Team/Driver subtype metadata, public read-only identity policies, service-role-only writes, persistent per-entity decision seeds, and the 1.10× AI duration helper. Applied to Testing and Production; both migration ledgers now record the same version `20261218171521`.
+- **Verified:** Both databases expose the two AI subtype tables with RLS enabled; anon/authenticated can read but cannot insert; AI subtype row counts remain zero in both environments. No Human records, wallets, season standings, or Race Engine tables were changed.
+- **Not yet done:** AI population seed, application code, full Stage 1 dependency audit, QA/CI, deployment, and merge.
 
 ### 2026-12-19 — User decisions confirmed and five-stage workflow added
 
