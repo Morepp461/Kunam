@@ -109,8 +109,7 @@ begin
   update public.members set role='Driver' where id=v_member_id;
   select id into v_driver_wallet from public.economy_wallet_accounts where account_kind='driver' and member_id=v_member_id and is_active for update;
   if v_driver_wallet is null then raise exception 'AI Driver wallet missing for %.',v_code; end if;
-  perform private.post_economy_transaction(v_bank_wallet,v_driver_wallet,10000000,'bank_reward','AI Driver initial capital · '||v_name,
-   'ai-driver-opening-capital:'||v_code,v_actor,jsonb_build_object('ai_code',v_code,'opening_capital',true),null,false);
+  -- Driver wallet is created by the existing role-activation trigger; no undocumented starting cash is injected.
  end loop;
  select count(*) into v_ai_teams from public.caleris_ai_teams;
  select count(*) into v_ai_drivers from public.caleris_ai_drivers;
