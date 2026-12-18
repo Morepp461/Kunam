@@ -656,3 +656,13 @@ Append a dated entry with:
 - **Target allocation confirmed:** 24 active AI Teams (12 Premio + 12 Zwei), 12 reserve AI Teams, and 84 AI Drivers in the shared Free Agent pool.
 - **Safety constraint:** Testing is connected to the current live Vercel app. Do not deactivate or detach fixture records in isolation; Stage 2 must deploy the complete replacement flow and perform the transition atomically. Production receives schema only and no test seed.
 - **Next:** Implement Stage 2 against the audited canonical Team/Driver, contract, wallet, development, and season-snapshot lifecycles; then run QA/CI and deploy Preview before any live roster transition.
+
+
+### 2026-12-19 — Stage 1 verification follow-up
+
+- GitHub Actions run `50347840998` completed successfully: dependency/security gates, Deno type checks, application check/build, unit/schema validation, Playwright browser smoke tests, Python validation, regression suites, and Supabase schema parity guard all passed.
+- The AI identity foundation migration remains applied and verified in both Testing and Production from the previous execution log.
+- Confirmed Testing fixtures explicitly: 13 Teams named `TEST · …`, with 25 active Driver contract rows across those teams. These canonical records and completed history are preserved pending atomic replacement.
+- Vercel has not produced a Preview deployment for `feat/ai-population-stage-1-2` yet. No Production promotion or merge has been attempted.
+- **Stage 1:** schema foundation and audit complete; final deployment gate pending a real Preview build.
+- **Stage 2:** not complete. No AI population rows have been seeded and no fixture roster transition has been run. Do not treat the requested implementation as delivered until the full canonical lifecycle, profile badges, AI population, and regression coverage are implemented and verified.
