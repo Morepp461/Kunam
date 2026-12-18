@@ -1,5 +1,17 @@
 # CALERIS MASTERS
 
+## AI POPULATION & ENTITY BEHAVIOR — APPROVED 19 DECEMBER 2026
+
+- Initial AI population: 36 persistent AI Teams and 84 persistent AI Drivers. The intended clean-world baseline is 24 AI Teams active across Caleris Premio and Caleris Zwei (12 per division) plus 12 AI Teams in reserve. Every active division has exactly 12 active Team slots; existing eligible Human Teams occupy those slots and must never be displaced except through the approved one-for-one AI replacement workflow.
+- All 84 AI Drivers initially enter one shared Free Agent pool. Both AI Teams and Human Teams recruit from this same pool. A contracted Driver is not simultaneously available as a Free Agent; valid contract expiry/release returns the AI Driver to the shared pool.
+- AI Team and AI Driver identities remain distinct from Human accounts. AI entities must not be represented by fabricated auth.users accounts or Human profile ownership. They participate in the same competition/economy/contracts through persistent AI identity metadata linked to their canonical game entity IDs.
+- Every AI Team and Driver must have a unique persistent personality, complete profile details, individual activity preferences, development priorities, and a per-entity decision seed. The Admin AI Simulation evaluates each entity independently from its own profile and current state. It must not assign the same activity or development target to all AI entities in one run.
+- AI Driver Development, AI Team Development, and AI Team HQ Upgrade take **1.10× the equivalent Human duration**. Costs, gains, results, and upgrade quality remain identical. Calculate from the existing Human duration and round upward to the next whole minute.
+- When a Human Team replaces an AI Team, all displaced AI Drivers receive the approved Temporary Continuity Assignment: they temporarily join the incoming Human Team, which assumes their existing salary obligations. Existing AI identity, contracts, remaining duration, and history are preserved; no transfer fee or automatic extension is applied. All transitions must remain contract-safe.
+- Every fifth-season Global Reset grants 20 Development Points to each individual Team entity and each individual Driver entity, Human and AI, not once per owner/account.
+- Full implementation scope, five-stage delivery workflow, unresolved later-stage decisions, and audit evidence are tracked in docs/AI_POPULATION_AND_DIVISION_LIFECYCLE_SCOPE.md.
+
+
 ## PRIORITAS P0 — Round-by-Round Standings Progression
 
 - [x] Audit official Driver/Team standings, per-round points, result-entry Team attribution, active-season divisions, and completed-round lifecycle.
