@@ -860,33 +860,22 @@ begin
 end;
 $function$;
 create or replace view public.caleris_member_directory as
-SELECT m.id,
-    m.character_name,
-    m.role,
-    m.team_id,
-    m.license,
-    COALESCE(ai.public_member_id,p.public_member_id) AS public_member_id,
-    COALESCE(ai.nationality,p.nationality,demo.nationality) AS nationality,
-    p.avatar_path,
-        COALESCE(ai.avatar_url,COALESCE(ai.hometown,CASE
-            WHEN m.character_name ~~ 'TEST · %'::text THEN ('https://api.dicebear.com/9.x/personas/svg?seed='::text || replace(regexp_replace(m.character_name, '^TEST · '::text, ''::text), ' '::text, '%20'::text)) || '&backgroundColor=b6e3f4,c0aede,d1d4f9'::text
-            ELSE NULL::text
-        END) AS avatar_url,
-        CASE
-            WHEN m.character_name ~~ 'TEST · %'::text THEN COALESCE(p.hometown, demo.hometown)
-            ELSE NULL::text
-        END) AS hometown,
-    (ai.member_id IS NOT NULL) AS is_ai,
-    ai.biography AS ai_biography,
-    ai.personality_key AS ai_personality_key,
-    continuity.status AS continuity_status,
-    m.member_code
-   FROM members m
-     LEFT JOIN profiles p ON p.member_id = m.id
-     LEFT JOIN caleris_ai_drivers ai ON ai.member_id=m.id
-     LEFT JOIN ( VALUES ('TEST · Aiden Mercer'::text,'United Kingdom'::text,'Bristol, United Kingdom'::text), ('TEST · Luca Bennett'::text,'Australia'::text,'Perth, Australia'::text), ('TEST · Mateo Silva'::text,'Brazil'::text,'São Paulo, Brazil'::text), ('TEST · Noah Fischer'::text,'Germany'::text,'Munich, Germany'::text), ('TEST · Ethan Laurent'::text,'France'::text,'Nice, France'::text), ('TEST · Kai Nakamura'::text,'Japan'::text,'Yokohama, Japan'::text), ('TEST · Theo Andersson'::text,'Sweden'::text,'Gothenburg, Sweden'::text), ('TEST · Rafael Costa'::text,'Portugal'::text,'Porto, Portugal'::text), ('TEST · Milan Petrov'::text,'Serbia'::text,'Belgrade, Serbia'::text), ('TEST · Oscar Lind'::text,'Denmark'::text,'Copenhagen, Denmark'::text), ('TEST · Enzo Moreau'::text,'France'::text,'Bordeaux, France'::text), ('TEST · Leon Hartmann'::text,'Germany'::text,'Hamburg, Germany'::text), ('TEST · Adrian Keller'::text,'Switzerland'::text,'Basel, Switzerland'::text), ('TEST · Arman Wijaya'::text,'Indonesia'::text,'Bandung, Indonesia'::text), ('TEST · Dario Novak'::text,'Croatia'::text,'Zagreb, Croatia'::text), ('TEST · Felix Romano'::text,'Italy'::text,'Rome, Italy'::text), ('TEST · Gabriel Santos'::text,'Brazil'::text,'Rio de Janeiro, Brazil'::text), ('TEST · Hugo Martin'::text,'Spain'::text,'Valencia, Spain'::text), ('TEST · Jasper Cole'::text,'United States'::text,'Austin, United States'::text), ('TEST · Mikael Rossi'::text,'Italy'::text,'Turin, Italy'::text), ('TEST · Nico Tanaka'::text,'Japan'::text,'Nagoya, Japan'::text), ('TEST · Ren Ito'::text,'Japan'::text,'Sapporo, Japan'::text), ('TEST · Soren Dahl'::text,'Norway'::text,'Oslo, Norway'::text), ('TEST · Tomas Varga'::text,'Hungary'::text,'Budapest, Hungary'::text)) demo(character_name, nationality, hometown) ON demo.character_name = m.character_name
-     LEFT JOIN LATERAL (SELECT a.status FROM public.caleris_ai_driver_continuity_assignments a WHERE a.driver_member_id=m.id AND a.status IN ('active','bench') ORDER BY a.created_at DESC LIMIT 1) continuity ON true
-  WHERE NOT EXISTS(SELECT 1 FROM public.caleris_ai_fixture_archives fa WHERE fa.team_id=m.team_id);
+select m.id,m.character_name,m.role,m.team_id,m.license,
+ coalesce(ai.public_member_id,p.public_member_id) as public_member_id,
+ coalesce(ai.nationality,p.nationality) as nationality,p.avatar_path,
+ coalesce(ai.avatar_url,case when m.character_name like 'TEST · %' then
+  'https://api.dicebear.com/9.x/personas/svg?seed='||
+  replace(regexp_replace(m.character_name,'^TEST · ',''),' ','%20')||
+  '&backgroundColor=b6e3f4,c0aede,d1d4f9' else null end) as avatar_url,
+ coalesce(ai.hometown,case when m.character_name like 'TEST · %' then p.hometown else null end) as hometown,
+ (ai.member_id is not null) as is_ai,ai.biography as ai_biography,
+ ai.personality_key as ai_personality_key,continuity.status as continuity_status,m.member_code
+from public.members m
+left join public.profiles p on p.member_id=m.id
+left join public.caleris_ai_drivers ai on ai.member_id=m.id
+left join lateral(select a.status from public.caleris_ai_driver_continuity_assignments a
+ where a.driver_member_id=m.id and a.status in ('active','bench') order by a.created_at desc limit 1) continuity on true
+where not exists(select 1 from public.caleris_ai_fixture_archives fa where fa.team_id=m.team_id);
 create or replace view public.caleris_driver_market_directory as
 select m.id,m.character_name,m.role,m.team_id,m.license,coalesce(ai.nationality,p.nationality) as nationality,
  coalesce(a.attributes,'{}'::jsonb) as attributes,c.ends_on as contract_ends_on,
