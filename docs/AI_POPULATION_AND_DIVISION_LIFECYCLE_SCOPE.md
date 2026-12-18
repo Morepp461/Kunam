@@ -423,6 +423,9 @@ These are audit starting points, not permission to assume every listed feature i
 - **Registration/season interaction:** a Human Owner selects initial_division in Paddock Access; Admin approval creates the Team and assigns its division. admin_set_team_division remains Off Season-only and must not be weakened globally. The AI replacement must be a dedicated atomic path in the registration approval flow, not a broad change to the existing division-assignment guard.
 - **Database environment differences:** Testing intentionally contains Race Engine test tables/functions and circuit geometry revision schema not present in Production. Do not remove or copy those objects. The AI foundation migration is the same version in both migration ledgers; the legacy ledger histories remain environment-specific.
 
+- **Insert-trigger dependency map:** Team inserts automatically seed HQ facilities, Team Wallet, Team Development parts, merchandise products, and base valuation. AI Team seeding should reuse these canonical triggers and then fund the Team Wallet through the existing economy ledger. Driver role activation triggers Driver wallet, Bronze license default, Driver attributes, Driver Development attributes, mentality baseline, market-value refresh, referral sync, role achievement, and Team milestone refresh. AI Driver creation must ensure AI subtype metadata exists before role activation, and referral-code/role-achievement triggers must explicitly skip AI entities; do not disable all triggers or bypass wallet/development seeding.
+
+
 
 ## 14. Remaining decisions and verified implementation blockers
 
