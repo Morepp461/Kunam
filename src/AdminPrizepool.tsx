@@ -9,7 +9,7 @@ import "./admin-prizepool.css";
 
 type Season={id:string;title:string;status:string};
 type Division={id:string;season_id:string;division_key:string;division_name:string;status:string};
-type Team={id:string;name:string;division_key:string};
+type Team={id:string;name:string;division_key:string;is_ai?:boolean};
 type Standing={id:string;team_id:string;final_points:number;final_position:number};
 type Rule={division_key:string;recipient_type:"driver"|"team";final_position:number;prize_amount:number;is_active:boolean};
 type Payout={recipient_type:string;recipient_id:string;final_position:number;prize_amount:number;paid_at:string};
@@ -25,14 +25,15 @@ export default function AdminPrizepool({session}:{session:Session}){
  const [busy,setBusy]=useState(false),[notice,setNotice]=useState<Notice|null>(null),[driverSlots,setDriverSlots]=useState(""),[teamSlots,setTeamSlots]=useState("");
  const load=useCallback(async()=>{
   if(!supabase)return;const db=supabase;
-  const [s,d,t,r]=await Promise.all([
+  const [s,d,t,r,ai]=await Promise.all([
    db.from("license_seasons").select("id,title,status").order("created_at",{ascending:false}),
    db.from("license_season_divisions").select("id,season_id,division_key,division_name,status").order("created_at",{ascending:false}),
    db.from("teams").select("id,name,division_key").order("name"),
-   db.from("caleris_prizepool_rules").select("*").order("division_key").order("recipient_type").order("final_position")
+   db.from("caleris_prizepool_rules").select("*").order("division_key").order("recipient_type").order("final_position"),
+   db.from("caleris_ai_teams").select("team_id")
   ]);
-  const err=s.error||d.error||t.error||r.error;if(err){setNotice({kind:"error",text:err.message});return}
-  setSeasons((s.data||[]) as Season[]);setDivisions((d.data||[]) as Division[]);setTeams((t.data||[]) as Team[]);setRules((r.data||[]) as Rule[]);
+  const err=s.error||d.error||t.error||r.error||ai.error;if(err){setNotice({kind:"error",text:err.message});return}
+  const aiTeamIds=new Set((ai.data||[]).map((row:any)=>String(row.team_id)));setSeasons((s.data||[]) as Season[]);setDivisions((d.data||[]) as Division[]);setTeams(((t.data||[]) as Team[]).map(team=>({...team,is_ai:aiTeamIds.has(team.id)})));setRules((r.data||[]) as Rule[]);
   const chosenDivision=(d.data||[]).find(x=>x.id===divisionId);
   if(!seasonId&&s.data?.length){const chosen=s.data.find(x=>x.status==="active")||s.data[0];setSeasonId(chosen.id)}
   if(!divisionId&&d.data?.length){const chosen=(d.data||[]).find(x=>x.status==="active")||d.data[0];setDivisionId(chosen.id);setSeasonId(chosen.season_id)}
@@ -102,7 +103,7 @@ export default function AdminPrizepool({session}:{session:Session}){
    <div className="prizepool-select-grid"><label>Season<select value={seasonId} onChange={e=>{setSeasonId(e.target.value);setDivisionId("")}}><option value="">Pilih season</option>{seasons.map(s=><option key={s.id} value={s.id}>{s.title} · {s.status}</option>)}</select></label><label>Divisi<select value={divisionId} onChange={e=>setDivisionId(e.target.value)}><option value="">Pilih divisi</option>{seasonDivisions.map(d=><option key={d.id} value={d.id}>{d.division_name} · {d.status}</option>)}</select></label></div>
    {activeDivision&&<><p className="license-muted">Divisi: {activeDivision.division_name} · Status: {activeDivision.status} · Tim: {divisionTeams.length} · Belum masuk standings: {missingTeams.length}</p>
     <form className="prizepool-entry-form" onSubmit={saveStanding}><label>Team<select required value={teamId} onChange={e=>setTeamId(e.target.value)}><option value="">Pilih team</option>{divisionTeams.map(t=><option key={t.id} value={t.id}>{t.name}</option>)}</select></label><label>Total poin akhir<input required type="number" min="0" step="any" value={teamPoints} onChange={e=>setTeamPoints(e.target.value)}/></label><label>Posisi akhir<input required type="number" min="1" step="1" value={teamPosition} onChange={e=>setTeamPosition(e.target.value)}/></label><button className="action primary" disabled={busy||paid||!teamId}><Save size={15}/> Simpan standings</button></form>
-    <div className="license-list">{standings.map(s=><article key={s.id}><div><strong>P{s.final_position} · <TeamProfileLink teamId={s.team_id}>{teams.find(t=>t.id===s.team_id)?.name||"Team"}</TeamProfileLink></strong><small>{Number(s.final_points).toLocaleString("id-ID")} poin</small></div><span className="license-muted">{money(Number(rules.find(r=>r.division_key===activeDivision.division_key&&r.recipient_type==="team"&&r.final_position===s.final_position)?.prize_amount||0))}</span></article>)}</div>
+    <div className="license-list">{standings.map(s=><article key={s.id}><div><strong>P{s.final_position} · <TeamProfileLink teamId={s.team_id} isAI={Boolean(teams.find(t=>t.id===s.team_id)?.is_ai)}>{teams.find(t=>t.id===s.team_id)?.name||"Team"}</TeamProfileLink></strong><small>{Number(s.final_points).toLocaleString("id-ID")} poin</small></div><span className="license-muted">{money(Number(rules.find(r=>r.division_key===activeDivision.division_key&&r.recipient_type==="team"&&r.final_position===s.final_position)?.prize_amount||0))}</span></article>)}</div>
     {paid&&<p className="license-success"><ShieldCheck size={15}/> Prizepool sudah dibayarkan · {payouts.length} transaksi</p>}
     <button className="action primary prizepool-payout" disabled={busy||paid||activeDivision.status!=="completed"||missingTeams.length>0||standings.length!==divisionTeams.length} onClick={()=>void payout()}><Coins size={16}/> Bayarkan Prizepool Driver + Team</button>
     {activeDivision.status!=="completed"&&<p className="license-muted">Finalisasi divisi dan WDC terlebih dahulu melalui License Scoring Engine. Pembayaran hanya tersedia setelah status divisi completed.</p>}
