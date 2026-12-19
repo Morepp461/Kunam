@@ -10,6 +10,7 @@
 - When a Human Team replaces an AI Team, all displaced AI Drivers receive the approved Temporary Continuity Assignment: they temporarily join the incoming Human Team, which assumes their existing salary obligations. Existing AI identity, contracts, remaining duration, and history are preserved; no transfer fee or automatic extension is applied. All transitions must remain contract-safe.
 - A Temporary Continuity Assignment ends when the receiving Human Team signs a replacement Driver or when the AI Driver's temporary contract expires. In either case, close the temporary economy/legacy contract, mark the assignment completed with an auditable reason, return the AI Driver to the shared Free Agent pool, and mark the current season snapshot as hiatus. Never delete the AI Driver or historical contract/assignment records.
 - Every fifth-season Global Reset grants 20 Development Points to each individual Team entity and each individual Driver entity, Human and AI, not once per owner/account.
+- Confirmed Testing-only dummy fixture Teams are archived, retained canonically, and removed from active division assignment (`division_key = NULL`, `takeover_listed = false`). Their 25 Driver records, 27 economy contracts, completed-round results, standings, season snapshots, and audit history remain preserved. Production receives no fixture or AI seed rows.
 - Full implementation scope, five-stage delivery workflow, unresolved later-stage decisions, and audit evidence are tracked in docs/AI_POPULATION_AND_DIVISION_LIFECYCLE_SCOPE.md.
 
 
