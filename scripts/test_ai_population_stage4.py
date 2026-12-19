@@ -37,6 +37,9 @@ assert "existing_workflow_not_ai_safe" in SIM
 assert "caleris_ai_simulation_decisions" in DECISION_PERSISTENCE
 assert "last_decision_seed=v_seed" in DECISION_PERSISTENCE
 assert "set status=v_status,skip_reason=v_reason,activity_ref=v_attempt_id" in DECISION_PERSISTENCE
+assert "public.caleris_ai_team_register_driver" in DECISION_PERSISTENCE
+assert "ai_recruitment_workflow_rejected" in DECISION_PERSISTENCE
+assert "financial_discipline" in DECISION_PERSISTENCE
 assert "p_human_duration_seconds" not in SIM
 assert "Run AI Simulation" in ADMIN and "Jalankan Season Reset" in ADMIN
 assert 'supabase.rpc("admin_run_ai_stage4_season_reset"' in ADMIN
