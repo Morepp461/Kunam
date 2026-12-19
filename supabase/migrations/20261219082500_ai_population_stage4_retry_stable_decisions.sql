@@ -1,8 +1,5 @@
 begin;
--- A failed simulation RPC rolls back as one transaction. Derive the retry seed from
--- the last committed activity timestamp so a retry evaluates the same decision and
--- recruitment candidate instead of rerolling because it received a new run UUID.
-begin;
+-- Retry-safe deterministic decisions based on the last committed activity cycle.
 CREATE OR REPLACE FUNCTION public.admin_run_ai_population_simulation(p_season_id uuid)
  RETURNS jsonb
  LANGUAGE plpgsql
@@ -315,6 +312,7 @@ begin
    if v_status='completed' then v_completed:=v_completed+1;
    elsif v_status='started' then v_started:=v_started+1;
    else v_skipped:=v_skipped+1; end if;
+   update public.caleris_ai_teams set last_activity_at=v_now,updated_at=v_now where team_id=v_ai.team_id;
   end loop;
  end loop;
 
