@@ -57,6 +57,7 @@ assert "caleris_ai_team_register_driver" in AI_TEAM_RECRUITMENT
 assert "request.jwt.claim.role" in AI_TEAM_RECRUITMENT and "service_role" in AI_TEAM_RECRUITMENT
 assert "caleris_driver_salary_bands" in AI_TEAM_RECRUITMENT
 assert "v_roster_count>=2" in AI_TEAM_RECRUITMENT
+assert "for update" in AI_TEAM_RECRUITMENT.lower()
 assert "license_season_roster_snapshots" in AI_TEAM_RECRUITMENT
 assert "on conflict(round_id,member_id) do update" in AI_TEAM_RECRUITMENT
 assert "v_division.status='completed'" in AI_TEAM_FINALIZATION
@@ -77,5 +78,8 @@ assert "license_season_team_snapshots" in AI_BANKRUPTCY
 assert "license_team_final_standings" in AI_BANKRUPTCY
 assert "bankrupt_reason" in AI_BANKRUPTCY_COLUMN_FIX
 assert "takeover_listed=false" in AI_REPLACEMENT_UNLIST
+assert "for update of ai,t skip locked" in AI_BANKRUPTCY.lower()
+assert "bankrupt_team_id uuid not null unique" in AI_BANKRUPTCY
+assert "for update" in AI_DRIVER_RESPONSE.lower()
 
 print("AI population Stage 1–2 seed, identity, duration, continuity, public directory, fixture retirement, AI Team recruitment, and AI Driver negotiation checks passed.")
