@@ -42,7 +42,6 @@ declare
  v_candidate record;
  v_salary numeric;
  v_roster_count integer;
- v_financial_discipline numeric;
  v_contract_id uuid;
  v_bonus_balance numeric:=0;
  v_target_attribute text;
@@ -293,9 +292,7 @@ begin
      if not found then
       v_status:='skipped';v_reason:='no_eligible_ai_free_agent';
      else
-      v_financial_discipline:=greatest(0,least(100,coalesce(nullif(v_ai.personality_traits->>'financial_discipline','')::numeric,50)));
-      v_salary:=round(v_candidate.salary_min_eur+
-       (v_candidate.salary_max_eur-v_candidate.salary_min_eur)*(1-(v_financial_discipline/100))*0.20,2);
+      v_salary:=v_candidate.salary_min_eur;
       begin
        perform pg_catalog.set_config('request.jwt.claim.role','service_role',true);
        v_action_result:=public.caleris_ai_team_register_driver(v_ai.team_id,v_candidate.member_id,p_season_id,v_salary);
