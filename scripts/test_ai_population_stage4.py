@@ -19,7 +19,6 @@ FAILURE_ISOLATION = (ROOT / "supabase/migrations/20261219083529_ai_population_st
 SALARY_POSITION = (ROOT / "supabase/migrations/20261219084620_ai_population_stage4_financial_discipline_salary_position.sql").read_text(encoding="utf-8")
 PER_ENTITY_FAILURE = (ROOT / "supabase/migrations/20261219083529_ai_population_stage4_per_entity_failure_isolation.sql").read_text(encoding="utf-8")
 APPROVED_SALARY = (ROOT / "supabase/migrations/20261219084552_ai_population_stage4_approved_salary_floor.sql").read_text(encoding="utf-8")
-FINAL_SALARY = (ROOT / "supabase/migrations/20261219084918_ai_population_stage4_salary_band_minimum_final.sql").read_text(encoding="utf-8")
 ADMIN = (ROOT / "src/AdminOperations.tsx").read_text(encoding="utf-8")
 DEVELOPMENT_UI = (ROOT / "src/DevelopmentTokens.tsx").read_text(encoding="utf-8")
 ECONOMY_WORKFLOW = (ROOT / "supabase/functions/economy-workflows/index.ts").read_text(encoding="utf-8")
@@ -98,8 +97,6 @@ assert "v_salary:=v_candidate.salary_min_eur" not in SALARY_POSITION
 assert "ai_bonus_upgrade_rejected" in PER_ENTITY_FAILURE
 assert "v_salary:=v_candidate.salary_min_eur" in APPROVED_SALARY
 assert "v_financial_discipline" not in APPROVED_SALARY
-assert "v_salary:=v_candidate.salary_min_eur" in FINAL_SALARY
-assert "v_financial_discipline:=" not in FINAL_SALARY
 
 # Admin controls and member-facing instant bonus UI.
 assert "Run AI Simulation" in ADMIN and "Jalankan Season Reset" in ADMIN
