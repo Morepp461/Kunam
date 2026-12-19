@@ -754,6 +754,16 @@ Append a dated entry with:
 - **Stage 3 readiness:** Stage 1–2 exit gates are closed. Promotion/relegation, takeover exchange/voting, and dynamic D3–D5 activation remain unimplemented and are reserved for Stage 3. No Stage 3 work was mixed into this release.
 
 
+### 2026-12-19 — Stage 3 execution baseline
+
+- Created branch `feat/ai-division-lifecycle-stage-3` from `main` commit `3c2b523963222633a5cf95829c804c75fae70f10`.
+- Recorded the approved takeover tie and D3–D5 activation rules in this scope and `point.md` before implementation.
+- Audited the existing season lifecycle entry point (`private.process_season_lifecycle`), season division catalog, final Team standings, existing takeover RPCs, Community Voting tables, and the D1/D2 `PanelPage` architecture.
+- Confirmed both Supabase projects are `ACTIVE_HEALTHY` and currently share the 17 Stage 1–2 migrations through `20261219030901_ai_identity_namepool_logos_premium_guard`. Testing retains 36 AI Teams and 84 AI Drivers; Production remains schema-only with zero AI population. No database writes or Vercel environment changes were made in this audit.
+- The current `main` Production deployment is READY on commit `3c2b523963222633a5cf95829c804c75fae70f10`; it does not contain Stage 3 implementation. No Preview deployment exists yet for this branch.
+- Documentation-only commit `106afbdfc55ded6b222dd9ea5d7c6ef99f0768cb` has Caleris CI run `50441005120` queued. Stage 3 implementation, database migrations, functional QA, PR merge, and Stage 3 deployment remain incomplete.
+- **Safety finding:** Supabase's schema inspection reported 14 tables in the `private` schema with RLS disabled. This pre-existing security issue is outside the Stage 3 scope and was not modified. It must be reviewed separately; enabling RLS without matching policies could break legitimate service workflows.
+
 ### 2026-12-19 — Stage 3 decision approval
 
 - **Takeover voting tie:** first vote lasts 48 hours. A tied result opens exactly one second 48-hour vote. If the second vote is also tied, select the candidate Team with the highest average attributes among candidate Teams participating in that tied vote. No third vote; Admin retains final approval.
