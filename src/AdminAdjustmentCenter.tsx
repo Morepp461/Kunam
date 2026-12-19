@@ -15,7 +15,7 @@ export default function AdminAdjustmentCenter(_props:{session:Session}){
  const load=useCallback(async()=>{
   if(!supabase){setLoading(false);return} setLoading(true);
   const [d,b,h,dir]=await Promise.all([
-   supabase.from("members").select("id,member_code,character_name,license,role").eq("role","Driver").order("character_name"),
+   supabase.from("caleris_member_directory").select("id,member_code,character_name,license,role,public_member_id,is_ai").eq("role","Driver").order("character_name"),
    supabase.from("caleris_driver_salary_bands").select("license_label,license_tier,sort_order").order("sort_order"),
    supabase.from("caleris_admin_license_assignments").select("id,member_id,previous_license,new_license,reason,created_at").order("created_at",{ascending:false}).limit(30),
    supabase.from("caleris_member_directory").select("id,public_member_id,is_ai").eq("role","Driver")
@@ -45,7 +45,7 @@ export default function AdminAdjustmentCenter(_props:{session:Session}){
    <div className="section-title-row"><div><span className="section-eyebrow">LICENSE ADMINISTRATION</span><h2>Penetapan lisensi Driver</h2></div><Medal size={20}/></div>
    <p className="license-muted">Akun Driver baru otomatis Bronze. Untuk data lama, pilih Driver dan tier dari data resmi. Riwayat scoring tidak diubah.</p>
    <div className="form-grid">
-    <label>Driver<select value={driverId} onChange={e=>setDriverId(e.target.value)}><option value="">Pilih Driver</option>{drivers.map(d=><option key={d.id} value={d.id}>{label(d)}</option>)}</select></label>
+    <label>Driver<select value={driverId} onChange={e=>setDriverId(e.target.value)}><option value="">Pilih Driver</option>{drivers.map(d=><option key={d.id} value={d.id}>{label(d)}{d.is_ai?" · AI":""}</option>)}</select></label>
     <label>Lisensi<select value={license} onChange={e=>setLicense(e.target.value)}><option value="">Pilih lisensi</option>{bands.map(b=><option key={b.license_label} value={b.license_label}>{b.license_label}</option>)}</select></label>
     <label className="form-grid-full">Alasan penyesuaian<input value={licenseReason} maxLength={240} onChange={e=>setLicenseReason(e.target.value)} placeholder="Contoh: Migrasi data season sebelumnya"/></label>
    </div>
