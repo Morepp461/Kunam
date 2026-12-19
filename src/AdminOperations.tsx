@@ -29,7 +29,7 @@ export default function AdminOperations({session}:{session:Session}){
   const [tax,division,team,valuation,assessment,drivers,aiTeams,aiDrivers]=await Promise.all([
    supabase.from("caleris_tax_rules").select("*").eq("tax_type","wealth").order("tax_type").order("minimum_base",{ascending:true}),
    supabase.from("license_season_divisions").select("id,season_id,division_key,division_name,license_seasons(title)").order("created_at",{ascending:false}),
-   supabase.from("caleris_team_directory").select("id,name,division_key,latest_valuation,is_ai").order("name"),
+   supabase.from("teams").select("id,name,division_key,base_valuation").order("name"),
    supabase.from("caleris_team_valuations").select("*,teams(name)").order("assessed_at",{ascending:false}).limit(100),
    supabase.from("caleris_wealth_tax_assessments_v2").select("*").order("assessed_at",{ascending:false}).limit(100),
    supabase.from("members").select("id,character_name,member_code").eq("role","Driver").order("created_at",{ascending:false}).limit(100),
