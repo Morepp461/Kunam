@@ -65,7 +65,7 @@ for fragment in [
     'paymentMethod}',
     "Race Reward Token",
     "Wallet Cash",
-    "tidak memiliki harga tunai",
+    "Global Reset Bonus",
 ]:
     assert fragment in ui, f"Development UI missing: {fragment}"
 
