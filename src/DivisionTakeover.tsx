@@ -35,7 +35,11 @@ export default function DivisionTakeover() {
       const adminResult = userId
         ? await supabase.from("site_admins").select("user_id").eq("user_id", userId).maybeSingle()
         : { data: null, error: null };
-      const admin = Boolean(adminResult.data);
+      const { data: memberId } = await supabase.rpc("caleris_current_member_id");
+      const memberResult = memberId
+        ? await supabase.from("members").select("role").eq("id", memberId).maybeSingle()
+        : { data: null, error: null };
+      const admin = Boolean(adminResult.data) || memberResult.data?.role === "FIA";
       setIsAdmin(admin);
       const targetResult = await supabase.rpc("member_get_available_division_takeover_targets") as RpcResult<Target[]>;
       if (targetResult.error) throw new Error(targetResult.error.message);

@@ -121,6 +121,7 @@ describe("Stage 3 pages and roster compatibility", () => {
     expect(panels).toMatch(/in\("status",\["active","completed"\]\)/);
     expect(takeoverUi).toMatch(/pending\.length > slots/);
     expect(takeoverUi).toMatch(/target_division_key/);
+    expect(takeoverUi).toMatch(/memberResult\.data\?\.role === "FIA"/);
     expect(takeoverUi).not.toContain("Buka voting kedua");
   });
 
