@@ -168,11 +168,19 @@ begin
    if v_schedule.next_due_at>v_now then continue; end if;
    v_seed:=pg_catalog.hashtextextended(v_ai.decision_seed::text||':'||v_run.id::text||':driver:'||v_ai.member_id::text||':'||v_activity.activity_key,0);
    v_roll:=mod(abs(v_seed::numeric),10000)::numeric/100;
-   v_status:='skipped';v_reason:=null;v_attempt_id:=null;
+   v_status:='started';v_reason:=null;v_attempt_id:=null;
+   insert into public.caleris_ai_simulation_decisions(run_id,entity_kind,entity_id,activity_key,decision_seed,
+    activity_weight,personality_affinity,idle_probability,interval_hours,status,metadata)
+   values(v_run.id,'driver',v_ai.member_id,v_activity.activity_key,v_seed,v_weight,v_affinity,v_idle,v_interval,
+    'started',jsonb_build_object('ai_code',v_ai.ai_code,'phase',v_phase))
+   on conflict(run_id,entity_kind,entity_id,activity_key) do nothing;
+   update public.caleris_ai_activity_schedule set next_due_at=v_now+make_interval(secs=>(v_interval*3600)::double precision),
+    last_processed_at=v_now,last_decision_seed=v_seed,updated_at=v_now
+   where entity_kind='driver' and entity_id=v_ai.member_id and activity_key=v_activity.activity_key;
    if v_roll<v_idle then
-    v_reason:='idle_probability_gate';
+    v_status:='skipped';v_reason:='idle_probability_gate';
    elsif v_activity.activity_key='race_weekend' and v_phase not in ('race_period','race_break') then
-    v_reason:='season_phase_not_eligible';
+    v_status:='skipped';v_reason:='season_phase_not_eligible';
    elsif v_activity.activity_key='training' then
     select c.* into v_training
     from public.caleris_driver_training_catalog c
@@ -181,7 +189,7 @@ begin
       select value from jsonb_array_elements_text(coalesce(v_ai.development_profile->'priority_order','[]'::jsonb)) with ordinality x(value,ord) order by ord limit 1
     ) then 0 else 1 end,c.training_key limit 1;
     if not found then
-     v_reason:='training_catalog_unavailable';
+     v_status:='skipped';v_reason:='training_catalog_unavailable';
     else
      select * into v_mode from public.caleris_driver_training_modes
       where training_key=v_training.training_key and is_active
@@ -189,20 +197,19 @@ begin
        when coalesce((v_ai.personality_traits->>'risk_tolerance')::numeric,50)>=70 then 'hard'
        when coalesce((v_ai.personality_traits->>'risk_tolerance')::numeric,50)>=40 then 'normal'
        else 'light' end then 0 else 1 end,mode_key limit 1;
-     if not found then v_reason:='training_mode_unavailable'; end if;
+     if not found then v_status:='skipped';v_reason:='training_mode_unavailable'; end if;
      select current_value into v_attribute from public.caleris_driver_development_attributes
       where member_id=v_ai.member_id and attribute_key=v_training.attribute_key for update;
      if v_reason is not null then null;
      elsif not found or (v_training.attribute_key='mistake_rate' and v_attribute<=50)
        or (v_training.attribute_key<>'mistake_rate' and v_attribute>=100) then
-      v_reason:='training_attribute_at_limit';
+      v_status:='skipped';v_reason:='training_attribute_at_limit';
      elsif exists(select 1 from public.caleris_driver_training_attempts where member_id=v_ai.member_id and status='started' and expires_at>v_now) then
-      v_reason:='training_already_running';
+      v_status:='skipped';v_reason:='training_already_running';
      elsif exists(select 1 from public.caleris_driver_training_attempts where member_id=v_ai.member_id and training_key=v_training.training_key and status in ('success','failed') and cooldown_until>v_now) then
-      v_reason:='training_cooldown';
+      v_status:='skipped';v_reason:='training_cooldown';
      else
-      v_seed:=pg_catalog.hashtextextended(v_seed::text||':training-roll',0);
-      v_roll:=mod(abs(v_seed::numeric),1000000)::numeric/10000;
+      v_roll:=mod(abs(pg_catalog.hashtextextended(v_seed::text||':training-roll',0)::numeric),1000000)::numeric/10000;
       insert into public.caleris_driver_training_attempts(member_id,training_key,mode_key,started_at,completes_at,expires_at,
        success_roll,success_chance,attribute_before,mode_snapshot)
       values(v_ai.member_id,v_training.training_key,v_mode.mode_key,v_now,
@@ -217,18 +224,13 @@ begin
      end if;
     end if;
    else
-    v_reason:='existing_workflow_not_ai_safe';
+    v_status:='skipped';v_reason:='existing_workflow_not_ai_safe';
    end if;
-   insert into public.caleris_ai_simulation_decisions(run_id,entity_kind,entity_id,activity_key,decision_seed,
-    activity_weight,personality_affinity,idle_probability,interval_hours,status,skip_reason,activity_ref,metadata)
-   values(v_run.id,'driver',v_ai.member_id,v_activity.activity_key,v_seed,v_weight,v_affinity,v_idle,v_interval,
-    v_status,v_reason,v_attempt_id,jsonb_build_object('ai_code',v_ai.ai_code,'phase',v_phase))
-   on conflict(run_id,entity_kind,entity_id,activity_key) do nothing;
+   update public.caleris_ai_simulation_decisions
+    set status=v_status,skip_reason=v_reason,activity_ref=v_attempt_id
+    where run_id=v_run.id and entity_kind='driver' and entity_id=v_ai.member_id and activity_key=v_activity.activity_key;
    v_decisions:=v_decisions+1;
    if v_status='started' then v_started:=v_started+1; else v_skipped:=v_skipped+1; end if;
-   update public.caleris_ai_activity_schedule set next_due_at=v_now+make_interval(secs=>(v_interval*3600)::double precision),
-    last_processed_at=v_now,last_decision_seed=v_seed,updated_at=v_now
-   where entity_kind='driver' and entity_id=v_ai.member_id and activity_key=v_activity.activity_key;
    update public.caleris_ai_drivers set last_activity_at=v_now,updated_at=v_now where member_id=v_ai.member_id;
   end loop;
  end loop;
