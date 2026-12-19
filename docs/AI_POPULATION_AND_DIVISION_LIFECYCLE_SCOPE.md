@@ -679,3 +679,13 @@ Append a dated entry with:
 - Vercel has not produced a Preview deployment for `feat/ai-population-stage-1-2` yet. No Production promotion or merge has been attempted.
 - **Stage 1:** schema foundation and audit complete; final deployment gate pending a real Preview build.
 - **Stage 2:** not complete. No AI population rows have been seeded and no fixture roster transition has been run. Do not treat the requested implementation as delivered until the full canonical lifecycle, profile badges, AI population, and regression coverage are implemented and verified.
+
+
+### 2026-12-19 — Migration parity and CI repair
+
+- **Migration parity verified:** Testing and Production both contain the six Stage 1–2 migration versions `20261218171521`, `20261218175902`, `20261218180017`, `20261218180219`, `20261219014641`, and `20261219014955` with matching names. Production AI population remains zero.
+- **Ledger reconciliation:** Removed duplicate auto-generated ledger entries for the already-applied engine-manufacturing route migration, retaining the original shared version `20261218180219`; the migration file now uses the same version.
+- **Testing population reverified:** 36 AI Teams (12 Premio active, 12 Zwei active, 12 reserve), 84 AI Drivers all Free Agents, 24 active Team wallets, 84 Driver wallets, 84 Driver attribute rows, 672 Driver development rows, 576 Team development parts, and 13 archived fixture Teams.
+- **CI repair:** Updated `scripts/validate.py` to assert the AI-aware team/member directory contract rather than the old direct `teams` query. The previous CI run failed only at that stale source assertion after TypeScript, 263 unit tests, browser smoke, and build steps had passed. The corrected head is running full CI again.
+- **Preview:** A Vercel Preview deployment is building for commit `1f0d35e120d8478ec61e8272d08a457edc7a19f2`. It is not yet a Stage 2 release gate.
+- **Still open:** Final CI, preview QA, Edge Function deployment, full Team/Driver badge audit, AI/Human recruitment integration, and actual 1.10× duration wiring into AI activity/job creation. Do not close Stage 2 until all are verified.
