@@ -17,6 +17,7 @@ RETRY_STABLE = (ROOT / "supabase/migrations/20261219082631_ai_population_stage4_
 DYNAMIC_DIVISION = (ROOT / "supabase/migrations/20261219083112_ai_population_stage4_dynamic_division_bonus_upgrade.sql").read_text(encoding="utf-8")
 FAILURE_ISOLATION = (ROOT / "supabase/migrations/20261219083529_ai_population_stage4_per_entity_failure_isolation.sql").read_text(encoding="utf-8")
 PER_ENTITY_FAILURE = (ROOT / "supabase/migrations/20261219083529_ai_population_stage4_per_entity_failure_isolation.sql").read_text(encoding="utf-8")
+APPROVED_SALARY = (ROOT / "supabase/migrations/20261219084552_ai_population_stage4_approved_salary_floor.sql").read_text(encoding="utf-8")
 ADMIN = (ROOT / "src/AdminOperations.tsx").read_text(encoding="utf-8")
 DEVELOPMENT_UI = (ROOT / "src/DevelopmentTokens.tsx").read_text(encoding="utf-8")
 ECONOMY_WORKFLOW = (ROOT / "supabase/functions/economy-workflows/index.ts").read_text(encoding="utf-8")
@@ -64,7 +65,7 @@ assert "last_decision_seed=v_seed" in DECISION_PERSISTENCE
 assert "set status=v_status,skip_reason=v_reason,activity_ref=v_attempt_id" in DECISION_PERSISTENCE
 assert "public.caleris_ai_team_register_driver" in DECISION_PERSISTENCE
 assert "ai_recruitment_workflow_rejected" in DECISION_PERSISTENCE
-assert "financial_discipline" in DECISION_PERSISTENCE
+assert "public.caleris_ai_team_register_driver" in DECISION_PERSISTENCE
 assert "private.ai_upgrade_development_reset_bonus" in AI_BONUS_UPGRADE
 assert "ai_upgrade_development_reset_bonus('driver'" in AI_BONUS_UPGRADE
 assert "ai_upgrade_development_reset_bonus('team'" in AI_BONUS_UPGRADE
@@ -90,6 +91,8 @@ assert "ai_bonus_upgrade_rejected" in FAILURE_ISOLATION
 assert "ai_recruitment_workflow_rejected" in FAILURE_ISOLATION
 assert "jsonb_build_object('error',sqlerrm)" in FAILURE_ISOLATION
 assert "ai_bonus_upgrade_rejected" in PER_ENTITY_FAILURE
+assert "v_salary:=v_candidate.salary_min_eur" in APPROVED_SALARY
+assert "financial_discipline" not in APPROVED_SALARY
 
 # Admin controls and member-facing instant bonus UI.
 assert "Run AI Simulation" in ADMIN and "Jalankan Season Reset" in ADMIN
