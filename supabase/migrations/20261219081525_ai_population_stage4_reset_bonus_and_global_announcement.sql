@@ -7,6 +7,7 @@ create table if not exists public.caleris_development_reset_bonus_accounts (
  balance numeric not null default 0 check(balance>=0),
  created_at timestamptz not null default now(),
  updated_at timestamptz not null default now(),
+ last_awarded_source_id uuid references public.caleris_ai_stage4_reset_runs(id) on delete restrict,
  check((asset_type='DDP' and member_id is not null and team_id is null) or (asset_type='TDP' and team_id is not null and member_id is null))
 );
 create unique index if not exists caleris_development_reset_bonus_ddp_unique on public.caleris_development_reset_bonus_accounts(member_id) where asset_type='DDP';
@@ -53,7 +54,7 @@ begin
  if exists(select 1 from public.caleris_development_reset_bonus_ledger where idempotency_key=p_idempotency_key) then return v_account_id; end if;
  insert into public.caleris_development_reset_bonus_ledger(account_id,delta,source_type,source_id,idempotency_key,description,created_by)
  values(v_account_id,p_amount,'global_reset_bonus',p_source_id,p_idempotency_key,p_description,p_actor_id);
- update public.caleris_development_reset_bonus_accounts set balance=balance+p_amount,updated_at=now() where id=v_account_id;
+ update public.caleris_development_reset_bonus_accounts set balance=balance+p_amount,last_awarded_source_id=p_source_id,updated_at=now() where id=v_account_id;
  return v_account_id;
 end;
 $function$;
@@ -165,7 +166,7 @@ begin
    update public.caleris_development_reset_bonus_accounts set balance=balance-v_token_cost,updated_at=v_now where id=v_bonus.id;
    insert into public.caleris_development_reset_bonus_ledger(account_id,delta,source_type,description,idempotency_key,created_by,metadata)
    values(v_bonus.id,-v_token_cost,'attribute_upgrade',initcap(p_scope)||' Global Reset instant upgrade: '||p_attribute_key,
-    'reset-bonus-upgrade:'||p_scope||':'||md5(v_member.id::text||':'||p_attribute_key||':'||v_old::text||':'||p_new_value::text),
+    'reset-bonus-upgrade:'||p_scope||':'||coalesce(v_bonus.last_awarded_source_id::text,'unscoped')||':'||md5(v_member.id::text||':'||p_attribute_key||':'||v_old::text||':'||p_new_value::text),
     p_actor_id,jsonb_build_object('attribute_key',p_attribute_key,'previous_value',v_old,'new_value',p_new_value,'point_cost',v_token_cost,'payment_method','reset_bonus','instant',true));
    v_bonus_remaining:=v_bonus.balance-v_token_cost;
   else
