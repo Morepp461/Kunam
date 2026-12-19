@@ -751,7 +751,7 @@ Append a dated entry with:
 - **Migration parity:** all 17 Stage 1–2 migration versions match exactly between Testing and Production. Other historical migrations remain environment-specific; no unrelated migrations were forced across.
 - **Edge Function parity:** `member-directory` ACTIVE in Testing v22 and Production v26 with identical source hash `a02c16200ee131c13fb55e760406b7955b2df48317be49e3d528140c843121da`.
 - **Environment safety:** Vercel's existing live database binding remains pointed at Testing; no environment variables or Supabase project bindings were changed.
-- **Stage 3 readiness:** Stage 1–2 exit gates are closed. Stage 3 implementation and five database migrations are complete on PR #502; final Vercel Preview verification, merge, and Production deployment remain the last release gates.
+- **Stage 3 readiness:** COMPLETE. PR #502 is merged to main; five migrations are applied to both Supabase projects with matching versions; Vercel Production is READY on the merged commit. Stage 4 may begin.
 
 
 ### 2026-12-19 — Stage 3 execution baseline
@@ -764,6 +764,14 @@ Append a dated entry with:
 - Documentation-only commit `106afbdfc55ded6b222dd9ea5d7c6ef99f0768cb` has Caleris CI run `50441005120` queued. Stage 3 implementation, database migrations, functional QA, PR merge, and Stage 3 deployment remain incomplete.
 - **Safety finding:** Supabase's schema inspection reported 14 tables in the `private` schema with RLS disabled. This pre-existing security issue is outside the Stage 3 scope and was not modified. It must be reviewed separately; enabling RLS without matching policies could break legitimate service workflows.
 
+### 2026-12-19 — Stage 3 release verification
+
+- PR #502 merged to `main` as commit `2d7cc324c1f0120c9b5b1c50c2703d787419cbdd`.
+- Vercel Production deployment `dpl_6GHzvjBDBtY5jKPsMqgULDWHNYjB` completed READY and retains both production domain aliases.
+- Supabase Testing and Production each have the same five Stage 3 migration versions applied. Production remains schema-only; no Team, AI Team, AI Driver, takeover application, or takeover poll fixtures were inserted.
+- **Runtime precondition:** the current Testing active season has no final-standing rows yet. Promotion/relegation is intentionally fail-closed until official final standings contain 12 valid Team rows for each active division. The system will alert Admin rather than invent standings or move teams.
+- Stage 3 exit gates are closed. Stage 4 may proceed.
+
 ### 2026-12-19 — Stage 3 implementation and database QA
 
 - Implemented adjacent promotion/relegation, bottom-division AI reserve rotation, fail-closed transition alerts, and idempotent D3–D5 activation at the following season start.
@@ -773,7 +781,7 @@ Append a dated entry with:
 - Applied five Stage 3 migrations to Testing and Production with matching migration versions: `20261219045331`, `20261219045336`, `20261219045340`, `20261219045344`, `20261219045538`.
 - Testing remains at 36 AI Teams (24 active, 12 reserve) and 84 AI Drivers. Production remains schema-only with 0 Teams, 0 AI Teams, 0 AI Drivers, 0 takeover applications, and 0 takeover polls; no Testing population was copied to Production.
 - Local TypeScript check and production build passed; unit suite passed 49 files / 276 tests. GitHub Actions Caleris CI run #7848 passed.
-- No Vercel environment variables or database bindings were changed. The Preview environment uses Testing; the existing Production binding remains unchanged. Current Preview build for commit `5700456b856c97e3c965a95b4dde8224de7f2f26` is still being verified before merge.
+- No Vercel environment variables or database bindings were changed. The Preview environment uses Testing; the existing Production binding remains unchanged. Vercel Production deployment `dpl_6GHzvjBDBtY5jKPsMqgULDWHNYjB` is READY on merged commit `2d7cc324c1f0120c9b5b1c50c2703d787419cbdd`, with `calerismasters.com` and `www.calerismasters.com` aliases.
 
 ### 2026-12-19 — Stage 3 decision approval
 
