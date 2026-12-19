@@ -45,7 +45,7 @@ SURFACES = {
     "src/AdminOperations.tsx": ["isAI={Boolean(teams.find(t=>t.id===v.team_id)?.is_ai)}", "isAI={Boolean(t.is_ai)}"],
     "src/AdminAdjustmentCenter.tsx": ['public_member_id,is_ai', "isAI={Boolean(drivers.find(d=>d.id===a.member_id)?.is_ai)}"],
     "src/DriverExhibition.tsx": ["isAI={Boolean(selected.is_ai)}", "isAI={Boolean(selected.team?.is_ai)}"],
-    "src/Stage5Panel.tsx": ["isAI={Boolean(memberOf(r.member_id)?.is_ai)}", "isAI={Boolean(teamOf(r.team_id_snapshot)?.is_ai)}"],
+    "src/Stage5Panel.tsx": ["isAI={Boolean(memberOf(r.member_id)?.is_ai)}", "isAI={Boolean(teamOf(r.team_id_snapshot||r.team_id)?.is_ai)}"],
     "src/RoundProgressionChart.tsx": ["AIIdentityBadge", "item.isAI"],
     "src/lib/roundProgression.ts": ["isAI: Boolean(member.is_ai)", "isAI: Boolean(team.is_ai)"],
     "src/TeamEngineMarket.tsx": ["isAI={Boolean(team.is_ai)}"],
