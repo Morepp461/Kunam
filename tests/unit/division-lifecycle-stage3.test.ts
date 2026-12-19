@@ -118,6 +118,7 @@ describe("Stage 3 pages and roster compatibility", () => {
     expect(panels).toMatch(/LiveEntityDirectory kind="drivers" divisionKey=\{divisionKey\}/);
     expect(panels).toMatch(/LiveEntityDirectory kind="teams" divisionKey=\{divisionKey\}/);
     expect(panels).toMatch(/divisionGate\.allowed/);
+    expect(panels).toMatch(/in\("status",\["active","completed"\]\)/);
     expect(takeoverUi).toMatch(/pending\.length > slots/);
     expect(takeoverUi).toMatch(/target_division_key/);
     expect(takeoverUi).not.toContain("Buka voting kedua");
@@ -126,6 +127,7 @@ describe("Stage 3 pages and roster compatibility", () => {
   it("hides inactive divisions from members and retains Admin access", () => {
     expect(layout).toMatch(/hiddenUntilActive/);
     expect(layout).toMatch(/isAdmin\|\|activeDivisionKeys\.includes/);
+    expect(layout).toMatch(/in\("status",\["active","completed"\]\)/);
     expect(community).toMatch(/poll\.poll_type !== "division_takeover"/);
   });
 

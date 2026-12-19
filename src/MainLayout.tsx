@@ -86,9 +86,9 @@ export default function MainLayout({children,theme,setTheme,session,profile,memb
   let active=true;
   async function loadActiveDivisions(){
    if(!supabase){if(active)setActiveDivisionKeys([]);return;}
-   const {data:season}=await supabase.from("license_seasons").select("id").eq("status","active").order("starts_on",{ascending:false}).limit(1).maybeSingle();
+   const {data:season}=await supabase.from("license_seasons").select("id").in("status",["active","completed"]).order("starts_on",{ascending:false}).limit(1).maybeSingle();
    if(!season?.id){if(active)setActiveDivisionKeys([]);return;}
-   const {data}=await supabase.from("license_season_divisions").select("division_key").eq("season_id",season.id).eq("status","active");
+   const {data}=await supabase.from("license_season_divisions").select("division_key").eq("season_id",season.id).in("status",["active","completed"]);
    if(active)setActiveDivisionKeys((data||[]).map(row=>String(row.division_key)));
   }
   void loadActiveDivisions().catch(()=>{if(active)setActiveDivisionKeys([]);});

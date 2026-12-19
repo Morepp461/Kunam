@@ -270,12 +270,12 @@ export default function PanelPage({isAdmin=false}:{isAdmin?:boolean}={}) {
       const {data:auth}=await supabase.auth.getUser();
       const userId=auth.user?.id;
       const [seasonResult,adminResult]=await Promise.all([
-        supabase.from("license_seasons").select("id").eq("status","active").order("starts_on",{ascending:false}).limit(1).maybeSingle(),
+        supabase.from("license_seasons").select("id").in("status",["active","completed"]).order("starts_on",{ascending:false}).limit(1).maybeSingle(),
         userId?supabase.from("site_admins").select("user_id").eq("user_id",userId).maybeSingle():Promise.resolve({data:null,error:null})
       ]);
       let visible=false;
       if(seasonResult.data?.id){
-        const {data}=await supabase.from("license_season_divisions").select("id").eq("season_id",seasonResult.data.id).eq("division_key",divisionKey).eq("status","active").maybeSingle();
+        const {data}=await supabase.from("license_season_divisions").select("id").eq("season_id",seasonResult.data.id).eq("division_key",divisionKey).in("status",["active","completed"]).maybeSingle();
         visible=Boolean(data);
       }
       if(active)setDivisionGate({checked:true,allowed:visible||Boolean(adminResult.data)||isAdmin});
