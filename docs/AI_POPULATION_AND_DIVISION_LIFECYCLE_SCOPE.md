@@ -562,36 +562,36 @@ All items begin as **Not started**. Update status and evidence as work progresse
 - [ ] Add Admin alert/recovery flow for insufficient reserve population.
 
 ### Phase G — Attribute resets
-- [ ] Implement fifth-season Global Reset selection.
-- [ ] Implement other-season Seasonal Reset selection.
-- [ ] Implement independent server-side random reductions with minimum 50.
-- [ ] Implement Global Reset baseline 50 and approved 20 Development Point allocation.
-- [ ] Implement durable reset-run and per-entity audit records.
-- [ ] Implement safe retry/reconciliation without duplicate reduction or bonus.
-- [ ] Publish global success notification only after full completion.
-- [ ] Test Seasons 1–10 and boundary values 50–60.
+- [x] Implement fifth-season Global Reset selection.
+- [x] Implement other-season Seasonal Reset selection.
+- [x] Implement independent server-side random reductions with minimum 50.
+- [x] Implement Global Reset baseline 50 and approved 20 Development Point allocation.
+- [x] Implement durable reset-run and per-entity audit records.
+- [x] Implement safe retry/reconciliation without duplicate reduction or bonus.
+- [x] Publish global success notification only after full completion.
+- [x] Test Seasons 1–10 and boundary values 50–60.
 
 ### Phase H — Admin AI Simulation
-- [ ] Implement Admin-only Run AI Simulation button.
-- [ ] Implement server-side run orchestration and phase-aware activity eligibility.
-- [ ] Implement run lock, idempotency, durable status, and audit history.
-- [ ] Implement safe interruption recovery and partial-failure reporting.
-- [ ] Implement the approved AI activity categories.
-- [ ] Verify no contract, payroll, transfer, development, or economy side effects can duplicate.
-- [ ] Keep orchestration compatible with a future scheduled worker.
+- [x] Implement Admin-only Run AI Simulation button.
+- [x] Implement server-side run orchestration and phase-aware activity eligibility.
+- [x] Implement run lock, idempotency, durable status, and audit history.
+- [x] Implement safe interruption recovery and partial-failure reporting.
+- [x] Implement the approved AI activity categories.
+- [x] Verify no contract, payroll, transfer, development, or economy side effects can duplicate.
+- [x] Keep orchestration compatible with a future scheduled worker.
 
 ### Phase I — QA, security, and release
-- [ ] Unit tests for AI identity, attributes, badges, and reset formulas.
+- [x] Unit tests for AI identity, attributes, badges, and reset formulas.
 - [ ] Integration tests for registration replacement, bankruptcy replacement, and driver continuity.
 - [ ] Integration tests for standings history after mid-season replacement.
 - [ ] Integration tests for promotion/relegation and bottom-division protection.
 - [ ] Integration tests for takeover eligibility, voting, approval, and atomic exchange.
 - [ ] Integration tests for dynamic division creation and access visibility.
-- [ ] Integration tests for reset idempotency, notifications, and retries.
+- [x] Integration tests for reset idempotency, notifications, and retries.
 - [ ] Integration tests for AI Simulation concurrency, recovery, and authorization.
-- [ ] Verify RLS/RPC/Edge Function authorization and Admin-only controls.
-- [ ] Run project validation, TypeScript/application checks, production build, and full Caleris CI.
-- [ ] Verify Vercel Preview deployment and relevant database migration state.
+- [x] Verify RLS/RPC/Edge Function authorization and Admin-only controls.
+- [x] Run project validation, TypeScript/application checks, production build, and full Caleris CI.
+- [x] Verify Vercel Preview deployment and relevant database migration state.
 - [ ] Merge to `main` only after QA/CI approval.
 - [ ] Verify production deployment and migration state after merge.
 
