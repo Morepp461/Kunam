@@ -12,7 +12,8 @@ SCOPE = (ROOT / "docs/AI_POPULATION_AND_DIVISION_LIFECYCLE_SCOPE.md").read_text(
 assert "admin_run_ai_stage4_season_reset" in RESET
 assert "mod(v_season_number,5)=0" in RESET
 assert "period_type='off_season'" in RESET
-assert "greatest(0,v_old-v_reduction)" in RESET
+assert "greatest(50,v_old-v_reduction)" in RESET
+assert "v_old>=55" in RESET
 assert "5 + floor(random()*6)" in RESET
 assert "'TDP',null,v_team_id,20,'admin_adjustment'" in RESET
 assert "'DDP',v_member_id,null,20,'admin_adjustment'" in RESET
@@ -22,6 +23,9 @@ assert "private.enqueue_caleris_notification" in RESET
 assert "exists(select 1 from public.site_admins" in RESET
 assert "admin_run_ai_stage4_season_reset" in RESET_PARITY
 assert "v_key text;" not in RESET_PARITY
+ATTRIBUTE_FLOOR = (ROOT / "supabase/migrations/20261219080740_ai_population_stage4_reset_floor_function_fix.sql").read_text(encoding="utf-8")
+assert "greatest(50,v_old-v_reduction)" in ATTRIBUTE_FLOOR
+assert "v_old>=55" in ATTRIBUTE_FLOOR
 assert "admin_run_ai_population_simulation" in SIM
 assert "caleris_ai_activity_schedule" in SIM
 assert "caleris_ai_simulation_decisions" in SIM
