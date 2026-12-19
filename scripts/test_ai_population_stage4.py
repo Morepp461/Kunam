@@ -3,6 +3,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 RESET = (ROOT / "supabase/migrations/20261219075457_ai_population_stage4_season_reset.sql").read_text(encoding="utf-8")
 SIM = (ROOT / "supabase/migrations/20261219075714_ai_population_stage4_simulation.sql").read_text(encoding="utf-8")
+RESET_PARITY = (ROOT / "supabase/migrations/20261219075900_ai_population_stage4_reset_function_parity.sql").read_text(encoding="utf-8")
 ADMIN = (ROOT / "src/AdminOperations.tsx").read_text(encoding="utf-8")
 POINT = (ROOT / "point.md").read_text(encoding="utf-8")
 SCOPE = (ROOT / "docs/AI_POPULATION_AND_DIVISION_LIFECYCLE_SCOPE.md").read_text(encoding="utf-8")
@@ -18,6 +19,8 @@ assert "ai-stage4-global-reset:" in RESET
 assert "caleris_ai_stage4_reset_events" in RESET
 assert "private.enqueue_caleris_notification" in RESET
 assert "exists(select 1 from public.site_admins" in RESET
+assert "admin_run_ai_stage4_season_reset" in RESET_PARITY
+assert "v_key text;" not in RESET_PARITY
 assert "admin_run_ai_population_simulation" in SIM
 assert "caleris_ai_activity_schedule" in SIM
 assert "caleris_ai_simulation_decisions" in SIM
