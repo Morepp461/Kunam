@@ -830,7 +830,7 @@ Append a dated entry with:
 
 ### Objective and delivery contract
 
-Stage 6 completes the AI activity executors intentionally left unsupported by Stage 4. Delivery is divided into **exactly six sequential batches**. Stage 4 remains complete for the reset/simulation foundation; its unsupported executor categories are not to be described as implemented until their corresponding Stage 6 batch passes QA. This stage is limited to AI behavior and its direct dependencies. Preserve existing Human workflows, identity boundaries, authoritative race systems, economy constraints, and all unrelated features.
+Stage 6 completes the AI activity executors intentionally left unsupported by Stage 4. Delivery is divided into **exactly three sequential batches**. Stage 4 remains complete for the reset/simulation foundation; its unsupported executor categories are not to be described as implemented until their corresponding Stage 6 batch passes QA. This stage is limited to AI behavior and its direct dependencies. Preserve existing Human workflows, identity boundaries, authoritative race systems, economy constraints, and all unrelated features.
 
 ### Binding AI Driver contract and Human Team offers
 
@@ -839,95 +839,66 @@ Stage 6 completes the AI activity executors intentionally left unsupported by St
 - Accepted Human Team offers continue through the existing Human FIA registration path. Do not fabricate an Owner/auth user, bypass FIA registration, or introduce a parallel contract/negotiation system.
 - AI Team recruitment from the shared AI Free Agent pool remains a separate existing server-only workflow and must not be conflated with AI Driver-initiated applications.
 
-### Six implementation batches
+### Three implementation batches
 
-#### Batch 1 — AI Driver Market & Feedback/Contract
-
-**Scope**
-- Integrate AI Driver market decisions with the existing Human Team → AI Free Agent negotiation/offer flow and the existing server-only accept/reject/counter RPC.
-- Enforce the binding rule above at the server boundary and in simulation eligibility, not only in the UI.
-- Define and implement feedback only after identifying the exact existing supported Driver feedback workflow and its data contract. The generic Human support-ticket system (`support_create_ticket`) is not AI Driver feedback and must not be reused as a substitute.
-- Preserve contract salary bands, negotiation state, active-contract uniqueness, Free Agent status, pending FIA registration, and audit history.
-
-**Dependencies / guardrails**
-- Reuse `caleris_free_agent_contract_negotiations`, `caleris_free_agent_contract_offers`, `economy_driver_contracts`, and `public.caleris_ai_respond_free_agent_contract_negotiation` where applicable. Inspect the live schema and function definitions before changing them.
-- AI Free Agents can respond only to valid incoming Human Team offers. No AI Driver-initiated contract request to a Human Team while unteamed; no Job Search application; no parallel workflow.
-- If the intended feedback workflow cannot be grounded in an existing supported feature, document it as a blocked sub-item rather than inventing semantics or tables.
-
-**Exit checks**
-- Incoming Human Team offer remains available to AI Free Agents and accept/reject/counter is deterministic, authorized, auditable, and retry-safe.
-- Unteamed AI Driver cannot initiate an application/offer/contract request through UI, RPC, or Simulation.
-- Human Driver application and existing AI Team recruitment regressions pass.
-
-#### Batch 2 — AI Team Development & HQ
+#### Batch 1 — Driver & Team Core Executors
 
 **Scope**
-- Complete regular AI Team Development projects/upgrades; Stage 4's Global Reset TDP bonus spend is already implemented and must remain intact.
+- Integrate AI Driver market decisions with the existing Human Team → AI Free Agent negotiation/offer flow and existing server-only accept/reject/counter RPC.
+- Define and implement AI Driver feedback only after identifying the exact existing supported Driver feedback workflow and its data contract. The generic Human support-ticket system (`support_create_ticket`) is not AI Driver feedback.
+- Complete regular AI Team Development projects/upgrades; preserve the already implemented Global Reset TDP bonus path.
 - Add AI-safe HQ project selection/start/completion using canonical Team HQ facilities, configs, projects, operational effects, maintenance, and audit records.
 
 **Dependencies / guardrails**
+- AI Free Agents may receive and respond to valid incoming Human Team offers. An AI Driver with no Team must not initiate an application, offer, or contract request to a Human Team, and AI Drivers must not submit Job Search applications. Enforce this at UI, Simulation eligibility, and server/RPC boundaries.
+- Reuse `caleris_free_agent_contract_negotiations`, `caleris_free_agent_contract_offers`, `economy_driver_contracts`, and `public.caleris_ai_respond_free_agent_contract_negotiation` where applicable. Preserve salary bands, negotiation state, active-contract uniqueness, Free Agent status, pending FIA registration, and audit history.
+- If feedback cannot be grounded in an existing supported workflow, document it as blocked rather than inventing semantics or tables. Do not substitute the support-ticket system.
 - Reuse existing Human Development catalog, cost, eligibility, wallet, project capacity, completion, and history rules. Reuse Team HQ facilities/configs/projects and operational-effect refresh paths.
-- Do not call Owner-bound Human RPCs with a fabricated identity. Provide narrowly scoped server-only AI execution that applies equivalent validations and canonical records.
-- AI Development and HQ durations use the approved 1.10× Human duration, rounded upward to the next whole minute. Preserve existing costs, gains, and quality. Preserve maintenance/condition and project limits.
+- Do not call Owner-bound Human RPCs with a fabricated identity. Use narrowly scoped server-only AI execution with equivalent validations and canonical records.
+- AI Development and HQ durations use the approved 1.10× Human duration, rounded upward to the next whole minute. Preserve existing costs, gains, quality, maintenance/condition, and project limits.
 
 **Exit checks**
-- Regular AI Team Development and HQ projects progress through canonical records and effects; bonus TDP behavior remains unchanged.
-- Human Team Development/HQ, wallet, maintenance, project-capacity, and operational-bonus regressions pass.
+- Incoming Human Team offers remain available to AI Free Agents; accept/reject/counter is deterministic, authorized, auditable, and retry-safe.
+- Unteamed AI Drivers cannot initiate applications/offers/contract requests through UI, RPC, or Simulation.
+- Regular AI Team Development and HQ projects use canonical records/effects; Global Reset TDP bonus behavior remains unchanged.
+- Human Driver application, AI Team recruitment, contract/FIA registration, Development, HQ, wallet, maintenance, project-capacity, and operational-bonus regressions pass.
 
-#### Batch 3 — AI Commercial & Sponsorship
+#### Batch 2 — Team Commercial & Race Weekend Executors
 
 **Scope**
 - Enable AI Team commercial decisions using the existing sponsor pool, offers, negotiation/response, contracts, targets, progress, payout, budget, and audit workflows.
+- Add phase-aware AI pre-race preparation/strategy decisions using only existing supported Race Weekend inputs and preparation contracts.
 
 **Dependencies / guardrails**
-- Inspect and reuse `caleris_sponsors`, `caleris_sponsorship_offers`, `caleris_sponsorship_contracts`, `caleris_sponsorship_targets`, `caleris_sponsorship_progress`, `caleris_sponsorship_payouts`, and their current RPC/automation contracts.
-- Human/Owner/Admin-bound RPCs must not be invoked by impersonating those roles. Implement a service-only AI path that enforces equivalent sponsor availability, Team eligibility, budget, offer, contract, target, progress, and payout invariants.
-- Do not invent sponsors, sponsor funds, offer values, target values, contract durations, or payout amounts. Do not bypass existing revision or payment audit records.
-
-**Exit checks**
-- AI sponsorship actions use canonical sponsor and contract records, are idempotent, budget-safe, and auditable.
-- Human sponsorship offer/response/payment/progress and economy regressions pass.
-
-#### Batch 4 — AI Race Weekend Intelligence
-
-**Scope**
-- Add phase-aware AI pre-race preparation/strategy decisions using only existing supported race-weekend inputs and preparation contracts.
-- This batch does not authorize AI to enter or confirm official race results.
-
-**Dependencies / guardrails**
+- Inspect and reuse `caleris_sponsors`, `caleris_sponsorship_offers`, `caleris_sponsorship_contracts`, `caleris_sponsorship_targets`, `caleris_sponsorship_progress`, `caleris_sponsorship_payouts`, and current RPC/automation contracts.
+- Human/Owner/Admin-bound RPCs must not be invoked by impersonating those roles. Implement service-only AI execution enforcing equivalent sponsor availability, Team eligibility, budget, offer, contract, target, progress, payout, and audit invariants.
+- Do not invent sponsors, sponsor funds, offer values, target values, contract durations, or payout amounts. Do not bypass revision or payment audit records.
 - Inspect existing Race Weekend input/session tables, immutable snapshots, division context, and FIA draft/confirm workflow before implementation.
-- Official scoring, standings, race results, FIA authority, OCR, immutable snapshots, legacy race engine, and future Race Engine schema remain authoritative and unchanged by AI execution.
-- Do not fabricate telemetry, race outcomes, driver inputs, or official result rows. If no safe pre-race write contract exists, keep the relevant action skipped and document the blocker.
+- AI Race Weekend is pre-race preparation/strategy only. Official scoring, standings, race results, FIA authority, OCR, immutable snapshots, legacy race engine, and future Race Engine schema remain authoritative and unchanged by AI execution.
+- Do not fabricate telemetry, race outcomes, driver inputs, or official result rows. If no safe pre-race write contract exists, keep the action skipped and document the blocker.
 
 **Exit checks**
+- AI sponsorship uses canonical sponsor/contract records, is idempotent, budget-safe, and auditable; Human sponsorship and economy regressions pass.
 - AI preparation is phase-gated, uses supported fields only, and cannot mutate official result/scoring/FIA-confirmation paths.
 - Existing Human race input, FIA draft/confirm, OCR, standings, and snapshot regressions pass.
 
-#### Batch 5 — AI Risk Intelligence
+#### Batch 3 — Risk Intelligence, Integration QA & Release
 
 **Scope**
-- Establish and implement a bounded whitelist of AI risk actions grounded in existing product workflows and the existing AI risk profile fields.
-- The action whitelist, eligibility rules, thresholds, exposure/loss caps, cooldowns, and failure behavior must be written into `point.md` and this scope document before implementation of any risk side effect.
+- Establish and implement a bounded whitelist of AI risk actions grounded in existing product workflows and existing AI risk profile fields.
+- Complete end-to-end regression across all executor batches and Stage 4 simulation/reset foundations. Verify interactions among Driver contracts, AI Team roster/recruitment, Development/HQ, Sponsorship, Race Weekend preparation, and Risk actions.
+- Reconcile documentation and executor status so no unsupported activity is marked complete prematurely.
 
 **Dependencies / guardrails**
+- The risk-action whitelist, eligibility rules, thresholds, exposure/loss caps, cooldowns, and failure behavior must be written into `point.md` and this scope document before any risk side effect is implemented.
 - Audit existing risk-related entities, economy constraints, and transaction/audit paths first. Personality `risk_budget` and `risk_tolerance` are decision inputs, not authorization to create arbitrary actions.
 - No cash loans, cash advances, fabricated financial instruments, unbounded spend, or direct balance mutation outside canonical economy workflows.
 - Persist deterministic decisions before side effects; use locks, idempotency keys, per-entity failure isolation, and explicit exposure limits.
 
-**Exit checks**
-- Every risk action belongs to the approved whitelist and is bounded, authorized, reversible where appropriate, and auditable.
-- Negative tests prove disallowed actions and over-cap exposures fail closed; existing economy and loan restrictions remain intact.
-
-#### Batch 6 — Cross-Batch Integration, QA & Release
-
-**Scope**
-- Run end-to-end regression across all five executor batches and Stage 4 simulation/reset foundations.
-- Verify interaction between Driver contracts, AI Team roster/recruitment, Development/HQ, Sponsorship, Race Weekend preparation, and Risk actions.
-- Reconcile documentation and executor status so no unsupported activity is marked complete prematurely.
-
 **Release gates**
-- Deterministic per-entity decisions, persisted-before-side-effect behavior, retry stability, idempotency, transaction/row locking, concurrency, and per-entity failure isolation.
-- Role/RPC authorization, RLS/grants, no Human identity impersonation, no AI Driver-initiated application/offer while unteamed, and continued receipt/response of Human Team offers by AI Free Agents.
+- Every risk action belongs to the approved whitelist and is bounded, authorized, reversible where appropriate, and auditable. Negative tests prove disallowed actions and over-cap exposures fail closed.
+- Deterministic per-entity decisions, persisted-before-side-effect behavior, retry stability, idempotency, transaction/row locking, concurrency, and per-entity failure isolation pass.
+- Role/RPC authorization, RLS/grants, no Human identity impersonation, no AI Driver-initiated application/offer while unteamed, and continued receipt/response of Human Team offers by AI Free Agents pass.
 - Existing Human feature regression suite, TypeScript/build/unit/browser tests, migration/schema parity checks, and full Caleris CI all pass.
 - Apply only in-scope migrations to Testing and Production with verified migration parity. Keep Production free of AI/test population rows. Preserve Vercel's existing Testing DB binding.
 - Verify Vercel Preview, merge only after QA/CI pass, then verify Vercel Production deployment is READY on the merged commit.
@@ -938,12 +909,9 @@ The Stage 4 foundation is complete, but its implementation notes explicitly reco
 
 ### Stage 6 status at approval
 
-- [ ] Batch 1 — AI Driver Market & Feedback/Contract.
-- [ ] Batch 2 — AI Team Development & HQ.
-- [ ] Batch 3 — AI Commercial & Sponsorship.
-- [ ] Batch 4 — AI Race Weekend Intelligence.
-- [ ] Batch 5 — AI Risk Intelligence.
-- [ ] Batch 6 — Cross-Batch Integration, QA & Release.
+- [ ] Batch 1 — Driver & Team Core Executors.
+- [ ] Batch 2 — Team Commercial & Race Weekend Executors.
+- [ ] Batch 3 — Risk Intelligence, Integration QA & Release.
 - Documentation approved and recorded; implementation has not started as part of this documentation change.
 
 **Scope boundary:** no executor code, database migration, Supabase data, Vercel configuration, Race Engine schema, or production/test population is changed by this documentation approval.
