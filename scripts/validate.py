@@ -214,8 +214,9 @@ def main():
     assert r'raw.replace(/[^\p{L}\p{N} _-]/gu' in search_source
     assert r'.replace(/\s+/g, " ")' in search_source
     assert '.in("account_status", ["public", "active", "admin"])' in search_source
-    assert 'admin.from("teams").select("id,name").ilike("name", pattern)' in search_source
-    assert 'return respond(200, { members, teams, pages })' in search_source
+    assert 'admin.from("caleris_team_directory").select("id,name,is_ai").ilike("name", pattern)' in search_source
+    assert 'admin.from("caleris_ai_drivers")' in search_source
+    assert 'return respond(200, { members: allMembers, teams, pages })' in search_source
     assert 'requestHeaders.delete("Authorization")' in search_source
     assert 'requestHeaders.set("apikey", serviceKey)' in search_source
     for card_title in ["Current Event", "Statistik", "Informasi akun", "Informasi karakter", "Detail kontrak"]:
