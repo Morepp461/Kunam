@@ -254,7 +254,7 @@ export default function BrandEcosystem({session,mode}:{session:Session;mode:"tea
     <button className="action" disabled={saving} onClick={()=>void run("admin_process_sponsorship_bonuses",{},"Bonus target diproses.")}>Proses bonus target tercapai</button>
    </article>
    <article id="team-reputation-config" className="workspace-card"><span className="section-eyebrow">TEAM REPUTATION</span><h2>Update Reputation</h2><p className="brand-card-help">Fungsi: menghitung reputasi komersial tim dari enam indikator. Masukkan nilai aktual tiap indikator dari 0 sampai 100. Bobotnya diatur pada kartu Engine Configuration.</p>
-    <label>Team<select value={repTeam} onChange={e=>setRepTeam(e.target.value)}><option value="">Pilih team</option>{teams.map(t=><option key={t.id} value={t.id}>{t.name}</option>)}</select></label>
+    <label>Team<select value={repTeam} onChange={e=>setRepTeam(e.target.value)}><option value="">Pilih team</option>{teams.map(t=><option key={t.id} value={t.id}>{t.name}{t.is_ai?" · AI":""}</option>)}</select></label>
     <div className="brand-metric-grid">{Object.entries(repMetrics).map(([key,value])=><label key={key}>{({championship:"Prestasi kejuaraan",race_performance:"Performa balapan",consistency:"Konsistensi",driver_reputation:"Reputasi driver",fanbase:"Basis fans",commercial_credibility:"Kredibilitas komersial"} as Record<string,string>)[key]}<input type="number" min="0" max="100" value={value} onChange={e=>setRepMetrics(x=>({...x,[key]:e.target.value}))}/></label>)}</div>
     <button className="action primary" disabled={saving||!repTeam||!repMetrics} onClick={()=>void setReputation()}>Hitung Team Reputation</button>
    </article>
