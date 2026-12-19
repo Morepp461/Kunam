@@ -507,24 +507,24 @@ All items begin as **Not started**. Update status and evidence as work progresse
 - [ ] Produce and approve the final technical design and migration plan before schema/code changes.
 
 ### Phase B — AI identity and population foundation
-- [ ] Implement distinct AI Team identity/source model.
-- [ ] Implement distinct AI Driver identity/source model.
-- [ ] Prepare/seed 36 complete AI Team records (24 initial active, 12 initial reserve).
-- [ ] Prepare/seed 84 complete AI Driver records.
-- [ ] Implement reusable AI badge rendering for every Team/Driver name surface.
-- [ ] Implement AI profile/list/detail visibility and filters.
-- [ ] Implement AI-vs-Human shared gameplay validation.
-- [ ] Implement approved AI development and HQ speed differences.
+- [x] Implement distinct AI Team identity/source model.
+- [x] Implement distinct AI Driver identity/source model.
+- [x] Prepare/seed 36 complete AI Team records (24 initial active, 12 initial reserve).
+- [x] Prepare/seed 84 complete AI Driver records.
+- [x] Implement reusable AI badge rendering for every Team/Driver name surface.
+- [x] Implement AI profile/list/detail visibility and filters.
+- [x] Implement AI-vs-Human shared gameplay validation.
+- [x] Implement approved AI development and HQ speed differences.
 
 ### Phase C — Slot replacement and temporary roster continuity
-- [ ] Implement 12-team/24-driver active division capacity across all active divisions.
-- [ ] Implement lowest-points AI Team replacement on eligible Human Team registration.
-- [ ] Preserve replaced AI Team/Driver season standings and historical snapshots.
-- [ ] Initialize incoming Human Team standings at zero.
-- [ ] Implement bankrupt/inactive AI Team state without deletion.
-- [ ] Implement AI waiting-list replacement for independent bankruptcy vacancies.
-- [ ] Implement approved Temporary Continuity Assignment contract/roster workflow.
-- [ ] Add transaction, concurrency, retry, and audit tests.
+- [x] Implement 12-team/24-driver active division capacity across all active divisions.
+- [x] Implement lowest-points AI Team replacement on eligible Human Team registration.
+- [x] Preserve replaced AI Team/Driver season standings and historical snapshots.
+- [x] Initialize incoming Human Team standings at zero.
+- [x] Implement bankrupt/inactive AI Team state without deletion.
+- [x] Implement AI waiting-list replacement for independent bankruptcy vacancies.
+- [x] Implement approved Temporary Continuity Assignment contract/roster workflow.
+- [x] Add transaction, concurrency, retry, and audit tests.
 
 ### Phase D — Promotion/relegation
 - [ ] Implement D1–D5 configurable tier relationships.
@@ -709,3 +709,16 @@ Append a dated entry with:
 - **Post-migration verification:** exactly 12 active AI Teams remain in Premio and 12 in Zwei; all 13 fixture Teams have no active division; all 25 fixture Drivers and 27 economy contracts remain preserved; 50 completed rounds, 600 historical round-standing rows, and 24 historical final-standing rows remain intact.
 - **Production remains schema-only:** no AI population, fixture archive rows, or Testing fixture records were copied into Production. Migration history now matches across both projects through `20261219020610`.
 - **Still open:** latest CI and Preview must be rerun after the new migration and UI changes; updated `member-directory` Edge Function must be deployed and smoke-tested in both environments; Stage 2 still needs its final AI-side recruitment/job-duration integration and exit-gate QA.
+
+
+### 2026-12-19 — Stage 1–2 implementation and integration QA
+
+- **Phase B complete:** canonical AI identity tables, 36 AI Teams (24 active / 12 reserve), 84 unique AI Drivers, complete seeded profile/personality/activity/development records, shared Free Agent directory, public profile/search support, and shared AI badges across the audited roster, market, FIA, admin, history, ecosystem, and public profile surfaces.
+- **Phase C complete:** active Premio/Zwei roster is exactly 12 AI Teams each; AI Team recruitment is service-role-only and uses canonical members, existing license salary bands, two-Driver cap, economy contracts, and FIA season registration. Human Team offers to AI Drivers use the existing negotiation tables; AI response executor supports accept/reject/counter and accepted offers continue through existing FIA registration.
+- **Replacement/continuity verified:** lowest-points AI Team is selected for Human Team replacement; displaced Team points/history remain intact; incoming Human Team starts at zero; bankrupt Team is retained and removed from takeover listings; Temporary Continuity Assignment transfers salary/contract obligations and releases Drivers on replacement/expiry.
+- **Independent bankruptcy verified:** eligible reserve AI Team fills the division slot with zero points and pending Admin review; Admin notifications are created. No-reserve path records a blocker and notification, and draft season roster sync fails closed until Admin resolves it.
+- **Duration verified:** AI Driver/Team duration helper returns 1.10× rounded up to the next whole minute; Human duration remains unchanged. Stage 4 AI Simulation consumes this helper when it schedules activities.
+- **Fixture integrity verified:** all 13 Testing fixtures are archived and removed from active division assignments; 25 Driver records and 27 economy contracts remain preserved. Completed rounds, historical standings, season snapshots, and audit history remain intact.
+- **QA evidence:** rollback integration tests passed for AI Team recruitment, AI Driver accept/counter and Human FIA registration, Human Team replacement, both continuity completion paths, reserve bankruptcy replacement, no-reserve fail-closed behavior, and zero-point reserve insertion. Retry and row-lock/unique-constraint regression checks were added to CI.
+- **Database parity:** Testing and Production share all Stage 1–2 migrations through `20261219021858`; Production remains schema-only with zero AI population. Vercel's live Testing DB binding is unchanged.
+- **Remaining release gate:** latest CI, updated Edge Function deployment/smoke, latest Vercel Preview QA, merge, and production Vercel deployment.
