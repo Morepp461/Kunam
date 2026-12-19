@@ -38,6 +38,7 @@ export default function AdminOperations({session}:{session:Session}){
    supabase.from("caleris_ai_drivers").select("member_id"),
   ]);
   const activeSeason=await supabase.from("license_seasons").select("id,title,status").eq("status","active").maybeSingle();
+  setStage4ActiveSeasonId(activeSeason.data?.id||"");
   let offSeason=false,periodLabel="Tidak ada Off Season aktif saat ini.";
   if(activeSeason.data){
    const calendar=await supabase.from("season_calendar_periods").select("title,starts_on,ends_on").eq("season_id",activeSeason.data.id).eq("period_type","off_season").maybeSingle();
