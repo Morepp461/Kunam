@@ -38,6 +38,12 @@ declare
  v_skipped integer:=0;
  v_decisions integer:=0;
  v_result jsonb;
+ v_action_result jsonb;
+ v_candidate record;
+ v_salary numeric;
+ v_roster_count integer;
+ v_financial_discipline numeric;
+ v_contract_id uuid;
 begin
  if v_actor is null or not exists(select 1 from public.site_admins a where a.user_id=v_actor) then
   raise exception 'Akses Admin diperlukan.';
@@ -182,7 +188,7 @@ begin
 
  -- Team activity decisions are persisted and explicitly skipped until a validated AI executor exists.
  for v_ai in
-  select ai.team_id,ai.ai_code,ai.decision_seed,ai.personality_traits,ai.activity_profile
+  select ai.team_id,ai.ai_code,ai.decision_seed,ai.personality_traits,ai.activity_profile,ai.development_profile
   from public.caleris_ai_teams ai where ai.population_state='active' order by ai.ai_code
  loop
   for v_activity in
@@ -206,16 +212,62 @@ begin
    if v_schedule.next_due_at>v_now then continue; end if;
    v_seed:=pg_catalog.hashtextextended(v_ai.decision_seed::text||':'||v_run.id::text||':team:'||v_ai.team_id::text||':'||v_activity.activity_key,0);
    v_roll:=mod(abs(v_seed::numeric),10000)::numeric/100;
-   v_reason:=case when v_roll<v_idle then 'idle_probability_gate' else 'existing_workflow_not_ai_safe' end;
+   v_status:='started';v_reason:=null;v_action_result:=null;v_contract_id:=null;
    insert into public.caleris_ai_simulation_decisions(run_id,entity_kind,entity_id,activity_key,decision_seed,
-    activity_weight,personality_affinity,idle_probability,interval_hours,status,skip_reason,metadata)
+    activity_weight,personality_affinity,idle_probability,interval_hours,status,metadata)
    values(v_run.id,'team',v_ai.team_id,v_activity.activity_key,v_seed,v_weight,v_affinity,v_idle,v_interval,
-    'skipped',v_reason,jsonb_build_object('ai_code',v_ai.ai_code,'phase',v_phase))
+    'started',jsonb_build_object('ai_code',v_ai.ai_code,'phase',v_phase))
    on conflict(run_id,entity_kind,entity_id,activity_key) do nothing;
-   v_decisions:=v_decisions+1;v_skipped:=v_skipped+1;
    update public.caleris_ai_activity_schedule set next_due_at=v_now+make_interval(secs=>(v_interval*3600)::double precision),
     last_processed_at=v_now,last_decision_seed=v_seed,updated_at=v_now
    where entity_kind='team' and entity_id=v_ai.team_id and activity_key=v_activity.activity_key;
+
+   if v_roll<v_idle then
+    v_status:='skipped';v_reason:='idle_probability_gate';
+   elsif v_activity.activity_key='recruitment' then
+    select count(*) into v_roster_count from public.members
+     where team_id=v_ai.team_id and role='Driver';
+    if v_roster_count>=2 then
+     v_status:='skipped';v_reason:='ai_team_roster_full';
+    else
+     select m.id as member_id,b.salary_min_eur,b.salary_max_eur
+      into v_candidate
+      from public.caleris_ai_drivers ai
+      join public.members m on m.id=ai.member_id and m.role='Driver' and m.team_id is null
+      join public.caleris_driver_salary_bands b on lower(b.license_label)=lower(trim(coalesce(m.license,'')))
+      order by pg_catalog.hashtextextended(v_ai.decision_seed::text||':'||v_run.id::text||':'||m.id::text,0),ai.ai_code
+      limit 1 for update of m skip locked;
+     if not found then
+      v_status:='skipped';v_reason:='no_eligible_ai_free_agent';
+     else
+      v_financial_discipline:=greatest(0,least(100,coalesce(nullif(v_ai.personality_traits->>'financial_discipline','')::numeric,50)));
+      v_salary:=round(v_candidate.salary_min_eur+
+       (v_candidate.salary_max_eur-v_candidate.salary_min_eur)*(1-(v_financial_discipline/100))*0.20,2);
+      begin
+       perform pg_catalog.set_config('request.jwt.claim.role','service_role',true);
+       v_action_result:=public.caleris_ai_team_register_driver(v_ai.team_id,v_candidate.member_id,p_season_id,v_salary);
+       perform pg_catalog.set_config('request.jwt.claim.role','authenticated',true);
+       v_contract_id:=nullif(v_action_result->>'contract_id','')::uuid;
+       v_status:='completed';
+      exception when others then
+       perform pg_catalog.set_config('request.jwt.claim.role','authenticated',true);
+       v_status:='skipped';v_reason:='ai_recruitment_workflow_rejected';
+       v_action_result:=jsonb_build_object('error',sqlerrm);
+      end;
+     end if;
+    end if;
+   else
+    v_status:='skipped';v_reason:='existing_workflow_not_ai_safe';
+   end if;
+
+   update public.caleris_ai_simulation_decisions
+    set status=v_status,skip_reason=v_reason,activity_ref=v_contract_id,
+        metadata=metadata||jsonb_build_object('result',coalesce(v_action_result,'{}'::jsonb))
+    where run_id=v_run.id and entity_kind='team' and entity_id=v_ai.team_id and activity_key=v_activity.activity_key;
+   v_decisions:=v_decisions+1;
+   if v_status='completed' then v_completed:=v_completed+1;
+   elsif v_status='started' then v_started:=v_started+1;
+   else v_skipped:=v_skipped+1; end if;
   end loop;
  end loop;
 
