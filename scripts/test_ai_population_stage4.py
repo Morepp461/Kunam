@@ -4,6 +4,7 @@ ROOT = Path(__file__).resolve().parents[1]
 RESET = (ROOT / "supabase/migrations/20261219075457_ai_population_stage4_season_reset.sql").read_text(encoding="utf-8")
 SIM = (ROOT / "supabase/migrations/20261219075714_ai_population_stage4_simulation.sql").read_text(encoding="utf-8")
 RESET_PARITY = (ROOT / "supabase/migrations/20261219075900_ai_population_stage4_reset_function_parity.sql").read_text(encoding="utf-8")
+DECISION_PERSISTENCE = (ROOT / "supabase/migrations/20261219080358_ai_population_stage4_decision_persistence.sql").read_text(encoding="utf-8")
 ADMIN = (ROOT / "src/AdminOperations.tsx").read_text(encoding="utf-8")
 POINT = (ROOT / "point.md").read_text(encoding="utf-8")
 SCOPE = (ROOT / "docs/AI_POPULATION_AND_DIVISION_LIFECYCLE_SCOPE.md").read_text(encoding="utf-8")
@@ -29,6 +30,9 @@ assert "idle_probability_gate" in SIM
 assert "private.caleris_ai_adjust_duration_seconds('driver'" in SIM
 assert "training-roll" in SIM and "success_roll" in SIM
 assert "existing_workflow_not_ai_safe" in SIM
+assert "caleris_ai_simulation_decisions" in DECISION_PERSISTENCE
+assert "last_decision_seed=v_seed" in DECISION_PERSISTENCE
+assert "set status=v_status,skip_reason=v_reason,activity_ref=v_attempt_id" in DECISION_PERSISTENCE
 assert "p_human_duration_seconds" not in SIM
 assert "Run AI Simulation" in ADMIN and "Jalankan Season Reset" in ADMIN
 assert 'supabase.rpc("admin_run_ai_stage4_season_reset"' in ADMIN
