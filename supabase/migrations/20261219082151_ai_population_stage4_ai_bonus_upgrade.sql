@@ -382,6 +382,7 @@ begin
    if v_status='completed' then v_completed:=v_completed+1;
    elsif v_status='started' then v_started:=v_started+1;
    else v_skipped:=v_skipped+1; end if;
+   update public.caleris_ai_teams set last_activity_at=v_now,updated_at=v_now where team_id=v_ai.team_id;
   end loop;
  end loop;
 
