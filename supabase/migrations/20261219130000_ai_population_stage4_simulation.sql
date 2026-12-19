@@ -189,9 +189,11 @@ begin
        when coalesce((v_ai.personality_traits->>'risk_tolerance')::numeric,50)>=70 then 'hard'
        when coalesce((v_ai.personality_traits->>'risk_tolerance')::numeric,50)>=40 then 'normal'
        else 'light' end then 0 else 1 end,mode_key limit 1;
-     if not found then v_reason:='training_mode_unavailable'; end if;\n     select current_value into v_attribute from public.caleris_driver_development_attributes
+     if not found then v_reason:='training_mode_unavailable'; end if;
+     select current_value into v_attribute from public.caleris_driver_development_attributes
       where member_id=v_ai.member_id and attribute_key=v_training.attribute_key for update;
-     if v_reason is not null then null;\n     elsif not found or (v_training.attribute_key='mistake_rate' and v_attribute<=50)
+     if v_reason is not null then null;
+     elsif not found or (v_training.attribute_key='mistake_rate' and v_attribute<=50)
        or (v_training.attribute_key<>'mistake_rate' and v_attribute>=100) then
       v_reason:='training_attribute_at_limit';
      elsif exists(select 1 from public.caleris_driver_training_attempts where member_id=v_ai.member_id and status='started' and expires_at>v_now) then
