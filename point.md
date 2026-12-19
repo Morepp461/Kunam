@@ -17,6 +17,13 @@
 - Full implementation scope, five-stage delivery workflow, unresolved later-stage decisions, and audit evidence are tracked in docs/AI_POPULATION_AND_DIVISION_LIFECYCLE_SCOPE.md.
 
 
+## STAGE 3 — DIVISION LIFECYCLE, TAKEOVER, AND DYNAMIC ACTIVATION (APPROVED 19 DECEMBER 2026)
+
+- **Takeover voting tie:** the first public vote lasts 48 hours. If the result is tied at the selection cutoff, Admin opens exactly one second vote lasting 48 hours. If the second vote is also tied, the system selects the candidate Human Team with the highest average Team attributes among candidate Teams participating in that tied vote. No third vote is allowed. Admin retains final approval/finalization authority.
+- **Dynamic division activation:** evaluate only after the current season has been finalized during the End Season/Off Season transition. If every active Team slot across every currently active division is occupied by a valid, active Human Team, schedule the next sequential division for activation at the beginning of the following season. Never activate a division mid-season. Activate D3 (Caleris Tres), then D4 (Caleris Rookies), then D5 (Caleris Development); this delivery does not create D6.
+- **AI Team reserve lifecycle:** all 36 AI Teams remain persistent. When a Human Team replaces an AI Team, the displaced AI Team returns to the reserve/unassigned pool without deletion. Populate a newly activated division with exactly 12 eligible reserve AI Teams before activation. If fewer than 12 are eligible, fail closed, keep the previous active-division set unchanged, and alert Admin. A partially populated division must never activate.
+- **Division validity:** a slot counts as Human-occupied only when its canonical Team is active, valid, and assigned to an active division at the end-of-season evaluation. Every active division retains exactly 12 Team slots and capacity for 24 Drivers.
+
 ## PRIORITAS P0 — Round-by-Round Standings Progression
 
 - [x] Audit official Driver/Team standings, per-round points, result-entry Team attribution, active-season divisions, and completed-round lifecycle.
