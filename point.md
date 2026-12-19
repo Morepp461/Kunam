@@ -14,7 +14,7 @@
 - Every fifth-season Global Reset grants 20 Development Points to each individual Team entity and each individual Driver entity, Human and AI, not once per owner/account.
 - Confirmed Testing-only dummy fixture Teams are archived, retained canonically, and removed from active division assignment (`division_key = NULL`, `takeover_listed = false`). Their 25 Driver records, 27 economy contracts, completed-round results, standings, season snapshots, and audit history remain preserved. Production receives no fixture or AI seed rows.
 - Independent AI Team bankruptcy must atomically mark the Team bankrupt without deleting it, fill its active division slot from the reserve AI Team waiting list, and give the reserve Team zero points while preserving the bankrupt Team's existing season standings. The replacement is recorded as pending Admin review and Admins are notified. If no eligible reserve exists, record a `needs_reserve` blocker, alert Admins, and fail closed by blocking the next season roster sync until resolved.
-- Full implementation scope, five-stage delivery workflow, unresolved later-stage decisions, and audit evidence are tracked in docs/AI_POPULATION_AND_DIVISION_LIFECYCLE_SCOPE.md.
+- Full implementation scope, Stage 1–4 release evidence, and the approved six-batch Stage 6 delivery plan are tracked in docs/AI_POPULATION_AND_DIVISION_LIFECYCLE_SCOPE.md.
 
 
 ## STAGE 3 — DIVISION LIFECYCLE, TAKEOVER, AND DYNAMIC ACTIVATION (APPROVED 19 DECEMBER 2026)
