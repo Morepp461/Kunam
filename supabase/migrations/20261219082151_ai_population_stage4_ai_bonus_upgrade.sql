@@ -5,7 +5,7 @@ create or replace function private.ai_upgrade_development_reset_bonus(
 language plpgsql security definer set search_path='' as $function$
 declare
  v_member_id uuid;v_team_id uuid;v_asset_type text;v_old numeric(5,2);v_new numeric(5,2);
- v_delta numeric(5,2);v_cost numeric(20,2);v_discount numeric:=0;
+ v_delta numeric(5,2);v_cost numeric(20,2);v_discount numeric:=0;v_team_division text;
  v_bonus public.caleris_development_reset_bonus_accounts%rowtype;
  v_history_id uuid;v_idempotency text;
 begin
@@ -27,6 +27,8 @@ begin
   select team_id into v_team_id from public.caleris_ai_teams
    where team_id=p_entity_id and population_state='active' for update;
   if not found then raise exception 'Active AI Team entity not found.'; end if;
+  select lower(regexp_replace(coalesce(t.division_key,''),'[^a-z]','','g')) into v_team_division from public.teams t where t.id=v_team_id;
+  if v_team_division not in ('premio','zwei') then raise exception 'AI Team division is not eligible for Development upgrade.'; end if;
   select current_value into v_old from public.caleris_team_development_parts
    where team_id=v_team_id and part_key=p_attribute_key for update;
   v_asset_type:='TDP';
