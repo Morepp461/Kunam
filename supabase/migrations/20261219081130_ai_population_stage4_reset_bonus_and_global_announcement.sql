@@ -188,7 +188,7 @@ begin
   insert into public.caleris_driver_development_history(member_id,attribute_key,previous_value,new_value,ddp_spent,created_by,cash_eur_spent,payment_method)
   values(v_member.id,p_attribute_key,v_old,p_new_value,v_token_cost,p_actor_id,v_cash_cost,p_payment_method) returning id into v_history_id;
  end if;
- return jsonb_build_object('scope',p_scope,'attribute_key',p_attribute_key,'previous_value',v_old,'new_value',p_new_value,'point_delta',v_delta,'payment_method',p_payment_method,'cash_spent',v_cash_cost,'token_spent',v_token_cost,'remaining_cash',v_cash_remaining,'remaining_tokens',v_token_remaining,'remaining_reset_bonus',v_bonus_remaining,'instant',p_payment_method='reset_bonus','transaction',v_tx,'history_id',v_history_id);
+ return jsonb_build_object('scope',p_scope,'attribute_key',p_attribute_key,'previous_value',v_old,'new_value',p_new_value,'point_delta',v_delta,'payment_method',p_payment_method,'cash_spent',v_cash_cost,'token_spent',case when p_payment_method='reset_bonus' then 0 else v_token_cost end,'reset_bonus_spent',case when p_payment_method='reset_bonus' then v_token_cost else 0 end,'remaining_cash',v_cash_remaining,'remaining_tokens',v_token_remaining,'remaining_reset_bonus',v_bonus_remaining,'instant',p_payment_method='reset_bonus','transaction',v_tx,'history_id',v_history_id);
 end;
 $function$;
 
