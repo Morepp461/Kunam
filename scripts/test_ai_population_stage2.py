@@ -65,7 +65,8 @@ assert "REVOKE ALL ON FUNCTION" in AI_TEAM_RECRUITMENT
 
 assert "caleris_ai_respond_free_agent_contract_negotiation" in AI_DRIVER_RESPONSE
 assert "pending_registration" in AI_DRIVER_RESPONSE
-assert "p_action='accept'" in AI_DRIVER_RESPONSE and "p_action='reject'" in AI_DRIVER_RESPONSE and "p_action='counter'" in AI_DRIVER_RESPONSE
+assert "p_action not in ('accept','reject','counter')" in AI_DRIVER_RESPONSE
+assert "v_total_counters" in AI_DRIVER_RESPONSE and "is_counter" in AI_DRIVER_RESPONSE
 assert "caleris_driver_salary_bands" in AI_DRIVER_RESPONSE
 assert "REVOKE ALL ON FUNCTION" in AI_DRIVER_RESPONSE
 
@@ -79,7 +80,7 @@ assert "license_team_final_standings" in AI_BANKRUPTCY
 assert "bankrupt_reason" in AI_BANKRUPTCY_COLUMN_FIX
 assert "takeover_listed=false" in AI_REPLACEMENT_UNLIST
 assert "for update of ai,t skip locked" in AI_BANKRUPTCY.lower()
-assert "bankrupt_team_id uuid not null unique" in AI_BANKRUPTCY
+assert "bankrupt_team_id uuid not null unique" in AI_BANKRUPTCY.lower()
 assert "for update" in AI_DRIVER_RESPONSE.lower()
 
 print("AI population Stage 1–2 seed, identity, duration, continuity, public directory, fixture retirement, AI Team recruitment, and AI Driver negotiation checks passed.")
