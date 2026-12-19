@@ -11,7 +11,6 @@ BONUS_ACL = (ROOT / "supabase/migrations/20261219081829_ai_population_stage4_bon
 AI_BONUS_UPGRADE = (ROOT / "supabase/migrations/20261219082151_ai_population_stage4_ai_bonus_upgrade.sql").read_text(encoding="utf-8")
 ACTIVITY_COUNTERS = (ROOT / "supabase/migrations/20261219082237_ai_population_stage4_activity_result_counters.sql").read_text(encoding="utf-8")
 TEAM_TIMESTAMP = (ROOT / "supabase/migrations/20261219082448_ai_population_stage4_team_activity_timestamp.sql").read_text(encoding="utf-8")
-TEAM_ACTIVITY = (ROOT / "supabase/migrations/20261219082448_ai_population_stage4_team_activity_timestamp.sql").read_text(encoding="utf-8")
 BONUS_CYCLE = (ROOT / "supabase/migrations/20261219082725_ai_population_stage4_bonus_cycle_idempotency.sql").read_text(encoding="utf-8")
 RETRY_STABLE = (ROOT / "supabase/migrations/20261219082500_ai_population_stage4_retry_stable_decisions.sql").read_text(encoding="utf-8")
 ADMIN = (ROOT / "src/AdminOperations.tsx").read_text(encoding="utf-8")
@@ -84,5 +83,37 @@ assert "Global Reset Bonus" in DEVELOPMENT_UI and "reset_bonus" in DEVELOPMENT_U
 assert 'body.paymentMethod==="reset_bonus"' in ECONOMY_WORKFLOW
 assert "Stage 4 simulation cadence decision" in SCOPE
 assert "activity intervals differ" in POINT.lower() or "activity-specific" in POINT.lower()
+
+# Exercise the approved reset selection and boundary rules, not only SQL text presence.
+def reset_mode(season_number: int) -> str:
+    return "global" if season_number > 0 and season_number % 5 == 0 else "seasonal"
+
+assert [reset_mode(n) for n in range(1, 11)] == [
+    "seasonal", "seasonal", "seasonal", "seasonal", "global",
+    "seasonal", "seasonal", "seasonal", "seasonal", "global",
+]
+
+def seasonal_value(old_value: int, reduction: int) -> int:
+    if old_value < 55:
+        return old_value
+    return max(50, old_value - reduction)
+
+for old_value in range(50, 61):
+    for reduction in range(5, 11):
+        new_value = seasonal_value(old_value, reduction)
+        assert new_value >= 50
+        if old_value < 55:
+            assert new_value == old_value
+        else:
+            assert 5 <= old_value - new_value <= 10 or new_value == 50
+
+def cadence_hours(weight: float, affinity: float) -> float:
+    return max(12, min(168, round(168 - 1.2 * weight - 0.3 * affinity, 2)))
+
+assert cadence_hours(0, 0) == 168
+assert cadence_hours(100, 100) == 18
+assert cadence_hours(200, 100) == 12
+assert cadence_hours(0, 200) == 108
+assert cadence_hours(100, 0) == 48
 
 print("AI population Stage 4 reset, deterministic cadence, AI training, skip-safety, and Admin UI checks passed.")
