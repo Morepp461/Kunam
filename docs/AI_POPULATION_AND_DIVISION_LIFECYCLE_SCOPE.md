@@ -683,7 +683,7 @@ Append a dated entry with:
 
 ### 2026-12-19 — Migration parity and CI repair
 
-- **Migration parity verified:** Testing and Production both contain the eight Stage 1–2 migration versions `20261218171521`, `20261218175902`, `20261218180017`, `20261218180219`, `20261219014641`, `20261219014955`, `20261219015956`, and `20261219020235` with matching names. Production AI population remains zero.
+- **Migration parity verified:** Testing and Production both contain the nine Stage 1–2 migration versions `20261218171521`, `20261218175902`, `20261218180017`, `20261218180219`, `20261219014641`, `20261219014955`, `20261219015956`, `20261219020235`, and `20261219020610` with matching names. Production AI population remains zero.
 - **Ledger reconciliation:** Removed duplicate auto-generated ledger entries for the already-applied engine-manufacturing route migration, retaining the original shared version `20261218180219`; the migration file now uses the same version.
 - **Testing population reverified:** 36 AI Teams (12 Premio active, 12 Zwei active, 12 reserve), 84 AI Drivers all Free Agents, 24 active Team wallets, 84 Driver wallets, 84 Driver attribute rows, 672 Driver development rows, 576 Team development parts, and 13 archived fixture Teams.
 - **CI repair:** Updated `scripts/validate.py` to assert the AI-aware team/member directory contract rather than the old direct `teams` query. The previous CI run failed only at that stale source assertion after TypeScript, 263 unit tests, browser smoke, and build steps had passed. The corrected head is running full CI again.
@@ -700,3 +700,12 @@ Append a dated entry with:
 - **Migration parity:** Testing and Production both now carry matching Stage 1–2 versions through `20261219020235`. Production remains schema-only with zero AI population; Vercel's existing Testing DB binding is unchanged.
 - **Badge coverage expanded:** FIA Operations, Community Hub predictions, Brand Ecosystem, public Team/Driver history, progression charts, livery/admin selection, and the existing roster/market/profile surfaces now pass AI identity into the shared badge component.
 - **Still open:** final CI after the latest surface and public-view changes; deploy and smoke-test the updated `member-directory` Edge Function in Testing and Production; complete AI Team-side recruitment execution wiring and AI job-creation use of the 1.10× duration helper; verify the latest Vercel Preview and Stage 2 exit gate. Do not merge until all are green.
+
+
+### 2026-12-19 — Testing fixture roster deactivation
+
+- **Critical roster leak fixed:** archive rows existed for all 13 confirmed Testing fixtures, but their canonical `teams.division_key` values were still populated. `private.sync_season_roster` uses canonical division assignments for Driver eligibility, so leaving those values set could have reintroduced dummy fixtures into the next season.
+- **Versioned idempotent fix applied to both Supabase projects:** migration `20261219020610_ai_fixture_roster_deactivation.sql` clears `division_key` and `takeover_listed` only for Team IDs in `caleris_ai_fixture_archives`. It does not delete Teams, Drivers, contracts, standings, snapshots, results, or audit history.
+- **Post-migration verification:** exactly 12 active AI Teams remain in Premio and 12 in Zwei; all 13 fixture Teams have no active division; all 25 fixture Drivers and 27 economy contracts remain preserved; 50 completed rounds, 600 historical round-standing rows, and 24 historical final-standing rows remain intact.
+- **Production remains schema-only:** no AI population, fixture archive rows, or Testing fixture records were copied into Production. Migration history now matches across both projects through `20261219020610`.
+- **Still open:** latest CI and Preview must be rerun after the new migration and UI changes; updated `member-directory` Edge Function must be deployed and smoke-tested in both environments; Stage 2 still needs its final AI-side recruitment/job-duration integration and exit-gate QA.
