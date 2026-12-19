@@ -579,11 +579,11 @@ All items begin as **Not started**. Update status and evidence as work progresse
 - [x] Implement AI activity scheduling, per-entity cadence, phase-aware eligibility, deterministic decisions, persistence, locking, retry, and audit orchestration.
 - [ ] Implement AI Driver market offer-response executor (Stage 6 Batch 1).
 - [ ] Define and implement supported AI Driver feedback behavior (Stage 6 Batch 1; fail closed until an existing workflow is verified).
-- [ ] Implement regular AI Team Development project/upgrade executor beyond the existing Global Reset TDP bonus path (Stage 6 Batch 2).
-- [ ] Implement AI Team HQ project executor (Stage 6 Batch 2).
-- [ ] Implement AI Team commercial/sponsorship executor (Stage 6 Batch 3).
-- [ ] Implement AI Race Weekend pre-race preparation executor (Stage 6 Batch 4).
-- [ ] Define and implement the approved bounded AI risk-action whitelist and executor (Stage 6 Batch 5).
+- [ ] Implement regular AI Team Development project/upgrade executor beyond the existing Global Reset TDP bonus path (Stage 6 Batch 1).
+- [ ] Implement AI Team HQ project executor (Stage 6 Batch 1).
+- [ ] Implement AI Team commercial/sponsorship executor (Stage 6 Batch 2).
+- [ ] Implement AI Race Weekend pre-race preparation executor (Stage 6 Batch 2).
+- [ ] Define and implement the approved bounded AI risk-action whitelist and executor (Stage 6 Batch 3).
 - [x] Verify no contract, payroll, transfer, development, or economy side effects can duplicate.
 - [x] Keep orchestration compatible with a future scheduled worker.
 
