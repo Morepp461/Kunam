@@ -111,8 +111,8 @@ function FilterDirectory({ title, description, fields, columns = [] }: { title: 
   const [filters,setFilters]=useState<Record<string,string>>({});
   return <><div className="panel-filter-bar"><label className="panel-search"><Search size={16}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder={"Cari " + title.toLowerCase() + "..."}/></label>{fields.map(field=><label className="panel-filter" key={field}><span>{field}</span><select value={filters[field]||""} onChange={e=>setFilters(v=>({...v,[field]:e.target.value}))}><option value="">Semua</option><option value="available">Tersedia</option><option value="active">Aktif</option></select></label>)}</div>{columns.length>0&&<div className="panel-table-wrap"><table className="panel-data-table"><thead><tr>{columns.map(column=><th key={column}>{column}</th>)}</tr></thead><tbody><tr><td colSpan={columns.length}><span className="panel-table-empty">{query?"Tidak ada data yang cocok":"Menunggu data listing tersedia"}</span></td></tr></tbody></table></div>}<p className="panel-note">{description} Filter dan kolom sudah disiapkan; data resmi akan dihubungkan pada tahap integrasi database.</p></>;
 }
-type DirectoryDriver={id:string;character_name:string|null;role:string|null;team_id:string|null;license:string|null;public_member_id:string|null};
-type DirectoryTeam={id:string;name:string;division_key:string|null};
+type DirectoryDriver={id:string;character_name:string|null;role:string|null;team_id:string|null;license:string|null;public_member_id:string|null;is_ai?:boolean};
+type DirectoryTeam={id:string;name:string;division_key:string|null;is_ai?:boolean};
 type DirectorySnapshot={updatedAt:number;drivers:DirectoryDriver[];teams:DirectoryTeam[];marketValues:Record<string,number>;driverRatings:Record<string,number>};
 const DIRECTORY_CACHE_TTL=180_000;
 const directoryInFlight:Partial<Record<"drivers"|"teams",Promise<{snapshot?:DirectorySnapshot;error?:string}>>>={};
@@ -148,8 +148,8 @@ function LiveEntityDirectory({kind}:{kind:"drivers"|"teams"}){
       try{
        if(kind==="drivers"){
         const [driverResult,teamResult,marketResult]=await Promise.all([
-         supabase.from("caleris_driver_market_directory").select("id,character_name,role,team_id,license,public_member_id").eq("role","Driver").order("character_name").limit(250),
-         supabase.from("caleris_team_directory").select("id,name,division_key").order("name").limit(250),
+         supabase.from("caleris_driver_market_directory").select("id,character_name,role,team_id,license,public_member_id,is_ai").eq("role","Driver").order("character_name").limit(250),
+         supabase.from("caleris_team_directory").select("id,name,division_key,is_ai").order("name").limit(250),
          supabase.rpc("member_get_driver_market_values")
         ]);
         if(driverResult.error||teamResult.error)return {error:driverResult.error?.message||teamResult.error?.message||"Direktori gagal dimuat."};
@@ -218,7 +218,7 @@ function LiveEntityDirectory({kind}:{kind:"drivers"|"teams"}){
   <div className="panel-filter-bar"><label className="panel-search"><Search size={16}/><input value={query} onChange={event=>setQuery(event.target.value)} placeholder={kind==="drivers"?"Cari nama driver, lisensi, atau tim...":"Cari nama tim atau divisi..."}/></label></div>
   {error&&<p className="panel-table-empty" role="status">{error}</p>}
   {busy&&!total?<p className="panel-table-empty">Menghubungkan direktori resmi...</p>:<div className="panel-table-wrap"><table className="panel-data-table"><thead><tr>{columns.map(column=><th key={column}>{column}</th>)}</tr></thead><tbody>
-   {kind==="drivers"?visibleDrivers.map(driver=>{const team=teamById.get(driver.team_id||"");return <tr key={driver.id}><td><MemberProfileLink memberId={driver.public_member_id}>{driver.character_name||"Driver"}</MemberProfileLink></td><td>{driverRatings[driver.id]===undefined?"—":driverRatings[driver.id].toFixed(1)+"/100"}</td><td>{marketValues[driver.id]===undefined?"—":"€ "+marketValues[driver.id].toLocaleString("id-ID")}</td><td>{driver.license||"Belum ditetapkan"}</td><td>{team?<TeamProfileLink teamId={team.id}>{team.name}</TeamProfileLink>:"Independent"}</td><td>{team?.division_key||"—"}</td></tr>}):visibleTeams.map(team=><tr key={team.id}><td><TeamProfileLink teamId={team.id}>{team.name}</TeamProfileLink></td><td>{team.division_key||"—"}</td></tr>)}
+   {kind==="drivers"?visibleDrivers.map(driver=>{const team=teamById.get(driver.team_id||"");return <tr key={driver.id}><td><MemberProfileLink memberId={driver.public_member_id} isAI={Boolean(driver.is_ai)}>{driver.character_name||"Driver"}</MemberProfileLink></td><td>{driverRatings[driver.id]===undefined?"—":driverRatings[driver.id].toFixed(1)+"/100"}</td><td>{marketValues[driver.id]===undefined?"—":"€ "+marketValues[driver.id].toLocaleString("id-ID")}</td><td>{driver.license||"Belum ditetapkan"}</td><td>{team?<TeamProfileLink teamId={team.id} isAI={Boolean(team.is_ai)}>{team.name}</TeamProfileLink>:"Independent"}</td><td>{team?.division_key||"—"}</td></tr>}):visibleTeams.map(team=><tr key={team.id}><td><TeamProfileLink teamId={team.id}>{team.name}</TeamProfileLink></td><td>{team.division_key||"—"}</td></tr>)}
    {!total&&<tr><td colSpan={columns.length}><span className="panel-table-empty">{query?"Tidak ada hasil yang cocok.":"Belum ada data direktori."}</span></td></tr>}
   </tbody></table></div>}
   {pageCount>1&&<div className="panel-directory-pagination"><span>Halaman {page+1} dari {pageCount}</span><div><button type="button" className="action" disabled={page===0} onClick={()=>setPage(value=>Math.max(0,value-1))}>Sebelumnya</button><button type="button" className="action" disabled={page+1>=pageCount} onClick={()=>setPage(value=>Math.min(pageCount-1,value+1))}>Berikutnya</button></div></div>}
