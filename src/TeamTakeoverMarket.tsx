@@ -6,7 +6,7 @@ import {supabase} from "./lib/supabase";
 import {MemberProfileLink,TeamProfileLink} from "./EntityProfileLink";
 
 type Member={id:string;public_member_id:string;character_name:string|null;role:string|null;team_id:string|null;is_ai?:boolean};
-type Team={id:string;name:string;division_key:string|null;takeover_listed:boolean;latest_valuation:number|null;minimum_offer?:number|null;maximum_offer?:number|null};
+type Team={id:string;name:string;division_key:string|null;takeover_listed:boolean;latest_valuation:number|null;is_ai?:boolean;minimum_offer?:number|null;maximum_offer?:number|null};
 type Takeover={id:string;target_team_id:string;buyer_member_id:string;seller_member_id:string;valuation_id:string;agreed_amount:number|null;status:string;created_at:string;transaction_id?:string|null;settled_at?:string|null};
 type Offer={id:string;takeover_id:string;offered_by_member_id:string;offered_amount:number;response:string;note:string|null;created_at:string};
 const cash=(n:number)=>"€ "+Number(n||0).toLocaleString("id-ID",{maximumFractionDigits:2});
