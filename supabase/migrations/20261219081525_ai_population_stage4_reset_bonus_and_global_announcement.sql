@@ -57,6 +57,8 @@ begin
  return v_account_id;
 end;
 $function$;
+revoke all on function private.award_development_reset_bonus(text,uuid,uuid,numeric,uuid,text,text,uuid) from public,anon,authenticated;
+grant execute on function private.award_development_reset_bonus(text,uuid,uuid,numeric,uuid,text,text,uuid) to service_role;
 
 create or replace function public.member_get_development_reset_bonus(p_asset_type text)
 returns jsonb language plpgsql security definer set search_path='' as $function$
