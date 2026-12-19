@@ -228,9 +228,14 @@ Deno.serve(async (req: Request) => {
         const { data: m } = await admin.from("members").select("character_name,role,license,team_id").eq("id", ai.member_id).maybeSingle();
         if (!m) return respond(404, { error: "Profil member tidak ditemukan." });
         let teamName: string | null = null;
+        let teamIsAi = false;
         if (m.team_id) {
-          const { data: team } = await admin.from("teams").select("name").eq("id", m.team_id).maybeSingle();
+          const [{ data: team }, { data: aiTeam }] = await Promise.all([
+            admin.from("teams").select("name").eq("id", m.team_id).maybeSingle(),
+            admin.from("caleris_ai_teams").select("team_id").eq("team_id", m.team_id).maybeSingle(),
+          ]);
           teamName = team?.name ?? null;
+          teamIsAi = Boolean(aiTeam);
         }
         const [{ data: marketValue }, { data: reputation }, { data: fans }] = await Promise.all([
           m.role === "Driver" ? admin.rpc("caleris_get_public_driver_market_value", { p_member_id: ai.member_id }) : Promise.resolve({ data: null }),
@@ -242,7 +247,7 @@ Deno.serve(async (req: Request) => {
             premium_background_key: null, display_name: m.character_name || "Caleris AI Driver", first_name: null,
             last_name: null, web_nickname: null, driver_nickname: m.character_name, avatar_url: ai.avatar_url },
           character: { character_name: m.character_name, role: m.role, license: m.license, team_name: teamName,
-            team_id: m.team_id, market_value_eur: marketValue == null ? null : Number(marketValue), is_ai: true,
+            team_id: m.team_id, market_value_eur: marketValue == null ? null : Number(marketValue), is_ai: true, team_is_ai: teamIsAi,
             nationality: ai.nationality, hometown: ai.hometown, biography: ai.biography, personality_key: ai.personality_key },
           reputation: reputation ? { score: Number(reputation.score), band: String(reputation.band) } : null,
           total_fans: (fans ?? []).reduce((sum, row) => sum + Number(row.population ?? 0), 0),
