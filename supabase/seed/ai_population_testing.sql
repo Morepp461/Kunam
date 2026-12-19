@@ -57,6 +57,7 @@ begin
   v_country:=v_countries[((v_i-1)%14)+1];v_city:=v_cities[((v_i-1)%14)+1];
   v_archetype:=v_team_archetypes[((v_i-1)%8)+1];v_founded:=1997+((v_i*3)%28);
   insert into public.teams(name,division_key) values(v_name,v_division) returning id into v_team_id;
+  update public.teams set base_valuation=case when v_division='premio' then 120000000 when v_division='zwei' then 100000000 else base_valuation end where id=v_team_id;
   insert into public.caleris_ai_teams(team_id,ai_code,population_state,personality_key,personality_traits,activity_profile,development_profile,decision_seed)
   values(v_team_id,v_code,v_state,v_archetype||'_'||lpad(v_i::text,3,'0'),
    jsonb_build_object('risk_tolerance',35+(v_i*7%61),'financial_discipline',35+(v_i*11%61),'growth_ambition',35+(v_i*13%61),
