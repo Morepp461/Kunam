@@ -190,7 +190,7 @@ begin
  end if;
  return jsonb_build_object('scope',p_scope,'attribute_key',p_attribute_key,'previous_value',v_old,'new_value',p_new_value,'point_delta',v_delta,'payment_method',p_payment_method,'cash_spent',v_cash_cost,'token_spent',v_token_cost,'remaining_cash',v_cash_remaining,'remaining_tokens',v_token_remaining,'remaining_reset_bonus',v_bonus_remaining,'instant',p_payment_method='reset_bonus','transaction',v_tx,'history_id',v_history_id);
 end;
-$function$
+$function$;
 
 revoke all on function public.member_upgrade_development_attribute_legacy(uuid,text,text,numeric,text) from public,anon;
 grant execute on function public.member_upgrade_development_attribute_legacy(uuid,text,text,numeric,text) to authenticated,service_role;
@@ -231,7 +231,7 @@ begin
  returning id into v_job_id;
  return v_result||jsonb_build_object('status','running','job_id',v_job_id,'duration_hours',v_delta*3,'completes_at',v_due);
 end;
-$function$
+$function$;
 
 revoke all on function public.member_start_team_development_job(uuid,text,numeric,text) from public,anon;
 grant execute on function public.member_start_team_development_job(uuid,text,numeric,text) to authenticated,service_role;
@@ -392,7 +392,7 @@ begin
 
   return v_result;
 end;
-$function$
+$function$;
 
 revoke all on function public.admin_run_ai_stage4_season_reset(uuid) from public,anon;
 grant execute on function public.admin_run_ai_stage4_season_reset(uuid) to authenticated,service_role;
