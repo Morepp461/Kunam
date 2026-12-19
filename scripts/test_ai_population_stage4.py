@@ -14,6 +14,7 @@ TEAM_TIMESTAMP = (ROOT / "supabase/migrations/20261219082448_ai_population_stage
 BONUS_CYCLE = (ROOT / "supabase/migrations/20261219082725_ai_population_stage4_bonus_cycle_idempotency.sql").read_text(encoding="utf-8")
 AI_TEAM_DIVISION = (ROOT / "supabase/migrations/20261219083022_ai_population_stage4_ai_team_division_validation.sql").read_text(encoding="utf-8")
 RETRY_STABLE = (ROOT / "supabase/migrations/20261219082500_ai_population_stage4_retry_stable_decisions.sql").read_text(encoding="utf-8")
+DYNAMIC_DIVISION = (ROOT / "supabase/migrations/20261219083100_ai_population_stage4_dynamic_division_bonus_upgrade.sql").read_text(encoding="utf-8")
 ADMIN = (ROOT / "src/AdminOperations.tsx").read_text(encoding="utf-8")
 POINT = (ROOT / "point.md").read_text(encoding="utf-8")
 SCOPE = (ROOT / "docs/AI_POPULATION_AND_DIVISION_LIFECYCLE_SCOPE.md").read_text(encoding="utf-8")
@@ -73,6 +74,8 @@ assert "p_season_id::text||':driver:'" in RETRY_STABLE
 assert "p_season_id::text||':team:'" in RETRY_STABLE
 assert "coalesce(extract(epoch from v_schedule.last_processed_at)::bigint::text,'initial')" in RETRY_STABLE
 assert "hashtextextended(v_seed::text||':'||m.id::text,0)" in RETRY_STABLE
+assert "v_team_division is null or btrim(v_team_division)=''" in DYNAMIC_DIVISION
+assert "v_team_division not in ('premio','zwei')" not in DYNAMIC_DIVISION
 assert "p_human_duration_seconds" not in SIM
 assert "Run AI Simulation" in ADMIN and "Jalankan Season Reset" in ADMIN
 assert 'supabase.rpc("admin_run_ai_stage4_season_reset"' in ADMIN
