@@ -23,7 +23,7 @@ export default function TeamSummary(){
   if(memberError||!member?.team_id){setError(memberError?.message||"Akun belum terhubung ke tim.");setLoading(false);return;}
   const teamId=member.team_id;
   const [teamQ,sponsorQ,repQ,seasonQ,driverQ]=await Promise.all([
-   supabase.from("teams").select("id,name,division_key,is_ai").eq("id",teamId).maybeSingle(),
+   supabase.from("caleris_team_directory").select("id,name,division_key,is_ai").eq("id",teamId).maybeSingle(),
    supabase.from("caleris_sponsorship_contracts").select("id,sponsor_id,contract_amount,annual_contract_amount,status").eq("target_kind","team").eq("target_team_id",teamId).eq("status","active"),
    supabase.from("caleris_team_reputation").select("score").eq("team_id",teamId).maybeSingle(),
    supabase.from("license_seasons").select("id").eq("status","active").order("starts_on",{ascending:false}).limit(1).maybeSingle(),
