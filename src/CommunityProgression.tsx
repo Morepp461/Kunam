@@ -586,17 +586,18 @@ export default function CommunityProgression({ session, profile, toast }: Props)
                 return <div key={option.option_id} className="cp-result-row"><span>{option.label}</span><b>{formatNumber(option.votes)} · {percent.toFixed(1)}%</b><div className="cp-bar"><i style={{ width: `${percent}%` }} /></div></div>;
               })}
             </div>}
-            {isAdmin && ["open", "scheduled"].includes(poll.status) && <div className="cp-admin-actions">
+            {isAdmin && poll.poll_type === "division_takeover" && ["open", "closed"].includes(poll.status) && <p className="cp-muted">Voting takeover mengikuti aturan dua putaran. Finalisasi dan tie-break dilakukan melalui panel Division Takeover.</p>}
+            {isAdmin && poll.poll_type !== "division_takeover" && ["open", "scheduled"].includes(poll.status) && <div className="cp-admin-actions">
               <button onClick={() => void finalizePoll(poll.id, false)}>Finalisasi voting</button>
               <button onClick={() => void finalizePoll(poll.id, true)}>Finalisasi & publikasikan</button>
               <button onClick={() => void cancelPoll(poll.id)}>Batalkan voting</button>
             </div>}
-            {isAdmin && poll.status === "closed" && <div className="cp-admin-actions">
+            {isAdmin && poll.poll_type !== "division_takeover" && poll.status === "closed" && <div className="cp-admin-actions">
               <button onClick={() => void finalizePoll(poll.id, false)}>Finalisasi hasil</button>
               <button onClick={() => void finalizePoll(poll.id, true)}>Publikasikan hasil</button>
               <button onClick={() => void cancelPoll(poll.id)}>Batalkan voting</button>
             </div>}
-            {isAdmin && poll.status === "finalized" && <button onClick={() => void finalizePoll(poll.id, true)}>Publikasikan hasil</button>}
+            {isAdmin && poll.poll_type !== "division_takeover" && poll.status === "finalized" && <button onClick={() => void finalizePoll(poll.id, true)}>Publikasikan hasil</button>}
           </article>;
         })}
         {!polls.length && <article>Belum ada voting komunitas aktif.</article>}

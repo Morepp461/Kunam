@@ -272,6 +272,10 @@ function Application(){
   <Route path="/main-event/global" element={<PanelPage/>}/>
   <Route path="/main-event/caleris-premio" element={<PanelPage/>}/>
   <Route path="/main-event/caleris-zwei" element={<PanelPage/>}/>
+  <Route path="/main-event/caleris-tres" element={<PanelPage isAdmin={isAdmin}/>}/>
+  <Route path="/main-event/caleris-rookies" element={<PanelPage isAdmin={isAdmin}/>}/>
+  <Route path="/main-event/caleris-development" element={<PanelPage isAdmin={isAdmin}/>}/>
+  <Route path="/main-event/division-takeover" element={session&&!needsPaddockAccess&&(isAdmin||panelAccess.main_event)?<PanelPage/>:<Navigate to={session?(needsPaddockAccess?"/paddock-access":"/dashboard"):"/"} replace/>}/>
   <Route path="/main-event/regulation" element={<PanelPage/>}/>
   <Route path="/main-event/newsroom" element={<PanelPage/>}/>
   <Route path="/main-event/hall-of-fame" element={<PanelPage/>}/>
