@@ -106,9 +106,9 @@ begin
     v_old:=v_team.current_value;
     if v_mode='global' then
       v_new:=50;
-    elsif v_old>=5 then
+    elsif v_old>=55 then
       v_reduction:=5 + floor(random()*6);
-      v_new:=greatest(0,v_old-v_reduction);
+      v_new:=greatest(50,v_old-v_reduction);
     else
       continue;
     end if;
@@ -131,9 +131,9 @@ begin
     v_old:=v_driver.current_value;
     if v_mode='global' then
       v_new:=50;
-    elsif v_old>=5 then
+    elsif v_old>=55 then
       v_reduction:=5 + floor(random()*6);
-      v_new:=greatest(0,v_old-v_reduction);
+      v_new:=greatest(50,v_old-v_reduction);
     else
       continue;
     end if;
