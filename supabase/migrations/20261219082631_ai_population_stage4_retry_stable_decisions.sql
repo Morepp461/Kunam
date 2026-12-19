@@ -152,9 +152,14 @@ begin
      if v_target_attribute is null then
       v_status:='skipped';v_reason:='no_eligible_driver_bonus_attribute';
      else
-      v_upgrade_result:=private.ai_upgrade_development_reset_bonus('driver',v_ai.member_id,v_target_attribute,v_actor,v_run.id);
-      v_attempt_id:=nullif(v_upgrade_result->>'history_id','')::uuid;
-      v_action_result:=v_upgrade_result;v_status:='completed';v_driver_bonus_upgrades:=v_driver_bonus_upgrades+1;
+      begin
+       v_upgrade_result:=private.ai_upgrade_development_reset_bonus('driver',v_ai.member_id,v_target_attribute,v_actor,v_run.id);
+       v_attempt_id:=nullif(v_upgrade_result->>'history_id','')::uuid;
+       v_action_result:=v_upgrade_result;v_status:='completed';v_driver_bonus_upgrades:=v_driver_bonus_upgrades+1;
+      exception when others then
+       v_status:='skipped';v_reason:='ai_bonus_upgrade_rejected';
+       v_action_result:=jsonb_build_object('error',sqlerrm);
+      end;
      end if;
     else
      select c.* into v_training
@@ -263,9 +268,14 @@ begin
      if v_target_attribute is null then
       v_status:='skipped';v_reason:='no_eligible_team_bonus_attribute';
      else
-      v_upgrade_result:=private.ai_upgrade_development_reset_bonus('team',v_ai.team_id,v_target_attribute,v_actor,v_run.id);
-      v_contract_id:=nullif(v_upgrade_result->>'history_id','')::uuid;
-      v_action_result:=v_upgrade_result;v_status:='completed';v_team_bonus_upgrades:=v_team_bonus_upgrades+1;
+      begin
+       v_upgrade_result:=private.ai_upgrade_development_reset_bonus('team',v_ai.team_id,v_target_attribute,v_actor,v_run.id);
+       v_contract_id:=nullif(v_upgrade_result->>'history_id','')::uuid;
+       v_action_result:=v_upgrade_result;v_status:='completed';v_team_bonus_upgrades:=v_team_bonus_upgrades+1;
+      exception when others then
+       v_status:='skipped';v_reason:='ai_bonus_upgrade_rejected';
+       v_action_result:=jsonb_build_object('error',sqlerrm);
+      end;
      end if;
     end if;
    elsif v_activity.activity_key='recruitment' then
