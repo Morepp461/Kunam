@@ -1,11 +1,11 @@
 # CALERIS MASTERS — AI Population & Division Lifecycle Scope
 
 > **Document type:** Living scope and implementation tracker  
-> **Status:** Stage 1–2 implementation and QA verified; final merge/Production deployment closeout in progress  
+> **Status:** Stage 1–2 complete; merged to main, CI green, Vercel Production deployed and verified  
 > **Last updated:** 2026-12-19  
 > **Repository:** `Morepp461/Kunam`  
 > **Implementation branch:** `feat/ai-population-stage-1-2`  
-> **Implementation status:** Stage 1–2 code, population, recruitment, replacement, continuity, badge/profile integration, and integration QA are complete. Testing has 36 AI Teams (24 active, 12 reserve), 84 AI Drivers, and 13 archived dummy fixtures. Production remains schema-only. Both databases share all 17 Stage 1–2 migrations; `member-directory` Edge Function source hashes match (Testing v22 / Production v26). Current CI run `50431868126` passed and Vercel Preview `dpl_EwsTVy1c9ra1RRdYCjSZECCRGFVe` is READY with HTTP 200 smoke verification. Remaining gate: closeout PR CI/Preview, merge, then verify Vercel Production.
+> **Implementation status:** Stage 1–2 code, population, recruitment, replacement, continuity, badge/profile integration, and integration QA are complete. Testing has 36 AI Teams (24 active, 12 reserve), 84 AI Drivers, and 13 archived dummy fixtures. Production remains schema-only. Both databases share all 17 Stage 1–2 migrations; `member-directory` Edge Function source hashes match (Testing v22 / Production v26). Current CI run `50431868126` passed and Vercel Preview `dpl_EwsTVy1c9ra1RRdYCjSZECCRGFVe` is READY with HTTP 200 smoke verification. Final verification: PRs #497 and #498 merged; main CI #7779 passed; Vercel Production deployment for main commit `974ea5ddf90e68ded7a50d2cfa656baa782b0820` is READY and the live root and division routes return HTTP 200.
 
 ## 1. Purpose
 
@@ -734,3 +734,15 @@ Append a dated entry with:
 - **Supabase Edge Functions:** `member-directory` is ACTIVE in Testing v22 and Production v26 with matching source hash `a02c16200ee131c13fb55e760406b7955b2df48317be49e3d528140c843121da`.
 - **Database:** all 17 Stage 1–2 migration versions remain aligned across Testing and Production. Testing retains 36 AI Teams (24 active / 12 reserve), 84 AI Drivers, and 13 archived fixture Teams; Production remains schema-only with zero AI population. Vercel's existing Testing DB binding is unchanged.
 - **Remaining release gate:** validate the closeout branch's CI and Preview, merge only after both pass, then verify Vercel Production deployment and post-merge database/Edge Function state.
+
+
+### 2026-12-19 — Final Stage 1–2 Production deployment verified
+
+- **Merge:** PR #497 (implementation) merged as `bd4f172cf7eaecf723a86749eda1e40cf0df5651`; PR #498 (audit/closeout evidence) merged as `974ea5ddf90e68ded7a50d2cfa656baa782b0820`. Both are closed/merged.
+- **CI:** Caleris CI run #7779 for the final `main` commit completed successfully. The complete workflow, including AI population regression, browser smoke, schema parity, security, and integration checks, passed.
+- **Vercel Production:** deployment `dpl_GcLmnZBBufeQqqQw5ckMCaTCQEC7` for `main` commit `974ea5d` reached **READY**. `https://calerismasters.com/`, `/main-event/caleris-premio`, and `/main-event/caleris-zwei` returned HTTP 200. Preview deployment `dpl_2jPPbdUeqvuL813WgFBEH9siCak8` also reached READY.
+- **Supabase final read-only verification:** Testing has 36 AI Teams (24 active: 12 Premio + 12 Zwei; 12 reserve), 84 AI Drivers (84 free agents), and 13 archived fixture Teams. Production has zero AI Team, AI Driver, and fixture archive rows.
+- **Migration parity:** all 17 Stage 1–2 migration versions match exactly between Testing and Production. Other historical migrations remain environment-specific; no unrelated migrations were forced across.
+- **Edge Function parity:** `member-directory` ACTIVE in Testing v22 and Production v26 with identical source hash `a02c16200ee131c13fb55e760406b7955b2df48317be49e3d528140c843121da`.
+- **Environment safety:** Vercel's existing live database binding remains pointed at Testing; no environment variables or Supabase project bindings were changed.
+- **Stage 3 readiness:** Stage 1–2 exit gates are closed. Promotion/relegation, takeover exchange/voting, and dynamic D3–D5 activation remain unimplemented and are reserved for Stage 3. No Stage 3 work was mixed into this release.
