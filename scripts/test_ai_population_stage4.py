@@ -1,0 +1,36 @@
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+RESET = (ROOT / "supabase/migrations/20261219123000_ai_population_stage4_season_reset.sql").read_text(encoding="utf-8")
+SIM = (ROOT / "supabase/migrations/20261219130000_ai_population_stage4_simulation.sql").read_text(encoding="utf-8")
+ADMIN = (ROOT / "src/AdminOperations.tsx").read_text(encoding="utf-8")
+POINT = (ROOT / "point.md").read_text(encoding="utf-8")
+SCOPE = (ROOT / "docs/AI_POPULATION_AND_DIVISION_LIFECYCLE_SCOPE.md").read_text(encoding="utf-8")
+
+assert "admin_run_ai_stage4_season_reset" in RESET
+assert "mod(v_season_number,5)=0" in RESET
+assert "period_type='off_season'" in RESET
+assert "greatest(0,v_old-v_reduction)" in RESET
+assert "5 + floor(random()*6)" in RESET
+assert "'TDP',null,v_team_id,20,'admin_adjustment'" in RESET
+assert "'DDP',v_member_id,null,20,'admin_adjustment'" in RESET
+assert "ai-stage4-global-reset:" in RESET
+assert "caleris_ai_stage4_reset_events" in RESET
+assert "private.enqueue_caleris_notification" in RESET
+assert "exists(select 1 from public.site_admins" in RESET
+assert "admin_run_ai_population_simulation" in SIM
+assert "caleris_ai_activity_schedule" in SIM
+assert "caleris_ai_simulation_decisions" in SIM
+assert "activity_weight" in SIM and "personality_affinity" in SIM
+assert "idle_probability_gate" in SIM
+assert "private.caleris_ai_adjust_duration_seconds('driver'" in SIM
+assert "training-roll" in SIM and "success_roll" in SIM
+assert "existing_workflow_not_ai_safe" in SIM
+assert "p_human_duration_seconds" not in SIM
+assert "Run AI Simulation" in ADMIN and "Jalankan Season Reset" in ADMIN
+assert 'supabase.rpc("admin_run_ai_stage4_season_reset"' in ADMIN
+assert 'supabase.rpc("admin_run_ai_population_simulation"' in ADMIN
+assert "Stage 4 simulation cadence decision" in SCOPE
+assert "activity intervals differ" in POINT.lower() or "activity-specific" in POINT.lower()
+
+print("AI population Stage 4 reset, deterministic cadence, AI training, skip-safety, and Admin UI checks passed.")
