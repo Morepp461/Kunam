@@ -7,6 +7,7 @@ const core = read("supabase/migrations/20261219100000_division_lifecycle_stage3_
 const takeover = read("supabase/migrations/20261219101000_division_takeover_stage3.sql");
 const notices = read("supabase/migrations/20261219102000_division_takeover_notifications.sql");
 const roster = read("supabase/migrations/20261219103000_ai_only_division_roster_sync.sql");
+const divisionCopy = read("supabase/migrations/20261219104000_clone_prior_divisions_into_next_season.sql");
 const panels = read("src/PanelPages.tsx");
 const layout = read("src/MainLayout.tsx");
 const community = read("src/CommunityProgression.tsx");
@@ -42,6 +43,12 @@ describe("Stage 3 division lifecycle", () => {
     expect(core).toMatch(/join public\.caleris_ai_teams ai on ai\.team_id=ranked\.team_id and ai\.population_state='active'/i);
     expect(core).toMatch(/population_state='reserve'/i);
     expect(core).toMatch(/No promotion\/relegation changes were applied/i);
+  });
+
+  it("copies every prior active division into the next draft season before evaluating expansion", () => {
+    expect(divisionCopy).toMatch(/select p_next_season_id,d\.division_key,d\.division_name,'draft'/);
+    expect(divisionCopy).toMatch(/where d\.season_id=v_prior\.id and d\.status='completed'/);
+    expect(divisionCopy).toMatch(/on conflict\(season_id,division_key\) do nothing/);
   });
 
   it("opens the next division only after all current slots are valid Human Teams and only up to D5", () => {
