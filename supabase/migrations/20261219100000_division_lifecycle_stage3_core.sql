@@ -352,7 +352,6 @@ begin
   'division_activation',coalesce(v_division_activation,jsonb_build_object('status','not_required')));
 end;
 $$;
-SQL
 CREATE OR REPLACE FUNCTION private.caleris_replace_ai_team_with_human_team(p_new_team_id uuid, p_division_key text, p_registration_id uuid, p_actor_id uuid)
  RETURNS jsonb
  LANGUAGE plpgsql
