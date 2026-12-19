@@ -217,7 +217,37 @@ Deno.serve(async (req: Request) => {
         ? await profileQuery.eq("member_id", memberId).maybeSingle()
         : await profileQuery.eq("public_member_id", memberId.toUpperCase()).maybeSingle();
       if (error) return respond(500, { error: "Profil member gagal dimuat." });
-      if (!p) return respond(404, { error: "Profil member tidak ditemukan." });
+      if (!p) {
+        const aiQuery = admin.from("caleris_ai_drivers")
+          .select("member_id,public_member_id,nationality,hometown,biography,avatar_url,personality_key")
+          .limit(1);
+        const { data: ai } = isInternalMemberUuid
+          ? await aiQuery.eq("member_id", memberId).maybeSingle()
+          : await aiQuery.eq("public_member_id", memberId.toUpperCase()).maybeSingle();
+        if (!ai) return respond(404, { error: "Profil member tidak ditemukan." });
+        const { data: m } = await admin.from("members").select("character_name,role,license,team_id").eq("id", ai.member_id).maybeSingle();
+        if (!m) return respond(404, { error: "Profil member tidak ditemukan." });
+        let teamName: string | null = null;
+        if (m.team_id) {
+          const { data: team } = await admin.from("teams").select("name").eq("id", m.team_id).maybeSingle();
+          teamName = team?.name ?? null;
+        }
+        const [{ data: marketValue }, { data: reputation }, { data: fans }] = await Promise.all([
+          m.role === "Driver" ? admin.rpc("caleris_get_public_driver_market_value", { p_member_id: ai.member_id }) : Promise.resolve({ data: null }),
+          admin.from("caleris_user_reputation").select("score,band").eq("member_id", ai.member_id).maybeSingle(),
+          admin.from("caleris_fan_populations").select("population").eq("entity_kind", "driver").eq("member_id", ai.member_id),
+        ]);
+        return respond(200, {
+          profile: { public_member_id: ai.public_member_id, premium_verified: false, premium_frame_key: null,
+            premium_background_key: null, display_name: m.character_name || "Caleris AI Driver", first_name: null,
+            last_name: null, web_nickname: null, driver_nickname: m.character_name, avatar_url: ai.avatar_url },
+          character: { character_name: m.character_name, role: m.role, license: m.license, team_name: teamName,
+            team_id: m.team_id, market_value_eur: marketValue == null ? null : Number(marketValue), is_ai: true,
+            nationality: ai.nationality, hometown: ai.hometown, biography: ai.biography, personality_key: ai.personality_key },
+          reputation: reputation ? { score: Number(reputation.score), band: String(reputation.band) } : null,
+          total_fans: (fans ?? []).reduce((sum, row) => sum + Number(row.population ?? 0), 0),
+        });
+      }
       const publicProfile = await withAvatar(p as ProfileRow);
       let character: Record<string, unknown> | null = null;
       if (p.member_id) {
@@ -241,7 +271,11 @@ Deno.serve(async (req: Request) => {
               marketValueEur = marketValue == null ? null : Number(marketValue);
             }
           }
-          character = { character_name: m.character_name, role: m.role, license: m.license, team_name: teamName, team_id: m.team_id, market_value_eur: marketValueEur };
+          const { data: ai } = await admin.from("caleris_ai_drivers")
+            .select("nationality,hometown,biography,personality_key").eq("member_id", p.member_id).maybeSingle();
+          character = { character_name: m.character_name, role: m.role, license: m.license, team_name: teamName, team_id: m.team_id,
+            market_value_eur: marketValueEur, is_ai: Boolean(ai), nationality: ai?.nationality ?? null, hometown: ai?.hometown ?? null,
+            biography: ai?.biography ?? null, personality_key: ai?.personality_key ?? null };
         }
       }
       let publicReputation: { score: number; band: string } | null = null;
@@ -266,8 +300,12 @@ Deno.serve(async (req: Request) => {
       if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(teamId)) {
         return respond(400, { error: "Team ID tidak valid." });
       }
-      const { data: team, error: teamError } = await admin.from("teams")
+      const { data: teamRow, error: teamError } = await admin.from("teams")
         .select("id,name,division_key").eq("id", teamId).maybeSingle();
+      const { data: aiTeam } = await admin.from("caleris_ai_teams")
+        .select("ai_code,population_state,personality_key").eq("team_id", teamId).maybeSingle();
+      const team = teamRow ? { ...teamRow, is_ai: Boolean(aiTeam), ai_code: aiTeam?.ai_code ?? null,
+        ai_population_state: aiTeam?.population_state ?? null, ai_personality_key: aiTeam?.personality_key ?? null } : null;
       if (teamError) return respond(500, { error: "Profil tim gagal dimuat." });
       if (!team) return respond(404, { error: "Tim tidak ditemukan." });
       const { data: roster, error: rosterError } = await admin.from("members")
@@ -282,14 +320,20 @@ Deno.serve(async (req: Request) => {
         : { data: [], error: null };
       if (profilesError) return respond(500, { error: "Identitas publik roster gagal dimuat." });
       const profileByMember = new Map((profiles || []).map((profile) => [profile.member_id, profile]));
+      const rosterIds = (roster || []).map((member) => member.id);
+      const { data: aiRoster } = rosterIds.length
+        ? await admin.from("caleris_ai_drivers").select("member_id,public_member_id,avatar_url").in("member_id", rosterIds)
+        : { data: [] };
+      const aiByMember = new Map((aiRoster || []).map((row) => [row.member_id, row]));
       const publicRoster = await Promise.all((roster || []).map(async (member) => {
         const profile = profileByMember.get(member.id);
+        const ai = aiByMember.get(member.id);
         const publicProfile = profile ? await withAvatar(profile as ProfileRow) : null;
         return {
           member_id: member.id, character_name: member.character_name, role: member.role,
-          license: member.license, public_member_id: publicProfile?.public_member_id ?? null,
+          license: member.license, public_member_id: ai?.public_member_id ?? publicProfile?.public_member_id ?? null,
           display_name: publicProfile?.display_name ?? member.character_name ?? "Member",
-          avatar_url: publicProfile?.avatar_url ?? null
+          avatar_url: ai?.avatar_url ?? publicProfile?.avatar_url ?? null, is_ai: Boolean(ai),
         };
       }));
       const [{ data: liveryRow, error: liveryError }, { data: activeContracts, error: sponsorContractsError }] = await Promise.all([
