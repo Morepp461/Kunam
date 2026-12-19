@@ -12,6 +12,7 @@ AI_BONUS_UPGRADE = (ROOT / "supabase/migrations/20261219082151_ai_population_sta
 ACTIVITY_COUNTERS = (ROOT / "supabase/migrations/20261219082237_ai_population_stage4_activity_result_counters.sql").read_text(encoding="utf-8")
 TEAM_TIMESTAMP = (ROOT / "supabase/migrations/20261219082448_ai_population_stage4_team_activity_timestamp.sql").read_text(encoding="utf-8")
 BONUS_CYCLE = (ROOT / "supabase/migrations/20261219082725_ai_population_stage4_bonus_cycle_idempotency.sql").read_text(encoding="utf-8")
+AI_TEAM_DIVISION = (ROOT / "supabase/migrations/20261219083022_ai_population_stage4_ai_team_division_validation.sql").read_text(encoding="utf-8")
 RETRY_STABLE = (ROOT / "supabase/migrations/20261219082500_ai_population_stage4_retry_stable_decisions.sql").read_text(encoding="utf-8")
 ADMIN = (ROOT / "src/AdminOperations.tsx").read_text(encoding="utf-8")
 POINT = (ROOT / "point.md").read_text(encoding="utf-8")
@@ -61,6 +62,7 @@ assert "financial_discipline" in DECISION_PERSISTENCE
 assert "private.ai_upgrade_development_reset_bonus" in AI_BONUS_UPGRADE
 assert "ai_upgrade_development_reset_bonus('driver'" in AI_BONUS_UPGRADE
 assert "ai_upgrade_development_reset_bonus('team'" in AI_BONUS_UPGRADE
+assert "v_team_division not in ('premio','zwei')" in AI_TEAM_DIVISION
 assert "driver_bonus_upgrades" in ACTIVITY_COUNTERS
 assert "team_bonus_upgrades" in ACTIVITY_COUNTERS
 assert "team_recruitments" in ACTIVITY_COUNTERS
