@@ -127,6 +127,7 @@ export default function DivisionTakeover() {
             </div>
 
             <div className="division-takeover-actions">
+              {!first.poll_id && pending.length > slots && <span className="division-takeover-vote-clock">Voting dua putaran hanya dibuka jika masih ada minimal 4 hari sebelum batas H-2 (H-6 sebelum Pre Season). Jika tidak cukup, FIA/Admin memilih manual.</span>}
               {!first.poll_id && pending.length > slots && <button className="action" disabled={Boolean(actionKey)} onClick={() => void run(group.targetKey, "admin_open_division_takeover_vote", {p_target_division_key: group.targetKey})}><Vote size={14}/> Buka voting 48 jam</button>}
               {voteStatus === "open" && voteEnded && <button className="action" disabled={Boolean(actionKey)} onClick={() => void run(group.targetKey, "admin_resolve_division_takeover_vote", {p_target_division_key: group.targetKey})}><Gavel size={14}/> Selesaikan voting</button>}
               {voteStatus === "open" && !voteEnded && endsAt && <span className="division-takeover-vote-clock"><Clock3 size={14}/> {first.poll_round === 2 ? "Final vote ditutup " : "Voting ditutup "}{endsAt.toLocaleString("id-ID")}</span>}

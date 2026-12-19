@@ -73,7 +73,7 @@ describe("Stage 3 takeover workflow", () => {
   it("restricts applications to adjacent divisions and the End Season through H-2 window", () => {
     expect(takeover).toMatch(/next_pre\.starts_on-2/);
     expect(takeover).toMatch(/caleris_division_takeover_application_window/);
-    expect(takeover).toMatch(/<=next_pre\.starts_on/);
+    expect(takeover).toMatch(/<=next_pre\.starts_on-2/);
     expect(takeover).toMatch(/upper_t\.tier=source_t\.tier-1/);
     expect(takeover).toMatch(/target_division_key/);
     expect(takeover).toMatch(/if v_count<=v_slots then raise exception 'voting_not_required'/);
@@ -90,6 +90,7 @@ describe("Stage 3 takeover workflow", () => {
     expect(takeover).toMatch(/round_number=2/);
     expect(takeover).toMatch(/second_vote_required/);
     expect(takeover).toMatch(/second_vote_open/);
+    expect(takeover).toMatch(/np\.starts_on-2/);
     expect(takeover).toMatch(/insufficient_time_for_two_vote_rounds_use_admin_selection/);
     expect(takeover).toMatch(/avg\(dp\.current_value\)/i);
     expect(takeover).toMatch(/team_attribute_average_also_tied/);
@@ -122,6 +123,7 @@ describe("Stage 3 pages and roster compatibility", () => {
     expect(takeoverUi).toMatch(/pending\.length > slots/);
     expect(takeoverUi).toMatch(/target_division_key/);
     expect(takeoverUi).toMatch(/memberResult\.data\?\.role === "FIA"/);
+    expect(takeoverUi).toMatch(/H-6 sebelum Pre Season/);
     expect(takeoverUi).not.toContain("Buka voting kedua");
   });
 
