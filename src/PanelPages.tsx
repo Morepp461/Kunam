@@ -5,6 +5,7 @@ const CareerManagement = lazy(() => import("./CareerManagement"));
 const DiscordBroadcastPanel = lazy(() => import("./DiscordBroadcastPanel"));
 const CalerisEcosystem = lazy(() => import("./CalerisEcosystem"));
 const TeamSummary = lazy(() => import("./TeamSummary"));
+const DivisionTakeover = lazy(() => import("./DivisionTakeover"));
 import { Link, useLocation } from "react-router-dom";
 import { supabase } from "./lib/supabase";
 import type { CompetitionChartMode } from "./CompetitionCharts";
@@ -24,6 +25,10 @@ export const panelGroups: PanelGroup[] = [
     { path: "global", label: "Global", description: "Overview seluruh kompetisi Caleris Masters." },
     { path: "caleris-premio", label: "Caleris Premio", description: "Data dan statistik khusus divisi Premio." },
     { path: "caleris-zwei", label: "Caleris Zwei", description: "Data dan statistik khusus divisi Zwei." },
+    { path: "caleris-tres", label: "Caleris Tres", description: "Data dan statistik khusus divisi Tres." },
+    { path: "caleris-rookies", label: "Caleris Rookies", description: "Data dan statistik khusus divisi Rookies." },
+    { path: "caleris-development", label: "Caleris Development", description: "Data dan statistik khusus divisi Development." },
+    { path: "division-takeover", label: "Division Takeover", description: "Pengajuan dan persetujuan pertukaran slot Human Team dengan AI Team." },
     { path: "transfer-market", label: "Transfer Market", description: "Daftar driver dan informasi nilai pasar." },
     { path: "fia-announcement", label: "FIA Announcement", description: "Pengumuman resmi dari FIA." },
     { path: "job-search", label: "Job Search", description: "Lowongan kursi driver yang tersedia." },
@@ -121,7 +126,7 @@ let directoryRatingsInFlight:Promise<{ratings?:Record<string,number>;error?:stri
 const DIRECTORY_PAGE_SIZE=20;
 const directoryCache:Partial<Record<"drivers"|"teams",DirectorySnapshot>>={};
 
-function LiveEntityDirectory({kind}:{kind:"drivers"|"teams"}){
+function LiveEntityDirectory({kind,divisionKey}:{kind:"drivers"|"teams";divisionKey?:string}){
  const [drivers,setDrivers]=useState<DirectoryDriver[]>([]);
  const [teams,setTeams]=useState<DirectoryTeam[]>([]);
  const [marketValues,setMarketValues]=useState<Record<string,number>>({});
@@ -203,10 +208,11 @@ function LiveEntityDirectory({kind}:{kind:"drivers"|"teams"}){
   return()=>{active=false};
  },[kind]);
  useEffect(()=>{setPage(0)},[query,kind]);
- const teamById=useMemo(()=>new Map(teams.map(team=>[team.id,team])),[teams]);
+ const scopedTeams=useMemo(()=>divisionKey?teams.filter(team=>team.division_key?.toLowerCase()===divisionKey.toLowerCase()):teams,[teams,divisionKey]);
+ const teamById=useMemo(()=>new Map(scopedTeams.map(team=>[team.id,team])),[scopedTeams]);
  const needle=query.trim().toLocaleLowerCase("id-ID");
- const filteredDrivers=useMemo(()=>drivers.filter(driver=>[driver.character_name,driver.license,teamById.get(driver.team_id||"")?.name].some(value=>String(value||"").toLocaleLowerCase("id-ID").includes(needle))),[drivers,teamById,needle]);
- const filteredTeams=useMemo(()=>teams.filter(team=>[team.name,team.division_key].some(value=>String(value||"").toLocaleLowerCase("id-ID").includes(needle))),[teams,needle]);
+ const filteredDrivers=useMemo(()=>drivers.filter(driver=>(!divisionKey||(Boolean(driver.team_id)&&teamById.has(driver.team_id||"")))&&[driver.character_name,driver.license,teamById.get(driver.team_id||"")?.name].some(value=>String(value||"").toLocaleLowerCase("id-ID").includes(needle))),[drivers,teamById,needle,divisionKey]);
+ const filteredTeams=useMemo(()=>scopedTeams.filter(team=>[team.name,team.division_key].some(value=>String(value||"").toLocaleLowerCase("id-ID").includes(needle))),[scopedTeams,needle]);
  const total=kind==="drivers"?filteredDrivers.length:filteredTeams.length;
  const pageCount=Math.max(1,Math.ceil(total/DIRECTORY_PAGE_SIZE));
  const visibleDrivers=filteredDrivers.slice(page*DIRECTORY_PAGE_SIZE,(page+1)*DIRECTORY_PAGE_SIZE);
@@ -246,25 +252,53 @@ function AttributePage({ title, attributes }: { title: string; attributes: strin
   return <><Heading eyebrow="Development" title={title} description="Panel pengembangan atribut. Nilai atribut dibatasi pada rentang 50 sampai 100."/><AttributeChart attributes={attributes} title={title}/></>;
 }
 
-export default function PanelPage() {
+export default function PanelPage({isAdmin=false}:{isAdmin?:boolean}={}) {
   const location=useLocation();
+  const [divisionGate,setDivisionGate]=useState<{checked:boolean;allowed:boolean}>({checked:false,allowed:true});
   const parts=location.pathname.split("/").filter(Boolean);
   const group=panelGroups.find(item=>item.path===parts[0]);
   const tab=group?.tabs.find(item=>item.path===parts[1]);
   const detail=parts[2];
   const base=group&&tab?"/"+group.path+"/"+tab.path:"/dashboard";
+  const divisionKeys:Record<string,string>={"caleris-premio":"premio","caleris-zwei":"zwei","caleris-tres":"tres","caleris-rookies":"rookies","caleris-development":"development"};
+  useEffect(()=>{
+    const divisionKey=group?.path==="main-event"?divisionKeys[tab?.path||""]:undefined;
+    if(!divisionKey){setDivisionGate({checked:true,allowed:true});return;}
+    let active=true;
+    async function checkAccess(){
+      if(!supabase){if(active)setDivisionGate({checked:true,allowed:false});return;}
+      const {data:auth}=await supabase.auth.getUser();
+      const userId=auth.user?.id;
+      const [seasonResult,adminResult]=await Promise.all([
+        supabase.from("license_seasons").select("id").in("status",["active","completed"]).order("starts_on",{ascending:false}).limit(1).maybeSingle(),
+        userId?supabase.from("site_admins").select("user_id").eq("user_id",userId).maybeSingle():Promise.resolve({data:null,error:null})
+      ]);
+      let visible=false;
+      if(seasonResult.data?.id){
+        const {data}=await supabase.from("license_season_divisions").select("id").eq("season_id",seasonResult.data.id).eq("division_key",divisionKey).in("status",["active","completed"]).maybeSingle();
+        visible=Boolean(data);
+      }
+      if(active)setDivisionGate({checked:true,allowed:visible||Boolean(adminResult.data)||isAdmin});
+    }
+    void checkAccess().catch(()=>{if(active)setDivisionGate({checked:true,allowed:false});});
+    return()=>{active=false;};
+  },[group?.path,tab?.path,isAdmin]);
   if(!group||!tab)return <section className="workspace"><Heading eyebrow="Caleris Workspace" title="Panel tidak ditemukan" description="Halaman yang diminta belum terdaftar."/><EmptyPanel title="Route tidak tersedia" body="Gunakan navigasi panel untuk membuka halaman yang tersedia."/></section>;
 
   const title=tab.label;
+  if(divisionKeys[tab.path]&&!divisionGate.checked)return <section className="workspace"><Heading eyebrow="Division Access" title={title} description="Memeriksa status aktivasi divisi."/><EmptyPanel title="Memeriksa akses divisi" body="Status aktivasi divisi sedang diverifikasi."/></section>;
+  if(divisionKeys[tab.path]&&!divisionGate.allowed)return <section className="workspace"><Heading eyebrow="Division Access" title={title} description="Divisi ini belum aktif."/><EmptyPanel title="Divisi belum tersedia" body="Halaman divisi yang belum aktif hanya dapat diakses Admin."/></section>;
+  if(tab.path==="division-takeover")return <Suspense fallback={<div className="workspace-card"><p className="muted">Memuat Division Takeover...</p></div>}><DivisionTakeover/></Suspense>;
   if(tab.path==="newsroom")return <CalerisEcosystem mode="news"/>;
   if(tab.path==="hall-of-fame")return <CalerisEcosystem mode="hall"/>;
-  const isDivision=tab.path==="global"||tab.path==="caleris-premio"||tab.path==="caleris-zwei";
+  const isDivision=["global","caleris-premio","caleris-zwei","caleris-tres","caleris-rookies","caleris-development"].includes(tab.path);
   if(isDivision){
+    const divisionKey=divisionKeys[tab.path];
     const cards=tab.path==="global"?globalCards:[["calendar","Calendar","Kalender balap divisi",CalendarDays],["results","Results","Hasil sesi dan balapan",ClipboardList],...globalCards] as const;
     if(detail){
       const selected=cards.find(card=>card[0]===detail);
       const chartPages=["driver-ranking","team-ranking","engine-ranking","statistic","comparison"];
-      return <section className="workspace"><Link className="back-link" to={base}><ArrowLeft size={15}/> Kembali ke {title}</Link><Heading eyebrow={title+" · Event Data"} title={selected?.[1]||detail.replaceAll("-"," ")} description={selected?.[2]||"Detail data kompetisi."}/>{chartPages.includes(detail)?<><Suspense fallback={<div className="workspace-card"><p className="muted">Memuat grafik...</p></div>}><CompetitionCharts mode={detail as CompetitionChartMode} divisionKey={tab.path}/></Suspense></>:detail==="driver-list"?<LiveEntityDirectory kind="drivers"/>:detail==="team-list"?<LiveEntityDirectory kind="teams"/>:detail==="rookie-of-the-season"?<EmptyPanel title="Data rookie belum tersedia" body="Rookie of the Season akan menampilkan data resmi setelah sumber klasemen dan status rookie terhubung."/>:<EmptyPanel title="Data belum tersedia" body="Halaman detail sudah disiapkan. Data aktual akan ditampilkan setelah sumber data kompetisi tersedia."/>}</section>;
+      return <section className="workspace"><Link className="back-link" to={base}><ArrowLeft size={15}/> Kembali ke {title}</Link><Heading eyebrow={title+" · Event Data"} title={selected?.[1]||detail.replaceAll("-"," ")} description={selected?.[2]||"Detail data kompetisi."}/>{chartPages.includes(detail)?<><Suspense fallback={<div className="workspace-card"><p className="muted">Memuat grafik...</p></div>}><CompetitionCharts mode={detail as CompetitionChartMode} divisionKey={divisionKey||tab.path}/></Suspense></>:detail==="driver-list"?<LiveEntityDirectory kind="drivers" divisionKey={divisionKey}/>:detail==="team-list"?<LiveEntityDirectory kind="teams" divisionKey={divisionKey}/>:detail==="rookie-of-the-season"?<EmptyPanel title="Data rookie belum tersedia" body="Rookie of the Season akan menampilkan data resmi setelah sumber klasemen dan status rookie terhubung."/>:<EmptyPanel title="Data belum tersedia" body="Halaman detail sudah disiapkan. Data aktual akan ditampilkan setelah sumber data kompetisi tersedia."/>}</section>;
     }
     return <section className="workspace"><Heading eyebrow="Main Event" title={title} description={tab.description}/><CardGrid items={cards as any} base={base}/></section>;
   }

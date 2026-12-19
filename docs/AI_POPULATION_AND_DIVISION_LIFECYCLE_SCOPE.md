@@ -228,6 +228,7 @@ During the configured takeover window:
 - Only teams that have submitted a valid application may appear as candidates in a public vote.
 - Any eligible community member may participate in a voting event opened by Admin, using the existing Community Voting system.
 - If the number of applicants does not exceed the number of available AI slots, no vote is needed; applications proceed to Admin review/approval.
+- **Approved voting tie rule (2026-12-19):** the first vote runs for 48 hours. If the selection result is tied, Admin opens one second vote for 48 hours. If the second vote is also tied, the system selects the candidate Team with the highest average attributes among the candidate Teams participating in that tied vote. There is no third vote. Admin retains final approval/finalization authority.
 - If there are more applicants than available slots, Admin may open a public vote to determine which applicant teams are selected for the available slots.
 - Voting is not automatic: Admin controls whether and when to open it, and Admin retains the final approval/finalization authority.
 - The number of selected teams cannot exceed the number of available AI slots.
@@ -260,12 +261,12 @@ Example: Human Team Mercy in Zwei applies to take over AI Team Ferrari in Premio
 ### 8.1 Automatic creation condition
 
 - New division creation is allowed only during the End Season–Off Season transition window.
-- When every active division has all 12 active slots occupied by Human Teams (no AI Team occupying an active slot in any active division), automatically create/activate the next configured division.
-- Create only the next sequential division; do not skip tiers.
-- The condition is evaluated safely and idempotently during the permitted lifecycle window.
-- Newly activated divisions must receive exactly 12 active teams and support the standard 24-driver capacity.
-- Use available AI Teams from the reserve/unassigned pool to populate the new division. If the eligible pool is insufficient, do not activate a partially populated division; raise an Admin alert.
-- As the new division becomes active and is populated by AI Teams, the all-active-divisions-full-of-Human condition becomes false until its slots are later taken by Human Teams.
+- Check only during the End Season/Off Season transition after the current season is finalized. If every active slot across all currently active divisions is occupied by a valid Human Team, schedule the next sequential division for activation at the start of the following season. Never activate a division mid-season.
+- Create only the next sequential division; do not skip tiers, and stop at D5 for this delivery.
+- A Human Team counts only when its canonical Team is active, valid, and still assigned to an active division at the transition check.
+- The 36 persistent AI Teams are never deleted. When a Human Team replaces an AI Team, that AI Team returns to the reserve/unassigned pool. The next division is populated with exactly 12 eligible reserve AI Teams before it becomes active.
+- The baseline population guarantees enough reserve AI Teams for sequential D3–D5 activation when all existing active slots have been filled by Human Teams. If an integrity failure leaves fewer than 12 eligible reserve Teams, fail closed, do not activate a partial division, and create an Admin recovery alert.
+- Activation is idempotent and creates exactly 12 Team slots and 24 Driver capacity. The new AI-filled division makes the all-Human condition false until its slots are later replaced by valid Human Teams.
 
 ### 8.2 Names and delivery limit
 
@@ -434,8 +435,8 @@ The following are not blockers for the AI identity schema, but must be resolved 
 1. **Resolved — existing Testing roster are dummy fixtures (confirmed 2026-12-19):** The user confirmed that all 13 existing TEST-prefixed Teams and their associated Driver records are temporary testing data and must be replaced by the AI population. They are not eligible for the next competition season. Preserve all existing completed-round results, season standings, snapshots, contracts, and audit history; do not hard-delete canonical records or historical data. Stage 2 must transition the fixture roster out of active competition through a versioned, auditable, idempotent migration/process, then seed exactly 24 active AI Teams (12 Premio, 12 Zwei), 12 reserve AI Teams, and 84 AI Drivers in the shared Free Agent pool. Testing is the live Vercel-connected database, so fixture deactivation and replacement must be coordinated with complete application support and verified atomically; do not run an intermediate destructive data update before the replacement flow is ready. Production currently has no Team/Driver fixture records and must receive schema only, not Testing seed data.
 
 2. **Simulation cadence and order (Stage 4):** Define which categories are processed per button run, their order/dependencies, and whether one click represents one game-day/tick or processes all currently due actions. The initial UI remains one button.
-3. **Takeover voting tie/withdrawal (Stage 3):** Define handling if applicants tie at the selection cutoff, withdraw, or fail Admin validation after voting.
-4. **Division activation fallback (Stage 3):** Confirm the Admin alert/recovery path if fewer than 12 eligible reserve AI Teams are available for a new division.
+3. **Resolved — takeover voting tie (2026-12-19):** first vote 48 hours; if tied, one second vote for 48 hours; if still tied, select the candidate with the highest average Team attributes among candidates participating in the tied vote. No third vote. Withdrawal/Admin validation edge handling remains fail-closed and must be tested.
+4. **Resolved from the existing fail-closed scope rule (2026-12-19):** if fewer than 12 eligible reserve AI Teams are available, do not activate a partial division; create an Admin recovery alert and leave the previous active division set unchanged.
 5. **Reset bonus operational details (Stage 4):** Confirm how entity-scoped Development Points are represented in the existing Team and Driver development ledgers and how AI entities spend them through the same instant-upgrade validation. The allocation is approved: 20 DP per Team entity and per Driver entity, Human and AI.
 
 **Resolved by approved rules/source audit:** AI development/HQ speed is 1.10× Human duration; all 84 AI Drivers start in the shared Free Agent pool; Temporary Continuity Assignment is approved with all displaced AI Drivers moving temporarily and salary obligation assumed by the receiving Human Team; Global Reset DP is granted per individual Team and Driver entity; Team replacement tie selection reuses the last eligible AI Team in the authoritative official standings order when points tie; every AI entity has a distinct persistent profile and independently evaluated behavior/development.
@@ -750,8 +751,34 @@ Append a dated entry with:
 - **Migration parity:** all 17 Stage 1–2 migration versions match exactly between Testing and Production. Other historical migrations remain environment-specific; no unrelated migrations were forced across.
 - **Edge Function parity:** `member-directory` ACTIVE in Testing v22 and Production v26 with identical source hash `a02c16200ee131c13fb55e760406b7955b2df48317be49e3d528140c843121da`.
 - **Environment safety:** Vercel's existing live database binding remains pointed at Testing; no environment variables or Supabase project bindings were changed.
-- **Stage 3 readiness:** Stage 1–2 exit gates are closed. Promotion/relegation, takeover exchange/voting, and dynamic D3–D5 activation remain unimplemented and are reserved for Stage 3. No Stage 3 work was mixed into this release.
+- **Stage 3 readiness:** Stage 1–2 exit gates are closed. Stage 3 implementation and five database migrations are complete on PR #502; final Vercel Preview verification, merge, and Production deployment remain the last release gates.
 
+
+### 2026-12-19 — Stage 3 execution baseline
+
+- Created branch `feat/ai-division-lifecycle-stage-3` from `main` commit `3c2b523963222633a5cf95829c804c75fae70f10`.
+- Recorded the approved takeover tie and D3–D5 activation rules in this scope and `point.md` before implementation.
+- Audited the existing season lifecycle entry point (`private.process_season_lifecycle`), season division catalog, final Team standings, existing takeover RPCs, Community Voting tables, and the D1/D2 `PanelPage` architecture.
+- Confirmed both Supabase projects are `ACTIVE_HEALTHY` and currently share the 17 Stage 1–2 migrations through `20261219030901_ai_identity_namepool_logos_premium_guard`. Testing retains 36 AI Teams and 84 AI Drivers; Production remains schema-only with zero AI population. No database writes or Vercel environment changes were made in this audit.
+- The current `main` Production deployment is READY on commit `3c2b523963222633a5cf95829c804c75fae70f10`; it does not contain Stage 3 implementation. No Preview deployment exists yet for this branch.
+- Documentation-only commit `106afbdfc55ded6b222dd9ea5d7c6ef99f0768cb` has Caleris CI run `50441005120` queued. Stage 3 implementation, database migrations, functional QA, PR merge, and Stage 3 deployment remain incomplete.
+- **Safety finding:** Supabase's schema inspection reported 14 tables in the `private` schema with RLS disabled. This pre-existing security issue is outside the Stage 3 scope and was not modified. It must be reviewed separately; enabling RLS without matching policies could break legitimate service workflows.
+
+### 2026-12-19 — Stage 3 implementation and database QA
+
+- Implemented adjacent promotion/relegation, bottom-division AI reserve rotation, fail-closed transition alerts, and idempotent D3–D5 activation at the following season start.
+- Preserved prior active divisions in the next draft season before evaluating division expansion, preventing a missing D2 row in a pre-created draft season.
+- Implemented division-level Human Team takeover applications, slot-capacity voting, 48-hour first vote plus automatic 48-hour second vote after a cutoff tie, average-attribute tie-break, FIA/Admin final approval, and atomic AI Team exchange.
+- Added Caleris Tres, Rookies, Development pages, active/completed division visibility, member/Admin access gating, and AI-only roster sync compatibility.
+- Applied five Stage 3 migrations to Testing and Production with matching migration versions: `20261219045331`, `20261219045336`, `20261219045340`, `20261219045344`, `20261219045538`.
+- Testing remains at 36 AI Teams (24 active, 12 reserve) and 84 AI Drivers. Production remains schema-only with 0 Teams, 0 AI Teams, 0 AI Drivers, 0 takeover applications, and 0 takeover polls; no Testing population was copied to Production.
+- Local TypeScript check and production build passed; unit suite passed 49 files / 276 tests. GitHub Actions Caleris CI run #7848 passed.
+- No Vercel environment variables or database bindings were changed. The Preview environment uses Testing; the existing Production binding remains unchanged. Current Preview build for commit `5700456b856c97e3c965a95b4dde8224de7f2f26` is still being verified before merge.
+
+### 2026-12-19 — Stage 3 decision approval
+
+- **Takeover voting tie:** first vote lasts 48 hours. A tied result opens exactly one second 48-hour vote. If the second vote is also tied, select the candidate Team with the highest average attributes among candidate Teams participating in that tied vote. No third vote; Admin retains final approval. Applications are grouped by target division and compared with the active AI slot count. If valid applicants do not exceed available slots, no vote is opened; otherwise a public vote selects up to the available slot count. A tie at the selection cutoff automatically opens the second 48-hour vote after the first result is resolved. The second tie is broken by average Team attributes among candidates tied at the cutoff; if those averages also tie, FIA/Admin manually selects from that tied group. New applications close at H-2 before Pre Season; existing votes and Admin approval may finish through Pre Season start. A first vote is opened only when both 48-hour rounds can finish before Pre Season.
+- **Dynamic division activation:** evaluate at the End Season/Off Season transition after finalization. If all slots across all active divisions are occupied by valid Human Teams, activate only the next sequential division at the following season start. Never activate mid-season; D3, D4, then D5 only. Replaced AI Teams return to reserve and are not deleted. Require 12 reserve AI Teams before activation; otherwise fail closed and alert Admin.
 
 ### 2026-12-19 — Pre-Stage 3 AI identity hardening
 

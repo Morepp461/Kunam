@@ -1,0 +1,30 @@
+.division-takeover-page{gap:18px}
+.division-takeover-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+.division-takeover-heading h1{margin:6px 0;font-size:clamp(1.7rem,4vw,2.4rem)}
+.division-takeover-heading p{max-width:760px;color:var(--muted);line-height:1.6;margin:0}
+.division-takeover-message{padding:12px 14px;border:1px solid var(--border);border-radius:12px;font-size:.9rem}
+.division-takeover-message.is-error{border-color:rgba(220,70,70,.5);color:#ff9b9b}
+.division-takeover-message.is-success{border-color:rgba(70,170,120,.45);color:#8ed9ae}
+.division-takeover-admin,.division-takeover-owner{display:grid;gap:14px}
+.division-takeover-target-group{border:1px solid var(--border);border-radius:14px;padding:14px;display:grid;gap:12px}
+.division-takeover-target-title{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.division-takeover-target-title>div{display:grid;gap:4px}
+.division-takeover-target-title strong{font-size:1rem}
+.division-takeover-target-title span:not(.empty-tag){font-size:.8rem;color:var(--muted)}
+.division-takeover-candidates{display:grid;gap:8px}
+.division-takeover-candidate{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;background:var(--surface-muted,rgba(255,255,255,.035))}
+.division-takeover-candidate>div{display:grid;gap:3px}
+.division-takeover-candidate small{color:var(--muted);font-size:.78rem}
+.division-takeover-selected{display:inline-flex;align-items:center;gap:5px;color:#8ed9ae;font-size:.8rem}
+.division-takeover-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.division-takeover-actions .action,.division-takeover-target-card .action{display:inline-flex;align-items:center;justify-content:center;gap:7px}
+.division-takeover-actions .action.primary,.division-takeover-target-card .action.primary{border-color:rgba(190,150,70,.55);background:rgba(190,150,70,.12)}
+.division-takeover-actions .action.danger{border-color:rgba(220,70,70,.45);color:#ff9b9b}
+.division-takeover-vote-clock{display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-size:.8rem}
+.division-takeover-targets{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+.division-takeover-target-card{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:14px;border:1px solid var(--border);border-radius:13px}
+.division-takeover-target-card h3{margin:4px 0;font-size:1.05rem}
+.division-takeover-target-card p{margin:0;color:var(--muted);font-size:.82rem}
+.division-takeover-working{display:inline-flex;align-items:center;gap:7px;color:var(--muted);font-size:.82rem}
+@media(max-width:640px){.division-takeover-heading{flex-direction:column}.division-takeover-target-card{align-items:flex-start;flex-direction:column}.division-takeover-target-card .action{width:100%}}
+
