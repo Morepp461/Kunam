@@ -751,7 +751,7 @@ Append a dated entry with:
 - **Migration parity:** all 17 Stage 1–2 migration versions match exactly between Testing and Production. Other historical migrations remain environment-specific; no unrelated migrations were forced across.
 - **Edge Function parity:** `member-directory` ACTIVE in Testing v22 and Production v26 with identical source hash `a02c16200ee131c13fb55e760406b7955b2df48317be49e3d528140c843121da`.
 - **Environment safety:** Vercel's existing live database binding remains pointed at Testing; no environment variables or Supabase project bindings were changed.
-- **Stage 3 readiness:** Stage 1–2 exit gates are closed. Promotion/relegation, takeover exchange/voting, and dynamic D3–D5 activation remain unimplemented and are reserved for Stage 3. No Stage 3 work was mixed into this release.
+- **Stage 3 readiness:** Stage 1–2 exit gates are closed. Stage 3 implementation and five database migrations are complete on PR #502; final Vercel Preview verification, merge, and Production deployment remain the last release gates.
 
 
 ### 2026-12-19 — Stage 3 execution baseline
@@ -763,6 +763,17 @@ Append a dated entry with:
 - The current `main` Production deployment is READY on commit `3c2b523963222633a5cf95829c804c75fae70f10`; it does not contain Stage 3 implementation. No Preview deployment exists yet for this branch.
 - Documentation-only commit `106afbdfc55ded6b222dd9ea5d7c6ef99f0768cb` has Caleris CI run `50441005120` queued. Stage 3 implementation, database migrations, functional QA, PR merge, and Stage 3 deployment remain incomplete.
 - **Safety finding:** Supabase's schema inspection reported 14 tables in the `private` schema with RLS disabled. This pre-existing security issue is outside the Stage 3 scope and was not modified. It must be reviewed separately; enabling RLS without matching policies could break legitimate service workflows.
+
+### 2026-12-19 — Stage 3 implementation and database QA
+
+- Implemented adjacent promotion/relegation, bottom-division AI reserve rotation, fail-closed transition alerts, and idempotent D3–D5 activation at the following season start.
+- Preserved prior active divisions in the next draft season before evaluating division expansion, preventing a missing D2 row in a pre-created draft season.
+- Implemented division-level Human Team takeover applications, slot-capacity voting, 48-hour first vote plus automatic 48-hour second vote after a cutoff tie, average-attribute tie-break, FIA/Admin final approval, and atomic AI Team exchange.
+- Added Caleris Tres, Rookies, Development pages, active/completed division visibility, member/Admin access gating, and AI-only roster sync compatibility.
+- Applied five Stage 3 migrations to Testing and Production with matching migration versions: `20261219045331`, `20261219045336`, `20261219045340`, `20261219045344`, `20261219045538`.
+- Testing remains at 36 AI Teams (24 active, 12 reserve) and 84 AI Drivers. Production remains schema-only with 0 Teams, 0 AI Teams, 0 AI Drivers, 0 takeover applications, and 0 takeover polls; no Testing population was copied to Production.
+- Local TypeScript check and production build passed; unit suite passed 49 files / 276 tests. GitHub Actions Caleris CI run #7848 passed.
+- No Vercel environment variables or database bindings were changed. The Preview environment uses Testing; the existing Production binding remains unchanged. Current Preview build for commit `5700456b856c97e3c965a95b4dde8224de7f2f26` is still being verified before merge.
 
 ### 2026-12-19 — Stage 3 decision approval
 
