@@ -34,13 +34,13 @@ export function AIIdentityBadge(){return <span className="caleris-ai-identity-ba
 function useAIIdentity(kind: "member" | "team", id: string, explicit?: boolean) {
   const [resolved, setResolved] = useState(() => explicit ?? identityCache.get(kind + ":" + id) ?? false);
   useEffect(() => {
-    if (explicit !== undefined) { setResolved(explicit); return; }
+    if (explicit === true) { setResolved(true); return; }
     if (!id) { setResolved(false); return; }
     let active = true;
     void resolveAIIdentity(kind, id).then(value => { if (active) setResolved(value); });
     return () => { active = false; };
   }, [kind, id, explicit]);
-  return explicit ?? resolved;
+  return explicit === true || resolved;
 }
 function identity(children:ReactNode,isAI:boolean){return isAI?<span className="caleris-ai-identity-name">{children}<AIIdentityBadge/></span>:<>{children}</>}
 
