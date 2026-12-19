@@ -3,6 +3,7 @@ import { CartesianGrid, Line, LineChart, Tooltip, XAxis, YAxis } from "recharts"
 import { sortProgressionSeriesByLatestPosition } from "./lib/roundProgression";
 import type { RoundProgressionSeries } from "./lib/roundProgression";
 import { renderDriverCharacterThumbnails } from "./lib/driverCharacter";
+import { AIIdentityBadge } from "./EntityProfileLink";
 
 type Round = { id: string; round_number: number; title?: string | null };
 type Props = {
@@ -80,7 +81,7 @@ export default function RoundProgressionChart({ kind, title, rounds, series }: P
               <XAxis dataKey="round" interval={0} tickLine={false} axisLine={false} tick={{ fill: "#c8cbd0", fontSize: 9, fontWeight: 800 }}/>
               <YAxis reversed domain={[1, Math.max(2, series.length)]} ticks={series.map((_, index) => index + 1)} allowDecimals={false} tickFormatter={(value) => "P" + value} tickLine={false} axisLine={false} width={38} tick={{ fill: "#858b93", fontSize: 10, fontWeight: 700 }}/>
               <Tooltip labelFormatter={(label) => "Round " + String(label).replace(/^R/, "")} formatter={(value: any) => [value == null ? "—" : "P" + value, "Posisi"]} contentStyle={{ background: "#17191d", border: "1px solid rgba(198,163,58,.35)", borderRadius: 5, color: "#f4f0e8", fontSize: 11 }} labelStyle={{ color: "#d8c184", fontWeight: 800 }}/>
-              {chartSeries.map((item) => <Line key={item.id} type="linear" dataKey={item.dataKey} name={item.name} stroke={item.color} strokeWidth={2.5} dot={squareDot(item.color)} activeDot={{ r: 5, stroke: "#fff", strokeWidth: 1 }} connectNulls={false} isAnimationActive={false}/>)}
+              {chartSeries.map((item) => <Line key={item.id} type="linear" dataKey={item.dataKey} name={item.isAI ? item.name + " · AI" : item.name} stroke={item.color} strokeWidth={2.5} dot={squareDot(item.color)} activeDot={{ r: 5, stroke: "#fff", strokeWidth: 1 }} connectNulls={false} isAnimationActive={false}/>)}
             </LineChart>
             {!hasPositions && <div className="s5-progression-empty">Belum ada klasemen round yang dapat divisualisasikan.</div>}
           </div>
@@ -99,7 +100,7 @@ export default function RoundProgressionChart({ kind, title, rounds, series }: P
                   <span className={"s5-progression-identity-fallback " + (kind === "driver" ? "is-driver" : "is-team")} style={{ background: kind === "driver" ? "#30343a" : item.color }}>
                     {kind === "driver" ? <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="#aeb4bd"/><path d="M4 22c.7-5.1 3.3-7.5 8-7.5s7.3 2.4 8 7.5" fill="#aeb4bd"/></svg> : null}
                   </span>}
-                <span className="s5-progression-legend-name" title={item.name}>{item.name}</span>
+                <span className="s5-progression-legend-name" title={item.name}>{item.name}{item.isAI&&<> <AIIdentityBadge/></>}</span>
                 <strong>{item.lastPosition ? "P" + item.lastPosition : "—"}</strong>
               </div>;
             })}
