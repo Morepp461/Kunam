@@ -3,11 +3,11 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
 const read = (path: string) => readFileSync(resolve(process.cwd(), path), "utf8");
-const core = read("supabase/migrations/20261219100000_division_lifecycle_stage3_core.sql");
-const takeover = read("supabase/migrations/20261219101000_division_takeover_stage3.sql");
-const notices = read("supabase/migrations/20261219102000_division_takeover_notifications.sql");
-const roster = read("supabase/migrations/20261219103000_ai_only_division_roster_sync.sql");
-const divisionCopy = read("supabase/migrations/20261219104000_clone_prior_divisions_into_next_season.sql");
+const core = read("supabase/migrations/20261219045331_division_lifecycle_stage3_core.sql");
+const takeover = read("supabase/migrations/20261219045336_division_takeover_stage3.sql");
+const notices = read("supabase/migrations/20261219045340_division_takeover_notifications.sql");
+const roster = read("supabase/migrations/20261219045344_ai_only_division_roster_sync.sql");
+const divisionCopy = read("supabase/migrations/20261219045538_clone_prior_divisions_into_next_season.sql");
 const panels = read("src/PanelPages.tsx");
 const layout = read("src/MainLayout.tsx");
 const community = read("src/CommunityProgression.tsx");
