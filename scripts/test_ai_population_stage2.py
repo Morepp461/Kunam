@@ -16,6 +16,9 @@ FIXTURE_RETIREMENT = read("supabase/migrations/20261219020610_ai_fixture_roster_
 AI_TEAM_RECRUITMENT = read("supabase/migrations/20261219021146_ai_team_recruitment_idempotency.sql")
 AI_TEAM_FINALIZATION = read("supabase/migrations/20261219021100_ai_team_recruitment_finalization_guard.sql")
 AI_DRIVER_RESPONSE = read("supabase/migrations/20261219021254_ai_driver_negotiation_response.sql")
+AI_BANKRUPTCY = read("supabase/migrations/20261219021706_ai_bankruptcy_reserve_replacement.sql")
+AI_BANKRUPTCY_COLUMN_FIX = read("supabase/migrations/20261219021750_ai_bankruptcy_reason_column_fix.sql")
+AI_REPLACEMENT_UNLIST = read("supabase/migrations/20261219021858_ai_replacement_unlist_bankrupt_team.sql")
 
 team_array = re.search(r"v_team_names text\[\]:=ARRAY\[(.*?)\];", SEED, re.S)
 first_array = re.search(r"v_first text\[\]:=ARRAY\[(.*?)\];", SEED, re.S)
@@ -64,5 +67,15 @@ assert "pending_registration" in AI_DRIVER_RESPONSE
 assert "p_action='accept'" in AI_DRIVER_RESPONSE and "p_action='reject'" in AI_DRIVER_RESPONSE and "p_action='counter'" in AI_DRIVER_RESPONSE
 assert "caleris_driver_salary_bands" in AI_DRIVER_RESPONSE
 assert "REVOKE ALL ON FUNCTION" in AI_DRIVER_RESPONSE
+
+assert "caleris_ai_fill_bankruptcy_vacancy" in AI_BANKRUPTCY
+assert "pending_admin_review" in AI_BANKRUPTCY and "needs_reserve" in AI_BANKRUPTCY
+assert "admin_alert" in AI_BANKRUPTCY and "caleris_notifications" in AI_BANKRUPTCY
+assert "ai_bankruptcy_reserve_required" in AI_BANKRUPTCY
+assert "ai.population_state='bankrupt'" in AI_BANKRUPTCY
+assert "license_season_team_snapshots" in AI_BANKRUPTCY
+assert "license_team_final_standings" in AI_BANKRUPTCY
+assert "bankrupt_reason" in AI_BANKRUPTCY_COLUMN_FIX
+assert "takeover_listed=false" in AI_REPLACEMENT_UNLIST
 
 print("AI population Stage 1–2 seed, identity, duration, continuity, public directory, fixture retirement, AI Team recruitment, and AI Driver negotiation checks passed.")
