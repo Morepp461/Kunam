@@ -1,11 +1,11 @@
 # CALERIS MASTERS — AI Population & Division Lifecycle Scope
 
 > **Document type:** Living scope and implementation tracker  
-> **Status:** Approved scope; Stage 1 foundation applied; Stage 2 implementation pending  
+> **Status:** Approved scope; Stage 1 foundation verified; Stage 2 implementation in progress  
 > **Last updated:** 2026-12-19  
 > **Repository:** `Morepp461/Kunam`  
 > **Implementation branch:** `feat/ai-population-stage-1-2`  
-> **Implementation status:** AI identity schema foundation is applied and verified in both databases; the Testing roster conflict is resolved as dummy fixtures by user confirmation. Stage 2 implementation has not yet been applied; no AI population seed has been applied.
+> **Implementation status:** AI identity foundation and Stage 2 database population/replacement core are applied. Testing has 36 AI Teams (24 active, 12 reserve), 84 AI Drivers, and 13 archived dummy fixtures. Production remains schema-only. UI badge/profile integration and complete recruitment/QA gates are still in progress.
 
 ## 1. Purpose
 
@@ -590,6 +590,19 @@ All items begin as **Not started**. Update status and evidence as work progresse
 - [ ] Verify production deployment and migration state after merge.
 
 ## 16. Progress Log
+
+### 2026-12-19 — Stage 2 population and identity integration
+
+- **Applied in Testing only:** idempotent seed `supabase/seed/ai_population_testing.sql` created 36 complete canonical AI Team records (12 active Premio, 12 active Zwei, 12 reserve) and 84 canonical AI Driver records in the shared Free Agent pool. AI Teams have team wallets, canonical Team profiles, HQ/development parts, and assigned engines; AI Drivers have canonical Driver attributes, development attributes, and wallets. No AI Driver was given an invented opening cash grant.
+- **Fixture handling:** 13 confirmed TEST fixture Teams are recorded in `caleris_ai_fixture_archives`; their canonical Teams, Members, contracts, and historical rows were not hard-deleted. Active directory read models exclude archived fixtures. The seed is versioned and idempotent; a second execution completed as a no-op.
+- **Production:** schema migrations only; AI Team/Driver/archive row counts remain zero.
+- **Migration parity:** Testing and Production both record `20261218171521_ai_population_identity_foundation`, `20261218175902_ai_population_stage2_core`, and `20261218180017_ai_duration_human_preserve`.
+- **Implemented on branch:** AI Team/Driver subtype metadata, registration capacity calculation, lowest-points AI replacement, bankrupt state without deletion, zero-point Human entry, temporary continuity assignment and contract-preserving transfer, continuity bench-on-human-recruitment hook, fixture-aware season read models, AI duration multiplier helper, public AI profile/search support, reusable AI badge component, and badge integrations in Driver Market, Team Summary, public Team/Member profiles, global search, takeover market, Driver Contracts, Driver Registration, directory pages, chart labels, and Driver Exhibition.
+- **QA evidence:** Testing population checks passed (36/24/12 Teams, 84 free-agent Drivers, 24 active Team engines, 84 Driver attribute rows, 672 Driver development rows, 576 Team development parts, 13 archived fixtures). AI duration helper checks passed (AI 1.10× rounded to minute; Human duration unchanged). A rollback-only integration test passed for replacement, contract transfer, AI bankruptcy, and Temporary Continuity Assignment; all test rows were rolled back.
+- **CI:** First PR check exposed a Deno type mismatch in AI Team search results; corrected in the branch. Latest CI run is pending. Full app/browser/regression checks have not yet passed on the current head.
+- **Vercel:** No Preview deployment is available yet for this branch. Production DB binding was not changed. No merge to `main` has occurred.
+- **Remaining Stage 2 work:** Complete the badge-surface audit, complete AI/Human recruitment and AI response/AI Team recruitment integration, run full regression and browser QA, deploy the updated `member-directory` Edge Function to the intended environment(s), verify Preview, then pass CI and Stage 2 exit gate. Stage 2 remains open; do not begin Stage 3 yet.
+
 
 ### 2026-12-19 — AI speed, diversity, and implementation audit
 
