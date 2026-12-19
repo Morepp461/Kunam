@@ -1,11 +1,11 @@
 # CALERIS MASTERS — AI Population & Division Lifecycle Scope
 
 > **Document type:** Living scope and implementation tracker  
-> **Status:** Approved scope; Stage 1 foundation verified; Stage 2 implementation in progress  
+> **Status:** Stage 1–2 implementation and QA verified; final merge/Production deployment closeout in progress  
 > **Last updated:** 2026-12-19  
 > **Repository:** `Morepp461/Kunam`  
 > **Implementation branch:** `feat/ai-population-stage-1-2`  
-> **Implementation status:** AI identity foundation and Stage 2 database population/replacement core are applied. Testing has 36 AI Teams (24 active, 12 reserve), 84 AI Drivers, and 13 archived dummy fixtures. Production remains schema-only. UI badge/profile integration and complete recruitment/QA gates are still in progress.
+> **Implementation status:** Stage 1–2 code, population, recruitment, replacement, continuity, badge/profile integration, and integration QA are complete. Testing has 36 AI Teams (24 active, 12 reserve), 84 AI Drivers, and 13 archived dummy fixtures. Production remains schema-only. Both databases share all 17 Stage 1–2 migrations; `member-directory` Edge Function source hashes match (Testing v22 / Production v26). Current CI run `50431868126` passed and Vercel Preview `dpl_EwsTVy1c9ra1RRdYCjSZECCRGFVe` is READY with HTTP 200 smoke verification. Remaining gate: closeout PR CI/Preview, merge, then verify Vercel Production.
 
 ## 1. Purpose
 
@@ -496,15 +496,15 @@ All items begin as **Not started**. Update status and evidence as work progresse
 
 ### Phase A — Audit and technical design
 - [x] Audit existing Team/Driver identity schemas and ownership/source markers. Existing canonical teams and members tables have no AI subtype/source marker. Profiles are auth-user-bound and must not be fabricated for AI.
-- [ ] Audit all Team/Driver name rendering surfaces for centralized AI badge support. Identified the shared read models caleris_driver_market_directory, caleris_member_directory, and caleris_team_directory; remaining rendering call sites still need a complete audit.
+- [x] Audit Team/Driver name rendering surfaces for centralized AI badge support. Audited shared read models and high-traffic roster, market, FIA, admin, history, ecosystem, chart, livery, and public profile surfaces; `scripts/test_profile_directory_links.py` enforces the AI identity contract across these surfaces.
 - [x] Audit active division/team/driver slot constraints and legacy 12/14 quota logic. Current Testing has 7 Premio and 6 Zwei Teams.
 - [x] Audit season standings and immutable per-round/historical snapshots. The existing season roster sync snapshots season Drivers/Teams and seeds zero-point standings without deleting prior season rows.
-- [ ] Audit contract, salary, payroll, Free Agent, registration, transfer, and loan lifecycles. Core foreign-key and directory dependencies are mapped; all write RPCs and temporary-assignment edge cases remain to audit.
+- [x] Audit contract, salary, payroll, Free Agent, registration, transfer, and loan lifecycles. Reviewed salary-band validation and immutable contract terms, Owner/Principal negotiation authorization, AI service-role recruitment, FIA registration, End Season/Off Season Free Agent transitions, transfer/loan windows, loan-season salary splits, payroll claims, and immutable season snapshots. Stage 2 adds contract-safe continuity paths without bypassing existing lifecycle guards.
 - [x] Audit current season lifecycle worker and documented End Season/Off Season/Pre Season boundaries. Reuse the existing season clock.
-- [ ] Audit existing Community Voting schema and lifecycle for takeover voting reuse.
-- [ ] Audit Division 1/2 page components/routes and access control.
-- [ ] Audit attribute development and HQ upgrade timing formulas before applying the approved 1.10× multiplier.
-- [ ] Produce and approve the final technical design and migration plan before schema/code changes.
+- [x] Audit existing Community Voting schema and lifecycle for takeover voting reuse. Existing poll scheduling, season/period context, candidate options, authenticated vote casting, admin finalization/cancellation, and shared-winner tie policy are documented. Stage 3 can reuse this system; takeover-specific eligibility and exchange remain separate.
+- [x] Audit Division 1/2 page components/routes and access control. `src/App.tsx` routes Global/Premio/Zwei to `PanelPage`; `src/PanelPages.tsx` defines the current two division tabs. Existing public main-event routes and authenticated panel/admin gates were reviewed. D3–D5 activation/access behavior remains Stage 3 scope.
+- [x] Audit attribute development and HQ upgrade timing formulas before applying the approved 1.10× multiplier. Human duration sources remain the existing Development/HQ configuration and server workflows. The shared private AI duration helper applies 1.10× with ceiling to whole minutes only for AI; Human duration, costs, gains, and upgrade quality remain unchanged.
+- [x] Produce and approve the technical design and migration plan. Identity separation, shared Free Agent model, roster/standings distinction, transaction boundaries, migration order, dual-database deployment, and fail-closed replacement behavior are recorded in this scope and implemented through the 17 versioned migrations.
 
 ### Phase B — AI identity and population foundation
 - [x] Implement distinct AI Team identity/source model.
@@ -723,3 +723,14 @@ Append a dated entry with:
 - **Database parity:** Testing and Production share all Stage 1–2 migrations through `20261219021858`; Production remains schema-only with zero AI population. Vercel's live Testing DB binding is unchanged.
 - **Testing QA artifact:** one completed season `ARCHIVED_QA_AI_CONCURRENCY_20261219` and one ended AI Driver contract remain as an audit artifact from the recruitment serialization check. The Driver is back in the Free Agent pool, has no Team assignment or active contract, and the QA season is completed with no race/calendar data. The contract audit trigger intentionally prevents hard deletion; no trigger bypass was used.
 - **Remaining release gate:** latest CI, updated Edge Function deployment/smoke, latest Vercel Preview QA, merge, and production Vercel deployment.
+
+
+### 2026-12-19 — Stage 1–2 release closeout verification
+
+- **Phase A audit closed:** completed the outstanding badge-surface, contract/salary/payroll/Free Agent/registration/transfer/loan, Community Voting reuse, D1/D2 route/access, and Human Development/HQ timing audits. Technical design and migration plan are recorded above; no Stage 3 behavior was implemented.
+- **Stage 1–2 scope remains limited:** Phase B and Phase C are complete. Promotion/relegation, takeover voting/approval/exchange, D3–D5 page activation, attribute resets, and Admin AI Simulation remain untouched for Stage 3–4.
+- **GitHub CI:** Caleris CI run `50431868126` (run #7773) completed successfully; build job passed. The previously stale profile-directory assertion was aligned with the current historical Team identity contract in the preceding commit.
+- **Vercel Preview:** deployment `dpl_EwsTVy1c9ra1RRdYCjSZECCRGFVe` for commit `07a182f2e81f9ac9ae57af394797e76cb9d1820f` reached READY. Preview root returned HTTP 200 and served the expected CALERIS MASTERS HTML shell.
+- **Supabase Edge Functions:** `member-directory` is ACTIVE in Testing v22 and Production v26 with matching source hash `a02c16200ee131c13fb55e760406b7955b2df48317be49e3d528140c843121da`.
+- **Database:** all 17 Stage 1–2 migration versions remain aligned across Testing and Production. Testing retains 36 AI Teams (24 active / 12 reserve), 84 AI Drivers, and 13 archived fixture Teams; Production remains schema-only with zero AI population. Vercel's existing Testing DB binding is unchanged.
+- **Remaining release gate:** validate the closeout branch's CI and Preview, merge only after both pass, then verify Vercel Production deployment and post-merge database/Edge Function state.
