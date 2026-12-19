@@ -307,9 +307,11 @@ Deno.serve(async (req: Request) => {
       }
       const { data: teamRow, error: teamError } = await admin.from("teams")
         .select("id,name,division_key").eq("id", teamId).maybeSingle();
-      const { data: aiTeam } = await admin.from("caleris_ai_teams")
-        .select("ai_code,population_state,personality_key").eq("team_id", teamId).maybeSingle();
-      const team = teamRow ? { ...teamRow, is_ai: Boolean(aiTeam), ai_code: aiTeam?.ai_code ?? null,
+      const [{ data: aiTeam }, { data: teamIdentity }] = await Promise.all([
+        admin.from("caleris_ai_teams").select("ai_code,population_state,personality_key").eq("team_id", teamId).maybeSingle(),
+        admin.from("caleris_team_profiles").select("logo_url,country_of_origin,base_location,founded_year,history,description,vision,long_term_target,main_color,secondary_color").eq("team_id", teamId).maybeSingle(),
+      ]);
+      const team = teamRow ? { ...teamRow, ...(teamIdentity ?? {}), is_ai: Boolean(aiTeam), ai_code: aiTeam?.ai_code ?? null,
         ai_population_state: aiTeam?.population_state ?? null, ai_personality_key: aiTeam?.personality_key ?? null } : null;
       if (teamError) return respond(500, { error: "Profil tim gagal dimuat." });
       if (!team) return respond(404, { error: "Tim tidak ditemukan." });
