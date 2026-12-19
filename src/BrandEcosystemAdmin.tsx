@@ -6,7 +6,7 @@ import {supabase} from "./lib/supabase";
 import {TeamProfileLink} from "./EntityProfileLink";
 
 type Sponsor={id:string;name:string;tier_key:string|null;available_budget:number|null;is_active:boolean};
-type Team={id:string;name:string};
+type Team={id:string;name:string;is_ai?:boolean};
 type Offer={id:string;sponsor_id:string;target_team_id:string|null;status:string;proposed_amount:number;counter_count:number;created_at:string;expires_at:string|null};
 type Revision={id:string;offer_id:string;actor_kind:string;amount:number;response:string;terms:Record<string,unknown>;created_at:string};
 type Contract={id:string;sponsor_id:string;target_team_id:string|null;contract_amount:number;annual_contract_amount:number|null;status:string;duration_seasons:number;renewal_status:string;bonus_pool_total:number;bonus_pool_paid:number};
@@ -40,7 +40,7 @@ export default function BrandEcosystemAdmin({session}:{session:Session}){
   setLoading(true);setError("");
   const [s,t,o,r,c,ta,ps,po,f,tr,dr,trust,weights]=await Promise.all([
    supabase.from("caleris_sponsors").select("id,name,tier_key,available_budget,is_active").order("name"),
-   supabase.from("teams").select("id,name").order("name"),
+   supabase.from("caleris_team_directory").select("id,name,is_ai").order("name"),
    supabase.from("caleris_sponsorship_offers").select("id,sponsor_id,target_team_id,status,proposed_amount,counter_count,created_at,expires_at").order("created_at",{ascending:false}),
    supabase.from("caleris_sponsorship_offer_revisions").select("id,offer_id,actor_kind,amount,response,terms,created_at").order("created_at").order("id"),
    supabase.from("caleris_sponsorship_contracts").select("id,sponsor_id,target_team_id,contract_amount,annual_contract_amount,status,duration_seasons,renewal_status,bonus_pool_total,bonus_pool_paid").order("started_at",{ascending:false}),
@@ -69,7 +69,7 @@ export default function BrandEcosystemAdmin({session}:{session:Session}){
 
  useEffect(()=>{void refresh()},[refresh]);
  const sponsorName=(id:string)=>sponsors.find(s=>s.id===id)?.name||"Sponsor";
- const teamName=(id:string|null)=><TeamProfileLink teamId={id||undefined}>{teams.find(t=>t.id===id)?.name||"Team"}</TeamProfileLink>;
+ const teamName=(id:string|null)=>{const team=teams.find(t=>t.id===id);return <TeamProfileLink teamId={id||undefined} isAI={Boolean(team?.is_ai)}>{team?.name||"Team"}</TeamProfileLink>};
  const history=(id:string)=>revisions.filter(r=>r.offer_id===id).sort((a,b)=>a.created_at.localeCompare(b.created_at)||a.id.localeCompare(b.id));
  const latest=(id:string)=>history(id).at(-1);
  const awaitingOwner=offers.filter(o=>o.status==="offered"&&latest(o.id)?.actor_kind==="admin");

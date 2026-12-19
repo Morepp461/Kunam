@@ -16,7 +16,7 @@ type FacilityConfig = {
 };
 type Facility = { id: string; team_id: string; facility_key: string; level: number; condition: number; asset_value: number; last_maintenance_at: string | null; last_condition_decay_at: string | null; maintenance_restore_level: number | null };
 type Project = { id: string; facility_key: string; target_level: number; status: string; cost: number; started_at: string | null; completes_at: string | null; completed_at: string | null; created_at: string };
-type Team = { id: string; name: string; division_key: string | null };
+type Team = { id: string; name: string; division_key: string | null; is_ai?: boolean };
 type ProjectCapacity = { base_limit: number; factory_bonus: number; shop_bonus: number; active_projects: number; max_projects: number; shop_item_owned: boolean };
 type InventoryUnit = { id: string; product_key: string; created_at: string };
 
@@ -96,7 +96,7 @@ export default function TeamHQ() {
     setIsMerchOwner(role === "Owner");
     if (!member?.team_id) { setTeam(null); setTeamWalletBalance(null); setFacilities([]); setProjects([]); setProjectCapacity(null); setAuditLogs([]); setIsMerchOwner(false); setLoading(false); return; }
     const [teamResult, facilityResult, projectResult, auditResult, walletResult] = await Promise.all([
-      supabase.from("teams").select("id,name,division_key").eq("id", member.team_id).maybeSingle(),
+      supabase.from("teams").select("id,name,division_key,is_ai").eq("id", member.team_id).maybeSingle(),
       supabase.from("caleris_team_hq_facilities").select("*").eq("team_id", member.team_id),
       supabase.from("caleris_team_hq_projects").select("*").eq("team_id", member.team_id).order("created_at", { ascending: false }).limit(10),
       supabase.from("caleris_team_hq_audit_logs").select("id,facility_key,event_type,previous_level,new_level,previous_condition,new_condition,amount,metadata,created_at").eq("team_id", member.team_id).order("created_at", { ascending: false }).limit(30),
@@ -242,7 +242,7 @@ export default function TeamHQ() {
 
   return <section className="workspace team-hq">
     <div className="team-hq-heading">
-      <div><span className="section-eyebrow">TEAM MANAGEMENT · HEADQUARTERS</span><h1>Team HQ</h1><p>{team ? <><TeamProfileLink teamId={team.id}>{team.name}</TeamProfileLink>{" · "}{team.division_key ?? "Division belum ditetapkan"}</> : isFia ? "FIA Facility Oversight" : "Akun ini belum terhubung ke tim."}</p></div>
+      <div><span className="section-eyebrow">TEAM MANAGEMENT · HEADQUARTERS</span><h1>Team HQ</h1><p>{team ? <><TeamProfileLink teamId={team.id} isAI={Boolean(team.is_ai)}>{team.name}</TeamProfileLink>{" · "}{team.division_key ?? "Division belum ditetapkan"}</> : isFia ? "FIA Facility Oversight" : "Akun ini belum terhubung ke tim."}</p></div>
       <button className="team-hq-refresh" onClick={() => void load()}><RefreshCw size={15}/> Refresh</button>
     </div>
     {error && <p className="team-hq-error">{error}</p>}{notice && <p className="team-hq-notice">{notice}</p>}

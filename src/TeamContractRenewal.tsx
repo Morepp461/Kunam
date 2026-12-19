@@ -2,11 +2,12 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { FileSignature, RefreshCw, Send, CheckCircle2, Clock3 } from "lucide-react";
 import type { Session } from "@supabase/supabase-js";
 import { supabase } from "./lib/supabase";
+import {MemberProfileLink} from "./EntityProfileLink";
 import "./team-contract-renewal.css";
 
 type Row = Record<string, any>;
 type Contract = { id:string; member_id:string; annual_salary:number; status:string; members?:{character_name:string|null;license:string|null}[] };
-type Driver = { id:string; character_name:string|null; license:string|null; team_id:string|null; public_member_id?:string|null };
+type Driver = { id:string; character_name:string|null; license:string|null; team_id:string|null; public_member_id?:string|null; is_ai?:boolean };
 type SalaryBand = { license_label:string; salary_min_eur:number; salary_max_eur:number };
 type Offer = { id:string; member_id:string; current_contract_id:string|null; renewal_season_id:string; duration_seasons:number; proposed_salary:number; offer_note:string|null; status:string; created_at:string; decided_at:string|null; members?:{character_name:string|null}[]; license_seasons?:{title:string}[] };
 type Request = { id:string; member_id:string; current_contract_id:string|null; requested_salary:number; requested_duration_seasons:number; request_note:string|null; status:string; created_at:string; members?:{character_name:string|null;license:string|null}[] };
@@ -38,7 +39,7 @@ export default function TeamContractRenewal({session,isAdmin=false}:{session:Ses
   const [profile,seasons,teamRows]=await Promise.all([
    supabase.from("profiles").select("member_id").eq("user_id",session.user.id).maybeSingle(),
    supabase.from("license_seasons").select("id,title,starts_on,status").order("starts_on",{ascending:false}),
-   isAdmin?supabase.from("teams").select("id,name,division_key").order("name"):Promise.resolve({data:[],error:null})
+   isAdmin?supabase.from("caleris_team_directory").select("id,name,division_key,is_ai").order("name"):Promise.resolve({data:[],error:null})
   ]);
   if(profile.error||seasons.error||teamRows.error){setNotice(profile.error?.message||seasons.error?.message||teamRows.error?.message||"Gagal memuat data awal.");setBusy(false);return;}
   const own=profile.data?.member_id?await supabase.from("members").select("id,role,team_id,character_name").eq("id",profile.data.member_id).maybeSingle():{data:null,error:null};
@@ -54,7 +55,7 @@ export default function TeamContractRenewal({session,isAdmin=false}:{session:Ses
   if(!activeSeason){setNotice("Tidak ada season untuk memproses kontrak.");setBusy(false);return;}
   const [contractRows,driverRows,offerRows,requestRows,bands]=await Promise.all([
    supabase.from("economy_driver_contracts").select("id,member_id,annual_salary,status,members(character_name,license)").eq("team_id",chosenTeam).eq("season_id",activeSeason.id).eq("status","active").order("created_at",{ascending:false}),
-   supabase.from("members").select("id,character_name,license,team_id").eq("team_id",chosenTeam).eq("role","Driver").order("character_name"),
+   supabase.from("caleris_member_directory").select("id,character_name,license,team_id,public_member_id,is_ai").eq("team_id",chosenTeam).eq("role","Driver").order("character_name"),
    supabase.from("caleris_driver_renewal_offers").select("id,member_id,current_contract_id,renewal_season_id,duration_seasons,proposed_salary,offer_note,status,created_at,decided_at,members(character_name),license_seasons(title)").eq("team_id",chosenTeam).order("created_at",{ascending:false}),
    supabase.from("caleris_driver_contract_requests").select("id,member_id,current_contract_id,requested_salary,requested_duration_seasons,request_note,status,created_at,members(character_name,license)").eq("team_id",chosenTeam).order("created_at",{ascending:false}),
    supabase.from("caleris_driver_salary_bands").select("license_label,salary_min_eur,salary_max_eur").order("salary_min_eur")
@@ -104,13 +105,13 @@ export default function TeamContractRenewal({session,isAdmin=false}:{session:Ses
   setNotice("Penawaran kontrak berhasil dikirim. Kontrak aktif hanya berubah setelah Driver menyetujui penawaran.");
   setDriverId("");setRequestId("");setSalary("");setNote("");await load();
  };
- const driverName=(id:string)=>drivers.find(row=>row.id===id)?.character_name||"Driver";
+ const driverName=(id:string)=>{const driver=drivers.find(row=>row.id===id);return <MemberProfileLink memberId={driver?.public_member_id} isAI={Boolean(driver?.is_ai)}>{driver?.character_name||"Driver"}</MemberProfileLink>};
 
  return <section className="workspace team-renewal-workspace">
   <header className="team-renewal-heading"><div><span className="section-eyebrow">TEAM PANEL · CONTRACT DESK</span><h1>Contract Renewal</h1><p>Ajukan kontrak baru kepada Driver roster dan pantau hasil negosiasinya.</p></div><span className="team-renewal-heading-icon"><FileSignature size={20}/></span></header>
   {notice&&<div className="team-renewal-notice" role="status">{notice}</div>}
   {busy?<div className="workspace-card">Memuat kontrak tim…</div>:<>
-   {isAdmin&&<div className="workspace-card team-renewal-team-select"><label>Team<select value={teamId} onChange={event=>setTeamId(event.target.value)}>{teams.map(team=><option key={team.id} value={team.id}>{team.name}</option>)}</select></label></div>}
+   {isAdmin&&<div className="workspace-card team-renewal-team-select"><label>Team<select value={teamId} onChange={event=>setTeamId(event.target.value)}>{teams.map(team=><option key={team.id} value={team.id}>{team.name}{team.is_ai?" · AI":""}</option>)}</select></label></div>}
    <div className="team-renewal-stats">
     <article><span>ROSTER DRIVERS</span><strong>{drivers.length}</strong></article>
     <article><span>ACTIVE CONTRACTS</span><strong>{contracts.length}</strong></article>
@@ -120,11 +121,11 @@ export default function TeamContractRenewal({session,isAdmin=false}:{session:Ses
    <section className="workspace-card">
     <div className="section-title-row"><div><span className="section-eyebrow">{season?.title||"ACTIVE SEASON"}</span><h2>New contract offer</h2></div><span className="empty-tag">OWNER NEGOTIATION</span></div>
     <div className="team-renewal-form">
-     <label>Choose Driver<select value={driverId} onChange={event=>chooseDriver(event.target.value)}><option value="">Select roster Driver</option>{drivers.map(driver=><option key={driver.id} value={driver.id}>{driver.character_name||"Driver"} · {licenseName(driver.license)}{contractByDriver.has(driver.id)?" · Active contract":" · No active contract"}</option>)}</select></label>
+     <label>Choose Driver<select value={driverId} onChange={event=>chooseDriver(event.target.value)}><option value="">Select roster Driver</option>{drivers.map(driver=><option key={driver.id} value={driver.id}>{driver.character_name||"Driver"}{driver.is_ai?" · AI":""} · {licenseName(driver.license)}{contractByDriver.has(driver.id)?" · Active contract":" · No active contract"}</option>)}</select></label>
      <label>Annual salary (€)<input type="number" min={selectedBand?.salary_min_eur||1} max={selectedBand?.salary_max_eur||undefined} step="0.01" value={salary} onChange={event=>setSalary(event.target.value)} disabled={!driverId}/>{selectedBand&&<small>License band: {cash(selectedBand.salary_min_eur)} – {cash(selectedBand.salary_max_eur)}</small>}</label>
      <label>Contract duration<select value={duration} onChange={event=>setDuration(event.target.value)} disabled={!driverId}>{[1,2,3,4,5].map(value=><option key={value} value={value}>{value} Season{value>1?"s":""}</option>)}</select></label>
      <label className="team-renewal-note">Offer note<textarea rows={3} maxLength={1000} value={note} onChange={event=>setNote(event.target.value)} disabled={!driverId}/></label>
-     {selectedContract&&<div className="team-renewal-current"><span>Current annual salary</span><strong>{cash(selectedContract.annual_salary)}</strong><small>{selectedDriver?.character_name} · {licenseName(selectedDriver?.license)}</small></div>}
+     {selectedContract&&<div className="team-renewal-current"><span>Current annual salary</span><strong>{cash(selectedContract.annual_salary)}</strong><small>{selectedDriver?.character_name}{selectedDriver?.is_ai?" · AI":""} · {licenseName(selectedDriver?.license)}</small></div>}
      {driverId&&!selectedContract&&!requestId&&<p className="team-renewal-warning">Driver ini belum memiliki kontrak aktif. Pilih pengajuan Driver yang masuk di bawah untuk membuat penawaran kontrak pertama.</p>}
      <button className="team-renewal-submit" type="button" onClick={()=>void sendOffer()} disabled={saving||!driverId||!salary||(!requestId&&!selectedContract)}><Send size={15}/>{saving?"Sending offer…":"Send contract offer"}</button>
     </div>

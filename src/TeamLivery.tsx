@@ -98,7 +98,7 @@ export function Preview3D({design,sponsors}:{design:Design;sponsors:Sponsor[]}){
 
 export default function TeamLivery({isAdmin=false}:{isAdmin?:boolean}){
   const [teamId,setTeamId]=useState(""),[teamName,setTeamName]=useState("");
-  const [availableTeams,setAvailableTeams]=useState<Array<{id:string;name:string}>>([]);
+  const [availableTeams,setAvailableTeams]=useState<Array<{id:string;name:string;is_ai?:boolean}>>([]);
   const [activeSponsors,setActiveSponsors]=useState<Sponsor[]>([]);
   const [design,setDesign]=useState<Design>(DEFAULT);
   const [loading,setLoading]=useState(true),[saving,setSaving]=useState(false),[error,setError]=useState(""),[notice,setNotice]=useState("");
@@ -125,7 +125,7 @@ export default function TeamLivery({isAdmin=false}:{isAdmin?:boolean}){
     if(pe){setError(pe.message);setLoading(false);return;}
     if(!p?.member_id){
       if(!isAdmin){setError("Profil member tidak ditemukan.");setLoading(false);return;}
-      const {data:rows,error:teamsError}=await supabase.from("teams").select("id,name").order("name").limit(100);
+      const {data:rows,error:teamsError}=await supabase.from("caleris_team_directory").select("id,name,is_ai").order("name").limit(100);
       if(teamsError||!rows?.length){setError(teamsError?.message||"Belum ada tim yang dapat dipilih.");setLoading(false);return;}
       setAvailableTeams(rows as Array<{id:string;name:string}>);setLoading(false);return;
     }
@@ -138,7 +138,7 @@ export default function TeamLivery({isAdmin=false}:{isAdmin?:boolean}){
       if(teamsError||!rows?.length){setError(teamsError?.message||"Belum ada tim yang dapat dipilih.");setLoading(false);return;}
       setAvailableTeams(rows as Array<{id:string;name:string}>);setLoading(false);return;
     }
-    const {data:t,error:te}=await supabase.from("teams").select("id,name").eq("id",m.team_id).maybeSingle();
+    const {data:t,error:te}=await supabase.from("caleris_team_directory").select("id,name,is_ai").eq("id",m.team_id).maybeSingle();
     if(te||!t){setError(te?.message||"Data tim tidak ditemukan.");setLoading(false);return;}
     const {data:v,error:ve}=await supabase.from("caleris_team_liveries").select("livery_data").eq("team_id",t.id).maybeSingle();
     if(ve){setError(ve.message);setLoading(false);return;}
@@ -205,7 +205,7 @@ export default function TeamLivery({isAdmin=false}:{isAdmin?:boolean}){
   return <section className="workspace team-livery">
     <header className="page-heading"><span className="section-eyebrow">TEAM MANAGEMENT · VISUAL IDENTITY</span><h1 className="page-title">Custom Team Livery</h1><p className="page-description">50 preset decal vektor, warna RGB penuh, sponsor aktif tim, dan 2026 chassis 3D dengan LOD ramah perangkat.</p></header>
     {error&&<div className="team-livery-message error" role="alert">{error}</div>}{notice&&<div className="team-livery-message success" role="status">{notice}</div>}
-    {availableTeams.length>0&&isAdmin&&<label className="team-livery-admin-select"><span>ADMIN · PILIH TIM UNTUK QA</span><select value={teamId} onChange={e=>void chooseTeam(e.target.value)}><option value="">Pilih tim</option>{availableTeams.map(t=><option key={t.id} value={t.id}>{t.name}</option>)}</select></label>}
+    {availableTeams.length>0&&isAdmin&&<label className="team-livery-admin-select"><span>ADMIN · PILIH TIM UNTUK QA</span><select value={teamId} onChange={e=>void chooseTeam(e.target.value)}><option value="">Pilih tim</option>{availableTeams.map(t=><option key={t.id} value={t.id}>{t.name}{t.is_ai?" · AI":""}</option>)}</select></label>}
     {teamId&&<div className="team-livery-teamline"><strong>{teamName}</strong><span>TEAM LIVERY · JSON V1</span></div>}
     <div className="team-livery-layout">
       <section className="team-livery-editor">

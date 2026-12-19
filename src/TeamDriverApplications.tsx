@@ -7,11 +7,11 @@ import "./team-driver-registration.css";
 import "./team-contracts.css";
 
 type Application=Record<string,any>;
-type Team={id:string;name:string;division_key:string|null};
+type Team={id:string;name:string;division_key:string|null;is_ai?:boolean};
 type Season={id:string;title:string;status:string};
 type Contract={id:string;season_id:string;member_id:string;annual_salary:number;status:string;members?:{character_name:string|null;license:string|null;team_id:string|null}[]};
 type Registration={season_id:string;member_id:string};
-type DirectoryMember={id:string;public_member_id:string;character_name:string|null};
+type DirectoryMember={id:string;public_member_id:string;character_name:string|null;is_ai?:boolean};
 const licenseLabel=(value:string|null|undefined)=>String(value||"").trim().toUpperCase()==="A"?"Super License":value||"Lisensi belum tersedia";
 
 export default function TeamDriverApplications(){
@@ -29,7 +29,7 @@ export default function TeamDriverApplications(){
   const {data:member,error:memberError}=await supabase.from("members").select("id,role,team_id").eq("id",profile.member_id).maybeSingle();
   if(memberError||!member||member.role!=="Owner"||!member.team_id){setNotice(memberError?.message||"Halaman ini hanya tersedia untuk Team Owner.");setLoading(false);return;}
   const [teamResult,seasonResult,applicationResult]=await Promise.all([
-   supabase.from("teams").select("id,name,division_key").eq("id",member.team_id).maybeSingle(),
+   supabase.from("caleris_team_directory").select("id,name,division_key,is_ai").eq("id",member.team_id).maybeSingle(),
    supabase.from("license_seasons").select("id,title,status").in("status",["active","draft"]).order("starts_on",{ascending:false}),
    supabase.rpc("team_list_driver_applications")
   ]);
@@ -49,7 +49,7 @@ export default function TeamDriverApplications(){
   const [contractResult,registrationResult,directoryResult]=await Promise.all([
    supabase.from("economy_driver_contracts").select("id,season_id,member_id,annual_salary,status,members(character_name,license,team_id)").eq("team_id",nextTeam.id).order("created_at",{ascending:false}),
    nextSeasons.length?supabase.from("license_season_members").select("season_id,member_id").in("season_id",nextSeasons.map(s=>s.id)):Promise.resolve({data:[],error:null}),
-   supabase.from("caleris_member_directory").select("id,public_member_id,character_name").eq("role","Driver")
+   supabase.from("caleris_member_directory").select("id,public_member_id,character_name,is_ai").eq("role","Driver")
   ]);
   if(contractResult.error||registrationResult.error||directoryResult.error)setNotice(contractResult.error?.message||registrationResult.error?.message||directoryResult.error?.message||"Gagal memuat registrasi FIA.");
   setContracts((contractResult.data||[]) as Contract[]);setRegistrations((registrationResult.data||[]) as Registration[]);setDirectoryMembers((directoryResult.data||[]) as DirectoryMember[]);
@@ -71,12 +71,12 @@ export default function TeamDriverApplications(){
   await load();
  };
  const cash=(n:number)=>"€ "+Number(n||0).toLocaleString("id-ID",{maximumFractionDigits:2});
- const driverLink=(id:string,name:string)=> <MemberProfileLink memberId={directoryMembers.find(m=>m.id===id)?.public_member_id}>{name}</MemberProfileLink>;
+ const driverLink=(id:string,name:string)=> <MemberProfileLink memberId={directoryMembers.find(m=>m.id===id)?.public_member_id} isAI={Boolean(directoryMembers.find(m=>m.id===id)?.is_ai)}>{name}</MemberProfileLink>;
  return <section className="workspace mer-workspace">
   <header className="page-heading mer-admin-heading"><div><span className="section-eyebrow">TEAM PANEL · DRIVER RECRUITMENT</span><h1 className="page-title">Driver Registration</h1><p className="page-description">Kirim roster Driver yang sudah memiliki kontrak ke FIA. Halaman ini juga digunakan untuk registrasi roster setiap Pre Season.</p></div><button className="mer-secondary" onClick={()=>void load()} disabled={loading}><RefreshCw size={15}/> Refresh</button></header>
   {notice&&<div className="mer-notice" role="status">{notice}</div>}
   <section className="workspace-card">
-   <div className="section-title-row"><div><span className="section-eyebrow">FIA ROSTER SUBMISSION</span><h2><TeamProfileLink teamId={team?.id}>{team?.name||"Team"}</TeamProfileLink> · Driver Line-up</h2></div><Flag size={19}/></div>
+   <div className="section-title-row"><div><span className="section-eyebrow">FIA ROSTER SUBMISSION</span><h2><TeamProfileLink teamId={team?.id} isAI={Boolean(team?.is_ai)}>{team?.name||"Team"}</TeamProfileLink> · Driver Line-up</h2></div><Flag size={19}/></div>
    <label className="team-roster-select">Season<select value={seasonId} onChange={e=>setSeasonId(e.target.value)}><option value="">Pilih season</option>{seasons.map(s=><option key={s.id} value={s.id}>{s.title} · {s.status}</option>)}</select></label>
    {selectedSeason&&<p className="team-roster-muted">Roster untuk {selectedSeason.title}. Hanya Driver dengan kontrak yang sudah disepakati dapat didaftarkan.</p>}
    {loading?<div className="mer-panel"><LoaderCircle className="mer-spin"/> Memuat roster...</div>:!seasonId?<p className="team-contracts-muted">Belum ada season aktif atau draft.</p>:seasonContracts.length===0?<p className="team-contracts-muted">Belum ada kontrak Driver untuk season ini.</p>:<div className="team-roster-list">{seasonContracts.map(c=><article key={c.id}><div><strong>{driverLink(c.member_id,c.members?.[0]?.character_name||"Driver")}</strong><small>{licenseLabel(c.members?.[0]?.license)} · {cash(c.annual_salary)}/season</small><small>Status kontrak: {c.status==="pending_registration"?"Menunggu registrasi FIA":c.status}</small></div>{registered(c.member_id)?<span className="team-roster-success"><CheckCircle2 size={15}/> Registered</span>:<button className="team-roster-button" disabled={saving||!["pending_registration","active"].includes(c.status)} onClick={()=>void register(c.member_id)}>{saving?"Mengirim...":"Daftarkan ke FIA"}</button>}</article>)}</div>}

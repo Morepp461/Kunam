@@ -21,9 +21,9 @@ export default function CompetitionCharts({mode,divisionKey}:{mode:CompetitionCh
    if(!season){const {data:completedSeason,error:completedError}=await supabase.from("license_seasons").select("id,title").eq("status","completed").order("ends_on",{ascending:false}).limit(1).maybeSingle();if(completedError)throw completedError;season=completedSeason;}
    if(!season){if(active)setState({loading:false,season:"",rows:[],message:"Belum ada season aktif atau season selesai untuk divisualisasikan."});return;}
    const {data,error}=await supabase.rpc("caleris_get_season_community_data",{p_season:season.id});if(error)throw error;
-   const [driverDirectoryResult,teamDirectoryResult]=await Promise.all([supabase.from("caleris_driver_market_directory").select("id,character_name,team_id").eq("role","Driver"),supabase.from("caleris_team_directory").select("id,name")]);
-   const driverDirectory=new Map((driverDirectoryResult.data||[]).map((row:any)=>[String(row.id),String(row.character_name||"Driver")]));
-   const teamDirectory=new Map((teamDirectoryResult.data||[]).map((row:any)=>[String(row.id),String(row.name||"Team")]));
+   const [driverDirectoryResult,teamDirectoryResult]=await Promise.all([supabase.from("caleris_driver_market_directory").select("id,character_name,team_id,is_ai").eq("role","Driver"),supabase.from("caleris_team_directory").select("id,name,is_ai")]);
+   const driverDirectory=new Map((driverDirectoryResult.data||[]).map((row:any)=>[String(row.id),String(row.character_name||"Driver")+(row.is_ai?" · AI":"")]));
+   const teamDirectory=new Map((teamDirectoryResult.data||[]).map((row:any)=>[String(row.id),String(row.name||"Team")+(row.is_ai?" · AI":"")]));
    const divisions=Array.isArray(data?.divisions)?data.divisions:[];
    const selectedDivisions=divisions.filter((division:any)=>divisionMatches(String(division.division_name||""),divisionKey));
    const divisionIds=new Set(selectedDivisions.map((division:any)=>String(division.id)));

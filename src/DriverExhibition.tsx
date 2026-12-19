@@ -3,7 +3,7 @@ import type * as Three from "three";
 import type { AraCharacter } from "ara3d";
 import type { PointerEvent as ReactPointerEvent } from "react";
 import { supabase } from "./lib/supabase";
-import { MemberProfileLink, TeamProfileLink } from "./EntityProfileLink";
+import { AIIdentityBadge, MemberProfileLink, TeamProfileLink } from "./EntityProfileLink";
 import { buildDriverCharacterInput, DRIVER_CHARACTER_MODEL_VERSION } from "./lib/driverCharacter";
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Camera, Crosshair, Gamepad2, Maximize2, Minimize2, Search, UserRound, X } from "lucide-react";
 import "./driver-exhibition.css";
@@ -379,7 +379,7 @@ export default function DriverExhibition({ drivers, gallery = drivers, scope }: 
           cylinder(podium, 1.1, 1.25, 0.32, [0, 0.16, 0], darkMetal);
           cylinder(podium, 0.94, 0.94, 0.055, [0, 0.34, 0], goldMetal);
           box(podium, [1.75, 0.7, 0.08], [0, 0.72, 1.08], trim);
-          const plaque = mesh(new THREE.PlaneGeometry(1.66, 0.62), createLabel(driver.character_name || "Driver", driver.team?.name || "Independent", numberFor(driver.character_name || "Driver", index)), podium, [0, 0.72, 1.13]);
+          const plaque = mesh(new THREE.PlaneGeometry(1.66, 0.62), createLabel((driver.character_name || "Driver")+(driver.is_ai?" · AI":""), driver.team?.name || "Independent", numberFor(driver.character_name || "Driver", index)), podium, [0, 0.72, 1.13]);
           plaque.rotation.x = -0.08;
 
           const stableDriverId = String(driver.id || driver.character_name || index);
@@ -520,7 +520,7 @@ export default function DriverExhibition({ drivers, gallery = drivers, scope }: 
             ctx.fillStyle = grad; ctx.fillRect(0, 0, 512, 680);
             ctx.fillStyle = "#a52a34"; ctx.fillRect(0, 0, 14, 680);
             ctx.fillStyle = "#d9c28a"; ctx.font = "700 25px Arial"; ctx.fillText(item.role === "Owner" ? "TEAM PRINCIPAL" : "CALERIS DRIVER", 34, 48);
-            ctx.fillStyle = "#f4f0e8"; ctx.font = "900 37px Arial"; ctx.fillText(String(item.character_name || item.name || "MEMBER").toUpperCase().slice(0, 22), 34, 625);
+            ctx.fillStyle = "#f4f0e8"; ctx.font = "900 37px Arial"; ctx.fillText((String(item.character_name || item.name || "MEMBER")+(item.is_ai?" · AI":"")).toUpperCase().slice(0, 22), 34, 625);
             ctx.fillStyle = "#d9c28a"; ctx.font = "700 22px Arial"; ctx.fillText(String(item.team?.name || "CALERIS MASTERS").toUpperCase().slice(0, 26), 34, 660);
           }
           const tex = new THREE.CanvasTexture(canvas); tex.colorSpace = THREE.SRGBColorSpace; textures.push(tex);
@@ -888,7 +888,7 @@ export default function DriverExhibition({ drivers, gallery = drivers, scope }: 
             <div className="driver-graphic-card-top" style={{background:`linear-gradient(118deg, ${main} 0%, ${secondary} 100%)`}}>
               {driver.avatar_url && <img className="driver-graphic-card-portrait" src={driver.avatar_url} alt="" loading="lazy" referrerPolicy="no-referrer"/>}
               <div className="driver-graphic-card-shade"/><span className="driver-graphic-card-index">{String(index+1).padStart(2,"0")} / {String(filteredDrivers.length).padStart(2,"0")}</span><span className="driver-graphic-card-orbit" aria-hidden="true"/><span className="driver-graphic-card-accent" aria-hidden="true"/><span className="driver-race-weekend-label">RACE WEEKEND <i/> DRIVER ENTRY</span><span className="driver-start-lights" aria-hidden="true"><i/><i/><i/><i/><i/></span><span className="driver-grid-line" aria-hidden="true"/>
-              <h2>{driver.character_name || "Driver"}</h2>
+              <h2>{driver.character_name || "Driver"}{driver.is_ai&&<> <AIIdentityBadge/></>}</h2>
             </div>
             <div className="driver-graphic-card-base"><div className="driver-graphic-card-logo">{teamLogo ? <img src={teamLogo} alt="" loading="lazy"/> : <UserRound size={22}/>}</div><div className="driver-graphic-card-team-meta"><strong>{driver.team?.name || "Independent"}</strong><span className="driver-timing-class">CALERIS MASTERS <i/> PADDOCK REGISTER</span></div></div>
           </button>;
@@ -900,10 +900,10 @@ export default function DriverExhibition({ drivers, gallery = drivers, scope }: 
           <button type="button" className="driver-card-detail-close" onClick={closeDriverDetail} aria-label="Tutup detail"><X size={18}/></button>
           <div className="driver-card-detail-banner" style={{background:`linear-gradient(118deg, ${selected.team?.main_color || "#7A263A"}, ${selected.team?.secondary_color || "#C6A33A"})`}}>
             {selected.avatar_url && <img src={selected.avatar_url} alt="" referrerPolicy="no-referrer"/>}
-            <div><span>DRIVER PROFILE</span><h2><MemberProfileLink memberId={selected.public_member_id}>{selected.character_name || "Driver"}</MemberProfileLink></h2><p><TeamProfileLink teamId={selected.team?.id}>{selected.team?.name || "Independent"}</TeamProfileLink></p></div>
+            <div><span>DRIVER PROFILE</span><h2><MemberProfileLink memberId={selected.public_member_id} isAI={Boolean(selected.is_ai)}>{selected.character_name || "Driver"}</MemberProfileLink></h2><p><TeamProfileLink teamId={selected.team?.id} isAI={Boolean(selected.team?.is_ai)}>{selected.team?.name || "Independent"}</TeamProfileLink></p></div>
           </div>
           <div className="driver-card-detail-body">
-            <div className="driver-card-detail-team">{selected.profile?.logo_url && <img src={selected.profile.logo_url} alt=""/>}<strong><TeamProfileLink teamId={selected.team?.id}>{selected.team?.name || "Independent"}</TeamProfileLink></strong><span>{selected.license || "License belum tersedia"}</span></div>
+            <div className="driver-card-detail-team">{selected.profile?.logo_url && <img src={selected.profile.logo_url} alt=""/>}<strong><TeamProfileLink teamId={selected.team?.id} isAI={Boolean(selected.team?.is_ai)}>{selected.team?.name || "Independent"}</TeamProfileLink></strong><span>{selected.license || "License belum tersedia"}</span></div>
             <div className="driver-card-detail-market-value"><span>MARKET VALUE</span><strong>{marketValues[selected.id]==null?"Belum dihitung":"€ "+marketValues[selected.id].toLocaleString("id-ID",{maximumFractionDigits:0})}</strong></div>
             {([selected.points,selected.wins,selected.poles,selected.finishes,selected.dnf].some(value => Number(value || 0) > 0)) ? <div className="driver-card-detail-stats">
               <div><span>POINTS</span><strong>{Number(selected.points || 0).toLocaleString("id-ID")}</strong></div><div><span>WINS</span><strong>{Number(selected.wins || 0)}</strong></div><div><span>POLES</span><strong>{Number(selected.poles || 0)}</strong></div><div><span>FINISHES</span><strong>{Number(selected.finishes || 0)}</strong></div><div><span>DNF</span><strong>{Number(selected.dnf || 0)}</strong></div>
@@ -949,7 +949,7 @@ export default function DriverExhibition({ drivers, gallery = drivers, scope }: 
       {selected && <aside className="driver-selected-panel">
         <button className="driver-panel-close" onClick={() => setSelected(null)} aria-label="Close driver information"><X size={17}/></button>
         <span className="driver-panel-eyebrow"><Crosshair size={13}/> SELECTED DRIVER</span>
-        <div className="driver-panel-identity"><div className="driver-panel-avatar">{resolvedAvatar ? <img src={resolvedAvatar} alt={`Foto ${selected.character_name || "driver"}`} loading="eager" referrerPolicy="no-referrer"/> : <UserRound size={27}/>}</div><div><h2><MemberProfileLink memberId={selected.public_member_id}>{selected.character_name || "Driver"}</MemberProfileLink></h2><p><TeamProfileLink teamId={selected.team?.id}>{selected.team?.name || "Independent"}</TeamProfileLink> · {String(selected.team?.division_key || "Unassigned").toUpperCase()}</p></div></div>
+        <div className="driver-panel-identity"><div className="driver-panel-avatar">{resolvedAvatar ? <img src={resolvedAvatar} alt={`Foto ${selected.character_name || "driver"}`} loading="eager" referrerPolicy="no-referrer"/> : <UserRound size={27}/>}</div><div><h2><MemberProfileLink memberId={selected.public_member_id} isAI={Boolean(selected.is_ai)}>{selected.character_name || "Driver"}</MemberProfileLink></h2><p><TeamProfileLink teamId={selected.team?.id} isAI={Boolean(selected.team?.is_ai)}>{selected.team?.name || "Independent"}</TeamProfileLink> · {String(selected.team?.division_key || "Unassigned").toUpperCase()}</p></div></div>
         <div className="driver-panel-license"><span>LICENSE</span><strong>{selected.license || "UNASSIGNED"}</strong></div>
         <div className="driver-panel-stats">
           <div><span>POINTS</span><strong>{Number(selected.points || 0).toLocaleString("id-ID")}</strong></div>
