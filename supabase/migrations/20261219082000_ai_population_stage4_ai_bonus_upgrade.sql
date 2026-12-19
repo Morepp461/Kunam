@@ -118,6 +118,10 @@ declare
  v_bonus_balance numeric:=0;
  v_target_attribute text;
  v_upgrade_result jsonb;
+ v_training_completed integer:=0;
+ v_driver_bonus_upgrades integer:=0;
+ v_team_bonus_upgrades integer:=0;
+ v_team_recruitments integer:=0;
 begin
  if v_actor is null or not exists(select 1 from public.site_admins a where a.user_id=v_actor) then
   raise exception 'Akses Admin diperlukan.';
@@ -165,6 +169,7 @@ begin
        attribute_before=v_before,attribute_after=v_after,attribute_delta=v_delta
    where id=v_due_attempt.id;
   v_completed:=v_completed+1;
+  v_training_completed:=v_training_completed+1;
  end loop;
 
  -- Driver activity decisions use the entity's own personality and activity profile.
@@ -219,7 +224,7 @@ begin
      else
       v_upgrade_result:=private.ai_upgrade_development_reset_bonus('driver',v_ai.member_id,v_target_attribute,v_actor,v_run.id);
       v_attempt_id:=nullif(v_upgrade_result->>'history_id','')::uuid;
-      v_action_result:=v_upgrade_result;v_status:='completed';
+      v_action_result:=v_upgrade_result;v_status:='completed';v_driver_bonus_upgrades:=v_driver_bonus_upgrades+1;
      end if;
     else
      select c.* into v_training
@@ -330,7 +335,7 @@ begin
      else
       v_upgrade_result:=private.ai_upgrade_development_reset_bonus('team',v_ai.team_id,v_target_attribute,v_actor,v_run.id);
       v_contract_id:=nullif(v_upgrade_result->>'history_id','')::uuid;
-      v_action_result:=v_upgrade_result;v_status:='completed';
+      v_action_result:=v_upgrade_result;v_status:='completed';v_team_bonus_upgrades:=v_team_bonus_upgrades+1;
      end if;
     end if;
    elsif v_activity.activity_key='recruitment' then
@@ -357,7 +362,7 @@ begin
        v_action_result:=public.caleris_ai_team_register_driver(v_ai.team_id,v_candidate.member_id,p_season_id,v_salary);
        perform pg_catalog.set_config('request.jwt.claim.role','authenticated',true);
        v_contract_id:=nullif(v_action_result->>'contract_id','')::uuid;
-       v_status:='completed';
+       v_status:='completed';v_team_recruitments:=v_team_recruitments+1;
       exception when others then
        perform pg_catalog.set_config('request.jwt.claim.role','authenticated',true);
        v_status:='skipped';v_reason:='ai_recruitment_workflow_rejected';
@@ -381,7 +386,7 @@ begin
  end loop;
 
  v_result:=jsonb_build_object('status','completed','run_id',v_run.id,'season_id',p_season_id,'phase',v_phase,
-  'decisions',v_decisions,'training_started',v_started,'training_completed',v_completed,'skipped',v_skipped,
+  'decisions',v_decisions,'training_started',v_started,'training_completed',v_training_completed,'driver_bonus_upgrades',v_driver_bonus_upgrades,'team_bonus_upgrades',v_team_bonus_upgrades,'team_recruitments',v_team_recruitments,'skipped',v_skipped,
   'note','Unsupported AI activities are explicitly skipped; the game calendar is not advanced.');
  update public.caleris_ai_simulation_runs set status='completed',decisions_created=v_decisions,
   activities_started=v_started,activities_completed=v_completed,activities_skipped=v_skipped,result=v_result where id=v_run.id;
