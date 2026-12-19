@@ -14,6 +14,7 @@ CONTINUITY = read("supabase/migrations/20261219015956_ai_continuity_contract_end
 PUBLIC_IDENTITY = read("supabase/migrations/20261219020235_ai_public_directory_identity.sql")
 FIXTURE_RETIREMENT = read("supabase/migrations/20261219020610_ai_fixture_roster_deactivation.sql")
 AI_TEAM_RECRUITMENT = read("supabase/migrations/20261219021146_ai_team_recruitment_idempotency.sql")
+AI_TEAM_FINALIZATION = read("supabase/migrations/20261219021100_ai_team_recruitment_finalization_guard.sql")
 AI_DRIVER_RESPONSE = read("supabase/migrations/20261219021254_ai_driver_negotiation_response.sql")
 
 team_array = re.search(r"v_team_names text\[\]:=ARRAY\[(.*?)\];", SEED, re.S)
@@ -55,7 +56,7 @@ assert "caleris_driver_salary_bands" in AI_TEAM_RECRUITMENT
 assert "v_roster_count>=2" in AI_TEAM_RECRUITMENT
 assert "license_season_roster_snapshots" in AI_TEAM_RECRUITMENT
 assert "on conflict(round_id,member_id) do update" in AI_TEAM_RECRUITMENT
-assert "v_division.status='completed'" in AI_TEAM_RECRUITMENT
+assert "v_division.status='completed'" in AI_TEAM_FINALIZATION
 assert "REVOKE ALL ON FUNCTION" in AI_TEAM_RECRUITMENT
 
 assert "caleris_ai_respond_free_agent_contract_negotiation" in AI_DRIVER_RESPONSE
