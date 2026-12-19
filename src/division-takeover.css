@@ -27,3 +27,4 @@
 .division-takeover-target-card p{margin:0;color:var(--muted);font-size:.82rem}
 .division-takeover-working{display:inline-flex;align-items:center;gap:7px;color:var(--muted);font-size:.82rem}
 @media(max-width:640px){.division-takeover-heading{flex-direction:column}.division-takeover-target-card{align-items:flex-start;flex-direction:column}.division-takeover-target-card .action{width:100%}}
+

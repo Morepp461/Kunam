@@ -73,7 +73,8 @@ begin
       and (
         (select count(*) from public.season_calendar_periods p where p.season_id=p_season_id and p.period_type='race_period')<>5
         or exists(
-          select 1 from public.season_calendar_periods p       where p.season_id=p_season_id and p.period_type='race_period'
+          select 1 from public.season_calendar_periods p
+          where p.season_id=p_season_id and p.period_type='race_period'
             and (select count(*) from public.season_period_rounds pr where pr.period_id=p.id and pr.season_division_id=d.id) not between 3 and 5
         )
       )
@@ -155,7 +156,8 @@ begin
         )
     );
 
-  insert into public.license_season_members(  season_id,season_division_id,member_id,is_hiatus,preserved_license
+  insert into public.license_season_members(
+    season_id,season_division_id,member_id,is_hiatus,preserved_license
   )
   select p_season_id,d.id,m.id,false,m.license
   from public.members m

@@ -191,7 +191,7 @@ function LiveEntityDirectory({kind,divisionKey}:{kind:"drivers"|"teams";division
       const result=await supabase.rpc("caleris_get_public_driver_ratings",{p_member_ids:snapshot!.drivers.map(row=>row.id)});
       if(result.error)return {error:result.error.message};
       return {ratings:Object.fromEntries(((result.data||[]) as {member_id:string;overall_rating:number}[]).map(row=>[row.member_id,Number(row.overall_rating)]))};
-     }catch(error){return {error:error instanceof Error?error.message:"OverallDriver Rating sementara tidak tersedia."};}
+     }catch(error){return {error:error instanceof Error?error.message:"Overall Driver Rating sementara tidak tersedia."};}
     })();
     directoryRatingsInFlight=ratingRequest;
    }

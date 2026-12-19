@@ -151,3 +151,5 @@ export default function DivisionTakeover() {
     {actionKey && <span className="division-takeover-working"><LoaderCircle size={14}/> Memproses aksi...</span>}
   </section>;
 }
+
+

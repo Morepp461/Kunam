@@ -397,7 +397,7 @@ begin
   select m.id member_id,c.id contract_id,c.season_id,c.annual_salary,legacy.id legacy_contract_id,coalesce(legacy.ends_on,v_season.ends_on) contract_end_date
   from public.members m join public.caleris_ai_drivers ai on ai.member_id=m.id
   join public.economy_driver_contracts c on c.member_id=m.id and c.team_id=v_ai_team_id and c.season_id=v_season.id and c.status='active'
-  left joinlateral(select ct.id,ct.ends_on from public.contracts ct where ct.member_id=m.id and ct.team_id=v_ai_team_id and ct.status='active'
+  left join lateral(select ct.id,ct.ends_on from public.contracts ct where ct.member_id=m.id and ct.team_id=v_ai_team_id and ct.status='active'
    order by ct.ends_on desc nulls last,ct.created_at desc limit 1) legacy on true
   where m.team_id=v_ai_team_id and m.role='Driver' order by m.created_at,m.id for update of m,c
  loop

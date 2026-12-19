@@ -120,3 +120,5 @@ for each row execute function private.caleris_on_division_takeover_completed();
 
 grant execute on function public.admin_select_division_takeover_candidate(uuid) to authenticated;
 grant execute on function public.admin_list_division_takeover_applications() to authenticated;
+
+

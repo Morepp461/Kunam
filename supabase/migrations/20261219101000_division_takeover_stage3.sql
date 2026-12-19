@@ -256,7 +256,7 @@ begin
   ), tied as(select team_id from totals where votes=v_cutoff),
   averages as(
    select tied.team_id,coalesce(avg(dp.current_value),0) avg_attributes
-   from tied left joinpublic.caleris_team_development_parts dp on dp.team_id=tied.team_id group by tied.team_id
+   from tied left join public.caleris_team_development_parts dp on dp.team_id=tied.team_id group by tied.team_id
   )
   select count(*) filter(where avg_attributes>v_avg_cutoff),count(*) filter(where avg_attributes=v_avg_cutoff)
   into v_avg_above,v_avg_tied from averages;
@@ -387,3 +387,5 @@ grant execute on function public.admin_open_division_takeover_vote(text) to auth
 
 grant execute on function public.admin_resolve_division_takeover_vote(text) to authenticated;
 grant execute on function public.admin_finalize_division_takeover(uuid,boolean) to authenticated;
+
+
