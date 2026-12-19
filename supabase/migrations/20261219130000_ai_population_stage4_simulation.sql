@@ -167,7 +167,7 @@ begin
     where entity_kind='driver' and entity_id=v_ai.member_id and activity_key=v_activity.activity_key for update;
    if v_schedule.next_due_at>v_now then continue; end if;
    v_seed:=pg_catalog.hashtextextended(v_ai.decision_seed::text||':'||v_run.id::text||':driver:'||v_ai.member_id::text||':'||v_activity.activity_key,0);
-   v_roll:=mod(abs(v_seed),10000)::numeric/100;
+   v_roll:=mod(abs(v_seed::numeric),10000)::numeric/100;
    v_status:='skipped';v_reason:=null;v_attempt_id:=null;
    if v_roll<v_idle then
     v_reason:='idle_probability_gate';
@@ -202,7 +202,7 @@ begin
       v_reason:='training_cooldown';
      else
       v_seed:=pg_catalog.hashtextextended(v_seed::text||':training-roll',0);
-      v_roll:=mod(abs(v_seed),1000000)::numeric/10000;
+      v_roll:=mod(abs(v_seed::numeric),1000000)::numeric/10000;
       insert into public.caleris_driver_training_attempts(member_id,training_key,mode_key,started_at,completes_at,expires_at,
        success_roll,success_chance,attribute_before,mode_snapshot)
       values(v_ai.member_id,v_training.training_key,v_mode.mode_key,v_now,
@@ -226,7 +226,7 @@ begin
    on conflict(run_id,entity_kind,entity_id,activity_key) do nothing;
    v_decisions:=v_decisions+1;
    if v_status='started' then v_started:=v_started+1; else v_skipped:=v_skipped+1; end if;
-   update public.caleris_ai_activity_schedule set next_due_at=v_now+make_interval(hours=>v_interval),
+   update public.caleris_ai_activity_schedule set next_due_at=v_now+make_interval(secs=>(v_interval*3600)::double precision),
     last_processed_at=v_now,last_decision_seed=v_seed,updated_at=v_now
    where entity_kind='driver' and entity_id=v_ai.member_id and activity_key=v_activity.activity_key;
    update public.caleris_ai_drivers set last_activity_at=v_now,updated_at=v_now where member_id=v_ai.member_id;
@@ -258,7 +258,7 @@ begin
     where entity_kind='team' and entity_id=v_ai.team_id and activity_key=v_activity.activity_key for update;
    if v_schedule.next_due_at>v_now then continue; end if;
    v_seed:=pg_catalog.hashtextextended(v_ai.decision_seed::text||':'||v_run.id::text||':team:'||v_ai.team_id::text||':'||v_activity.activity_key,0);
-   v_roll:=mod(abs(v_seed),10000)::numeric/100;
+   v_roll:=mod(abs(v_seed::numeric),10000)::numeric/100;
    v_reason:=case when v_roll<v_idle then 'idle_probability_gate' else 'existing_workflow_not_ai_safe' end;
    insert into public.caleris_ai_simulation_decisions(run_id,entity_kind,entity_id,activity_key,decision_seed,
     activity_weight,personality_affinity,idle_probability,interval_hours,status,skip_reason,metadata)
@@ -266,7 +266,7 @@ begin
     'skipped',v_reason,jsonb_build_object('ai_code',v_ai.ai_code,'phase',v_phase))
    on conflict(run_id,entity_kind,entity_id,activity_key) do nothing;
    v_decisions:=v_decisions+1;v_skipped:=v_skipped+1;
-   update public.caleris_ai_activity_schedule set next_due_at=v_now+make_interval(hours=>v_interval),
+   update public.caleris_ai_activity_schedule set next_due_at=v_now+make_interval(secs=>(v_interval*3600)::double precision),
     last_processed_at=v_now,last_decision_seed=v_seed,updated_at=v_now
    where entity_kind='team' and entity_id=v_ai.team_id and activity_key=v_activity.activity_key;
   end loop;
