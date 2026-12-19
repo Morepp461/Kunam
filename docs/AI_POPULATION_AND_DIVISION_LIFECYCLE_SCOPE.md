@@ -806,3 +806,12 @@ Append a dated entry with:
 - **Profile mapping:** Driver training uses `training_frequency`; Driver market activity uses `market_activity`; feedback/contract activity uses `feedback_frequency` only where an existing supported workflow is available; race-weekend focus is phase-gated. Team development uses `development_weight`; HQ uses `hq_weight`; recruitment/scouting uses `recruitment_weight` and `scouting_focus`; commercial actions use `commercial_weight` and `commercial_focus`; risk-gated actions use `risk_budget` and `risk_tolerance`.
 - **Safety:** persist entity/activity decisions before side effects, use stable per-entity seeds, and resume the same decision after interruption rather than rerolling. Unsupported actions are recorded as skipped; they must not bypass existing Human workflows.
 - **Status:** decision recorded in `point.md`. Stage 4 implementation, reset migrations, simulation RPC/Edge Function, Admin UI, tests, dual-database migration parity, CI, and Vercel deployment remain pending until verified.
+
+
+### 2026-12-19 — Stage 4 implementation update
+
+- Added schema-only reset and simulation migrations: `ai_population_stage4_season_reset`, `ai_population_stage4_simulation`, and `ai_population_stage4_simulation_cadence_cast_fix`. Applied to Testing and Production without seeding or modifying production AI population data.
+- Reset engine is Admin-only, Off Season-only, locked and idempotent per season. It records per-attribute reset events, applies Seasonal Reset or fifth-season Global Reset, awards entity-scoped +20 TDP/DDP via the existing ledger, and enqueues Human notifications through the existing notification system.
+- AI Simulation uses per-entity activity weight and matching personality affinity. Cadence is `clamp(12,168,168 - 1.2×weight - 0.3×affinity)` hours. Idle probability is a separate deterministic gate. AI Driver training is started/resolved through existing training catalog/mode data with the AI duration helper and persisted deterministic rolls.
+- Activities without an AI-safe execution path are persisted as skipped, including Driver market/feedback/race-weekend and AI Team development/HQ/recruitment/commercial/risk. No Human identity is fabricated or impersonated. The Admin UI has Season Reset and AI Simulation controls.
+- CI regression checks have been added; final CI, review, preview deployment, merge, production deployment, and post-deploy checks remain pending until verified.
