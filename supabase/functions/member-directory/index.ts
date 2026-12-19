@@ -238,7 +238,7 @@ Deno.serve(async (req: Request) => {
           admin.from("caleris_fan_populations").select("population").eq("entity_kind", "driver").eq("member_id", ai.member_id),
         ]);
         return respond(200, {
-          profile: { public_member_id: ai.public_member_id, premium_verified: false, premium_frame_key: null,
+          profile: { public_member_id: ai.public_member_id, premium_verified: false, is_ai: true, premium_frame_key: null,
             premium_background_key: null, display_name: m.character_name || "Caleris AI Driver", first_name: null,
             last_name: null, web_nickname: null, driver_nickname: m.character_name, avatar_url: ai.avatar_url },
           character: { character_name: m.character_name, role: m.role, license: m.license, team_name: teamName,
@@ -255,9 +255,14 @@ Deno.serve(async (req: Request) => {
           .select("character_name,role,license,team_id").eq("id", p.member_id).maybeSingle();
         if (m) {
           let teamName: string | null = null;
+          let teamIsAi = false;
           if (m.team_id) {
-            const { data: team } = await admin.from("teams").select("name").eq("id", m.team_id).maybeSingle();
+            const [{ data: team }, { data: aiTeam }] = await Promise.all([
+              admin.from("teams").select("name").eq("id", m.team_id).maybeSingle(),
+              admin.from("caleris_ai_teams").select("team_id").eq("team_id", m.team_id).maybeSingle(),
+            ]);
             teamName = team?.name ?? null;
+            teamIsAi = Boolean(aiTeam);
           }
           let marketValueEur: number | null = null;
           if (m.role === "Driver") {
@@ -274,7 +279,7 @@ Deno.serve(async (req: Request) => {
           const { data: ai } = await admin.from("caleris_ai_drivers")
             .select("nationality,hometown,biography,personality_key").eq("member_id", p.member_id).maybeSingle();
           character = { character_name: m.character_name, role: m.role, license: m.license, team_name: teamName, team_id: m.team_id,
-            market_value_eur: marketValueEur, is_ai: Boolean(ai), nationality: ai?.nationality ?? null, hometown: ai?.hometown ?? null,
+            market_value_eur: marketValueEur, is_ai: Boolean(ai), team_is_ai: teamIsAi, nationality: ai?.nationality ?? null, hometown: ai?.hometown ?? null,
             biography: ai?.biography ?? null, personality_key: ai?.personality_key ?? null };
         }
       }
@@ -394,7 +399,7 @@ Deno.serve(async (req: Request) => {
           .select("id,team_id,character_name,member_code,role")
           .or([`character_name.ilike.${pattern}`, `member_code.ilike.${pattern}`, `role.ilike.${pattern}`].join(","))
           .limit(50),
-        admin.from("teams").select("id,name").ilike("name", pattern).limit(20),
+        admin.from("caleris_team_directory").select("id,name,is_ai").ilike("name", pattern).limit(20),
       ]);
       if (profileMatches.error || memberMatches.error || teamMatches.error) {
         console.error("Member directory search query failed:", {
@@ -449,11 +454,31 @@ Deno.serve(async (req: Request) => {
       const members = await Promise.all(mergedProfiles.map(async (p) => {
         const profile = await withAvatar(p as ProfileRow);
         const detail = p.member_id ? memberDetailMap.get(p.member_id) : null;
-        return { ...profile, role: detail?.role ?? null, character_name: detail?.character_name ?? null };
+        return { ...profile, role: detail?.role ?? null, character_name: detail?.character_name ?? null, is_ai: false };
       }));
+      const { data: aiDirectory } = await admin.from("caleris_ai_drivers")
+        .select("member_id,public_member_id,avatar_url,nationality,hometown,biography,personality_key").limit(100);
+      const aiIds = (aiDirectory ?? []).map((row) => row.member_id);
+      const { data: aiMatches } = aiIds.length
+        ? await admin.from("members").select("id,character_name,role,team_id").in("id", aiIds).ilike("character_name", pattern).limit(20)
+        : { data: [] };
+      const aiById = new Map((aiDirectory ?? []).map((row) => [row.member_id, row]));
+      const aiResults = (aiMatches ?? []).map((row) => {
+        const ai = aiById.get(row.id);
+        return { public_member_id: ai?.public_member_id ?? "", premium_verified: false, is_ai: true,
+          premium_frame_key: null, premium_background_key: null, display_name: row.character_name ?? "Caleris AI Driver",
+          first_name: null, last_name: null, web_nickname: null, driver_nickname: row.character_name,
+          avatar_url: ai?.avatar_url ?? null, role: row.role, character_name: row.character_name,
+          nationality: ai?.nationality ?? null, hometown: ai?.hometown ?? null, biography: ai?.biography ?? null,
+          personality_key: ai?.personality_key ?? null };
+      });
+      const allMembers = [...members, ...aiResults].filter((row, index, rows) =>
+        rows.findIndex((item) => item.public_member_id === row.public_member_id) === index).slice(0, 20);
+
       const teams = matchingTeams.map((team) => ({
         id: team.id,
         name: team.name,
+        is_ai: Boolean(team.is_ai),
         member_count: (teamRoster.data ?? []).filter((member) => member.team_id === team.id).length,
       }));
 
@@ -487,7 +512,7 @@ Deno.serve(async (req: Request) => {
         ...(stories.data ?? []).map((row) => ({ title: row.headline, slug: "paddock-story-" + row.id, excerpt: String(row.body ?? "").replace(/\s+/g, " ").slice(0, 150), href: "/main-event/newsroom" })),
       ];
       const pages = [...contentResults, ...sitePages].filter((item, index, all) => all.findIndex((candidate) => candidate.slug === item.slug) === index).slice(0, 20);
-      return respond(200, { members, teams, pages });
+      return respond(200, { members: allMembers, teams, pages });
     }
 
     if (action === "update_member_id") {
