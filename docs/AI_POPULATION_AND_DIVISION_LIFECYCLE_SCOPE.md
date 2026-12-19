@@ -683,9 +683,20 @@ Append a dated entry with:
 
 ### 2026-12-19 — Migration parity and CI repair
 
-- **Migration parity verified:** Testing and Production both contain the six Stage 1–2 migration versions `20261218171521`, `20261218175902`, `20261218180017`, `20261218180219`, `20261219014641`, and `20261219014955` with matching names. Production AI population remains zero.
+- **Migration parity verified:** Testing and Production both contain the eight Stage 1–2 migration versions `20261218171521`, `20261218175902`, `20261218180017`, `20261218180219`, `20261219014641`, `20261219014955`, `20261219015956`, and `20261219020235` with matching names. Production AI population remains zero.
 - **Ledger reconciliation:** Removed duplicate auto-generated ledger entries for the already-applied engine-manufacturing route migration, retaining the original shared version `20261218180219`; the migration file now uses the same version.
 - **Testing population reverified:** 36 AI Teams (12 Premio active, 12 Zwei active, 12 reserve), 84 AI Drivers all Free Agents, 24 active Team wallets, 84 Driver wallets, 84 Driver attribute rows, 672 Driver development rows, 576 Team development parts, and 13 archived fixture Teams.
 - **CI repair:** Updated `scripts/validate.py` to assert the AI-aware team/member directory contract rather than the old direct `teams` query. The previous CI run failed only at that stale source assertion after TypeScript, 263 unit tests, browser smoke, and build steps had passed. The corrected head is running full CI again.
 - **Preview:** A Vercel Preview deployment is building for commit `1f0d35e120d8478ec61e8272d08a457edc7a19f2`. It is not yet a Stage 2 release gate.
 - **Still open:** Final CI, preview QA, Edge Function deployment, full Team/Driver badge audit, AI/Human recruitment integration, and actual 1.10× duration wiring into AI activity/job creation. Do not close Stage 2 until all are verified.
+
+
+### 2026-12-19 — Continuity lifecycle and public AI directory
+
+- **Temporary Continuity Assignment fixed:** `private.caleris_ai_bench_continuity_drivers` now completes the assignment and ends the temporary economy/legacy contract when a Human Team signs a replacement Driver, or when the AI Driver's temporary contract expires. It returns the AI Driver to the shared Free Agent pool and marks the season snapshot as hiatus. This closes the prior bench-only behavior that could leave the AI Driver attached to the Human Team indefinitely.
+- **Rollback integration QA passed:** both termination paths passed in a single transaction with no persistent QA rows. Human replacement ended the oldest continuity assignment and its contract; AI contract expiry independently completed the assignment and released the Driver.
+- **Human recruitment QA passed:** a rollback-only test created a temporary Human Team, submitted a €5m offer to an AI Free Agent through the existing Human recruitment RPC, and verified the pending negotiation/offer. The transaction was rolled back; no QA Team or offer persisted.
+- **Public identity read models extended additively:** public member directory now includes all 84 AI Drivers and `is_ai`; public race participants, team profiles, and final standings expose AI identity flags. Anonymous read verification returned 84 AI public member records and 36 AI public Team profile records.
+- **Migration parity:** Testing and Production both now carry matching Stage 1–2 versions through `20261219020235`. Production remains schema-only with zero AI population; Vercel's existing Testing DB binding is unchanged.
+- **Badge coverage expanded:** FIA Operations, Community Hub predictions, Brand Ecosystem, public Team/Driver history, progression charts, livery/admin selection, and the existing roster/market/profile surfaces now pass AI identity into the shared badge component.
+- **Still open:** final CI after the latest surface and public-view changes; deploy and smoke-test the updated `member-directory` Edge Function in Testing and Production; complete AI Team-side recruitment execution wiring and AI job-creation use of the 1.10× duration helper; verify the latest Vercel Preview and Stage 2 exit gate. Do not merge until all are green.
