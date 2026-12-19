@@ -767,8 +767,8 @@ Append a dated entry with:
 ### 2026-12-19 — Stage 3 release verification
 
 - PR #502 merged to `main` as commit `2d7cc324c1f0120c9b5b1c50c2703d787419cbdd`.
-- Vercel Production deployment `dpl_6GHzvjBDBtY5jKPsMqgULDWHNYjB` completed READY and retains both production domain aliases.
-- Supabase Testing and Production each have the same five Stage 3 migration versions applied. Production remains schema-only; no Team, AI Team, AI Driver, takeover application, or takeover poll fixtures were inserted.
+- Vercel Production deployment `dpl_AqDfs2qeHZmmiPcfEEoqWZEYpLhv` completed READY on main commit `ba7016cd7a2ff87b7c25abc1d09be072e58e738b` and retains both production domain aliases.
+- Supabase Testing and Production each have the same six Stage 3 migration versions applied. Production remains schema-only; no Team, AI Team, AI Driver, takeover application, or takeover poll fixtures were inserted.
 - **Runtime precondition:** the current Testing active season has no final-standing rows yet. Promotion/relegation is intentionally fail-closed until official final standings contain 12 valid Team rows for each active division. The system will alert Admin rather than invent standings or move teams.
 - Stage 3 exit gates are closed. Stage 4 may proceed.
 
@@ -778,7 +778,7 @@ Append a dated entry with:
 - Preserved prior active divisions in the next draft season before evaluating division expansion, preventing a missing D2 row in a pre-created draft season.
 - Implemented division-level Human Team takeover applications, slot-capacity voting, 48-hour first vote plus automatic 48-hour second vote after a cutoff tie, average-attribute tie-break, FIA/Admin final approval, and atomic AI Team exchange.
 - Added Caleris Tres, Rookies, Development pages, active/completed division visibility, member/Admin access gating, and AI-only roster sync compatibility.
-- Applied five Stage 3 migrations to Testing and Production with matching migration versions: `20261219045331`, `20261219045336`, `20261219045340`, `20261219045344`, `20261219045538`.
+- Applied six Stage 3 migrations to Testing and Production with matching migration versions: `20261219045331`, `20261219045336`, `20261219045340`, `20261219045344`, `20261219045538`, `20261219051158`.
 - Testing remains at 36 AI Teams (24 active, 12 reserve) and 84 AI Drivers. Production remains schema-only with 0 Teams, 0 AI Teams, 0 AI Drivers, 0 takeover applications, and 0 takeover polls; no Testing population was copied to Production.
 - Local TypeScript check and production build passed; unit suite passed 49 files / 276 tests. GitHub Actions Caleris CI run #7848 passed.
 - No Vercel environment variables or database bindings were changed. The Preview environment uses Testing; the existing Production binding remains unchanged. Vercel Production deployment `dpl_6GHzvjBDBtY5jKPsMqgULDWHNYjB` is READY on merged commit `2d7cc324c1f0120c9b5b1c50c2703d787419cbdd`, with `calerismasters.com` and `www.calerismasters.com` aliases.
