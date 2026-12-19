@@ -22,7 +22,7 @@ export default function AdminOperations({session}:{session:Session}){
  const [isOffSeason,setIsOffSeason]=useState(false),[offSeasonLabel,setOffSeasonLabel]=useState("Memeriksa kalender season...");
  const [teams,setTeams]=useState<Team[]>([]),[valuations,setValuations]=useState<Valuation[]>([]),[valuationTeamId,setValuationTeamId]=useState(""),[valuationBase,setValuationBase]=useState("");
  const [personalityDrivers,setPersonalityDrivers]=useState<Array<{id:string;character_name:string|null;member_code:string|null}>>([]),[personalityDriverId,setPersonalityDriverId]=useState(""),[personalityAudit,setPersonalityAudit]=useState<Record<string,any>|null>(null),[personalityReason,setPersonalityReason]=useState(""),[personalitySnapshotId,setPersonalitySnapshotId]=useState("");
- const [stage4SeasonId,setStage4SeasonId]=useState(""),[stage4Result,setStage4Result]=useState<Record<string,any>|null>(null);
+ const [stage4SeasonId,setStage4SeasonId]=useState(""),[stage4Result,setStage4Result]=useState<Record<string,any>|null>(null),[stage4ActiveSeasonId,setStage4ActiveSeasonId]=useState(""),[simulationResult,setSimulationResult]=useState<Record<string,any>|null>(null);
  const [taxType,setTaxType]=useState<"wealth">("wealth"),[taxScope,setTaxScope]=useState<"member"|"team">("member"),[taxLabel,setTaxLabel]=useState(""),[taxMinimum,setTaxMinimum]=useState(""),[taxRate,setTaxRate]=useState(""),[taxActive,setTaxActive]=useState(true),[editingTax,setEditingTax]=useState<string|null>(null),[wealthSeasonId,setWealthSeasonId]=useState("");
 
  const refresh=useCallback(async()=>{
@@ -85,6 +85,15 @@ export default function AdminOperations({session}:{session:Session}){
   return rows.length===3&&rows[0].rate_percent>0&&rows[1].rate_percent>rows[0].rate_percent&&rows[2].rate_percent>rows[1].rate_percent;
  };
  const wealthTaxReady=isValidWealthTierSet("member")&&isValidWealthTierSet("team");
+ const runAIStage4Simulation=async()=>{
+  if(!supabase||!stage4ActiveSeasonId)return;
+  setSaving(true);setNotice("");setSimulationResult(null);
+  const {data,error}=await supabase.rpc("admin_run_ai_population_simulation",{p_season_id:stage4ActiveSeasonId});
+  setSaving(false);
+  if(error){setNotice(error.message);return;}
+  setSimulationResult(data as Record<string,any>);
+  setNotice("AI Simulation selesai. Keputusan dan aktivitas tersimpan dalam audit.");
+ };
  const runStage4SeasonReset=async()=>{
   if(!supabase||!stage4SeasonId)return;
   setSaving(true);setNotice("");setStage4Result(null);
@@ -281,6 +290,10 @@ export default function AdminOperations({session}:{session:Session}){
      <label>Season<select value={stage4SeasonId} onChange={e=>{setStage4SeasonId(e.target.value);setStage4Result(null)}}><option value="">Pilih season</option>{seasonOptions.map(s=><option key={s.id} value={s.id}>{s.title}</option>)}</select></label>
      <div className="ops-actions"><button type="button" className="economy-primary-button" disabled={saving||!stage4SeasonId} onClick={()=>void runStage4SeasonReset()}><RefreshCw size={15}/> Jalankan Season Reset</button></div>
      <p className="economy-form-hint">Season 1–4 dan kelipatannya selain 5: Seasonal Reset. Season 5, 10, 15, dan seterusnya: Global Reset, atribut kembali ke 50 dan setiap Team/Driver menerima +20 Development Points.</p>
+    <div className="economy-panel-heading"><div><span className="section-eyebrow">ADMIN AI SIMULATION</span><h2>Run due activities</h2></div></div>
+    <p className="economy-form-hint">Satu kali eksekusi memproses seluruh aktivitas AI yang sudah jatuh tempo, tanpa memajukan kalender. Interval dihitung dari activity weight dan trait personality masing-masing entitas. Aktivitas yang belum memiliki executor AI tervalidasi dicatat sebagai skipped, bukan dipaksakan lewat akun Human.</p>
+    <div className="ops-actions"><button type="button" className="economy-secondary-button" disabled={saving||!stage4ActiveSeasonId} onClick={()=>void runAIStage4Simulation()}><RefreshCw size={15}/> Run AI Simulation</button></div>
+    {simulationResult&&<div className="ops-record-list"><article><div><strong>SIMULATION · {String(simulationResult.phase||"").toUpperCase()}</strong><small>Decisions {String(simulationResult.decisions??0)} · Training started {String(simulationResult.training_started??0)} · Training completed {String(simulationResult.training_completed??0)} · Skipped {String(simulationResult.skipped??0)}</small></div></article></div>}
     </div>
     {stage4Result&&<div className="ops-record-list"><article><div><strong>{String(stage4Result.reset_mode||"").toUpperCase()} RESET · Season {String(stage4Result.season_number||"")}</strong><small>Team {String(stage4Result.teams_reset??0)} · Driver {String(stage4Result.drivers_reset??0)} · DP account awarded {String(stage4Result.development_point_accounts_awarded??0)} · +{String(stage4Result.development_points_per_entity??0)} DP/entity</small></div></article></div>}
    </section>
