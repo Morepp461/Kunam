@@ -410,7 +410,7 @@ Deno.serve(async (req: Request) => {
         return respond(500, { error: "Pencarian member dan tim gagal dimuat." });
       }
 
-      const matchingTeams = (teamMatches.data ?? []) as { id: string; name: string }[];
+      const matchingTeams = (teamMatches.data ?? []) as { id: string; name: string; is_ai?: boolean }[];
       const matchingTeamIds = matchingTeams.map((team) => team.id);
       const teamRoster = matchingTeamIds.length
         ? await admin.from("members").select("id,team_id").in("team_id", matchingTeamIds).limit(100)
