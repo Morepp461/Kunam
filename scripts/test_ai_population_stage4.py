@@ -16,6 +16,7 @@ BONUS_CYCLE = (ROOT / "supabase/migrations/20261219082725_ai_population_stage4_b
 RETRY_STABLE = (ROOT / "supabase/migrations/20261219082631_ai_population_stage4_retry_stable_decisions.sql").read_text(encoding="utf-8")
 DYNAMIC_DIVISION = (ROOT / "supabase/migrations/20261219083112_ai_population_stage4_dynamic_division_bonus_upgrade.sql").read_text(encoding="utf-8")
 FAILURE_ISOLATION = (ROOT / "supabase/migrations/20261219083529_ai_population_stage4_per_entity_failure_isolation.sql").read_text(encoding="utf-8")
+SALARY_POSITION = (ROOT / "supabase/migrations/20261219084620_ai_population_stage4_financial_discipline_salary_position.sql").read_text(encoding="utf-8")
 PER_ENTITY_FAILURE = (ROOT / "supabase/migrations/20261219083529_ai_population_stage4_per_entity_failure_isolation.sql").read_text(encoding="utf-8")
 APPROVED_SALARY = (ROOT / "supabase/migrations/20261219084552_ai_population_stage4_approved_salary_floor.sql").read_text(encoding="utf-8")
 ADMIN = (ROOT / "src/AdminOperations.tsx").read_text(encoding="utf-8")
@@ -90,6 +91,9 @@ assert FAILURE_ISOLATION.count("exception when others") >= 3
 assert "ai_bonus_upgrade_rejected" in FAILURE_ISOLATION
 assert "ai_recruitment_workflow_rejected" in FAILURE_ISOLATION
 assert "jsonb_build_object('error',sqlerrm)" in FAILURE_ISOLATION
+assert "v_financial_discipline:=greatest(0,least(100,coalesce(nullif(v_ai.personality_traits->>'financial_discipline','')::numeric,50)))" in SALARY_POSITION
+assert "v_salary:=round(v_candidate.salary_min_eur+(v_candidate.salary_max_eur-v_candidate.salary_min_eur)*(1-(v_financial_discipline/100))*0.20,2)" in SALARY_POSITION
+assert "v_salary:=v_candidate.salary_min_eur" not in SALARY_POSITION
 assert "ai_bonus_upgrade_rejected" in PER_ENTITY_FAILURE
 assert "v_salary:=v_candidate.salary_min_eur" in APPROVED_SALARY
 assert "v_financial_discipline" not in APPROVED_SALARY
