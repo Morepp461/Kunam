@@ -5,6 +5,7 @@ import { resolve } from "node:path";
 const read = (path: string) => readFileSync(resolve(process.cwd(), path), "utf8");
 const core = read("supabase/migrations/20261219045331_division_lifecycle_stage3_core.sql");
 const takeover = read("supabase/migrations/20261219045336_division_takeover_stage3.sql");
+const takeoverCutoff = read("supabase/migrations/20261219051158_takeover_h2_cutoff.sql");
 const notices = read("supabase/migrations/20261219045340_division_takeover_notifications.sql");
 const roster = read("supabase/migrations/20261219045344_ai_only_division_roster_sync.sql");
 const divisionCopy = read("supabase/migrations/20261219045538_clone_prior_divisions_into_next_season.sql");
@@ -73,7 +74,7 @@ describe("Stage 3 takeover workflow", () => {
   it("restricts applications to adjacent divisions and the End Season through H-2 window", () => {
     expect(takeover).toMatch(/next_pre\.starts_on-2/);
     expect(takeover).toMatch(/caleris_division_takeover_application_window/);
-    expect(takeover).toMatch(/<=next_pre\.starts_on-2/);
+    expect(takeoverCutoff).toMatch(/<=next_pre\.starts_on-2/);
     expect(takeover).toMatch(/upper_t\.tier=source_t\.tier-1/);
     expect(takeover).toMatch(/target_division_key/);
     expect(takeover).toMatch(/if v_count<=v_slots then raise exception 'voting_not_required'/);
@@ -90,8 +91,8 @@ describe("Stage 3 takeover workflow", () => {
     expect(takeover).toMatch(/round_number=2/);
     expect(takeover).toMatch(/second_vote_required/);
     expect(takeover).toMatch(/second_vote_open/);
-    expect(takeover).toMatch(/np\.starts_on-2/);
-    expect(takeover).toMatch(/insufficient_time_for_two_vote_rounds_use_admin_selection/);
+    expect(takeoverCutoff).toMatch(/np\.starts_on-2/);
+    expect(takeoverCutoff).toMatch(/insufficient_time_for_two_vote_rounds_use_admin_selection/);
     expect(takeover).toMatch(/avg\(dp\.current_value\)/i);
     expect(takeover).toMatch(/team_attribute_average_also_tied/);
     expect(takeover).not.toMatch(/round_number=3/);
