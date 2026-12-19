@@ -60,7 +60,7 @@ assert sum(map(int, team_rates.values())) * 50 == 1_375_000_000
 
 ui = (ROOT / "src/DevelopmentTokens.tsx").read_text(encoding="utf-8")
 for fragment in [
-    'useState<"cash"|"token">',
+    'useState<"cash"|"token"|"reset_bonus">',
     'cash_eur_per_point',
     'paymentMethod}',
     "Race Reward Token",
