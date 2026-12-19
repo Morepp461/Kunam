@@ -133,7 +133,7 @@ begin
   update public.caleris_driver_development_attributes set current_value=v_after,updated_at=v_now
    where member_id=v_due_attempt.member_id and attribute_key=v_due_attempt.attribute_key;
   insert into public.caleris_driver_development_history(member_id,attribute_key,previous_value,new_value,ddp_spent,created_by,cash_eur_spent,payment_method)
-   values(v_due_attempt.member_id,v_due_attempt.attribute_key,v_before,v_after,0,v_actor,0,'ai_training');
+   values(v_due_attempt.member_id,v_due_attempt.attribute_key,v_before,v_after,0,v_actor,0,'token');
   update public.caleris_driver_training_attempts
    set status=case when v_success then 'success' else 'failed' end,resolved_at=v_now,
        cooldown_until=v_now+make_interval(secs=>v_due_attempt.cooldown_seconds),
@@ -189,9 +189,9 @@ begin
        when coalesce((v_ai.personality_traits->>'risk_tolerance')::numeric,50)>=70 then 'hard'
        when coalesce((v_ai.personality_traits->>'risk_tolerance')::numeric,50)>=40 then 'normal'
        else 'light' end then 0 else 1 end,mode_key limit 1;
-     select current_value into v_attribute from public.caleris_driver_development_attributes
+     if not found then v_reason:='training_mode_unavailable'; end if;\n     select current_value into v_attribute from public.caleris_driver_development_attributes
       where member_id=v_ai.member_id and attribute_key=v_training.attribute_key for update;
-     if not found or (v_training.attribute_key='mistake_rate' and v_attribute<=50)
+     if v_reason is not null then null;\n     elsif not found or (v_training.attribute_key='mistake_rate' and v_attribute<=50)
        or (v_training.attribute_key<>'mistake_rate' and v_attribute>=100) then
       v_reason:='training_attribute_at_limit';
      elsif exists(select 1 from public.caleris_driver_training_attempts where member_id=v_ai.member_id and status='started' and expires_at>v_now) then
