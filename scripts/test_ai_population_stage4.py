@@ -1,8 +1,8 @@
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-RESET = (ROOT / "supabase/migrations/20261219123000_ai_population_stage4_season_reset.sql").read_text(encoding="utf-8")
-SIM = (ROOT / "supabase/migrations/20261219130000_ai_population_stage4_simulation.sql").read_text(encoding="utf-8")
+RESET = (ROOT / "supabase/migrations/20261219075457_ai_population_stage4_season_reset.sql").read_text(encoding="utf-8")
+SIM = (ROOT / "supabase/migrations/20261219075714_ai_population_stage4_simulation.sql").read_text(encoding="utf-8")
 ADMIN = (ROOT / "src/AdminOperations.tsx").read_text(encoding="utf-8")
 POINT = (ROOT / "point.md").read_text(encoding="utf-8")
 SCOPE = (ROOT / "docs/AI_POPULATION_AND_DIVISION_LIFECYCLE_SCOPE.md").read_text(encoding="utf-8")
