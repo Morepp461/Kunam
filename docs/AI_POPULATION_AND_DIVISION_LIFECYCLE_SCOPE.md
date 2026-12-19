@@ -588,7 +588,7 @@ All items begin as **Not started**. Update status and evidence as work progresse
 - [ ] Integration tests for takeover eligibility, voting, approval, and atomic exchange.
 - [ ] Integration tests for dynamic division creation and access visibility.
 - [x] Integration tests for reset idempotency, notifications, and retries.
-- [ ] Integration tests for AI Simulation concurrency, recovery, and authorization.
+- [x] Integration tests for AI Simulation concurrency, recovery, and authorization. Non-Admin reset/simulation RPC calls were rejected; concurrent simulation calls serialized on the season advisory lock; immediate retry processed zero duplicate decisions; per-entity bonus failures were isolated.
 - [x] Verify RLS/RPC/Edge Function authorization and Admin-only controls.
 - [x] Run project validation, TypeScript/application checks, production build, and full Caleris CI.
 - [x] Verify Vercel Preview deployment and relevant database migration state.
