@@ -14,8 +14,13 @@ MIGRATION = source("supabase/migrations/20261219020235_ai_public_directory_ident
 
 assert "export function AIIdentityBadge()" in ENTITY
 assert 'className="caleris-ai-identity-badge"' in ENTITY
-assert "isAI=false" in ENTITY
-assert "return identity(content,isAI);" in ENTITY
+assert "resolveAIIdentity" in ENTITY
+assert 'from("caleris_team_directory").select("is_ai")' in ENTITY
+assert 'from("caleris_member_directory").select("is_ai")' in ENTITY
+assert "return identity(content,ai);" in ENTITY
+JOB_SEARCH = source("src/JobSearch.tsx")
+assert 'select("id,name,division_key,takeover_listed,latest_valuation,is_ai")' in JOB_SEARCH
+assert "isAI={r.team_is_ai}" in JOB_SEARCH
 assert 'from("caleris_driver_market_directory").select("id,character_name,role,team_id,license,public_member_id,is_ai")' in PANEL
 assert 'from("caleris_team_directory").select("id,name,division_key,is_ai")' in PANEL
 assert "isAI={Boolean(driver.is_ai)}" in PANEL
