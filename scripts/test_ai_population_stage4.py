@@ -8,6 +8,8 @@ DECISION_PERSISTENCE = (ROOT / "supabase/migrations/20261219080358_ai_population
 RESET_BONUS = (ROOT / "supabase/migrations/20261219081525_ai_population_stage4_reset_bonus_and_global_announcement.sql").read_text(encoding="utf-8")
 BONUS_SPEND = (ROOT / "supabase/migrations/20261219081726_ai_population_stage4_bonus_spend_reporting.sql").read_text(encoding="utf-8")
 BONUS_ACL = (ROOT / "supabase/migrations/20261219081829_ai_population_stage4_bonus_award_acl.sql").read_text(encoding="utf-8")
+AI_BONUS_UPGRADE = (ROOT / "supabase/migrations/20261219082151_ai_population_stage4_ai_bonus_upgrade.sql").read_text(encoding="utf-8")
+ACTIVITY_COUNTERS = (ROOT / "supabase/migrations/20261219082237_ai_population_stage4_activity_result_counters.sql").read_text(encoding="utf-8")
 ADMIN = (ROOT / "src/AdminOperations.tsx").read_text(encoding="utf-8")
 POINT = (ROOT / "point.md").read_text(encoding="utf-8")
 SCOPE = (ROOT / "docs/AI_POPULATION_AND_DIVISION_LIFECYCLE_SCOPE.md").read_text(encoding="utf-8")
@@ -51,6 +53,12 @@ assert "reset_bonus_spent" in BONUS_SPEND
 assert "revoke all on function private.award_development_reset_bonus" in BONUS_ACL
 assert "ai_recruitment_workflow_rejected" in DECISION_PERSISTENCE
 assert "financial_discipline" in DECISION_PERSISTENCE
+assert "private.ai_upgrade_development_reset_bonus" in AI_BONUS_UPGRADE
+assert "ai_upgrade_development_reset_bonus('driver'" in AI_BONUS_UPGRADE
+assert "ai_upgrade_development_reset_bonus('team'" in AI_BONUS_UPGRADE
+assert "driver_bonus_upgrades" in ACTIVITY_COUNTERS
+assert "team_bonus_upgrades" in ACTIVITY_COUNTERS
+assert "team_recruitments" in ACTIVITY_COUNTERS
 assert "p_human_duration_seconds" not in SIM
 assert "Run AI Simulation" in ADMIN and "Jalankan Season Reset" in ADMIN
 assert 'supabase.rpc("admin_run_ai_stage4_season_reset"' in ADMIN
@@ -58,6 +66,7 @@ assert 'supabase.rpc("admin_run_ai_population_simulation"' in ADMIN
 DEVELOPMENT_UI = (ROOT / "src/DevelopmentTokens.tsx").read_text(encoding="utf-8")
 ECONOMY_WORKFLOW = (ROOT / "supabase/functions/economy-workflows/index.ts").read_text(encoding="utf-8")
 assert "member_get_development_reset_bonus" in DEVELOPMENT_UI
+assert "Driver instant upgrades" in ADMIN and "Team instant upgrades" in ADMIN
 assert "Global Reset Bonus" in DEVELOPMENT_UI and "reset_bonus" in DEVELOPMENT_UI
 assert 'body.paymentMethod==="reset_bonus"' in ECONOMY_WORKFLOW
 assert "Stage 4 simulation cadence decision" in SCOPE
