@@ -66,7 +66,7 @@ export default function TeamEngineMarket({session}:{session:Session}){
     </article>)}
    </section>
    <section className="workspace-card tem-card"><div className="tem-head"><div><span className="section-eyebrow">OWNED ENGINES</span><h2>Engine milik tim</h2></div><span className="empty-tag">{engines.length} Engine</span></div>
-    {engines.length?engines.map(engine=><article className="tem-engine" key={engine.id}><div className="tem-engine-title"><Tag size={18}/><div><strong>{engine.name}</strong><small>Pemilik tetap: <TeamProfileLink teamId={team.id}>{team.name}</TeamProfileLink> · {Number(engine.active_usage_count||0)} pengguna aktif</small></div></div><Attributes engine={engine}/></article>):<p className="muted">Tim belum memiliki Engine.</p>}
+    {engines.length?engines.map(engine=><article className="tem-engine" key={engine.id}><div className="tem-engine-title"><Tag size={18}/><div><strong>{engine.name}</strong><small>Pemilik tetap: <TeamProfileLink teamId={team.id} isAI={Boolean(team.is_ai)}>{team.name}</TeamProfileLink> · {Number(engine.active_usage_count||0)} pengguna aktif</small></div></div><Attributes engine={engine}/></article>):<p className="muted">Tim belum memiliki Engine.</p>}
    </section>
   </>}
  </section>;
