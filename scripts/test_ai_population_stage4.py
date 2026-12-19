@@ -5,6 +5,9 @@ RESET = (ROOT / "supabase/migrations/20261219075457_ai_population_stage4_season_
 SIM = (ROOT / "supabase/migrations/20261219075714_ai_population_stage4_simulation.sql").read_text(encoding="utf-8")
 RESET_PARITY = (ROOT / "supabase/migrations/20261219075900_ai_population_stage4_reset_function_parity.sql").read_text(encoding="utf-8")
 DECISION_PERSISTENCE = (ROOT / "supabase/migrations/20261219080358_ai_population_stage4_decision_persistence.sql").read_text(encoding="utf-8")
+RESET_BONUS = (ROOT / "supabase/migrations/20261219081525_ai_population_stage4_reset_bonus_and_global_announcement.sql").read_text(encoding="utf-8")
+BONUS_SPEND = (ROOT / "supabase/migrations/20261219081726_ai_population_stage4_bonus_spend_reporting.sql").read_text(encoding="utf-8")
+BONUS_ACL = (ROOT / "supabase/migrations/20261219081829_ai_population_stage4_bonus_award_acl.sql").read_text(encoding="utf-8")
 ADMIN = (ROOT / "src/AdminOperations.tsx").read_text(encoding="utf-8")
 POINT = (ROOT / "point.md").read_text(encoding="utf-8")
 SCOPE = (ROOT / "docs/AI_POPULATION_AND_DIVISION_LIFECYCLE_SCOPE.md").read_text(encoding="utf-8")
@@ -38,12 +41,25 @@ assert "caleris_ai_simulation_decisions" in DECISION_PERSISTENCE
 assert "last_decision_seed=v_seed" in DECISION_PERSISTENCE
 assert "set status=v_status,skip_reason=v_reason,activity_ref=v_attempt_id" in DECISION_PERSISTENCE
 assert "public.caleris_ai_team_register_driver" in DECISION_PERSISTENCE
+assert "caleris_development_reset_bonus_accounts" in RESET_BONUS
+assert "caleris_development_reset_bonus_ledger" in RESET_BONUS
+assert "private.award_development_reset_bonus" in RESET_BONUS
+assert "public.member_get_development_reset_bonus" in RESET_BONUS
+assert "reset_bonus" in RESET_BONUS
+assert "insert into public.caleris_announcements" in RESET_BONUS
+assert "reset_bonus_spent" in BONUS_SPEND
+assert "revoke all on function private.award_development_reset_bonus" in BONUS_ACL
 assert "ai_recruitment_workflow_rejected" in DECISION_PERSISTENCE
 assert "financial_discipline" in DECISION_PERSISTENCE
 assert "p_human_duration_seconds" not in SIM
 assert "Run AI Simulation" in ADMIN and "Jalankan Season Reset" in ADMIN
 assert 'supabase.rpc("admin_run_ai_stage4_season_reset"' in ADMIN
 assert 'supabase.rpc("admin_run_ai_population_simulation"' in ADMIN
+DEVELOPMENT_UI = (ROOT / "src/DevelopmentTokens.tsx").read_text(encoding="utf-8")
+ECONOMY_WORKFLOW = (ROOT / "supabase/functions/economy-workflows/index.ts").read_text(encoding="utf-8")
+assert "member_get_development_reset_bonus" in DEVELOPMENT_UI
+assert "Global Reset Bonus" in DEVELOPMENT_UI and "reset_bonus" in DEVELOPMENT_UI
+assert 'body.paymentMethod==="reset_bonus"' in ECONOMY_WORKFLOW
 assert "Stage 4 simulation cadence decision" in SCOPE
 assert "activity intervals differ" in POINT.lower() or "activity-specific" in POINT.lower()
 
