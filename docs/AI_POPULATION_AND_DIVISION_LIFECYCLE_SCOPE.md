@@ -797,3 +797,12 @@ Append a dated entry with:
 - **Dual database:** migration applied to Testing and Production. Production remains schema-only with zero AI Team/Driver rows. The Vercel database binding was not changed.
 - **Scope boundary:** AI Drivers remain unable to submit applications to teams. No recruitment/application behavior was changed. Stage 3 division lifecycle, takeover, promotion/relegation, and dynamic division activation were not implemented.
 - **Release gate:** passed. PR #500 merged to main as `70633c7b9c903c1029acb2bba5dc0809be63a49f`; GitHub CI passed on both push and PR events. Vercel Preview deployment `dpl_AmR6E3Xfu5GZUpZtMfwH8cSLqsqf` reached READY; Preview root, AI crest asset, and Team route returned HTTP 200. Vercel Production deployment `dpl_6dv4gcMK4jmj2MXRKgrEcj7TRDtY` reached READY; `calerismasters.com` root, AI crest asset, and Team route returned HTTP 200. Testing and Production both record migration version `20261219030901`. Vercel's existing Testing database binding was not changed.
+
+
+### 2026-12-19 — Stage 4 simulation cadence decision
+
+- **Approved by user:** AI activity intervals differ by each entity's personality and activity weights. There is no single fixed 12/24/48-hour interval for the entire AI population.
+- **Execution model:** one Admin click processes all currently due activities without advancing the game calendar. Due eligibility is activity-specific and phase-aware; idle probability remains a separate decision gate.
+- **Profile mapping:** Driver training uses `training_frequency`; Driver market activity uses `market_activity`; feedback/contract activity uses `feedback_frequency` only where an existing supported workflow is available; race-weekend focus is phase-gated. Team development uses `development_weight`; HQ uses `hq_weight`; recruitment/scouting uses `recruitment_weight` and `scouting_focus`; commercial actions use `commercial_weight` and `commercial_focus`; risk-gated actions use `risk_budget` and `risk_tolerance`.
+- **Safety:** persist entity/activity decisions before side effects, use stable per-entity seeds, and resume the same decision after interruption rather than rerolling. Unsupported actions are recorded as skipped; they must not bypass existing Human workflows.
+- **Status:** decision recorded in `point.md`. Stage 4 implementation, reset migrations, simulation RPC/Edge Function, Admin UI, tests, dual-database migration parity, CI, and Vercel deployment remain pending until verified.
