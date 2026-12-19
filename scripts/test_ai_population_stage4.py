@@ -15,6 +15,7 @@ TEAM_TIMESTAMP = (ROOT / "supabase/migrations/20261219082448_ai_population_stage
 BONUS_CYCLE = (ROOT / "supabase/migrations/20261219082725_ai_population_stage4_bonus_cycle_idempotency.sql").read_text(encoding="utf-8")
 RETRY_STABLE = (ROOT / "supabase/migrations/20261219082631_ai_population_stage4_retry_stable_decisions.sql").read_text(encoding="utf-8")
 DYNAMIC_DIVISION = (ROOT / "supabase/migrations/20261219083112_ai_population_stage4_dynamic_division_bonus_upgrade.sql").read_text(encoding="utf-8")
+FAILURE_ISOLATION = (ROOT / "supabase/migrations/20261219083529_ai_population_stage4_per_entity_failure_isolation.sql").read_text(encoding="utf-8")
 PER_ENTITY_FAILURE = (ROOT / "supabase/migrations/20261219083529_ai_population_stage4_per_entity_failure_isolation.sql").read_text(encoding="utf-8")
 ADMIN = (ROOT / "src/AdminOperations.tsx").read_text(encoding="utf-8")
 DEVELOPMENT_UI = (ROOT / "src/DevelopmentTokens.tsx").read_text(encoding="utf-8")
@@ -81,6 +82,13 @@ assert "v_team_bonus_upgrades" in RETRY_STABLE
 assert "v_driver_bonus_upgrades" in RETRY_STABLE
 assert "v_team_division is null or btrim(v_team_division)=''" in DYNAMIC_DIVISION
 assert "v_team_division not in ('premio','zwei')" not in DYNAMIC_DIVISION
+assert RETRY_STABLE.count("pg_advisory_xact_lock") >= 1
+assert "exists(select 1 from public.site_admins" in RETRY_STABLE
+assert "v_phase is null" in RETRY_STABLE
+assert FAILURE_ISOLATION.count("exception when others") >= 3
+assert "ai_bonus_upgrade_rejected" in FAILURE_ISOLATION
+assert "ai_recruitment_workflow_rejected" in FAILURE_ISOLATION
+assert "jsonb_build_object('error',sqlerrm)" in FAILURE_ISOLATION
 assert "ai_bonus_upgrade_rejected" in PER_ENTITY_FAILURE
 
 # Admin controls and member-facing instant bonus UI.
