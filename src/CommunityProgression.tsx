@@ -105,7 +105,7 @@ export default function CommunityProgression({ session, profile, toast }: Props)
       db.rpc("caleris_get_digital_id_options"),
       db.from("license_seasons").select("id,title,season_key,status,starts_on").order("starts_on", { ascending: false }),
       db.from("site_admins").select("user_id").eq("user_id", session?.user?.id).maybeSingle(),
-      db.from("caleris_member_directory").select("id,public_member_id,character_name").eq("role", "Driver"),
+      db.from("caleris_member_directory").select("id,public_member_id,character_name,is_ai").eq("role", "Driver"),
     ]);
 
     if (memberResult.error || dashboardResult.error || directoryResult.error) {
@@ -447,6 +447,7 @@ export default function CommunityProgression({ session, profile, toast }: Props)
       setPrediction(rows.map((row, index) => ({
         name: row.name,
         public_member_id: (() => { const matches = driverDirectory.filter((driver: any) => String(driver.character_name || "").trim() === row.name); return matches.length === 1 ? matches[0].public_member_id : null; })(),
+        is_ai: (() => { const matches = driverDirectory.filter((driver: any) => String(driver.character_name || "").trim() === row.name); return matches.length === 1 ? Boolean(matches[0].is_ai) : false; })(),
         probability: result.probabilities[index] ?? 0,
         eliminated: result.eliminated[index] ?? false,
         locked: result.lockedChampionIndex === index,
@@ -630,7 +631,7 @@ export default function CommunityProgression({ session, profile, toast }: Props)
         <button onClick={runPredictor}>Jalankan 15.000 simulasi</button>
         {predictionMeta && <p className="cp-muted">Maksimal poin tersisa per driver: {formatNumber(predictionMeta.maxRemainingPoints)}. Tie-break memakai countback hasil Race (P1, P2, P3, dan seterusnya), lalu hasil Qualifying jika tersedia. {predictionMeta.unresolvedTiebreakTrials > 0 ? `${formatNumber(predictionMeta.unresolvedTiebreakTrials)} simulasi masih seri karena data countback/qualifying tidak cukup; peluang dibagi rata.` : "Tidak ada seri yang tersisa setelah countback pada simulasi ini."}</p>}
         {prediction.map((row) => <article key={row.name} className="cp-prediction">
-          <div><strong>{row.public_member_id ? <MemberProfileLink memberId={row.public_member_id}>{row.name}</MemberProfileLink> : row.name}</strong><b>{row.probability.toFixed(1)}%</b></div>
+          <div><strong>{row.public_member_id ? <MemberProfileLink memberId={row.public_member_id} isAI={Boolean(row.is_ai)}>{row.name}</MemberProfileLink> : row.name}</strong><b>{row.probability.toFixed(1)}%</b></div>
           {row.locked && <small><Crown size={14} /> Mathematical champion</small>}
           {row.eliminated && <small>Mathematically eliminated</small>}
           <div className="cp-bar"><i style={{ width: `${row.probability}%` }} /></div>
