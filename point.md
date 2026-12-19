@@ -14,7 +14,7 @@
 - Every fifth-season Global Reset grants 20 Development Points to each individual Team entity and each individual Driver entity, Human and AI, not once per owner/account.
 - Confirmed Testing-only dummy fixture Teams are archived, retained canonically, and removed from active division assignment (`division_key = NULL`, `takeover_listed = false`). Their 25 Driver records, 27 economy contracts, completed-round results, standings, season snapshots, and audit history remain preserved. Production receives no fixture or AI seed rows.
 - Independent AI Team bankruptcy must atomically mark the Team bankrupt without deleting it, fill its active division slot from the reserve AI Team waiting list, and give the reserve Team zero points while preserving the bankrupt Team's existing season standings. The replacement is recorded as pending Admin review and Admins are notified. If no eligible reserve exists, record a `needs_reserve` blocker, alert Admins, and fail closed by blocking the next season roster sync until resolved.
-- Full implementation scope, five-stage delivery workflow, unresolved later-stage decisions, and audit evidence are tracked in docs/AI_POPULATION_AND_DIVISION_LIFECYCLE_SCOPE.md.
+- Full implementation scope, Stage 1–4 release evidence, and the approved three-batch Stage 6 delivery plan are tracked in docs/AI_POPULATION_AND_DIVISION_LIFECYCLE_SCOPE.md.
 
 
 ## STAGE 3 — DIVISION LIFECYCLE, TAKEOVER, AND DYNAMIC ACTIVATION (APPROVED 19 DECEMBER 2026)
@@ -5688,3 +5688,14 @@ Each point must be implemented and verified individually. Before starting the ne
 - AI Team Global Reset bonus upgrades require an active AI Team with a non-empty division assignment. The guard is division-agnostic; do not hardcode Premio/Zwei so dynamic divisions remain compatible.
 - Simulation retry seeds use the last committed activity timestamp with the entity seed, season, and activity key. AI bonus-upgrade and recruitment workflow rejections are isolated and recorded as skipped with error metadata; uncaught errors roll back the RPC transaction so partial side effects are not committed.
 - Admin Operations now exposes Season Reset and AI Simulation controls. Stage 4 regression checks are included in CI.
+
+
+## AI Population Stage 6 — Behavior Executor Completion (APPROVED 2026-12-19)
+
+Stage 6 is approved as exactly three sequential implementation batches. The detailed dependency audit, batch gates, and QA contract are maintained in `docs/AI_POPULATION_AND_DIVISION_LIFECYCLE_SCOPE.md` under **Stage 6 — AI Behavior Executor Completion**.
+
+- **Batch 1 — Driver & Team Core Executors:** AI Driver Market and Feedback/Contract, plus regular AI Team Development and AI Team HQ. AI Free Agents may receive and respond to Human Team offers (accept/reject/counter), but an unteamed AI Driver must never initiate an application, offer, or contract request to a Human Team. Reuse canonical negotiation, FIA registration, Development, HQ, wallet, maintenance, and audit workflows; never impersonate a Human Owner.
+- **Batch 2 — Team Commercial & Race Weekend Executors:** AI Commercial/Sponsorship and phase-aware AI Race Weekend pre-race preparation. Reuse canonical sponsor, offer, contract, target, progress, payout, and budget records. Race Weekend AI must not mutate official scoring/results, FIA authority, OCR, immutable snapshots, or legacy/future Race Engine systems.
+- **Batch 3 — Risk Intelligence, Integration QA & Release:** define and implement a bounded risk-action whitelist, then complete cross-executor regression, deterministic decisions, retry/idempotency, concurrency, authorization, migration parity, CI, Preview QA, merge, and Production deployment. No cash loans, fabricated economy actions, or unbounded spending.
+
+**Global invariants:** AI entities retain persistent identity and per-entity deterministic decision seeds; unsupported or unsafe actions fail closed with an auditable skip reason; existing Human workflows remain the source of truth; no fabricated Human auth identity; no regression to existing features; no Production AI/test population seeding; preserve the existing Vercel-to-Testing database binding. Each batch must be implemented on a new branch from current `main`, with dependency review and QA before merge.
