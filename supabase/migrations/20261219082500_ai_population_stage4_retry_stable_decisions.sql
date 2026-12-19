@@ -330,5 +330,3 @@ $function$
 revoke all on function public.admin_run_ai_population_simulation(uuid) from public,anon;
 grant execute on function public.admin_run_ai_population_simulation(uuid) to authenticated,service_role;
 commit;
-
-commit;
