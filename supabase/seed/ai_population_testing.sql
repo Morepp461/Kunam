@@ -80,7 +80,7 @@ begin
    perform private.post_economy_transaction(v_bank_wallet,v_team_wallet,v_capital,'bank_reward','AI Team initial capital · '||v_name,
     'ai-team-opening-capital:'||v_code,v_actor,jsonb_build_object('ai_code',v_code,'division',v_division,'opening_capital',true),null,false);
    perform private.post_economy_transaction(v_team_wallet,v_bank_wallet,80000000,'admin_adjustment','AI Team engine manufacturing · '||v_name,
-    'ai-team-engine-cost:'||v_code,v_actor,jsonb_build_object('ai_code',v_code,'engine_manufacturing',true),null,false);
+    'ai-team-engine-cost:'||v_code,v_actor,jsonb_build_object('ai_code',v_code,'team_id',v_team_id,'engine_manufacturing',true),null,false);
    insert into public.caleris_engines(name,manufacturer,country_of_origin,description,is_active,owner_team_id)
    values(v_name||' Power Unit',v_name,v_country,'Power unit manufactured for AI constructor '||v_name,true,v_team_id) returning id into v_engine_id;
    insert into public.caleris_team_engines(season_id,team_id,engine_id,assigned_by)
@@ -107,9 +107,7 @@ begin
    jsonb_build_object('priority_order',jsonb_build_array(v_attr1,v_attr2,v_attr3),'focus_weight',40+(v_i*7%61),
     'secondary_weight',20+(v_i*11%61),'adaptation_rate',30+(v_i*13%71)),abs(hashtextextended(v_code,0)));
   update public.members set role='Driver' where id=v_member_id;
-  select id into v_driver_wallet from public.economy_wallet_accounts where account_kind='driver' and member_id=v_member_id and is_active for update;
-  if v_driver_wallet is null then raise exception 'AI Driver wallet missing for %.',v_code; end if;
-  -- Driver wallet is created by the existing role-activation trigger; no undocumented starting cash is injected.
+  -- AI Drivers are free agents; wallet is created by the canonical Driver activation trigger.
  end loop;
  select count(*) into v_ai_teams from public.caleris_ai_teams;
  select count(*) into v_ai_drivers from public.caleris_ai_drivers;
