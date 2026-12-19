@@ -11,7 +11,7 @@ import AdminEngineMarket from "./AdminEngineMarket";
 type TaxRule={id:string;tax_type:"wealth";tax_scope:"member"|"team";label:string;minimum_base:number;rate_percent:number;is_active:boolean;sort_order:number};
 type WealthAssessment={id:string;season_id:string;target_kind:"member"|"team";member_id:string|null;team_id:string|null;wallet_balance_snapshot:number;applied_rate:number;tax_amount:number;status:string;assessed_at:string};
 type Division={id:string;season_id:string;division_key:string;division_name:string;season?:{title:string}};
-type Team={id:string;name:string;division_key:string|null;base_valuation:number|null};
+type Team={id:string;name:string;division_key:string|null;base_valuation:number|null;is_ai?:boolean};
 type Valuation={id:string;team_id:string;base_valuation:number|null;team_score:number|null;score_breakdown:Record<string,any>|null;total_valuation:number;assessed_at:string;team?:{name:string}};
 type Tab="tax"|"sponsors"|"valuation"|"divisions"|"personality";
 const money=(n:number)=>"€ "+Number(n||0).toLocaleString("id-ID",{maximumFractionDigits:2});
@@ -26,13 +26,15 @@ export default function AdminOperations({session}:{session:Session}){
 
  const refresh=useCallback(async()=>{
   if(!supabase)return;setLoading(true);setNotice("");
-  const [tax,division,team,valuation,assessment,drivers]=await Promise.all([
+  const [tax,division,team,valuation,assessment,drivers,aiTeams,aiDrivers]=await Promise.all([
    supabase.from("caleris_tax_rules").select("*").eq("tax_type","wealth").order("tax_type").order("minimum_base",{ascending:true}),
    supabase.from("license_season_divisions").select("id,season_id,division_key,division_name,license_seasons(title)").order("created_at",{ascending:false}),
    supabase.from("teams").select("id,name,division_key,base_valuation").order("name"),
    supabase.from("caleris_team_valuations").select("*,teams(name)").order("assessed_at",{ascending:false}).limit(100),
    supabase.from("caleris_wealth_tax_assessments_v2").select("*").order("assessed_at",{ascending:false}).limit(100),
    supabase.from("members").select("id,character_name,member_code").eq("role","Driver").order("created_at",{ascending:false}).limit(100),
+   supabase.from("caleris_ai_teams").select("team_id"),
+   supabase.from("caleris_ai_drivers").select("member_id"),
   ]);
   const activeSeason=await supabase.from("license_seasons").select("id,title,status").eq("status","active").maybeSingle();
   let offSeason=false,periodLabel="Tidak ada Off Season aktif saat ini.";
@@ -45,14 +47,14 @@ export default function AdminOperations({session}:{session:Session}){
    }else{periodLabel=`${activeSeason.data.title} belum memiliki periode Off Season.`}
   }
   setIsOffSeason(offSeason);setOffSeasonLabel(periodLabel);
-  const err=[tax.error,division.error,team.error,valuation.error,assessment.error,drivers.error,activeSeason.error].find(Boolean);
+  const err=[tax.error,division.error,team.error,valuation.error,assessment.error,drivers.error,aiTeams.error,aiDrivers.error,activeSeason.error].find(Boolean);
   if(err)setNotice(err.message);
   setTaxRules((tax.data||[]) as TaxRule[]);
   const nextDivisions=(division.data||[]).map((x:any)=>({...x,season:x.license_seasons})) as Division[];
   setDivisions(nextDivisions);setWealthSeasonId(current=>current||nextDivisions[0]?.season_id||"");
   setAssessments((assessment.data||[]) as WealthAssessment[]);
-  setTeams((team.data||[]) as Team[]);
-  setPersonalityDrivers((drivers.data||[]) as Array<{id:string;character_name:string|null;member_code:string|null}>);setPersonalityDriverId(current=>current||drivers.data?.[0]?.id||"");
+  const aiTeamIds=new Set((aiTeams.data||[]).map((row:any)=>String(row.team_id)));const aiDriverIds=new Set((aiDrivers.data||[]).map((row:any)=>String(row.member_id)));setTeams(((team.data||[]) as Team[]).map(row=>({...row,is_ai:aiTeamIds.has(row.id)})));
+  setPersonalityDrivers(((drivers.data||[]) as Array<{id:string;character_name:string|null;member_code:string|null}>).map(row=>({...row,is_ai:aiDriverIds.has(row.id)})));setPersonalityDriverId(current=>current||drivers.data?.[0]?.id||"");
   setValuations((valuation.data||[]).map((x:any)=>({...x,team:x.teams})) as Valuation[]);
   setLoading(false);
  },[]);
@@ -219,7 +221,7 @@ export default function AdminOperations({session}:{session:Session}){
    <section className="economy-panel"><div className="economy-panel-heading"><div><span className="section-eyebrow">SYSTEM VALUATION</span><h2>Base valuation otomatis</h2></div></div><p className="economy-form-hint">Base default Premio €120 juta dan Zwei €45 juta. Admin dapat menetapkan Base Valuation per tim; kalkulasi ulang berikutnya memakai nilai tersimpan. Snapshot historis tidak diubah.</p><div className="economy-form"><label>Team<select value={valuationTeamId} onChange={e=>selectValuationTeam(e.target.value)}><option value="">Pilih team</option>{teams.map(t=><option key={t.id} value={t.id}>{t.name} · {t.division_key||"Unassigned"}</option>)}</select></label><label>Base Valuation (€)<input type="number" min="0.01" step="0.01" value={valuationBase} onChange={e=>setValuationBase(e.target.value)} placeholder="Masukkan base valuation" required/></label><div className="ops-actions"><button type="button" className="economy-primary-button" disabled={saving||!valuationTeamId} onClick={()=>void saveBaseValuation()}>Simpan Base Valuation</button><button type="button" className="economy-secondary-button" disabled={saving||!valuationTeamId} onClick={()=>void recalculateValuation()}>Recalculate saved valuation</button></div></div></section>
    
    <section className="economy-panel"><div className="economy-panel-heading"><div><span className="section-eyebrow">VALUATION HISTORY</span><h2>Snapshot valuasi</h2></div></div>
-    {valuations.length===0?<p className="economy-empty">Belum ada penilaian tim.</p>:<div className="ops-record-list">{valuations.map(v=><article key={v.id}><div><strong><TeamProfileLink teamId={v.team_id}>{v.team?.name||"Team"}</TeamProfileLink> · {money(v.total_valuation)}</strong><small>Base {money(Number(v.base_valuation||0))} · Score {Number(v.team_score||0).toFixed(2)}/100</small><small>{v.score_breakdown?"Komponen: "+Object.entries(v.score_breakdown).filter(([k])=>k!=="weights_normalized_from").map(([k,val]:[string,any])=>k.replaceAll("_"," ")+": "+(val?.score!=null?Number(val.score).toFixed(1)+"/100":money(Number(val?.amount||0)))).join(" · "):"Legacy snapshot · data historis dipertahankan"}</small></div><time>{new Date(v.assessed_at).toLocaleDateString("id-ID")}</time></article>)}</div>}
+    {valuations.length===0?<p className="economy-empty">Belum ada penilaian tim.</p>:<div className="ops-record-list">{valuations.map(v=><article key={v.id}><div><strong><TeamProfileLink teamId={v.team_id} isAI={Boolean(teams.find(t=>t.id===v.team_id)?.is_ai)}>{v.team?.name||"Team"}</TeamProfileLink> · {money(v.total_valuation)}</strong><small>Base {money(Number(v.base_valuation||0))} · Score {Number(v.team_score||0).toFixed(2)}/100</small><small>{v.score_breakdown?"Komponen: "+Object.entries(v.score_breakdown).filter(([k])=>k!=="weights_normalized_from").map(([k,val]:[string,any])=>k.replaceAll("_"," ")+": "+(val?.score!=null?Number(val.score).toFixed(1)+"/100":money(Number(val?.amount||0)))).join(" · "):"Legacy snapshot · data historis dipertahankan"}</small></div><time>{new Date(v.assessed_at).toLocaleDateString("id-ID")}</time></article>)}</div>}
    </section>
   </div>}
   {tab==="divisions"&&<div className="ops-grid">
@@ -227,7 +229,7 @@ export default function AdminOperations({session}:{session:Session}){
     <div className="economy-panel-heading"><div><span className="section-eyebrow">TEAM DIVISION CONTROL</span><h2>Penetapan divisi tim</h2></div><span className="economy-admin-mark"><ShieldCheck size={14}/> ADMIN ONLY</span></div>
     <p className="economy-form-hint">Tetapkan tier/division key global untuk setiap tim. Fitur ini hanya aktif selama Off Season. Selama Pre Season, seluruh Race Period, Break Balancing, dan End Season, perubahan divisi dikunci. Pilihan berasal dari divisi yang sudah dikonfigurasi di License Scoring Engine. Perubahan memperbarui <code>teams.division_key</code>; registrasi season tetap mengikuti workflow season yang berlaku.</p>
     {!isOffSeason&&<p className="economy-form-hint" role="status">{offSeasonLabel} Penetapan divisi hanya tersedia pada Off Season.</p>}
-    {divisionOptions.length===0?<p className="economy-empty">Belum ada division key. Buat konfigurasi divisi terlebih dahulu di License Scoring Engine.</p>:<div className="ops-record-list">{teams.map(t=><article key={t.id}><div><strong><TeamProfileLink teamId={t.id}>{t.name}</TeamProfileLink></strong><small>Divisi saat ini: {t.division_key||"Belum ditetapkan"}</small></div><select aria-label={`Divisi untuk ${t.name}`} value={t.division_key||""} onChange={e=>void assignTeamTier(t.id,e.target.value)} disabled={saving||!isOffSeason}><option value="">Belum ditetapkan</option>{divisionOptions.map(([key,name])=><option key={key} value={key}>{name} · {key}</option>)}</select></article>)}</div>}
+    {divisionOptions.length===0?<p className="economy-empty">Belum ada division key. Buat konfigurasi divisi terlebih dahulu di License Scoring Engine.</p>:<div className="ops-record-list">{teams.map(t=><article key={t.id}><div><strong><TeamProfileLink teamId={t.id} isAI={Boolean(t.is_ai)}>{t.name}</TeamProfileLink></strong><small>Divisi saat ini: {t.division_key||"Belum ditetapkan"}</small></div><select aria-label={`Divisi untuk ${t.name}`} value={t.division_key||""} onChange={e=>void assignTeamTier(t.id,e.target.value)} disabled={saving||!isOffSeason}><option value="">Belum ditetapkan</option>{divisionOptions.map(([key,name])=><option key={key} value={key}>{name} · {key}</option>)}</select></article>)}</div>}
     <p className="economy-form-hint">Perubahan disimpan melalui RPC admin terproteksi yang memvalidasi Off Season di database. Mengosongkan pilihan akan menghapus penetapan divisi global tim. Tidak ada data hasil, standings, atau kontrak yang diubah oleh kontrol ini.</p>
    </section>
   </div>}
@@ -235,7 +237,7 @@ export default function AdminOperations({session}:{session:Session}){
    <section className="economy-panel">
     <div className="economy-panel-heading"><div><span className="section-eyebrow">PERSONALITY SYSTEM · ADMIN ONLY</span><h2>Driver audit & controls</h2></div><span className="economy-admin-mark"><ShieldCheck size={14}/> ADMIN ONLY</span></div>
     <div className="economy-form">
-     <label>Driver<select value={personalityDriverId} onChange={e=>{setPersonalityDriverId(e.target.value);setPersonalityAudit(null);setPersonalitySnapshotId("");}}><option value="">Pilih Driver</option>{personalityDrivers.map(d=><option key={d.id} value={d.id}>{d.character_name||d.member_code||d.id} · {d.member_code||d.id.slice(0,8)}</option>)}</select></label>
+     <label>Driver<select value={personalityDriverId} onChange={e=>{setPersonalityDriverId(e.target.value);setPersonalityAudit(null);setPersonalitySnapshotId("");}}><option value="">Pilih Driver</option>{personalityDrivers.map(d=><option key={d.id} value={d.id}>{d.character_name||d.member_code||d.id}{(d as any).is_ai?" · AI":""} · {d.member_code||d.id.slice(0,8)}</option>)}</select></label>
      <div className="ops-actions"><button type="button" className="economy-primary-button" disabled={saving||!personalityDriverId} onClick={()=>void loadPersonalityAudit()}><History size={15}/> Muat audit</button></div>
      <label>Alasan recalculation / restore<textarea value={personalityReason} onChange={e=>setPersonalityReason(e.target.value)} rows={3} maxLength={500} placeholder="Wajib diisi untuk setiap tindakan Admin."/></label>
      <div className="ops-actions"><button type="button" className="economy-secondary-button" disabled={saving||!personalityDriverId||!personalityReason.trim()} onClick={()=>void recalculatePersonality()}>Recalculate dari sumber resmi</button></div>
