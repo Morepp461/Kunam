@@ -38,7 +38,7 @@ SURFACES = {
     "src/DriverTransferMarket.tsx": ["isAI={Boolean(m?.is_ai)}", "isAI={Boolean(selectedFreeAgent?.is_ai)}"],
     "src/TeamSummary.tsx": ["isAI={Boolean(team.is_ai)}", "isAI={Boolean(driver.is_ai)}"],
     "src/TeamDriverContracts.tsx": ["isAI={Boolean(selectedTeam.is_ai)}", "isAI={Boolean(drivers.find(d=>d.id===c.member_id)?.is_ai)}"],
-    "src/TeamDriverApplications.tsx": ["isAI={Boolean(team.is_ai)}", "isAI={Boolean(directoryMembers.find(m=>m.id===id)?.is_ai)}"],
+    "src/TeamDriverApplications.tsx": ["isAI={Boolean(team?.is_ai)}", "isAI={Boolean(directoryMembers.find(m=>m.id===id)?.is_ai)}"],
     "src/TeamTakeoverMarket.tsx": ["isAI={Boolean(ownTeam.is_ai)}", "isAI={Boolean(m?.is_ai)}"],
     "src/AdminTeamInactivity.tsx": ["isAI={Boolean(team.is_ai)}", "isAI={Boolean(memberMap.get(s.member_id)?.is_ai)}"],
     "src/AdminPrizepool.tsx": ["isAI={Boolean(teams.find(t=>t.id===s.team_id)?.is_ai)}"],
