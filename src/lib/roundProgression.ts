@@ -4,6 +4,7 @@ export type RoundProgressionSeries = {
   color: string;
   imageUrl: string | null;
   characterGender?: number | string | null;
+  isAI?: boolean;
   positions: Array<number | null>;
   points: Array<number | null>;
 };
@@ -91,6 +92,7 @@ export function buildDriverProgressionSeries(input: ProgressionInput): RoundProg
     return {
       id: String(member.id),
       name: String(member.character_name || "Driver"),
+      isAI: Boolean(member.is_ai),
       color: validColor(team?.main_color) ? team.main_color : "#8b929b",
       imageUrl: null,
       characterGender: member.gender ?? member.character_gender ?? null,
@@ -148,6 +150,7 @@ export function buildDriverProgressionSeries(input: ProgressionInput): RoundProg
     color: driver.color,
     imageUrl: null,
     characterGender: driver.characterGender,
+    isAI: driver.isAI,
     positions: positions.get(driver.id)!,
     points: pointHistory.get(driver.id)!,
   }));
@@ -166,6 +169,7 @@ export function buildTeamProgressionSeries(input: ProgressionInput): RoundProgre
     return {
       id: String(team.id),
       name: String(team.name || "Team"),
+      isAI: Boolean(team.is_ai),
       color: validColor(team.main_color) ? team.main_color : validColor(profile?.main_color) ? profile.main_color : "#8b929b",
       imageUrl: typeof profile?.logo_url === "string" ? profile.logo_url : null,
       firstSeen: 0,
@@ -214,6 +218,7 @@ export function buildTeamProgressionSeries(input: ProgressionInput): RoundProgre
     name: team.name,
     color: team.color,
     imageUrl: team.imageUrl,
+    isAI: team.isAI,
     positions: positions.get(team.id)!,
     points: pointHistory.get(team.id)!,
   }));
