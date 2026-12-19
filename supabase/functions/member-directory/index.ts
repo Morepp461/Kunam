@@ -397,7 +397,7 @@ Deno.serve(async (req: Request) => {
             `driver_nickname.ilike.${pattern}`,
           ].join(","))
           .limit(20),
-        admin.from("members")
+        admin.from("caleris_member_directory")
           .select("id,team_id,character_name,member_code,role")
           .or([`character_name.ilike.${pattern}`, `member_code.ilike.${pattern}`, `role.ilike.${pattern}`].join(","))
           .limit(50),
