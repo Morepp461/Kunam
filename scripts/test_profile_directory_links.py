@@ -55,7 +55,7 @@ SURFACES = {
     "src/FIAOperations.tsx": ["isAI={Boolean(members.find(x=>x.id===m.driver_member_id)?.is_ai)}", "isAI={Boolean(teams.find(x=>x.id===m.buyer_team_id)?.is_ai)}"],
     "src/CommunityProgression.tsx": ['public_member_id,character_name,is_ai', "isAI={Boolean(row.is_ai)}"],
     "src/BrandEcosystem.tsx": ['public_member_id,is_ai', "isAI={Boolean(teams.find(t=>t.id===o.target_team_id)?.is_ai)}"],
-    "src/CalerisEcosystem.tsx": ["isAI={Boolean(contract.is_ai)}", "isAI={Boolean(d.team?.is_ai || teamOf(d.team_id)?.is_ai)}"],
+    "src/CalerisEcosystem.tsx": ["isAI={Boolean(contract.is_ai)}", "isAI={Boolean(x.team_is_ai)}"],
 }
 for path, snippets in SURFACES.items():
     text = source(path)
