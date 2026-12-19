@@ -5,7 +5,7 @@ import {Link} from "react-router-dom";
 import {supabase} from "./lib/supabase";
 import {MemberProfileLink} from "./EntityProfileLink";
 
-type Driver={id:string;member_code:string|null;character_name:string|null;license:string|null;role:string;public_member_id?:string|null};
+type Driver={id:string;member_code:string|null;character_name:string|null;license:string|null;role:string;public_member_id?:string|null;is_ai?:boolean};
 type Band={license_label:string;license_tier:string;sort_order:number};
 type Audit={id:string;member_id:string;previous_license:string|null;new_license:string;reason:string;created_at:string};
 export default function AdminAdjustmentCenter(_props:{session:Session}){
@@ -18,12 +18,12 @@ export default function AdminAdjustmentCenter(_props:{session:Session}){
    supabase.from("members").select("id,member_code,character_name,license,role").eq("role","Driver").order("character_name"),
    supabase.from("caleris_driver_salary_bands").select("license_label,license_tier,sort_order").order("sort_order"),
    supabase.from("caleris_admin_license_assignments").select("id,member_id,previous_license,new_license,reason,created_at").order("created_at",{ascending:false}).limit(30),
-   supabase.from("caleris_member_directory").select("id,public_member_id").eq("role","Driver")
+   supabase.from("caleris_member_directory").select("id,public_member_id,is_ai").eq("role","Driver")
   ]);
   const error=d.error||b.error||h.error||dir.error;
   if(error)setNotice({kind:"error",text:error.message});
-  const publicIds=new Map((dir.data||[]).map((row:any)=>[row.id,row.public_member_id]));
-  setDrivers((d.data||[]).map((driver:any)=>({...driver,public_member_id:publicIds.get(driver.id)||null})) as Driver[]);setBands((b.data||[]) as Band[]);setAudit((h.data||[]) as Audit[]);
+  const publicIds=new Map((dir.data||[]).map((row:any)=>[row.id,{public_member_id:row.public_member_id,is_ai:Boolean(row.is_ai)}]));
+  setDrivers((d.data||[]).map((driver:any)=>({...driver,public_member_id:publicIds.get(driver.id)?.public_member_id||null,is_ai:publicIds.get(driver.id)?.is_ai||false})) as Driver[]);setBands((b.data||[]) as Band[]);setAudit((h.data||[]) as Audit[]);
   if(b.data?.length&&!license)setLicense(b.data[0].license_label);
   setLoading(false);
  },[]);
@@ -53,7 +53,7 @@ export default function AdminAdjustmentCenter(_props:{session:Session}){
   </div>
   <div className="workspace-card">
    <div className="section-title-row"><div><span className="section-eyebrow">AUDIT TRAIL</span><h2>Riwayat penetapan lisensi</h2></div><button className="license-small-button" type="button" onClick={()=>void load()} disabled={loading}><RefreshCw size={14}/> Refresh</button></div>
-   {loading?<p className="license-muted">Memuat data...</p>:audit.length===0?<p className="license-muted">Belum ada penetapan lisensi manual.</p>:<div className="table-wrap"><table><thead><tr><th>Driver</th><th>Sebelumnya</th><th>Lisensi baru</th><th>Alasan</th><th>Waktu</th></tr></thead><tbody>{audit.map(a=><tr key={a.id}><td><MemberProfileLink memberId={drivers.find(d=>d.id===a.member_id)?.public_member_id}>{drivers.find(d=>d.id===a.member_id)?.character_name||a.member_id.slice(0,8)}</MemberProfileLink></td><td>{a.previous_license||"—"}</td><td>{a.new_license}</td><td>{a.reason}</td><td>{new Date(a.created_at).toLocaleString("id-ID")}</td></tr>)}</tbody></table></div>}
+   {loading?<p className="license-muted">Memuat data...</p>:audit.length===0?<p className="license-muted">Belum ada penetapan lisensi manual.</p>:<div className="table-wrap"><table><thead><tr><th>Driver</th><th>Sebelumnya</th><th>Lisensi baru</th><th>Alasan</th><th>Waktu</th></tr></thead><tbody>{audit.map(a=><tr key={a.id}><td><MemberProfileLink memberId={drivers.find(d=>d.id===a.member_id)?.public_member_id} isAI={Boolean(drivers.find(d=>d.id===a.member_id)?.is_ai)}>{drivers.find(d=>d.id===a.member_id)?.character_name||a.member_id.slice(0,8)}</MemberProfileLink></td><td>{a.previous_license||"—"}</td><td>{a.new_license}</td><td>{a.reason}</td><td>{new Date(a.created_at).toLocaleString("id-ID")}</td></tr>)}</tbody></table></div>}
   </div>
   <div className="license-notice"><ShieldCheck size={16}/> Semua aksi dibatasi di server untuk akun pada <code>site_admins</code>. Tidak ada perubahan saldo langsung dari frontend.</div>
  </section>;
