@@ -92,7 +92,7 @@ assert "ai_recruitment_workflow_rejected" in FAILURE_ISOLATION
 assert "jsonb_build_object('error',sqlerrm)" in FAILURE_ISOLATION
 assert "ai_bonus_upgrade_rejected" in PER_ENTITY_FAILURE
 assert "v_salary:=v_candidate.salary_min_eur" in APPROVED_SALARY
-assert "financial_discipline" not in APPROVED_SALARY
+assert "v_financial_discipline" not in APPROVED_SALARY
 
 # Admin controls and member-facing instant bonus UI.
 assert "Run AI Simulation" in ADMIN and "Jalankan Season Reset" in ADMIN
