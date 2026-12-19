@@ -683,7 +683,7 @@ Append a dated entry with:
 
 ### 2026-12-19 — Migration parity and CI repair
 
-- **Migration parity verified:** Testing and Production both contain the nine Stage 1–2 migration versions `20261218171521`, `20261218175902`, `20261218180017`, `20261218180219`, `20261219014641`, `20261219014955`, `20261219015956`, `20261219020235`, and `20261219020610` with matching names. Production AI population remains zero.
+- **Migration parity verified:** Testing and Production both contain the seventeen Stage 1–2 migration versions `20261218171521`, `20261218175902`, `20261218180017`, `20261218180219`, `20261219014641`, `20261219014955`, `20261219015956`, `20261219020235`, `20261219020610`, `20261219020935`, `20261219021012`, `20261219021100`, `20261219021146`, `20261219021254`, `20261219021706`, `20261219021750`, and `20261219021858` with matching names. Production AI population remains zero.
 - **Ledger reconciliation:** Removed duplicate auto-generated ledger entries for the already-applied engine-manufacturing route migration, retaining the original shared version `20261218180219`; the migration file now uses the same version.
 - **Testing population reverified:** 36 AI Teams (12 Premio active, 12 Zwei active, 12 reserve), 84 AI Drivers all Free Agents, 24 active Team wallets, 84 Driver wallets, 84 Driver attribute rows, 672 Driver development rows, 576 Team development parts, and 13 archived fixture Teams.
 - **CI repair:** Updated `scripts/validate.py` to assert the AI-aware team/member directory contract rather than the old direct `teams` query. The previous CI run failed only at that stale source assertion after TypeScript, 263 unit tests, browser smoke, and build steps had passed. The corrected head is running full CI again.
