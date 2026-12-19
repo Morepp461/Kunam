@@ -900,7 +900,7 @@ export default function DriverExhibition({ drivers, gallery = drivers, scope }: 
           <button type="button" className="driver-card-detail-close" onClick={closeDriverDetail} aria-label="Tutup detail"><X size={18}/></button>
           <div className="driver-card-detail-banner" style={{background:`linear-gradient(118deg, ${selected.team?.main_color || "#7A263A"}, ${selected.team?.secondary_color || "#C6A33A"})`}}>
             {selected.avatar_url && <img src={selected.avatar_url} alt="" referrerPolicy="no-referrer"/>}
-            <div><span>DRIVER PROFILE</span><h2><MemberProfileLink memberId={selected.public_member_id}>{selected.character_name || "Driver"}</MemberProfileLink></h2><p><TeamProfileLink teamId={selected.team?.id}>{selected.team?.name || "Independent"}</TeamProfileLink></p></div>
+            <div><span>DRIVER PROFILE</span><h2><MemberProfileLink memberId={selected.public_member_id} isAI={Boolean(selected.is_ai)}>{selected.character_name || "Driver"}</MemberProfileLink></h2><p><TeamProfileLink teamId={selected.team?.id} isAI={Boolean(selected.team?.is_ai)}>{selected.team?.name || "Independent"}</TeamProfileLink></p></div>
           </div>
           <div className="driver-card-detail-body">
             <div className="driver-card-detail-team">{selected.profile?.logo_url && <img src={selected.profile.logo_url} alt=""/>}<strong><TeamProfileLink teamId={selected.team?.id}>{selected.team?.name || "Independent"}</TeamProfileLink></strong><span>{selected.license || "License belum tersedia"}</span></div>
