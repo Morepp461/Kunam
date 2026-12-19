@@ -10,6 +10,7 @@ BONUS_SPEND = (ROOT / "supabase/migrations/20261219081726_ai_population_stage4_b
 BONUS_ACL = (ROOT / "supabase/migrations/20261219081829_ai_population_stage4_bonus_award_acl.sql").read_text(encoding="utf-8")
 AI_BONUS_UPGRADE = (ROOT / "supabase/migrations/20261219082151_ai_population_stage4_ai_bonus_upgrade.sql").read_text(encoding="utf-8")
 ACTIVITY_COUNTERS = (ROOT / "supabase/migrations/20261219082237_ai_population_stage4_activity_result_counters.sql").read_text(encoding="utf-8")
+TEAM_TIMESTAMP = (ROOT / "supabase/migrations/20261219082448_ai_population_stage4_team_activity_timestamp.sql").read_text(encoding="utf-8")
 TEAM_ACTIVITY = (ROOT / "supabase/migrations/20261219082448_ai_population_stage4_team_activity_timestamp.sql").read_text(encoding="utf-8")
 RETRY_STABLE = (ROOT / "supabase/migrations/20261219082500_ai_population_stage4_retry_stable_decisions.sql").read_text(encoding="utf-8")
 ADMIN = (ROOT / "src/AdminOperations.tsx").read_text(encoding="utf-8")
@@ -61,6 +62,8 @@ assert "ai_upgrade_development_reset_bonus('team'" in AI_BONUS_UPGRADE
 assert "driver_bonus_upgrades" in ACTIVITY_COUNTERS
 assert "team_bonus_upgrades" in ACTIVITY_COUNTERS
 assert "team_recruitments" in ACTIVITY_COUNTERS
+assert "update public.caleris_ai_teams set last_activity_at=v_now,updated_at=v_now" in TEAM_TIMESTAMP
+assert "update public.caleris_ai_teams set last_activity_at=v_now,updated_at=v_now" in RETRY_STABLE
 assert "last_activity_at=v_now" in TEAM_ACTIVITY
 assert "p_season_id::text||':driver:'" in RETRY_STABLE
 assert "p_season_id::text||':team:'" in RETRY_STABLE
