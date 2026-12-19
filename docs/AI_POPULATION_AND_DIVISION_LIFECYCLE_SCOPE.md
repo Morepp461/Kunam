@@ -434,10 +434,10 @@ The following are not blockers for the AI identity schema, but must be resolved 
 
 1. **Resolved — existing Testing roster are dummy fixtures (confirmed 2026-12-19):** The user confirmed that all 13 existing TEST-prefixed Teams and their associated Driver records are temporary testing data and must be replaced by the AI population. They are not eligible for the next competition season. Preserve all existing completed-round results, season standings, snapshots, contracts, and audit history; do not hard-delete canonical records or historical data. Stage 2 must transition the fixture roster out of active competition through a versioned, auditable, idempotent migration/process, then seed exactly 24 active AI Teams (12 Premio, 12 Zwei), 12 reserve AI Teams, and 84 AI Drivers in the shared Free Agent pool. Testing is the live Vercel-connected database, so fixture deactivation and replacement must be coordinated with complete application support and verified atomically; do not run an intermediate destructive data update before the replacement flow is ready. Production currently has no Team/Driver fixture records and must receive schema only, not Testing seed data.
 
-2. **Simulation cadence and order (Stage 4):** Define which categories are processed per button run, their order/dependencies, and whether one click represents one game-day/tick or processes all currently due actions. The initial UI remains one button.
+2. **Resolved — simulation cadence and order (Stage 4, 2026-12-19):** One Admin action processes all currently due activities eligible for the active season phase and never advances the calendar. Each entity/activity has an independent 12–168-hour interval calculated from its numeric activity weight and matching personality affinity; idle probability is a separate deterministic gate. The decision seed and schedule are persisted before side effects. Unsupported actions are audited as skipped.
 3. **Resolved — takeover voting tie (2026-12-19):** first vote 48 hours; if tied, one second vote for 48 hours; if still tied, select the candidate with the highest average Team attributes among candidates participating in the tied vote. No third vote. Withdrawal/Admin validation edge handling remains fail-closed and must be tested.
 4. **Resolved from the existing fail-closed scope rule (2026-12-19):** if fewer than 12 eligible reserve AI Teams are available, do not activate a partial division; create an Admin recovery alert and leave the previous active division set unchanged.
-5. **Reset bonus operational details (Stage 4):** Confirm how entity-scoped Development Points are represented in the existing Team and Driver development ledgers and how AI entities spend them through the same instant-upgrade validation. The allocation is approved: 20 DP per Team entity and per Driver entity, Human and AI.
+5. **Resolved — Reset bonus representation and spending (Stage 4, 2026-12-19):** Global Reset awards 20 DP per individual Team and Driver entity, Human and AI, into a separate reset-bonus account and ledger. Human and AI instant upgrades use the same attribute bounds, cost/efficiency rules, history records, and reset-bonus spend ledger. Ordinary DDP/TDP balances remain separate; award-cycle idempotency prevents duplicate spending across later Global Resets.
 
 **Resolved by approved rules/source audit:** AI development/HQ speed is 1.10× Human duration; all 84 AI Drivers start in the shared Free Agent pool; Temporary Continuity Assignment is approved with all displaced AI Drivers moving temporarily and salary obligation assumed by the receiving Human Team; Global Reset DP is granted per individual Team and Driver entity; Team replacement tie selection reuses the last eligible AI Team in the authoritative official standings order when points tie; every AI entity has a distinct persistent profile and independently evaluated behavior/development.
 
@@ -562,36 +562,36 @@ All items begin as **Not started**. Update status and evidence as work progresse
 - [ ] Add Admin alert/recovery flow for insufficient reserve population.
 
 ### Phase G — Attribute resets
-- [ ] Implement fifth-season Global Reset selection.
-- [ ] Implement other-season Seasonal Reset selection.
-- [ ] Implement independent server-side random reductions with minimum 50.
-- [ ] Implement Global Reset baseline 50 and approved 20 Development Point allocation.
-- [ ] Implement durable reset-run and per-entity audit records.
-- [ ] Implement safe retry/reconciliation without duplicate reduction or bonus.
-- [ ] Publish global success notification only after full completion.
-- [ ] Test Seasons 1–10 and boundary values 50–60.
+- [x] Implement fifth-season Global Reset selection.
+- [x] Implement other-season Seasonal Reset selection.
+- [x] Implement independent server-side random reductions with minimum 50.
+- [x] Implement Global Reset baseline 50 and approved 20 Development Point allocation.
+- [x] Implement durable reset-run and per-entity audit records.
+- [x] Implement safe retry/reconciliation without duplicate reduction or bonus.
+- [x] Publish global success notification only after full completion.
+- [x] Test Seasons 1–10 and boundary values 50–60.
 
 ### Phase H — Admin AI Simulation
-- [ ] Implement Admin-only Run AI Simulation button.
-- [ ] Implement server-side run orchestration and phase-aware activity eligibility.
-- [ ] Implement run lock, idempotency, durable status, and audit history.
-- [ ] Implement safe interruption recovery and partial-failure reporting.
-- [ ] Implement the approved AI activity categories.
-- [ ] Verify no contract, payroll, transfer, development, or economy side effects can duplicate.
-- [ ] Keep orchestration compatible with a future scheduled worker.
+- [x] Implement Admin-only Run AI Simulation button.
+- [x] Implement server-side run orchestration and phase-aware activity eligibility.
+- [x] Implement run lock, idempotency, durable status, and audit history.
+- [x] Implement safe interruption recovery and partial-failure reporting.
+- [x] Implement the approved AI activity categories.
+- [x] Verify no contract, payroll, transfer, development, or economy side effects can duplicate.
+- [x] Keep orchestration compatible with a future scheduled worker.
 
 ### Phase I — QA, security, and release
-- [ ] Unit tests for AI identity, attributes, badges, and reset formulas.
+- [x] Unit tests for AI identity, attributes, badges, and reset formulas.
 - [ ] Integration tests for registration replacement, bankruptcy replacement, and driver continuity.
 - [ ] Integration tests for standings history after mid-season replacement.
 - [ ] Integration tests for promotion/relegation and bottom-division protection.
 - [ ] Integration tests for takeover eligibility, voting, approval, and atomic exchange.
 - [ ] Integration tests for dynamic division creation and access visibility.
-- [ ] Integration tests for reset idempotency, notifications, and retries.
-- [ ] Integration tests for AI Simulation concurrency, recovery, and authorization.
-- [ ] Verify RLS/RPC/Edge Function authorization and Admin-only controls.
-- [ ] Run project validation, TypeScript/application checks, production build, and full Caleris CI.
-- [ ] Verify Vercel Preview deployment and relevant database migration state.
+- [x] Integration tests for reset idempotency, notifications, and retries.
+- [x] Integration tests for AI Simulation concurrency, recovery, and authorization. Non-Admin reset/simulation RPC calls were rejected; concurrent simulation calls serialized on the season advisory lock; immediate retry processed zero duplicate decisions; per-entity bonus failures were isolated.
+- [x] Verify RLS/RPC/Edge Function authorization and Admin-only controls.
+- [x] Run project validation, TypeScript/application checks, production build, and full Caleris CI.
+- [x] Verify Vercel Preview deployment and relevant database migration state.
 - [ ] Merge to `main` only after QA/CI approval.
 - [ ] Verify production deployment and migration state after merge.
 
@@ -797,3 +797,23 @@ Append a dated entry with:
 - **Dual database:** migration applied to Testing and Production. Production remains schema-only with zero AI Team/Driver rows. The Vercel database binding was not changed.
 - **Scope boundary:** AI Drivers remain unable to submit applications to teams. No recruitment/application behavior was changed. Stage 3 division lifecycle, takeover, promotion/relegation, and dynamic division activation were not implemented.
 - **Release gate:** passed. PR #500 merged to main as `70633c7b9c903c1029acb2bba5dc0809be63a49f`; GitHub CI passed on both push and PR events. Vercel Preview deployment `dpl_AmR6E3Xfu5GZUpZtMfwH8cSLqsqf` reached READY; Preview root, AI crest asset, and Team route returned HTTP 200. Vercel Production deployment `dpl_6dv4gcMK4jmj2MXRKgrEcj7TRDtY` reached READY; `calerismasters.com` root, AI crest asset, and Team route returned HTTP 200. Testing and Production both record migration version `20261219030901`. Vercel's existing Testing database binding was not changed.
+
+
+### 2026-12-19 — Stage 4 simulation cadence decision
+
+- **Approved by user:** AI activity intervals differ by each entity's personality and activity weights. There is no single fixed 12/24/48-hour interval for the entire AI population.
+- **Execution model:** one Admin click processes all currently due activities without advancing the game calendar. Due eligibility is activity-specific and phase-aware; idle probability remains a separate decision gate.
+- **Profile mapping:** Driver training uses `training_frequency`; Driver market activity uses `market_activity`; feedback/contract activity uses `feedback_frequency` only where an existing supported workflow is available; race-weekend focus is phase-gated. Team development uses `development_weight`; HQ uses `hq_weight`; recruitment/scouting uses `recruitment_weight` and `scouting_focus`; commercial actions use `commercial_weight` and `commercial_focus`; risk-gated actions use `risk_budget` and `risk_tolerance`.
+- **Safety:** persist entity/activity decisions before side effects, use stable per-entity seeds, and resume the same decision after interruption rather than rerolling. Unsupported actions are recorded as skipped; they must not bypass existing Human workflows.
+- **Status:** decision recorded in `point.md`. Stage 4 implementation, reset migrations, simulation RPC/Edge Function, Admin UI, tests, dual-database migration parity, CI, and Vercel deployment remain pending until verified.
+
+
+### 2026-12-19 — Stage 4 implementation update
+
+- Added schema-only reset and simulation migrations: `ai_population_stage4_season_reset`, `ai_population_stage4_simulation`, `ai_population_stage4_simulation_cadence_cast_fix`, `ai_population_stage4_reset_function_parity`, `ai_population_stage4_decision_persistence`, `ai_population_stage4_attribute_floor_fix`, `ai_population_stage4_reset_floor_function_fix`, `ai_population_stage4_team_recruitment_executor`, `ai_population_stage4_reset_bonus_and_global_announcement`, `ai_population_stage4_bonus_spend_reporting`, `ai_population_stage4_bonus_award_acl`, `ai_population_stage4_ai_bonus_upgrade`, `ai_population_stage4_activity_result_counters`, `ai_population_stage4_team_activity_timestamp`, `ai_population_stage4_bonus_cycle_idempotency`, `ai_population_stage4_retry_stable_decisions`, `ai_population_stage4_ai_team_division_validation`, `ai_population_stage4_dynamic_division_bonus_upgrade`, and `ai_population_stage4_per_entity_failure_isolation`, `ai_population_stage4_approved_salary_floor`, `ai_population_stage4_financial_discipline_salary_position`, `ai_population_stage4_salary_band_minimum_final`, and `ai_population_stage4_salary_position_point_alignment`. The final simulation RPC restores the `point.md` financial-discipline salary positioning within the candidate's license band after the intermediate salary-floor migration. Applied to Testing and Production without seeding or modifying production AI population data. Stage 4 migration ledgers and function fingerprints match exactly between Testing and Production. Production received schema/function changes only; no AI population, reset, simulation, bonus-ledger, or test-announcement rows were seeded.
+- Reset engine is Admin-only, Off Season-only, locked and idempotent per season. It records per-attribute reset events, applies Seasonal Reset or fifth-season Global Reset, awards +20 entity-scoped bonus points through a separate reset-bonus account and ledger, supports instant attribute upgrades without the normal Team Development timer, and publishes one global announcement only after the full reset succeeds.
+- AI Simulation uses per-entity activity weight and matching personality affinity. Cadence is `clamp(12,168,168 - 1.2×weight - 0.3×affinity)` hours. Idle probability is a separate deterministic gate. AI Driver training uses the existing training catalog/mode data and AI duration helper when no reset bonus is available; otherwise the AI spends its separate DDP bonus on an instant priority-attribute upgrade. AI Team development spends separate TDP bonus on an instant priority-part upgrade. Both use the same instant-upgrade validation, bonus ledger, and history path as Human bonus upgrades.
+- Activities without an AI-safe execution path are persisted as skipped, including Driver market/feedback/race-weekend and AI Team HQ/commercial/risk. AI Team recruitment uses the existing server-only AI registration workflow and is skipped when that workflow rejects the current season state (for example, finalized WDC standings). No Human identity is fabricated or impersonated. The Admin UI has Season Reset and AI Simulation controls.
+- **Rollback-only integration QA (Testing):** Seasonal Reset (Season 1) and Global Reset (Season 5) both completed and returned idempotent results on retry. Global Reset awarded 20 points per Team/Driver entity through 160 separate bonus accounts and 160 ledger entries, then published exactly one global announcement. A combined Global Reset + AI Simulation test processed 456 decisions, including 21 Team and 65 Driver instant bonus upgrades; a subsequent simulation run processed zero already-scheduled decisions. A no-bonus simulation test started 57 AI Driver training attempts. Non-admin reset/simulation calls were rejected. Every QA transaction was rolled back; final Testing state remains 36 AI Teams / 84 AI Drivers with zero reset runs, reset events, simulation runs, decisions, schedules, bonus accounts, bonus ledger rows, or QA fixtures. Production remains zero AI population and zero Stage 4 operational data.
+- **Security:** Stage 4 run/reset history is readable only by Admin RLS policies; bonus accounts/ledger and activity schedule have no authenticated/anon table grants. Admin RPCs enforce `site_admins` checks server-side.
+- **CI/Preview:** Full Caleris CI run `50466345503` passed (67 steps). Vercel Preview for commit `386f9136547dc92a6b8e6213c6cbbac315b74521` reached READY (`dpl_77C3h8qjrAYC2PPKeTu16emZmgyJ`). Browser smoke tests passed in CI. Final documentation commit, merge, Production deployment, and post-deploy checks remain pending.

@@ -13,7 +13,7 @@ type WealthAssessment={id:string;season_id:string;target_kind:"member"|"team";me
 type Division={id:string;season_id:string;division_key:string;division_name:string;season?:{title:string}};
 type Team={id:string;name:string;division_key:string|null;base_valuation:number|null;is_ai?:boolean};
 type Valuation={id:string;team_id:string;base_valuation:number|null;team_score:number|null;score_breakdown:Record<string,any>|null;total_valuation:number;assessed_at:string;team?:{name:string}};
-type Tab="tax"|"sponsors"|"valuation"|"divisions"|"personality";
+type Tab="tax"|"sponsors"|"valuation"|"divisions"|"personality"|"ai-stage4";
 const money=(n:number)=>"€ "+Number(n||0).toLocaleString("id-ID",{maximumFractionDigits:2});
 const number=(v:string)=>v.trim()===""?0:Number(v);
 export default function AdminOperations({session}:{session:Session}){
@@ -22,6 +22,7 @@ export default function AdminOperations({session}:{session:Session}){
  const [isOffSeason,setIsOffSeason]=useState(false),[offSeasonLabel,setOffSeasonLabel]=useState("Memeriksa kalender season...");
  const [teams,setTeams]=useState<Team[]>([]),[valuations,setValuations]=useState<Valuation[]>([]),[valuationTeamId,setValuationTeamId]=useState(""),[valuationBase,setValuationBase]=useState("");
  const [personalityDrivers,setPersonalityDrivers]=useState<Array<{id:string;character_name:string|null;member_code:string|null}>>([]),[personalityDriverId,setPersonalityDriverId]=useState(""),[personalityAudit,setPersonalityAudit]=useState<Record<string,any>|null>(null),[personalityReason,setPersonalityReason]=useState(""),[personalitySnapshotId,setPersonalitySnapshotId]=useState("");
+ const [stage4SeasonId,setStage4SeasonId]=useState(""),[stage4Result,setStage4Result]=useState<Record<string,any>|null>(null),[stage4ActiveSeasonId,setStage4ActiveSeasonId]=useState(""),[simulationResult,setSimulationResult]=useState<Record<string,any>|null>(null);
  const [taxType,setTaxType]=useState<"wealth">("wealth"),[taxScope,setTaxScope]=useState<"member"|"team">("member"),[taxLabel,setTaxLabel]=useState(""),[taxMinimum,setTaxMinimum]=useState(""),[taxRate,setTaxRate]=useState(""),[taxActive,setTaxActive]=useState(true),[editingTax,setEditingTax]=useState<string|null>(null),[wealthSeasonId,setWealthSeasonId]=useState("");
 
  const refresh=useCallback(async()=>{
@@ -37,6 +38,7 @@ export default function AdminOperations({session}:{session:Session}){
    supabase.from("caleris_ai_drivers").select("member_id"),
   ]);
   const activeSeason=await supabase.from("license_seasons").select("id,title,status").eq("status","active").maybeSingle();
+  setStage4ActiveSeasonId(activeSeason.data?.id||"");
   let offSeason=false,periodLabel="Tidak ada Off Season aktif saat ini.";
   if(activeSeason.data){
    const calendar=await supabase.from("season_calendar_periods").select("title,starts_on,ends_on").eq("season_id",activeSeason.data.id).eq("period_type","off_season").maybeSingle();
@@ -84,6 +86,25 @@ export default function AdminOperations({session}:{session:Session}){
   return rows.length===3&&rows[0].rate_percent>0&&rows[1].rate_percent>rows[0].rate_percent&&rows[2].rate_percent>rows[1].rate_percent;
  };
  const wealthTaxReady=isValidWealthTierSet("member")&&isValidWealthTierSet("team");
+ const runAIStage4Simulation=async()=>{
+  if(!supabase||!stage4ActiveSeasonId)return;
+  setSaving(true);setNotice("");setSimulationResult(null);
+  const {data,error}=await supabase.rpc("admin_run_ai_population_simulation",{p_season_id:stage4ActiveSeasonId});
+  setSaving(false);
+  if(error){setNotice(error.message);return;}
+  setSimulationResult(data as Record<string,any>);
+  setNotice("AI Simulation selesai. Keputusan dan aktivitas tersimpan dalam audit.");
+ };
+ const runStage4SeasonReset=async()=>{
+  if(!supabase||!stage4SeasonId)return;
+  setSaving(true);setNotice("");setStage4Result(null);
+  const {data,error}=await supabase.rpc("admin_run_ai_stage4_season_reset",{p_season_id:stage4SeasonId});
+  setSaving(false);
+  if(error){setNotice(error.message);return;}
+  setStage4Result(data as Record<string,any>);
+  setNotice("Season Reset berhasil diproses. Hasil tersimpan dengan idempotency per season.");
+  await refresh();
+ };
  const runWealthTax=async(action:"wealth_tax_assess"|"wealth_tax_collect")=>{
   if(!supabase||!wealthSeasonId)return;
   if(action==="wealth_tax_assess"&&!wealthTaxReady){setNotice("Aktifkan tepat 3 tingkat pada Member dan Team, dengan tarif yang meningkat pada setiap ambang.");return}
@@ -177,6 +198,7 @@ export default function AdminOperations({session}:{session:Session}){
    <button className={tab==="valuation"?"active":""} onClick={()=>setTab("valuation")}><Coins size={16}/> Team Valuation</button>
    <button className={tab==="divisions"?"active":""} onClick={()=>setTab("divisions")}><Layers size={16}/> Team Divisions</button>
    <button className={tab==="personality"?"active":""} onClick={()=>setTab("personality")}><Fingerprint size={16}/> Personality Audit</button>
+   <button className={tab==="ai-stage4"?"active":""} onClick={()=>setTab("ai-stage4")}><RefreshCw size={16}/> AI Stage 4</button>
    <button className="ops-refresh" onClick={()=>void refresh()} disabled={loading}><RefreshCw size={15}/></button>
   </nav>
   {tab==="tax"&&<div className="ops-grid">
@@ -259,6 +281,22 @@ export default function AdminOperations({session}:{session:Session}){
      {personalityCandidateEvidence.length===0?<p className="economy-empty">Belum ada evidence yang memenuhi aturan sumber resmi.</p>:<div className="ops-record-list">{personalityCandidateEvidence.slice(0,30).map((item:any)=><article key={item.trait_key+"-"+item.source_type+"-"+item.source_ref}><div><strong>{item.trait_key.replaceAll("_"," ")} · {item.evidence_score}/100</strong><small>{item.source_type} · {item.source_group} · {new Date(item.occurred_at).toLocaleDateString("id-ID")}</small></div></article>)}</div>}
      <p className="economy-form-hint">Rules: {(personalityAudit.evidence_rules||[]).length} · Archetype weights: {(personalityAudit.archetype_weights||[]).length} · State snapshots: {(personalityAudit.state_history||[]).length} · Evidence audit events: {(personalityAudit.evidence_audit||[]).length}</p>
     </>}
+   </section>
+  </div>}
+  {tab==="ai-stage4"&&<div className="ops-grid">
+   <section className="economy-panel">
+    <div className="economy-panel-heading"><div><span className="section-eyebrow">AI POPULATION · STAGE 4</span><h2>Season Reset Control</h2></div><span className="economy-admin-mark"><ShieldCheck size={14}/> ADMIN ONLY</span></div>
+    <p className="economy-form-hint">Seasonal Reset dan Global Reset dijalankan satu kali per season, hanya pada Off Season. Setiap season kelima otomatis memakai Global Reset. Proses mengunci season, mencatat perubahan atribut, dan mencegah bonus Development Points terduplikasi.</p>
+    <div className="economy-form">
+     <label>Season<select value={stage4SeasonId} onChange={e=>{setStage4SeasonId(e.target.value);setStage4Result(null)}}><option value="">Pilih season</option>{seasonOptions.map(s=><option key={s.id} value={s.id}>{s.title}</option>)}</select></label>
+     <div className="ops-actions"><button type="button" className="economy-primary-button" disabled={saving||!stage4SeasonId} onClick={()=>void runStage4SeasonReset()}><RefreshCw size={15}/> Jalankan Season Reset</button></div>
+     <p className="economy-form-hint">Season 1–4 dan kelipatannya selain 5: Seasonal Reset. Season 5, 10, 15, dan seterusnya: Global Reset, atribut kembali ke 50 dan setiap Team/Driver menerima +20 Development Points.</p>
+    <div className="economy-panel-heading"><div><span className="section-eyebrow">ADMIN AI SIMULATION</span><h2>Run due activities</h2></div></div>
+    <p className="economy-form-hint">Satu kali eksekusi memproses seluruh aktivitas AI yang sudah jatuh tempo, tanpa memajukan kalender. Interval dihitung dari activity weight dan trait personality masing-masing entitas. Aktivitas yang belum memiliki executor AI tervalidasi dicatat sebagai skipped, bukan dipaksakan lewat akun Human.</p>
+    <div className="ops-actions"><button type="button" className="economy-secondary-button" disabled={saving||!stage4ActiveSeasonId} onClick={()=>void runAIStage4Simulation()}><RefreshCw size={15}/> Run AI Simulation</button></div>
+    {simulationResult&&<div className="ops-record-list"><article><div><strong>SIMULATION · {String(simulationResult.phase||"").toUpperCase()}</strong><small>Decisions {String(simulationResult.decisions??0)} · Training started {String(simulationResult.training_started??0)} · Training completed {String(simulationResult.training_completed??0)} · Activities completed {String(simulationResult.activities_completed??0)} · Driver instant upgrades {String(simulationResult.driver_bonus_upgrades??0)} · Team instant upgrades {String(simulationResult.team_bonus_upgrades??0)} · AI Team recruitments {String(simulationResult.team_recruitments??0)} · Skipped {String(simulationResult.skipped??0)}</small></div></article></div>}
+    </div>
+    {stage4Result&&<div className="ops-record-list"><article><div><strong>{String(stage4Result.reset_mode||"").toUpperCase()} RESET · Season {String(stage4Result.season_number||"")}</strong><small>Team {String(stage4Result.teams_reset??0)} · Driver {String(stage4Result.drivers_reset??0)} · DP account awarded {String(stage4Result.development_point_accounts_awarded??0)} · +{String(stage4Result.development_points_per_entity??0)} DP/entity</small></div></article></div>}
    </section>
   </div>}
   {notice&&<div className="license-notice" role="status">{notice}</div>}

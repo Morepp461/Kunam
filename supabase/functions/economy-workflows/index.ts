@@ -21,7 +21,7 @@ Deno.serve(async(req:Request)=>{
    return respond(410,{error:"Skema Cash Loan VreeoBank telah dihentikan. Driver Loan tetap tersedia melalui alur terpisah."});
   }
   if(action==="upgrade_development_attribute"){
-   const scope=body.scope==="team"?"team":body.scope==="driver"?"driver":"",attributeKey=typeof body.attributeKey==="string"?body.attributeKey:"",newValue=typeof body.newValue==="number"?body.newValue:Number.NaN,paymentMethod=body.paymentMethod==="token"?"token":body.paymentMethod==="cash"?"cash":"";
+   const scope=body.scope==="team"?"team":body.scope==="driver"?"driver":"",attributeKey=typeof body.attributeKey==="string"?body.attributeKey:"",newValue=typeof body.newValue==="number"?body.newValue:Number.NaN,paymentMethod=body.paymentMethod==="token"?"token":body.paymentMethod==="cash"?"cash":body.paymentMethod==="reset_bonus"?"reset_bonus":"";
    if(!scope||!attributeKey||!paymentMethod||!Number.isFinite(newValue))return respond(400,{error:"Data upgrade Development tidak valid."});
    const {data,error}=await admin.rpc("member_upgrade_development_attribute",{p_actor_id:actor,p_scope:scope,p_attribute_key:attributeKey,p_new_value:newValue,p_payment_method:paymentMethod});
    if(error)return respond(422,{error:error.message});return respond(200,{success:true,result:data});
