@@ -515,6 +515,11 @@ All items begin as **Not started**. Update status and evidence as work progresse
 - [x] Implement AI profile/list/detail visibility and filters.
 - [x] Implement AI-vs-Human shared gameplay validation.
 - [x] Implement approved AI development and HQ speed differences.
+- [x] Reconcile the existing 84 AI Driver names against the supplied Pool_Nama_v2 nationality-to-culture rules; verify 84/84 names are unique.
+- [x] Assign 36 distinct, persistent AI Team crest asset keys and unique SVG assets; enforce unique logo asset keys in the AI Team subtype table.
+- [x] Add database guards preventing AI Driver identities from receiving Premium subscriptions or profile cosmetics.
+- [x] Resolve AI identity badges centrally from canonical Team/Member directory read models, including Job Search listings.
+
 
 ### Phase C — Slot replacement and temporary roster continuity
 - [x] Implement 12-team/24-driver active division capacity across all active divisions.
@@ -746,3 +751,14 @@ Append a dated entry with:
 - **Edge Function parity:** `member-directory` ACTIVE in Testing v22 and Production v26 with identical source hash `a02c16200ee131c13fb55e760406b7955b2df48317be49e3d528140c843121da`.
 - **Environment safety:** Vercel's existing live database binding remains pointed at Testing; no environment variables or Supabase project bindings were changed.
 - **Stage 3 readiness:** Stage 1–2 exit gates are closed. Promotion/relegation, takeover exchange/voting, and dynamic D3–D5 activation remain unimplemented and are reserved for Stage 3. No Stage 3 work was mixed into this release.
+
+
+### 2026-12-19 — Pre-Stage 3 AI identity hardening
+
+- **Name pool:** migration `20261219033000_ai_identity_namepool_logos_premium_guard.sql` reconciles all 84 existing AI Driver names using the supplied `Pool_Nama_v2.docx` cultural name materials for the current AI nationality set. Nationality is resolved before the naming culture; first and last names come from the same culture. Testing verifies 84/84 unique full names and no mismatches in Indonesian, Japanese, and Brazilian sample checks.
+- **Team branding:** added 36 original vector crest assets at `public/assets/ai-team-logos/CM-AI-TM-001.svg` through `CM-AI-TM-036.svg`. Each AI Team has its own persistent `logo_asset_key`; a unique index prevents reuse, and all 36 Testing Team profiles point to their matching crest asset.
+- **AI badges:** the shared `TeamProfileLink` and `MemberProfileLink` now resolve AI identity from `caleris_team_directory.is_ai` and `caleris_member_directory.is_ai` when a caller does not provide a positive AI flag. Job Search also selects and forwards the Team's `is_ai` value explicitly.
+- **Premium exclusion:** the migration adds subscription and cosmetics triggers that reject Premium entitlements for AI Driver member IDs. Testing rollback-free guard probes confirmed both writes are rejected; current AI Premium subscription and cosmetics counts are zero.
+- **Dual database:** migration applied to Testing and Production. Production remains schema-only with zero AI Team/Driver rows. The Vercel database binding was not changed.
+- **Scope boundary:** AI Drivers remain unable to submit applications to teams. No recruitment/application behavior was changed. Stage 3 division lifecycle, takeover, promotion/relegation, and dynamic division activation were not implemented.
+- **Release gate:** code and database changes are present on `fix/ai-identity-namepool-branding-premium`; GitHub CI, preview QA, merge, and Vercel Production deployment verification are still pending.
