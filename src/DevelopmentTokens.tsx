@@ -78,7 +78,7 @@ export default function DevelopmentTokens({session,asset}:{session:Session;asset
    priceQuery,
    supabase.from("caleris_development_season_snapshots").select("id,season_id,asset_type,snapshot_stage,attributes,created_at").eq("asset_type",asset).eq(asset==="DDP"?"member_id":"team_id",ownerId).order("created_at",{ascending:false}).limit(40),
    supabase.from("license_seasons").select("id,title,status"),
-   hqEffectsQuery,jobsQuery,inventoryQuery
+   hqEffectsQuery,jobsQuery,inventoryQuery,resetBonusQuery
   ]);
   const errors=[ae,we,re,priceError,se,sre,hqEffectsError,jobError,unitError,bonusError].filter(Boolean);
   if(errors.length){setNotice(errors.map(e=>e?.message).join(" · "));setLoading(false);return;}
