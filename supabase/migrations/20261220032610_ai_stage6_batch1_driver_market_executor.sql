@@ -137,6 +137,10 @@ begin
     raise exception 'Stage 6 Batch 1 migration guard failed: simulation insertion point not found.';
   end if;
   v_definition:=replace(v_definition,v_old,v_new);
+  if position('private.ai_execute_driver_market_activity(v_ai.member_id,v_seed)' in v_definition)=0
+    or position('no_supported_driver_feedback_workflow' in v_definition)=0 then
+    raise exception 'Stage 6 Batch 1 migration guard failed: Driver Market/Feedback executor wiring was not applied.';
+  end if;
   execute v_definition;
 end;
 $migration$;
