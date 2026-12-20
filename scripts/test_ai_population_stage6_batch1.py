@@ -72,5 +72,7 @@ assert "created_by)" in TEAM and "values(v_project,p_team_id,v_facility_key,v_le
 assert ISOLATION.count("exception when others then") >= 2
 assert "remains pending after isolated completion failure" in ISOLATION
 assert "private.ai_execute_driver_market_activity" in ISOLATION
+assert "and ai.population_state='active'" not in ISOLATION
+assert "ai.team_id=j.team_id" in ISOLATION and "ai.team_id=p.team_id" in ISOLATION
 
 print("AI Stage 6 Batch 1 market, feedback fail-closed, Development, HQ, authorization and failure-isolation checks passed.")
