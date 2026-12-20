@@ -16,6 +16,7 @@ begin
  select n.* into v_neg from public.caleris_free_agent_contract_negotiations n
  join public.teams t on t.id=n.team_id
  where n.driver_member_id=p_driver_member_id and n.status in ('offered','negotiating')
+  and n.season_id=(select s.id from public.license_seasons s where s.status='active' limit 1)
   and not exists(select 1 from public.caleris_ai_teams at where at.team_id=n.team_id)
   and exists(select 1 from public.members om where om.id=n.initiated_by and om.role='Owner' and om.team_id=n.team_id)
   and exists(select 1 from public.caleris_free_agent_contract_offers o where o.negotiation_id=n.id
