@@ -4,6 +4,7 @@ ROOT = Path(__file__).resolve().parents[1]
 MIGRATION = (ROOT / "supabase/migrations/20261220052215_ai_stage6_batch2_commercial_race_weekend_impl.sql").read_text(encoding="utf-8")
 SPONSOR_WORKFLOW = (ROOT / "supabase/migrations/20261112185035_sponsorship_lifecycle_workflows.sql").read_text(encoding="utf-8")
 BUDGET_ORDER = (ROOT / "supabase/migrations/20261220052421_ai_stage6_batch2_commercial_decision_before_budget.sql").read_text(encoding="utf-8")
+CONTRACT_LINEBREAK = (ROOT / "supabase/migrations/20261220052503_ai_stage6_batch2_contract_creator_linebreak.sql").read_text(encoding="utf-8")
 SIMULATION = (ROOT / "supabase/migrations/20261219075714_ai_population_stage4_simulation.sql").read_text(encoding="utf-8")
 
 # AI commercial responses use a distinct, attributable actor and do not impersonate an Owner/Admin.
@@ -41,6 +42,8 @@ assert "sponsor_budget_insufficient" in MIGRATION
 assert "if v_roll>=v_focus_score then" in BUDGET_ORDER
 assert "if v_sponsor.available_budget is null" in BUDGET_ORDER
 assert BUDGET_ORDER.index("if v_roll>=v_focus_score then") < BUDGET_ORDER.index("if v_sponsor.available_budget is null")
+assert "v_contract_id:=private.create_sponsorship_contract_from_offer(v_offer.id);" in CONTRACT_LINEBREAK
+assert "||chr(10)||" in CONTRACT_LINEBREAK
 assert "no_available_sponsorship_offer" in MIGRATION
 assert "'ai',p_team_id" in MIGRATION
 assert "private.ai_execute_team_commercial_activity(v_ai.team_id,p_season_id,v_seed,v_affinity)" in MIGRATION
