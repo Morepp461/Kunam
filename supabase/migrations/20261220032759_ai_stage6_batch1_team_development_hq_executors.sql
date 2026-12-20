@@ -201,6 +201,11 @@ begin
   ' -- Complete due AI Team Development and HQ projects without impersonating a Human account.'||chr(10)||
   ' perform private.ai_complete_due_team_projects();'||chr(10)||
   ' -- Resolve already-started AI Driver training attempts whose timer has elapsed.');
+ if position('private.ai_start_team_development_job(v_ai.team_id,v_seed)' in v_definition)=0
+   or position('private.ai_start_team_hq_project(v_ai.team_id,v_seed)' in v_definition)=0
+   or position('private.ai_complete_due_team_projects()' in v_definition)=0 then
+  raise exception 'Stage 6 Batch 1 migration guard failed: AI Team Development/HQ wiring was not applied.';
+ end if;
  execute v_definition;
 end;
 $migration$;
