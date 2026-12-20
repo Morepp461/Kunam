@@ -14,12 +14,11 @@ begin
  if not found then return jsonb_build_object('status','skipped','reason','team_not_found'); end if;
  select * into v_ai from public.caleris_ai_teams where team_id=p_team_id and population_state='active';
  if not found then return jsonb_build_object('status','skipped','reason','team_not_active_ai'); end if;
- if exists(select 1 from public.caleris_team_development_jobs where team_id=p_team_id and status='running') then
-  return jsonb_build_object('status','skipped','reason','team_development_already_running');
- end if;
  select p.part_key into v_key
  from jsonb_array_elements_text(coalesce(v_ai.development_profile->'priority_order','[]'::jsonb)) with ordinality x(value,ord)
  join public.caleris_team_development_parts p on p.team_id=p_team_id and p.part_key=x.value and p.current_value<100
+ where not exists(select 1 from public.caleris_team_development_jobs j
+  where j.team_id=p_team_id and j.part_key=p.part_key and j.status='running')
  order by x.ord limit 1;
  if v_key is null then return jsonb_build_object('status','skipped','reason','no_eligible_team_development_part'); end if;
  select * into v_part from public.caleris_team_development_parts
@@ -39,8 +38,8 @@ begin
  if not found then return jsonb_build_object('status','skipped','reason','team_wallet_unavailable'); end if;
  select * into v_treasury from public.economy_wallet_accounts where account_kind='development_shop' and is_active order by created_at limit 1 for update;
  if not found then return jsonb_build_object('status','skipped','reason','development_treasury_unavailable'); end if;
- if exists(select 1 from public.caleris_team_development_jobs where team_id=p_team_id and status='running') then
-  return jsonb_build_object('status','skipped','reason','team_development_already_running');
+ if exists(select 1 from public.caleris_team_development_jobs where team_id=p_team_id and part_key=v_key and status='running') then
+  return jsonb_build_object('status','skipped','reason','team_development_part_already_running');
  end if;
  v_idempotency_key:='ai-team-development:'||p_team_id::text||':'||v_key||':'||v_part.current_value::text||':'||v_new::text;
  if exists(select 1 from public.economy_transactions where idempotency_key=v_idempotency_key) then
