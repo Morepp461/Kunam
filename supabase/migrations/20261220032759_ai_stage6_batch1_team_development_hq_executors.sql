@@ -12,7 +12,6 @@ declare
 begin
  select * into v_team from public.teams where id=p_team_id for update;
  if not found then return jsonb_build_object('status','skipped','reason','team_not_found'); end if;
- perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended('team-hq:'||p_team_id::text,0));
  select * into v_ai from public.caleris_ai_teams where team_id=p_team_id and population_state='active';
  if not found then return jsonb_build_object('status','skipped','reason','team_not_active_ai'); end if;
  if exists(select 1 from public.caleris_team_development_jobs where team_id=p_team_id and status='running') then
@@ -79,6 +78,7 @@ declare
 begin
  select * into v_team from public.teams where id=p_team_id for update;
  if not found then return jsonb_build_object('status','skipped','reason','team_not_found'); end if;
+ perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended('team-hq:'||p_team_id::text,0));
  select * into v_ai from public.caleris_ai_teams where team_id=p_team_id and population_state='active';
  if not found then return jsonb_build_object('status','skipped','reason','team_not_active_ai'); end if;
  v_facility_key:=nullif(v_ai.development_profile->>'hq_focus','');
