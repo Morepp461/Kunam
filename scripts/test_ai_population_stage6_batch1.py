@@ -37,6 +37,8 @@ assert "public.caleris_team_development_part_history" in TEAM
 assert "private.caleris_ai_adjust_duration_seconds('team'" in TEAM
 assert "private.ai_start_team_development_job(v_ai.team_id,v_seed)" in TEAM
 assert "team_development_already_charged" in HARDENING
+assert "j.part_key=p.part_key and j.status='running'" in HARDENING
+assert "part_key=v_key and status='running'" in HARDENING
 assert "hq_project_already_charged" in HARDENING
 assert "hashtextextended('team-hq:'||p_team_id::text,0)" in HARDENING
 assert "v_status:=''skipped'';v_reason:=''no_global_reset_bonus'';" in TEAM
