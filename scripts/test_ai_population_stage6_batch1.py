@@ -9,6 +9,7 @@ OWNER_GUARD = (ROOT / "supabase/migrations/20261118191500_restrict_free_agent_co
 ISOLATION = (ROOT / "supabase/migrations/20261220033104_ai_stage6_batch1_executor_failure_isolation.sql").read_text(encoding="utf-8")
 MAINTENANCE_STATUS = (ROOT / "supabase/migrations/20261220034213_ai_team_hq_maintenance_result_status.sql").read_text(encoding="utf-8")
 MARKET_RETRY_GUARD = (ROOT / "supabase/migrations/20261220034540_ai_market_counter_limit_fallback_guard.sql").read_text(encoding="utf-8")
+MARKET_ACTIVE_SEASON = (ROOT / "supabase/migrations/20261220034733_ai_driver_market_active_season_guard.sql").read_text(encoding="utf-8")
 JOB_SEARCH = (ROOT / "src/JobSearch.tsx").read_text(encoding="utf-8")
 DRIVER_MARKET = (ROOT / "src/DriverTransferMarket.tsx").read_text(encoding="utf-8")
 
@@ -76,6 +77,7 @@ assert "private.ai_execute_driver_market_activity" in ISOLATION
 assert "Batas counter-offer negosiasi telah tercapai" in MARKET_RETRY_GUARD
 assert "position('Batas counter-offer negosiasi telah tercapai' in sqlerrm)=0" in MARKET_RETRY_GUARD
 assert "incoming_offer_outside_salary_band" in MARKET_RETRY_GUARD
+assert "n.season_id=(select s.id from public.license_seasons s where s.status='active' limit 1)" in MARKET_ACTIVE_SEASON
 assert "and ai.population_state='active'" not in ISOLATION
 assert "ai.team_id=j.team_id" in ISOLATION and "ai.team_id=p.team_id" in ISOLATION
 
