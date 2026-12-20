@@ -75,6 +75,7 @@ assert "remains pending after isolated completion failure" in ISOLATION
 assert "private.ai_execute_driver_market_activity" in ISOLATION
 assert "Batas counter-offer negosiasi telah tercapai" in MARKET_RETRY_GUARD
 assert "position('Batas counter-offer negosiasi telah tercapai' in sqlerrm)=0" in MARKET_RETRY_GUARD
+assert "incoming_offer_outside_salary_band" in MARKET_RETRY_GUARD
 assert "and ai.population_state='active'" not in ISOLATION
 assert "ai.team_id=j.team_id" in ISOLATION and "ai.team_id=p.team_id" in ISOLATION
 
