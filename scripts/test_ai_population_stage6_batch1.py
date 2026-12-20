@@ -7,6 +7,7 @@ SERVICE_ACTOR = (ROOT / "supabase/migrations/20261220032826_ai_team_development_
 HARDENING = (ROOT / "supabase/migrations/20261220033825_ai_team_executor_idempotency_concurrency.sql").read_text(encoding="utf-8")
 OWNER_GUARD = (ROOT / "supabase/migrations/20261118191500_restrict_free_agent_contract_negotiation_to_owner.sql").read_text(encoding="utf-8")
 ISOLATION = (ROOT / "supabase/migrations/20261220033104_ai_stage6_batch1_executor_failure_isolation.sql").read_text(encoding="utf-8")
+MAINTENANCE_STATUS = (ROOT / "supabase/migrations/20261220034213_ai_team_hq_maintenance_result_status.sql").read_text(encoding="utf-8")
 JOB_SEARCH = (ROOT / "src/JobSearch.tsx").read_text(encoding="utf-8")
 DRIVER_MARKET = (ROOT / "src/DriverTransferMarket.tsx").read_text(encoding="utf-8")
 
@@ -44,6 +45,8 @@ assert "maintenance_by_level" in HARDENING
 assert "caleris_team_hq_audit_logs" in HARDENING
 assert "condition=100" in HARDENING
 assert "maintenance_restore_level=null" in HARDENING
+assert "v_action_result->>''status''=''maintained'' then v_status:=''completed''" in TEAM
+assert "v_new" in MAINTENANCE_STATUS and "maintained" in MAINTENANCE_STATUS
 assert "v_action_result->>''status''=''maintained''" in TEAM
 assert "hashtextextended('team-hq:'||p_team_id::text,0)" in HARDENING
 assert "v_status:=''skipped'';v_reason:=''no_global_reset_bonus'';" in TEAM
