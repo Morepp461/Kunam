@@ -4,6 +4,7 @@ ROOT = Path(__file__).resolve().parents[1]
 MARKET = (ROOT / "supabase/migrations/20261220032610_ai_stage6_batch1_driver_market_executor.sql").read_text(encoding="utf-8")
 TEAM = (ROOT / "supabase/migrations/20261220032759_ai_stage6_batch1_team_development_hq_executors.sql").read_text(encoding="utf-8")
 SERVICE_ACTOR = (ROOT / "supabase/migrations/20261220032826_ai_team_development_service_actor.sql").read_text(encoding="utf-8")
+OWNER_GUARD = (ROOT / "supabase/migrations/20261118191500_restrict_free_agent_contract_negotiation_to_owner.sql").read_text(encoding="utf-8")
 ISOLATION = (ROOT / "supabase/migrations/20261220033104_ai_stage6_batch1_executor_failure_isolation.sql").read_text(encoding="utf-8")
 JOB_SEARCH = (ROOT / "src/JobSearch.tsx").read_text(encoding="utf-8")
 DRIVER_MARKET = (ROOT / "src/DriverTransferMarket.tsx").read_text(encoding="utf-8")
@@ -18,6 +19,8 @@ assert "v_action:='accept'" in MARKET and "v_action:='reject'" in MARKET and "v_
 assert "v_band.salary_min_eur" in MARKET and "v_band.salary_max_eur" in MARKET
 assert "no_supported_driver_feedback_workflow" in MARKET
 assert "private.ai_execute_driver_market_activity(v_ai.member_id,v_seed)" in MARKET
+assert "v_actor.role<>'Owner'" in OWNER_GUARD
+assert "Hanya Team Owner yang dapat mengajukan kontrak Free Agent." in OWNER_GUARD
 
 # No AI Driver outbound application/offer flow; Human Team recruitment can still see AI Free Agents.
 assert 'const freeAgents=useMemo(()=>members.filter(m=>m.role==="Driver"&&!m.team_id' in DRIVER_MARKET
