@@ -8,10 +8,11 @@ declare
  v_price public.caleris_team_development_division_pricing%rowtype;
  v_wallet public.economy_wallet_accounts%rowtype; v_treasury public.economy_wallet_accounts%rowtype;
  v_key text; v_delta numeric:=1; v_new numeric; v_cost numeric; v_seconds numeric;
- v_pit_bonus numeric:=0; v_tx jsonb; v_job uuid; v_now timestamptz:=clock_timestamp();
+ v_pit_bonus numeric:=0; v_tx jsonb; v_job uuid; v_idempotency_key text; v_now timestamptz:=clock_timestamp();
 begin
  select * into v_team from public.teams where id=p_team_id for update;
  if not found then return jsonb_build_object('status','skipped','reason','team_not_found'); end if;
+ perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended('team-hq:'||p_team_id::text,0));
  select * into v_ai from public.caleris_ai_teams where team_id=p_team_id and population_state='active';
  if not found then return jsonb_build_object('status','skipped','reason','team_not_active_ai'); end if;
  if exists(select 1 from public.caleris_team_development_jobs where team_id=p_team_id and status='running') then
@@ -39,10 +40,17 @@ begin
  if not found then return jsonb_build_object('status','skipped','reason','team_wallet_unavailable'); end if;
  select * into v_treasury from public.economy_wallet_accounts where account_kind='development_shop' and is_active order by created_at limit 1 for update;
  if not found then return jsonb_build_object('status','skipped','reason','development_treasury_unavailable'); end if;
+ if exists(select 1 from public.caleris_team_development_jobs where team_id=p_team_id and status='running') then
+  return jsonb_build_object('status','skipped','reason','team_development_already_running');
+ end if;
+ v_idempotency_key:='ai-team-development:'||p_team_id::text||':'||v_key||':'||v_part.current_value::text||':'||v_new::text;
+ if exists(select 1 from public.economy_transactions where idempotency_key=v_idempotency_key) then
+  return jsonb_build_object('status','skipped','reason','team_development_already_charged');
+ end if;
  if v_wallet.balance<v_cost then return jsonb_build_object('status','skipped','reason','team_development_cash_insufficient'); end if;
  v_tx:=private.post_economy_transaction(v_wallet.id,v_treasury.id,v_cost,'development_upgrade',
   'AI Team Development · '||v_key,
-  'ai-team-development:'||p_team_id::text||':'||v_key||':'||v_part.current_value::text||':'||v_new::text,
+  v_idempotency_key,
   null,jsonb_build_object('team_id',p_team_id,'scope','team','attribute_key',v_key,
    'previous_value',v_part.current_value,'new_value',v_new,'point_delta',v_new-v_part.current_value,
    'payment_method','cash','ai_decision_seed',p_decision_seed),null,false);
@@ -65,7 +73,7 @@ declare
  v_team public.teams%rowtype; v_ai public.caleris_ai_teams%rowtype;
  v_config public.caleris_team_hq_facility_configs%rowtype; v_facility public.caleris_team_hq_facilities%rowtype;
  v_wallet public.economy_wallet_accounts%rowtype; v_bank public.economy_wallet_accounts%rowtype;
- v_facility_key text; v_level integer; v_max integer; v_cost numeric; v_days integer;
+ v_facility_key text; v_level integer; v_max integer; v_cost numeric; v_days integer; v_idempotency_key text;
  v_active integer; v_limit integer; v_factory_bonus integer:=0; v_seconds numeric;
  v_project uuid:=gen_random_uuid(); v_tx jsonb; v_now timestamptz:=clock_timestamp();
 begin
@@ -91,6 +99,10 @@ begin
   return jsonb_build_object('status','skipped','reason','hq_cost_or_duration_unconfigured');
  end if;
  if v_facility.condition<=v_days then return jsonb_build_object('status','skipped','reason','hq_condition_too_low'); end if;
+ v_idempotency_key:='ai-team-hq:'||p_team_id::text||':'||v_facility_key||':'||v_level::text;
+ if exists(select 1 from public.economy_transactions where idempotency_key=v_idempotency_key) then
+  return jsonb_build_object('status','skipped','reason','hq_project_already_charged');
+ end if;
  if exists(select 1 from public.caleris_team_hq_projects where team_id=p_team_id and facility_key=v_facility_key and status in ('queued','in_progress')) then
   return jsonb_build_object('status','skipped','reason','hq_facility_project_already_running');
  end if;
@@ -105,7 +117,7 @@ begin
  if v_wallet.balance<v_cost then return jsonb_build_object('status','skipped','reason','team_hq_cash_insufficient'); end if;
  v_tx:=private.post_economy_transaction(v_wallet.id,v_bank.id,v_cost,'team_hq_upgrade',
   'AI Team HQ upgrade: '||v_config.title||' ke level '||v_level,
-  'ai-team-hq:'||p_team_id::text||':'||v_facility_key||':'||v_level::text,null,
+  v_idempotency_key,null,
   jsonb_build_object('team_id',p_team_id,'facility_key',v_facility_key,'target_level',v_level,
    'project_id',v_project,'ai_decision_seed',p_decision_seed),null,false);
  v_seconds:=private.caleris_ai_adjust_duration_seconds('team',p_team_id,(v_days*86400)::numeric);
