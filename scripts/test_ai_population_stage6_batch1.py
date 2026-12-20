@@ -4,6 +4,7 @@ ROOT = Path(__file__).resolve().parents[1]
 MARKET = (ROOT / "supabase/migrations/20261220032610_ai_stage6_batch1_driver_market_executor.sql").read_text(encoding="utf-8")
 TEAM = (ROOT / "supabase/migrations/20261220032759_ai_stage6_batch1_team_development_hq_executors.sql").read_text(encoding="utf-8")
 SERVICE_ACTOR = (ROOT / "supabase/migrations/20261220032826_ai_team_development_service_actor.sql").read_text(encoding="utf-8")
+HARDENING = (ROOT / "supabase/migrations/20261220033825_ai_team_executor_idempotency_concurrency.sql").read_text(encoding="utf-8")
 OWNER_GUARD = (ROOT / "supabase/migrations/20261118191500_restrict_free_agent_contract_negotiation_to_owner.sql").read_text(encoding="utf-8")
 ISOLATION = (ROOT / "supabase/migrations/20261220033104_ai_stage6_batch1_executor_failure_isolation.sql").read_text(encoding="utf-8")
 JOB_SEARCH = (ROOT / "src/JobSearch.tsx").read_text(encoding="utf-8")
@@ -35,6 +36,9 @@ assert "public.caleris_team_development_jobs" in TEAM
 assert "public.caleris_team_development_part_history" in TEAM
 assert "private.caleris_ai_adjust_duration_seconds('team'" in TEAM
 assert "private.ai_start_team_development_job(v_ai.team_id,v_seed)" in TEAM
+assert "team_development_already_charged" in HARDENING
+assert "hq_project_already_charged" in HARDENING
+assert "hashtextextended('team-hq:'||p_team_id::text,0)" in HARDENING
 assert "v_status:=''skipped'';v_reason:=''no_global_reset_bonus'';" in TEAM
 assert "v_action_result:=private.ai_start_team_development_job(v_ai.team_id,v_seed)" in TEAM
 
