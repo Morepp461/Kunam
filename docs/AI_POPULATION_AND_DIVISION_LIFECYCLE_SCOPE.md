@@ -577,10 +577,10 @@ All items begin as **Not started**. Update status and evidence as work progresse
 - [x] Implement run lock, idempotency, durable status, and audit history.
 - [x] Implement safe interruption recovery and partial-failure reporting.
 - [x] Implement AI activity scheduling, per-entity cadence, phase-aware eligibility, deterministic decisions, persistence, locking, retry, and audit orchestration.
-- [ ] Implement AI Driver market offer-response executor (Stage 6 Batch 1).
-- [ ] Define and implement supported AI Driver feedback behavior (Stage 6 Batch 1; fail closed until an existing workflow is verified).
-- [ ] Implement regular AI Team Development project/upgrade executor beyond the existing Global Reset TDP bonus path (Stage 6 Batch 1).
-- [ ] Implement AI Team HQ project executor (Stage 6 Batch 1).
+- [x] Implement AI Driver market offer-response executor (Stage 6 Batch 1): active-season/latest-pending Human Team Owner offers only, configured license salary-band validation, deterministic accept/reject/counter through the existing server-only canonical negotiation RPC; no outbound AI applications/offers.
+- [ ] AI Driver feedback remains explicitly blocked: audit found no supported Driver-feedback workflow/table/RPC; simulation records `no_supported_driver_feedback_workflow` and does not substitute support tickets or invent data contracts.
+- [x] Implement regular AI Team Development cash-funded project executor beyond the existing Global Reset TDP bonus path, using canonical pricing, per-part capacity, wallet transaction, idempotency, job, completion, and history records; AI duration is 1.10× rounded up to a whole minute.
+- [x] Implement AI Team HQ project selection/start/completion and condition-below-50 maintenance using canonical facility config, maintenance pricing/audit, advisory lock, project capacity, Team Wallet/VreeoBank transaction, idempotency, project records, and operational-effect refresh path; due projects finish even after AI Team bankruptcy/replacement; AI duration is 1.10× rounded up to a whole minute.
 - [ ] Implement AI Team commercial/sponsorship executor (Stage 6 Batch 2).
 - [ ] Implement AI Race Weekend pre-race preparation executor (Stage 6 Batch 2).
 - [ ] Define and implement the approved bounded AI risk-action whitelist and executor (Stage 6 Batch 3).
@@ -914,4 +914,32 @@ The Stage 4 foundation is complete, but its implementation notes explicitly reco
 - [ ] Batch 3 — Risk Intelligence, Integration QA & Release.
 - Documentation approved and recorded; implementation has not started as part of this documentation change.
 
-**Scope boundary:** no executor code, database migration, Supabase data, Vercel configuration, Race Engine schema, or production/test population is changed by this documentation approval.
+**Scope boundary at approval:** no executor code, database migration, Supabase data, Vercel configuration, Race Engine schema, or production/test population was changed by the documentation approval.
+
+
+### 2026-12-20 — Stage 6 Batch 1 implementation checkpoint
+
+- Added the AI Driver incoming Human Team offer-response executor. It only processes active offers initiated by a valid Human Team Owner, only while the AI Driver remains a Free Agent, and only when the latest offer is still pending. Accept/reject/counter is routed through `public.caleris_ai_respond_free_agent_contract_negotiation`; salary decisions are bounded by the Driver's configured license band and the canonical negotiation counter limits.
+- AI Drivers never initiate applications, offers, or contract requests. The executor has no outbound negotiation creation path. Human Job Search remains unchanged.
+- Added regular AI Team Development project start and due-completion paths using configured per-division cash pricing, Team Wallet → Development Treasury transactions, canonical Development job/history records, and the existing AI duration helper.
+- Added AI Team HQ project start and due-completion paths using configured facility focus, existing facility configs, level caps, maintenance/condition checks, project-capacity checks, Team Wallet → VreeoBank transactions, canonical HQ project rows, and existing facility-effect refresh behavior.
+- No Human Owner/Principal identity is fabricated. AI Development jobs permit a NULL `requested_by` for service-owned AI work; human-created jobs still retain their real requester. The originating AI simulation decision remains the audit source.
+- Feedback workflow audit found no dedicated supported Driver feedback contract. Feedback remains fail-closed with an explicit skip reason; no support-ticket substitution or new feedback table was introduced.
+- Testing DB migration smoke checks passed for market accept, Development start, HQ start, and due project completion. All mutation tests ran inside explicit transactions and were rolled back; no durable test contracts, wallet changes, or AI projects were left behind.
+- Pending before Batch 1 release: branch CI, broader integration/regression tests, Testing/Production migration parity, Preview/Production deployment checks, and merge approval.
+
+
+### Stage 6 current implementation status — 2026-12-20
+
+- [x] Batch 1 — Driver & Team Core Executors, with Driver Feedback explicitly blocked under the approved fail-closed rule because no supported workflow/data contract exists.
+- [ ] Batch 2 — Team Commercial & Race Weekend Executors.
+- [ ] Batch 3 — Risk Intelligence, Integration QA & Release.
+
+**Batch 1 release evidence**
+- Active-season Human Team offer response, salary-band boundaries, counter-limit fallback, Owner-only outbound boundary, and authenticated/service-role grants verified.
+- Development per-part capacity, idempotency, canonical wallet/job/history, 1.10× duration, and Global Reset TDP bonus preservation verified.
+- HQ maintenance below 50 condition, canonical maintenance audit/payment, project capacity, advisory locking, idempotency, completion/effect refresh, and in-flight completion after AI Team bankruptcy verified.
+- Completion failures are isolated per entity. Driver Feedback remains skipped with `no_supported_driver_feedback_workflow`; no support-ticket substitute or new feedback schema was introduced.
+- Rollback-only Testing QA left no durable test transactions, projects, contracts, or wallet mutations. The Stage 6 CI regression script is part of the full Caleris CI.
+- Twelve Stage 6 migrations are applied to Testing and Production. Migration names match; normalized simulation and executor function definitions match. Production AI Driver/Team counts remain zero.
+- Full push CI and PR CI pass. Latest Vercel Preview deployment is READY. Merge and Vercel Production deployment remain pending.
