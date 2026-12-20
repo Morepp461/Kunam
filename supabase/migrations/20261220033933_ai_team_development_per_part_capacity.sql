@@ -1,4 +1,4 @@
--- Stage 6 Batch 1 hardening: per-part Development capacity, retry idempotency, and canonical HQ lock.
+-- Stage 6 Batch 1 hardening: per-part Development capacity, HQ maintenance, retry idempotency, and canonical HQ lock.
 create or replace function private.ai_start_team_development_job(p_team_id uuid,p_decision_seed bigint)
 returns jsonb language plpgsql security definer set search_path=''
 as $function$
@@ -72,6 +72,7 @@ declare
  v_config public.caleris_team_hq_facility_configs%rowtype; v_facility public.caleris_team_hq_facilities%rowtype;
  v_wallet public.economy_wallet_accounts%rowtype; v_bank public.economy_wallet_accounts%rowtype;
  v_facility_key text; v_level integer; v_max integer; v_cost numeric; v_days integer; v_idempotency_key text;
+ v_restore_level integer; v_base_cost numeric; v_amount numeric;
  v_active integer; v_limit integer; v_factory_bonus integer:=0; v_seconds numeric;
  v_project uuid:=gen_random_uuid(); v_tx jsonb; v_now timestamptz:=clock_timestamp();
 begin
@@ -88,6 +89,38 @@ begin
  select * into v_facility from public.caleris_team_hq_facilities
  where team_id=p_team_id and facility_key=v_facility_key for update;
  if not found then return jsonb_build_object('status','skipped','reason','hq_facility_record_missing'); end if;
+ if v_facility.condition<50 then
+  v_restore_level:=coalesce(v_facility.maintenance_restore_level,v_facility.level);
+  if v_restore_level<1 then return jsonb_build_object('status','skipped','reason','hq_maintenance_restore_level_invalid'); end if;
+  v_base_cost:=nullif(v_config.maintenance_by_level->>v_restore_level::text,'')::numeric;
+  if v_base_cost is null or v_base_cost<=0 then return jsonb_build_object('status','skipped','reason','hq_maintenance_cost_unconfigured'); end if;
+  v_amount:=round(v_base_cost*(100-v_facility.condition)/100,2);
+  if v_amount<=0 then return jsonb_build_object('status','skipped','reason','hq_maintenance_cost_invalid'); end if;
+  v_idempotency_key:='ai-team-hq-maintenance:'||p_team_id::text||':'||v_facility_key||':'||v_restore_level::text||':'||v_facility.condition::text;
+  if exists(select 1 from public.economy_transactions where idempotency_key=v_idempotency_key) then
+   return jsonb_build_object('status','skipped','reason','hq_maintenance_already_charged');
+  end if;
+  select * into v_wallet from public.economy_wallet_accounts where account_kind='team' and team_id=p_team_id and is_active for update;
+  if not found then return jsonb_build_object('status','skipped','reason','team_wallet_unavailable'); end if;
+  select * into v_bank from public.economy_wallet_accounts where account_kind='vreeo_bank' and is_active for update;
+  if not found then return jsonb_build_object('status','skipped','reason','vreeobank_unavailable'); end if;
+  if v_wallet.balance<v_amount then return jsonb_build_object('status','skipped','reason','hq_maintenance_cash_insufficient'); end if;
+  v_tx:=private.post_economy_transaction(v_wallet.id,v_bank.id,v_amount,'team_hq_upgrade',
+   'AI Team HQ maintenance: '||v_config.title||' level '||v_restore_level,v_idempotency_key,null,
+   jsonb_build_object('operation','maintenance','team_id',p_team_id,'facility_key',v_facility_key,
+    'maintenance_level',v_restore_level,'condition_before',v_facility.condition,'condition_after',100,
+    'base_cost',v_base_cost,'ai_decision_seed',p_decision_seed),null,false);
+  update public.caleris_team_hq_facilities
+   set level=v_restore_level,condition=100,maintenance_restore_level=null,last_maintenance_at=v_now,
+    last_condition_decay_at=v_now,updated_at=v_now where id=v_facility.id;
+  insert into public.caleris_team_hq_audit_logs(team_id,facility_key,event_type,previous_level,new_level,
+   previous_condition,new_condition,amount,metadata,actor_id)
+  values(p_team_id,v_facility_key,'maintenance',v_facility.level,v_restore_level,v_facility.condition,100,v_amount,
+   jsonb_build_object('transaction_id',v_tx->>'transaction_id','base_cost',v_base_cost,
+    'missing_condition_percent',100-v_facility.condition,'ai_decision_seed',p_decision_seed),null);
+  return jsonb_build_object('status','maintained','facility_key',v_facility_key,'amount',v_amount,
+   'restored_level',v_restore_level,'condition',100,'transaction_id',v_tx->>'transaction_id');
+ end if;
  v_level:=v_facility.level+1;
  v_max:=case when lower(coalesce(v_team.division_key,'')) like '%zwei%' then v_config.max_level_zwei else v_config.max_level_premio end;
  if v_level>v_max or v_level>8 then return jsonb_build_object('status','skipped','reason','hq_facility_at_max_level'); end if;
