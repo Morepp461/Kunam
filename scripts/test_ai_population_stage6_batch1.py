@@ -48,7 +48,7 @@ assert "private.ai_complete_due_team_projects()" in TEAM
 # Service-owned AI work never impersonates a Human requester.
 assert "alter column requested_by drop not null" in SERVICE_ACTOR
 assert "values(p_team_id,v_key,null," in TEAM
-assert "created_by)" in TEAM and "v_project,v_team_id,v_facility_key,v_level,'in_progress'" in TEAM
+assert "created_by)" in TEAM and "values(v_project,p_team_id,v_facility_key,v_level,'in_progress'" in TEAM
 
 # Due completions isolate failures per entity and keep failed work pending.
 assert ISOLATION.count("exception when others then") >= 2
