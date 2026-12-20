@@ -258,17 +258,17 @@ declare
     '    exception when others then v_status:=''skipped'';v_reason:=''ai_team_commercial_rejected'';v_action_result:=jsonb_build_object(''error'',sqlerrm);end;'||chr(10)||
     '   elsif v_activity.activity_key=''recruitment'' then';
   v_driver_old text := $old$
-    else
-     v_status:='skipped';v_reason:='existing_workflow_not_ai_safe';
-    end if;$old$;
+   else
+    v_status:='skipped';v_reason:='existing_workflow_not_ai_safe';
+   end if;$old$;
   v_driver_new text := $new$
-    elsif v_activity.activity_key='race_weekend' then
-     v_status:='skipped';
-     v_reason:='no_supported_race_weekend_preparation_contract';
-     v_action_result:=jsonb_build_object('phase',v_phase,'reason',v_reason);
-    else
-     v_status:='skipped';v_reason:='existing_workflow_not_ai_safe';
-    end if;$new$;
+   elsif v_activity.activity_key='race_weekend' then
+    v_status:='skipped';
+    v_reason:='no_supported_race_weekend_preparation_contract';
+    v_action_result:=jsonb_build_object('phase',v_phase,'reason',v_reason);
+   else
+    v_status:='skipped';v_reason:='existing_workflow_not_ai_safe';
+   end if;$new$;
 begin
   select pg_get_functiondef('public.admin_run_ai_population_simulation(uuid)'::regprocedure)
   into v_definition;
