@@ -581,8 +581,8 @@ All items begin as **Not started**. Update status and evidence as work progresse
 - [ ] AI Driver feedback remains explicitly blocked: audit found no supported Driver-feedback workflow/table/RPC; simulation records `no_supported_driver_feedback_workflow` and does not substitute support tickets or invent data contracts.
 - [x] Implement regular AI Team Development cash-funded project executor beyond the existing Global Reset TDP bonus path, using canonical pricing, per-part capacity, wallet transaction, idempotency, job, completion, and history records; AI duration is 1.10× rounded up to a whole minute.
 - [x] Implement AI Team HQ project selection/start/completion and condition-below-50 maintenance using canonical facility config, maintenance pricing/audit, advisory lock, project capacity, Team Wallet/VreeoBank transaction, idempotency, project records, and operational-effect refresh path; due projects finish even after AI Team bankruptcy/replacement; AI duration is 1.10× rounded up to a whole minute.
-- [ ] Implement AI Team commercial/sponsorship executor (Stage 6 Batch 2).
-- [ ] Implement AI Race Weekend pre-race preparation executor (Stage 6 Batch 2).
+- [x] Implement AI Team commercial/sponsorship executor (Stage 6 Batch 2) using existing Sponsor Pool offers, deterministic accept/reject, canonical contract/schedule/bonus/target records, full commitment budget guard, and AI actor audit.
+- [x] Complete AI Race Weekend pre-race dependency audit (Stage 6 Batch 2). No supported AI pre-race write contract exists; keep the action phase-gated and skipped with no_supported_race_weekend_preparation_contract. Do not mutate FIA sessions, OCR, snapshots, official results/scoring, standings, or Race Engine systems.
 - [ ] Define and implement the approved bounded AI risk-action whitelist and executor (Stage 6 Batch 3).
 - [x] Verify no contract, payroll, transfer, development, or economy side effects can duplicate.
 - [x] Keep orchestration compatible with a future scheduled worker.
