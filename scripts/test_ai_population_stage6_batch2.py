@@ -70,7 +70,8 @@ for forbidden in (
     assert forbidden not in MIGRATION.lower(), forbidden
 
 # The canonical Human sponsor and race-result workflows remain unchanged.
-assert "public.owner_respond_sponsorship_offer" in SPONSOR_WORKFLOW
+assert "public.member_respond_sponsorship_offer" in SPONSOR_WORKFLOW
+assert "public.admin_respond_sponsorship_offer" in SPONSOR_WORKFLOW
 assert "public.admin_pay_sponsorship_contract" in SPONSOR_WORKFLOW
 assert "public.caleris_sponsorship_targets" in SPONSOR_WORKFLOW
 assert "caleris_race_input_sessions" not in MIGRATION.lower()
