@@ -3,6 +3,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 MIGRATION = (ROOT / "supabase/migrations/20261220052215_ai_stage6_batch2_commercial_race_weekend_impl.sql").read_text(encoding="utf-8")
 SPONSOR_WORKFLOW = (ROOT / "supabase/migrations/20261112185035_sponsorship_lifecycle_workflows.sql").read_text(encoding="utf-8")
+BUDGET_ORDER = (ROOT / "supabase/migrations/20261220052421_ai_stage6_batch2_commercial_decision_before_budget.sql").read_text(encoding="utf-8")
 SIMULATION = (ROOT / "supabase/migrations/20261219075714_ai_population_stage4_simulation.sql").read_text(encoding="utf-8")
 
 # AI commercial responses use a distinct, attributable actor and do not impersonate an Owner/Admin.
@@ -37,6 +38,9 @@ assert "for update of o skip locked" in MIGRATION
 assert "hashtextextended(p_decision_seed::text||':'||v_offer.id::text||':commercial-response',0)" in MIGRATION
 assert "greatest(0,least(100,coalesce(p_commercial_focus,50)))" in MIGRATION
 assert "sponsor_budget_insufficient" in MIGRATION
+assert "if v_roll>=v_focus_score then" in BUDGET_ORDER
+assert "if v_sponsor.available_budget is null" in BUDGET_ORDER
+assert BUDGET_ORDER.index("if v_roll>=v_focus_score then") < BUDGET_ORDER.index("if v_sponsor.available_budget is null")
 assert "no_available_sponsorship_offer" in MIGRATION
 assert "'ai',p_team_id" in MIGRATION
 assert "private.ai_execute_team_commercial_activity(v_ai.team_id,p_season_id,v_seed,v_affinity)" in MIGRATION
