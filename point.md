@@ -5712,3 +5712,15 @@ Stage 6 is approved as exactly three sequential implementation batches. The deta
 - Driver feedback remains fail-closed because the repository/database audit found no dedicated supported Driver-feedback workflow or data contract. The simulation persists `no_supported_driver_feedback_workflow`; support tickets are not substituted and no new feedback schema is invented.
 - Testing-only rollback QA passed for an incoming Human offer accepted via the canonical RPC, AI Team Development job start, AI HQ project start, and due Development/HQ project completion. These test mutations were rolled back.
 - Batch 1 is not release-complete until branch CI, broader regression coverage, database migration parity, Vercel deployment verification, and merge gates pass.
+
+
+### Stage 6 Batch 1 final QA hardening (20 December 2026)
+
+- AI Driver responses are restricted to the current active season, the latest pending Human Team Owner offer, and the configured Driver license salary band. Accept/reject/counter uses the existing server-only RPC. Counter fallback rejects only when the canonical counter-offer limit is reached; unrelated errors leave the Human offer pending.
+- Verified the Owner-only outbound contract RPC rejects an unauthenticated AI Driver; AI Driver profiles remain absent; authenticated users cannot execute the AI-only response or executor functions. Human Team recruitment still includes AI Free Agents.
+- Regular Development preserves the Global Reset TDP bonus path, follows per-part job capacity, serializes wallet/part conflicts, uses idempotency keys, and writes canonical job/completion/history records.
+- HQ executes configured maintenance when condition falls below 50, including Team Wallet → VreeoBank payment, facility restoration, audit log, and operational-effect refresh. HQ upgrades use canonical project capacity, advisory locking, idempotency, completion, and effect refresh.
+- Due Development/HQ projects complete even if the AI Team is bankrupted/replaced after the project started. A single malformed completion is isolated and does not stop other AI projects.
+- Rollback-only Testing QA covered market accept/reject/counter, out-of-band salary rejection, inactive-season offer skip, non-limit negotiation failure preserving the pending offer, per-part Development starts/idempotency/completion, HQ project start/maintenance/idempotency/completion, per-entity failure isolation, and completion after AI Team bankruptcy. No test data or wallet changes were committed.
+- Added `scripts/test_ai_population_stage6_batch1.py` to CI. Full push and PR CI passed on the release candidate. All 12 Stage 6 migrations are applied to Testing and Production; migration names match and normalized simulation/executor function definitions match. Production AI Team/Driver row counts remain zero.
+- Latest Vercel Preview deployment is READY. Production deploy is the remaining release gate after merge.
