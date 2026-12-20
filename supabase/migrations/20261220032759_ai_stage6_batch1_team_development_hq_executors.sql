@@ -247,7 +247,8 @@ begin
   ' -- Resolve already-started AI Driver training attempts whose timer has elapsed.');
  if position('private.ai_start_team_development_job(v_ai.team_id,v_seed)' in v_definition)=0
    or position('private.ai_start_team_hq_project(v_ai.team_id,v_seed)' in v_definition)=0
-   or position('private.ai_complete_due_team_projects()' in v_definition)=0 then
+   or position('private.ai_complete_due_team_projects()' in v_definition)=0
+   or position('v_action_result->>''status''=''maintained'' then v_status:=''completed''' in v_definition)=0 then
   raise exception 'Stage 6 Batch 1 migration guard failed: AI Team Development/HQ wiring was not applied.';
  end if;
  execute v_definition;
