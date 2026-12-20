@@ -82,8 +82,8 @@ begin
   end if;
 
   v_definition:=replace(v_definition,v_declaration_old,v_declaration_new);
-  v_definition:=replace(v_definition,v_guard_old,v_guard_new);
   v_definition:=replace(v_definition,v_duration_old,'');
+  v_definition:=replace(v_definition,v_guard_old,v_guard_new);
 
   if position('v_reserved numeric:=0;' in v_definition)=0
      or position('v_required:=(v_revision.amount+v_bonus)*v_duration;' in v_definition)=0
