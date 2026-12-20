@@ -41,7 +41,9 @@ assert "greatest(0,least(100,coalesce(p_commercial_focus,50)))" in MIGRATION
 assert "sponsor_budget_insufficient" in MIGRATION
 assert "if v_roll>=v_focus_score then" in BUDGET_ORDER
 assert "if v_sponsor.available_budget is null" in BUDGET_ORDER
-assert BUDGET_ORDER.index("if v_roll>=v_focus_score then") < BUDGET_ORDER.index("if v_sponsor.available_budget is null")
+assert "v_definition:=replace(v_definition,v_budget_guard,'');" in BUDGET_ORDER
+assert "v_definition:=replace(v_definition,v_marker,v_replacement)" in BUDGET_ORDER
+assert "position('if v_roll>=v_focus_score then' in v_definition)>" in BUDGET_ORDER
 assert "v_contract_id:=private.create_sponsorship_contract_from_offer(v_offer.id);" in CONTRACT_LINEBREAK
 assert "||chr(10)||" in CONTRACT_LINEBREAK
 assert "no_available_sponsorship_offer" in MIGRATION
