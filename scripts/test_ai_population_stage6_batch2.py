@@ -5,6 +5,7 @@ MIGRATION = (ROOT / "supabase/migrations/20261220052215_ai_stage6_batch2_commerc
 SPONSOR_WORKFLOW = (ROOT / "supabase/migrations/20261112185035_sponsorship_lifecycle_workflows.sql").read_text(encoding="utf-8")
 BUDGET_ORDER = (ROOT / "supabase/migrations/20261220052421_ai_stage6_batch2_commercial_decision_before_budget.sql").read_text(encoding="utf-8")
 CONTRACT_LINEBREAK = (ROOT / "supabase/migrations/20261220052503_ai_stage6_batch2_contract_creator_linebreak.sql").read_text(encoding="utf-8")
+FULL_BUDGET = (ROOT / "supabase/migrations/20261220052912_ai_stage6_batch2_full_sponsor_commitment_budget.sql").read_text(encoding="utf-8")
 SIMULATION = (ROOT / "supabase/migrations/20261219075714_ai_population_stage4_simulation.sql").read_text(encoding="utf-8")
 
 # AI commercial responses use a distinct, attributable actor and do not impersonate an Owner/Admin.
@@ -27,7 +28,6 @@ for token in (
     "public.caleris_sponsorship_season_bonus_pools",
     "public.caleris_sponsorship_targets",
     "public.caleris_sponsorship_offer_revisions",
-    "v_sponsor.available_budget<v_revision.amount",
     "v_revision.amount",
     "v_sponsor.default_duration_seasons",
 ):
@@ -45,6 +45,11 @@ assert "v_definition:=replace(v_definition,v_budget_guard,'');" in BUDGET_ORDER
 assert "v_definition:=replace(v_definition,v_marker,v_replacement)" in BUDGET_ORDER
 assert "position('if v_roll>=v_focus_score then' in v_definition)>" in BUDGET_ORDER
 assert "v_contract_id:=private.create_sponsorship_contract_from_offer(v_offer.id);" in CONTRACT_LINEBREAK
+assert "v_required:=(v_revision.amount+v_bonus)*v_duration;" in FULL_BUDGET
+assert "sum(ps.amount)" in FULL_BUDGET
+assert "sum(bp.pool_total-bp.pool_paid)" in FULL_BUDGET
+assert "v_definition:=replace(v_definition,v_duration_old,'');" in FULL_BUDGET
+assert "v_definition:=replace(v_definition,v_guard_old,v_guard_new)" in FULL_BUDGET
 assert "||chr(10)||" in CONTRACT_LINEBREAK
 assert "no_available_sponsorship_offer" in MIGRATION
 assert "'ai',p_team_id" in MIGRATION
