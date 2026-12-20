@@ -943,3 +943,14 @@ The Stage 4 foundation is complete, but its implementation notes explicitly reco
 - Rollback-only Testing QA left no durable test transactions, projects, contracts, or wallet mutations. The Stage 6 CI regression script is part of the full Caleris CI.
 - Twelve Stage 6 migrations are applied to Testing and Production. Migration names match; normalized simulation and executor function definitions match. Production AI Driver/Team counts remain zero.
 - Full push CI and PR CI pass. Latest Vercel Preview deployment is READY. Merge and Vercel Production deployment remain pending.
+
+
+### Stage 6 Batch 1 release closeout — 2026-12-20
+
+- Merged PR #505 to `main`; merge commit: `a6bcd62b521531e40055e3c653196a458470b377`.
+- Push CI, PR CI, and post-merge main CI completed successfully (68/68 steps; Stage 6 executor regression included).
+- All 12 Batch 1 migrations are recorded on both Supabase Testing and Production; normalized executor/simulation definitions match.
+- Production AI population remains empty; production DB connection configuration was not changed.
+- Vercel Preview and Production deployments are READY on the merged main commit.
+- Driver Feedback remains intentionally blocked under the approved fail-closed scope because no supported feedback workflow exists.
+- Batch 1 is closed; Batch 2 is the next approved stage.
