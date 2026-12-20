@@ -5699,3 +5699,16 @@ Stage 6 is approved as exactly three sequential implementation batches. The deta
 - **Batch 3 — Risk Intelligence, Integration QA & Release:** define and implement a bounded risk-action whitelist, then complete cross-executor regression, deterministic decisions, retry/idempotency, concurrency, authorization, migration parity, CI, Preview QA, merge, and Production deployment. No cash loans, fabricated economy actions, or unbounded spending.
 
 **Global invariants:** AI entities retain persistent identity and per-entity deterministic decision seeds; unsupported or unsafe actions fail closed with an auditable skip reason; existing Human workflows remain the source of truth; no fabricated Human auth identity; no regression to existing features; no Production AI/test population seeding; preserve the existing Vercel-to-Testing database binding. Each batch must be implemented on a new branch from current `main`, with dependency review and QA before merge.
+
+
+## STAGE 6 BATCH 1 — IMPLEMENTATION CHECKPOINT (20 DECEMBER 2026)
+
+- AI Driver market activity now responds only to valid incoming Human Team offers while the AI Driver remains an unteamed Free Agent. Decisions are deterministic from the entity decision seed and individual personality traits. Accept/reject/counter uses only `public.caleris_ai_respond_free_agent_contract_negotiation`, preserving salary-band validation, negotiation limits, pending FIA registration, contract uniqueness, and canonical audit rows.
+- An AI Driver without a Team has no outbound application, offer, or contract-request executor. No AI Driver Job Search application path was added.
+- Regular AI Team Development now uses the existing per-division configured cash pricing, Team Wallet, Development Treasury, economy transaction ledger, Development job table, completion path, and Development history. It is separate from and does not alter the existing Global Reset TDP bonus executor.
+- AI Team HQ now selects the entity's configured HQ focus and uses existing facility configuration, max-level, condition/maintenance, project-capacity, Team Wallet/VreeoBank, HQ project, completion, and operational effect paths. No Owner/Principal identity is fabricated.
+- AI Development and HQ durations use the approved AI duration helper (1.10× Human duration, rounded upward to a whole minute).
+- `caleris_team_development_jobs.requested_by` is nullable only to represent service-owned AI jobs without fabricating a Human member. Human job creation still writes the real requester. AI decision records, canonical economy transactions, job rows, and completion history provide the audit trail.
+- Driver feedback remains fail-closed because the repository/database audit found no dedicated supported Driver-feedback workflow or data contract. The simulation persists `no_supported_driver_feedback_workflow`; support tickets are not substituted and no new feedback schema is invented.
+- Testing-only rollback QA passed for an incoming Human offer accepted via the canonical RPC, AI Team Development job start, AI HQ project start, and due Development/HQ project completion. These test mutations were rolled back.
+- Batch 1 is not release-complete until branch CI, broader regression coverage, database migration parity, Vercel deployment verification, and merge gates pass.
