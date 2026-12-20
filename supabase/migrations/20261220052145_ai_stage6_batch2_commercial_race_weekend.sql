@@ -1,0 +1,1 @@
+-- Empty ledger marker for the initial failed migration attempt; no schema changes were applied by this entry.
