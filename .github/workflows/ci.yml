@@ -85,6 +85,8 @@ jobs:
         run: python3 -B scripts/test_ai_population_stage2.py
       - name: AI population Stage 4 reset and simulation regression checks
         run: python3 -B scripts/test_ai_population_stage4.py
+      - name: AI population Stage 6 Batch 1 executor regression checks
+        run: python3 -B scripts/test_ai_population_stage6_batch1.py
       - name: Admin Workflow operations hub checks
         run: python3 -B scripts/test_admin_workflow_hub.py
       - name: Assets, achievements, Digital ID, and Midtrans regression checks
