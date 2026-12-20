@@ -1,7 +1,7 @@
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-MIGRATION = (ROOT / "supabase/migrations/20261220121700_ai_stage6_batch2_commercial_race_weekend.sql").read_text(encoding="utf-8")
+MIGRATION = (ROOT / "supabase/migrations/20261220052215_ai_stage6_batch2_commercial_race_weekend_impl.sql").read_text(encoding="utf-8")
 SPONSOR_WORKFLOW = (ROOT / "supabase/migrations/20261112185035_sponsorship_lifecycle_workflows.sql").read_text(encoding="utf-8")
 SIMULATION = (ROOT / "supabase/migrations/20261219075714_ai_population_stage4_simulation.sql").read_text(encoding="utf-8")
 
