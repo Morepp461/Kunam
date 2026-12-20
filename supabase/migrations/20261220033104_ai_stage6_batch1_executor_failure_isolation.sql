@@ -70,7 +70,7 @@ declare
 begin
  for v_job in
   select j.* from public.caleris_team_development_jobs j
-  join public.caleris_ai_teams ai on ai.team_id=j.team_id and ai.population_state='active'
+  join public.caleris_ai_teams ai on ai.team_id=j.team_id
   where j.status='running' and j.completes_at<=v_now order by j.completes_at,j.id for update of j skip locked
  loop
   begin
@@ -90,7 +90,7 @@ begin
  end loop;
  for v_project in
   select p.* from public.caleris_team_hq_projects p
-  join public.caleris_ai_teams ai on ai.team_id=p.team_id and ai.population_state='active'
+  join public.caleris_ai_teams ai on ai.team_id=p.team_id
   where p.status='in_progress' and p.completes_at<=v_now order by p.completes_at,p.id for update of p skip locked
  loop
   begin
