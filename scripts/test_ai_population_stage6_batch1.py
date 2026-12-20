@@ -35,7 +35,8 @@ assert "public.caleris_team_development_jobs" in TEAM
 assert "public.caleris_team_development_part_history" in TEAM
 assert "private.caleris_ai_adjust_duration_seconds('team'" in TEAM
 assert "private.ai_start_team_development_job(v_ai.team_id,v_seed)" in TEAM
-assert "no_global_reset_bonus" not in TEAM
+assert "v_status:=''skipped'';v_reason:=''no_global_reset_bonus'';" in TEAM
+assert "v_action_result:=private.ai_start_team_development_job(v_ai.team_id,v_seed)" in TEAM
 
 # AI Team HQ respects configured focus, facility state, capacity, canonical money/project records.
 assert "development_profile->>'hq_focus'" in TEAM
