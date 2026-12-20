@@ -29,6 +29,9 @@ begin
  if not found or v_offer.response<>'pending' or v_offer.offered_by_member_id<>v_neg.initiated_by then
   return jsonb_build_object('status','skipped','reason','incoming_offer_not_pending');
  end if;
+ if v_offer.annual_salary<v_band.salary_min_eur or v_offer.annual_salary>v_band.salary_max_eur then
+  return jsonb_build_object('status','skipped','reason','incoming_offer_outside_salary_band');
+ end if;
  if exists(select 1 from public.economy_driver_contracts where season_id=v_neg.season_id and member_id=p_driver_member_id) then
   return jsonb_build_object('status','skipped','reason','season_contract_already_exists');
  end if;
