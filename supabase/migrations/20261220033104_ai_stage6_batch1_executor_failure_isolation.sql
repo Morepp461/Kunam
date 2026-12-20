@@ -44,7 +44,10 @@ begin
    case when v_action='counter' then v_target else null end,
    'AI Driver response based on license salary band and individual personality.');
  exception when others then
-  if v_action<>'counter' then perform pg_catalog.set_config('request.jwt.claim.role','authenticated',true); raise; end if;
+  if v_action<>'counter' or position('Batas counter-offer negosiasi telah tercapai' in sqlerrm)=0 then
+   perform pg_catalog.set_config('request.jwt.claim.role','authenticated',true);
+   raise;
+  end if;
   begin
    v_result:=public.caleris_ai_respond_free_agent_contract_negotiation(v_neg.id,'reject',null,
     'AI Driver declined after counter-offer limit validation.');
