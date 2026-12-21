@@ -996,3 +996,12 @@ The Stage 4 foundation is complete, but its implementation notes explicitly reco
 - [ ] Apply both Batch 3 migrations to Production and verify function parity without adding AI/test rows.
 - [ ] Merge PR #509 only after release checks; verify merge-commit CI.
 - [ ] Verify Vercel Production deployment READY and production aliases; keep the existing Testing Supabase binding unchanged.
+
+
+**Dual-database migration verification (21 December 2026)**
+- [x] Applied the two Batch 3 migrations to Production after Testing QA and full CI passed.
+- [x] Verified Testing/Production risk helper hashes and Commercial executor hash match; the Team executor section matches exactly.
+- [x] Preserved unrelated historical Driver-section function formatting drift without modification.
+- [x] Production has zero AI Team rows, zero AI Driver rows, zero risk ledger rows, and zero simulation runs.
+- [x] Production risk ledger RLS and role privileges verified.
+- [ ] Final Preview for the latest docs commit, PR checks, merge, merge-commit CI, and Vercel Production deployment remain.
