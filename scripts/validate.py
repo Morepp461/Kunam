@@ -445,11 +445,14 @@ def main():
     assert "WDC ZWEI · TIER 2" in auto_season_ui and "WDC PREMIO · TIER 1" in auto_season_ui
     assert "Zwei +25" in auto_season_ui and "Premio +35" in auto_season_ui
     circuit_reuse_migration = ROOT / "supabase/migrations/20261221114041_global_25_round_season_calendar.sql"
-    assert circuit_reuse_migration.is_file(), "Missing per-season circuit usage migration"
+    circuit_reschedule_migration = ROOT / "supabase/migrations/20261221115135_atomic_calendar_reschedule_round_dates.sql"
+    assert circuit_reuse_migration.is_file() and circuit_reschedule_migration.is_file(), "Missing global per-season circuit usage migrations"
     circuit_reuse_sql = circuit_reuse_migration.read_text(encoding="utf-8")
+    circuit_reschedule_sql = circuit_reschedule_migration.read_text(encoding="utf-8")
     assert "schedule.flatMap((period,periodIndex)" in auto_season_ui
     assert "Satu sirkuit hanya boleh digunakan sekali dalam satu season" in auto_season_ui
-    assert "private.guard_global_season_circuit_usage" in circuit_reuse_sql and "create constraint trigger zz_license_rounds_global_circuit_usage_guard" in circuit_reuse_sql and "private.assert_caleris_global_period_integrity" in circuit_reuse_sql
+    assert "private.guard_global_season_circuit_usage" in circuit_reuse_sql and "private.assert_caleris_global_period_integrity" in circuit_reuse_sql
+    assert "create constraint trigger zz_license_rounds_global_circuit_usage_guard" in circuit_reschedule_sql
     assert "dipakai bersama oleh seluruh divisi" in auto_season_ui
     assert "Zwei gives 25 points and Premio gives 35 points" in license_readme
     print("Caleris QA static checks passed.")
