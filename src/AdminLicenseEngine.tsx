@@ -92,16 +92,23 @@ export default function AdminLicenseEngine({session:_session}:{session:Session})
    }
   }
   const officialSeasons=((s.data||[]) as Season[]).filter(x=>x.season_key.startsWith("caleris-masters-season-")).sort((a,b)=>b.starts_on.localeCompare(a.starts_on));
+  const legacyActiveOrDraft=((s.data||[]) as Season[]).some(x=>!x.season_key.startsWith("ARCHIVED_QA_")&&!x.season_key.startsWith("caleris-masters-season-")&&(x.status==="active"||x.status==="draft"));
   if(officialSeasons.length){
    const latestOfficial=officialSeasons[0];
    const off=(p.data||[]).find(x=>x.season_id===latestOfficial.id&&x.period_type==="off_season");
-   if(latestOfficial.status==="completed"&&off)setStartDate(addDays(off.ends_on,1));
-   else{setStartDate("");setNotice({kind:"error",text:"Season resmi sebelumnya belum berstatus completed atau belum memiliki Off Season lengkap. Jadwal season berikutnya belum dapat dibuat."});}
+   if(latestOfficial.status==="completed"&&off&&!legacyActiveOrDraft)setStartDate(addDays(off.ends_on,1));
+   else{setStartDate("");setNotice({kind:"error",text:"Season sebelumnya belum completed/Off Season lengkap, atau masih ada season legacy aktif/draft. Selesaikan atau arsipkan melalui workflow resmi sebelum membuat season berikutnya."});}
+  }else if(legacyActiveOrDraft){
+   setStartDate("");setNotice({kind:"error",text:"Database masih memiliki season legacy aktif/draft. Jangan membuat Season 1 baru sebelum season tersebut diselesaikan atau diarsipkan melalui workflow resmi."});
+  }else{
+   setStartDate(todayJakarta());
   }  setLoading(false);
  },[]);
  useEffect(()=>{void load()},[load]);
 
- const hasPendingOfficialDraft=seasons.some(s=>s.season_key.startsWith("caleris-masters-season-")&&s.status==="draft");
+ const hasPendingSeasonDraft=seasons.some(s=>!s.season_key.startsWith("ARCHIVED_QA_")&&s.status==="draft");
+ const hasActiveLegacySeason=seasons.some(s=>!s.season_key.startsWith("ARCHIVED_QA_")&&!s.season_key.startsWith("caleris-masters-season-")&&s.status==="active");
+ const legacySeasonBlock=hasPendingSeasonDraft||hasActiveLegacySeason;
  const scheduleValidation=useMemo(()=>validateGlobalCircuitSchedule(schedule,circuits.map(c=>c.id)),[schedule,circuits]);
  const totalCircuits=scheduleValidation.total;
  const scheduleReady=scheduleValidation.valid;
@@ -154,7 +161,9 @@ export default function AdminLicenseEngine({session:_session}:{session:Session})
    <div className="section-title-row"><div><span className="section-eyebrow">SEASON SETUP</span><h2>Buat season & jadwal</h2></div><CalendarDays size={20}/></div>
    <p className="license-muted">Setiap Race Period tepat 5 hari dengan 5 sirkuit global. Satu sirkuit hanya boleh digunakan sekali dalam satu season dan dipakai bersama oleh seluruh divisi pada tanggal yang sama.</p>
    {seasons.some(x=>x.season_key.startsWith("caleris-masters-season-"))?
-    <div className="license-setup-date"><span>Mulai Pre Season berikutnya · otomatis</span><strong>{startDate||"Menunggu kalender Off Season season sebelumnya lengkap"}</strong></div>:
+    <div className="license-setup-date"><span>Mulai Pre Season berikutnya · otomatis</span><strong>{startDate||"Menunggu season sebelumnya selesai dan kalender Off Season lengkap"}</strong></div>:
+    legacySeasonBlock?
+    <div className="license-setup-date"><span>Mulai Pre Season Season 1</span><strong>Menunggu penyelesaian/arsip season legacy</strong></div>:
     <label className="license-setup-date">Mulai Pre Season Season 1<input type="date" value={startDate} min={todayJakarta()} onChange={e=>setStartDate(e.target.value)}/></label>}
    <div className="license-schedule-summary">
     <span>Sirkuit terjadwal <strong>{totalCircuits}/25</strong></span><span>Pool tersedia <strong>{circuits.length}/25</strong></span><span><strong>12</strong> periode</span>
@@ -198,11 +207,12 @@ export default function AdminLicenseEngine({session:_session}:{session:Session})
      </tbody>
     </table>
    </div>
-   {hasPendingOfficialDraft&&<div className="license-notice error">Masih ada draft season resmi yang belum diaktifkan atau diselesaikan. Selesaikan draft tersebut sebelum membuat season berikutnya.</div>}
+   {hasPendingSeasonDraft&&<div className="license-notice error">Masih ada season berstatus draft, termasuk data legacy/testing. Selesaikan atau arsipkan melalui workflow resmi sebelum membuat season baru.</div>}
+   {hasActiveLegacySeason&&<div className="license-notice error">Masih ada season legacy berstatus aktif. Selesaikan melalui lifecycle season sebelum membuat season baru.</div>}
    {circuits.length<25&&<div className="license-notice error">Circuit Pool baru memiliki {circuits.length}/25 sirkuit. Tambahkan minimal {25-circuits.length} sirkuit lagi sebelum season dapat dibuat.</div>}
    {totalCircuits>0&&totalCircuits!==25&&<div className="license-notice error">Jadwal harus berisi tepat 25 sirkuit: 5 sirkuit pada setiap Race Period.</div>}
    {duplicates&&<div className="license-notice error">Ada sirkuit yang dipilih lebih dari sekali. Setiap sirkuit hanya boleh digunakan satu kali dalam satu season secara global.</div>}
-   <button className="action primary license-setup-submit" type="button" disabled={busy||loading||hasPendingOfficialDraft||!startDate||!scheduleReady||duplicates} onClick={()=>void createSeason()}>{busy?"Membentuk jadwal & season...":"Buat Caleris Masters Season"}</button>
+   <button className="action primary license-setup-submit" type="button" disabled={busy||loading||legacySeasonBlock||!startDate||!scheduleReady||duplicates} onClick={()=>void createSeason()}>{busy?"Membentuk jadwal & season...":"Buat Caleris Masters Season"}</button>
    {notice&&<div className={"license-notice "+notice.kind}>{notice.kind==="success"?<CheckCircle2 size={16}/>:<ShieldCheck size={16}/>} {notice.text}</div>}
   </section>
 
