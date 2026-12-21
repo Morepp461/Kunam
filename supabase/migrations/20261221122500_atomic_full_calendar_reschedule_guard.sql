@@ -22,6 +22,206 @@ begin
 end;
 $$;
 
+create or replace function private.assert_caleris_global_period_integrity(p_period_id uuid)
+returns void
+language plpgsql
+security definer
+set search_path=''
+as $$
+declare
+  v_period public.season_calendar_periods%rowtype;
+  v_division_count integer;
+  v_season_key text;
+begin
+  select * into v_period from public.season_calendar_periods where id=p_period_id;
+  if not found then return; end if;
+  select s.season_key into v_season_key from public.license_seasons s where s.id=v_period.season_id;
+  if v_season_key not like 'caleris-masters-season-%' or v_period.period_type<>'race_period' then return; end if;
+  if v_period.ends_on-v_period.starts_on<>4 then
+    raise exception 'Setiap Race Period wajib berlangsung tepat lima hari.';
+  end if;
+
+  select count(*) into v_division_count
+  from public.license_season_divisions d where d.season_id=v_period.season_id;
+  if v_division_count<1 then
+    raise exception 'Race Period harus terhubung dengan minimal satu divisi.';
+  end if;
+
+  if exists(
+    select d.id
+    from public.license_season_divisions d
+    left join public.season_period_rounds m on m.season_division_id=d.id and m.period_id=v_period.id
+    where d.season_id=v_period.season_id
+    group by d.id
+    having count(m.round_id)<>5
+  ) then
+    raise exception 'Setiap divisi wajib memiliki tepat lima round pada setiap Race Period.';
+  end if;
+
+  if exists(
+    select r.round_number
+    from public.season_period_rounds m
+    join public.license_rounds r on r.id=m.round_id
+    join public.license_season_divisions d on d.id=m.season_division_id
+    where m.period_id=v_period.id
+    group by r.round_number
+    having count(distinct r.season_division_id)<>v_division_count
+      or count(distinct r.circuit_id)<>1
+      or count(distinct ((r.checkin_opens_at at time zone 'Asia/Jakarta')::date))<>1
+  ) then
+    raise exception 'Setiap hari balapan wajib menggunakan satu sirkuit dan tanggal global yang sama di seluruh divisi.';
+  end if;
+
+  if exists(
+    select 1
+    from public.season_period_rounds m
+    join public.license_rounds r on r.id=m.round_id
+    where m.period_id=v_period.id
+      and (
+        r.circuit_id is null
+        or r.round_number not between ((v_period.period_number-1)*5+1) and (v_period.period_number*5)
+        or (r.checkin_opens_at at time zone 'Asia/Jakarta')::date
+          <> v_period.starts_on+(r.round_number-((v_period.period_number-1)*5)-1)
+      )
+  ) then
+    raise exception 'Pemetaan round, sirkuit, atau tanggal tidak sesuai dengan urutan lima hari Race Period.';
+  end if;
+end;
+$$;
+
+
+create or replace function private.guard_global_season_circuit_usage()
+returns trigger
+language plpgsql
+security definer
+set search_path=''
+as $$
+declare
+  v_season_id uuid;
+  v_season_key text;
+  v_race_date date;
+begin
+  if new.circuit_id is null or new.session_type<>'race' then return new; end if;
+  select d.season_id,s.season_key into v_season_id,v_season_key
+  from public.license_season_divisions d join public.license_seasons s on s.id=d.season_id
+  where d.id=new.season_division_id;
+  if v_season_id is null or v_season_key not like 'caleris-masters-season-%' then return new; end if;
+  v_race_date:=(coalesce(new.race_starts_at,new.checkin_opens_at) at time zone 'Asia/Jakarta')::date;
+
+  if exists(
+    select 1
+    from public.license_rounds other_round
+    join public.license_season_divisions other_division on other_division.id=other_round.season_division_id
+    where other_division.season_id=v_season_id
+      and other_round.id<>new.id
+      and other_round.session_type='race'
+      and other_round.circuit_id=new.circuit_id
+      and (
+        (coalesce(other_round.race_starts_at,other_round.checkin_opens_at) at time zone 'Asia/Jakarta')::date<>v_race_date
+        or other_round.round_number<>new.round_number
+        or other_round.season_division_id=new.season_division_id
+      )
+  ) then
+    raise exception 'Sirkuit hanya boleh digunakan sekali per season. Penggunaan lintas divisi hanya diizinkan pada round dan tanggal global yang sama.';
+  end if;
+  return new;
+end;
+$$;
+
+
+-- Harden automatic schedule inheritance for new divisions.
+-- A division may only be added to a draft season with a complete source schedule.
+create or replace function private.clone_global_rounds_for_new_division()
+returns trigger
+language plpgsql
+security definer
+set search_path=''
+as $$
+declare
+  v_season_status text;
+  v_season_key text;
+  v_source_division_id uuid;
+  v_source_count integer;
+  v_source_mapping_count integer;
+  v_target_count integer;
+  v_target_mapping_count integer;
+  v_round record;
+  v_new_round_id uuid;
+begin
+  select s.status,s.season_key into v_season_status,v_season_key
+  from public.license_seasons s where s.id=new.season_id;
+  if v_season_key not like 'caleris-masters-season-%' then return new; end if;
+  if v_season_status is distinct from 'draft' then
+    if exists(select 1 from public.season_calendar_periods p where p.season_id=new.season_id) then
+      raise exception 'Divisi baru hanya dapat menerima jadwal global pada season berstatus draft.';
+    end if;
+    return new;
+  end if;
+
+  if not exists(select 1 from public.season_calendar_periods p where p.season_id=new.season_id) then
+    return new;
+  end if;
+
+  select d.id,count(r.id)::integer into v_source_division_id,v_source_count
+  from public.license_season_divisions d
+  left join public.license_rounds r on r.season_division_id=d.id and r.session_type='race'
+  where d.season_id=new.season_id and d.id<>new.id
+  group by d.id
+  order by case when d.division_key='premio' then 0 else 1 end,d.created_at
+  limit 1;
+
+  if v_source_division_id is null or v_source_count<>25 then
+    raise exception 'Divisi baru tidak dapat ditambahkan: sumber jadwal global harus memiliki tepat 25 round.';
+  end if;
+
+  select count(*) into v_source_mapping_count
+  from public.season_period_rounds m
+  join public.license_rounds r on r.id=m.round_id
+  where r.season_division_id=v_source_division_id;
+  if v_source_mapping_count<>25 then
+    raise exception 'Divisi baru tidak dapat ditambahkan: pemetaan sumber harus memiliki tepat 25 round kalender.';
+  end if;
+
+  select count(*) into v_target_count
+  from public.license_rounds r where r.season_division_id=new.id and r.session_type='race';
+  select count(*) into v_target_mapping_count
+  from public.season_period_rounds m where m.season_division_id=new.id;
+  if v_target_count>0 or v_target_mapping_count>0 then
+    if v_target_count=25 and v_target_mapping_count=25 then return new; end if;
+    raise exception 'Divisi baru sudah memiliki jadwal parsial; diperlukan pemulihan Admin.';
+  end if;
+
+  for v_round in
+    select r.*,m.period_id
+    from public.license_rounds r
+    join public.season_period_rounds m on m.round_id=r.id
+    where r.season_division_id=v_source_division_id
+    order by r.round_number
+  loop
+    insert into public.license_rounds(
+      season_division_id,round_number,title,checkin_opens_at,checkin_closes_at,
+      status,session_type,circuit_id,circuit_name,circuit_country_code,
+      race_starts_at,race_duration_minutes
+    ) values(
+      new.id,v_round.round_number,v_round.title,v_round.checkin_opens_at,v_round.checkin_closes_at,
+      'scheduled',v_round.session_type,v_round.circuit_id,v_round.circuit_name,v_round.circuit_country_code,
+      v_round.race_starts_at,v_round.race_duration_minutes
+    ) returning id into v_new_round_id;
+    insert into public.season_period_rounds(period_id,season_division_id,round_id)
+    values(v_round.period_id,new.id,v_new_round_id);
+  end loop;
+
+  select count(*) into v_target_count
+  from public.license_rounds r where r.season_division_id=new.id and r.session_type='race';
+  select count(*) into v_target_mapping_count
+  from public.season_period_rounds m where m.season_division_id=new.id;
+  if v_target_count<>25 or v_target_mapping_count<>25 then
+    raise exception 'Divisi baru gagal menerima tepat 25 round dan 25 pemetaan kalender global.';
+  end if;
+  return new;
+end;
+$$;
+
 create or replace function private.assert_caleris_season_calendar_integrity(p_season_id uuid)
 returns void
 language plpgsql
@@ -40,6 +240,7 @@ declare
   v_first_start date;
   v_season_start date;
   v_season_end date;
+  v_season_key text;
 begin
   for v_period in
     select * from public.season_calendar_periods
@@ -63,14 +264,16 @@ begin
   if v_index<>12 then
     raise exception 'Kalender season wajib memiliki tepat 12 periode.';
   end if;
-  select s.starts_on,s.ends_on into v_season_start,v_season_end
+  select s.season_key,s.starts_on,s.ends_on into v_season_key,v_season_start,v_season_end
   from public.license_seasons s where s.id=p_season_id;
-  if not found or v_season_start is distinct from v_first_start
+  if not found or v_season_key not like 'caleris-masters-season-%' then return; end if;
+  if v_season_start is distinct from v_first_start
     or v_season_end is distinct from v_previous_end then
     raise exception 'Tanggal awal/akhir season harus sama dengan batas kalender 12 periode.';
   end if;
 end;
 $$;
+
 
 create or replace function private.trigger_assert_caleris_season_calendar_integrity()
 returns trigger
