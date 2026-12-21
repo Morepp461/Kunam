@@ -339,6 +339,25 @@ begin
 end;
 $migration$;
 
+
+-- Preserve an explicit risk outcome even when a denied action is rolled back inside its savepoint.
+do $migration$
+declare
+  v_definition text;
+  v_old text:='metadata=metadata||jsonb_build_object(''result'',coalesce(v_action_result,''{}''::jsonb))';
+  v_new text:='metadata=metadata||jsonb_build_object(''result'',coalesce(v_action_result,''{}''::jsonb),''risk_result'',coalesce(v_risk_result,''{}''::jsonb))';
+begin
+  select pg_get_functiondef('public.admin_run_ai_population_simulation(uuid)'::regprocedure)
+    into v_definition;
+  if position(v_new in v_definition)>0 then return; end if;
+  if position(v_old in v_definition)=0 then
+    raise exception 'Stage 6 Batch 3 risk result audit insertion point not found.';
+  end if;
+  v_definition:=replace(v_definition,v_old,v_new);
+  execute v_definition;
+end;
+$migration$;
+
 comment on table public.caleris_ai_risk_exposure_ledger is
 'Approved, deterministic per-season exposure records for the Stage 6 AI Team risk whitelist. Exposures are policy caps over existing canonical actions, not new money or liabilities.';
 comment on function private.ai_team_risk_begin(uuid,uuid,uuid,text,bigint) is
