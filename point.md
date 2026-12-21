@@ -5788,3 +5788,17 @@ Stage 6 is approved as exactly three sequential implementation batches. The deta
 - Testing and Production risk helper definitions match exactly (same hashes); the commercial executor definition also matches. The Team section of `admin_run_ai_population_simulation` matches exactly after the risk integration. The whole simulation function still has pre-existing formatting differences in the Driver section; that unrelated section was not modified or normalized.
 - Production verification: RLS enabled; anon has no read access; authenticated SELECT is Admin-policy-gated; service_role has no direct INSERT. Production AI Teams = 0, AI Drivers = 0, risk ledger rows = 0, simulation runs = 0. No dummy data, sponsor budget, wallet, contract, or game-state changes were introduced.
 - Outstanding: refresh Preview for the final docs commit, complete PR checks, merge PR #509, verify merge-commit CI, and verify Vercel Production deployment READY with the existing Testing Supabase URL unchanged.
+
+
+## STAGE 6 BATCH 3 — FINAL RELEASE COMPLETE (21 DECEMBER 2026)
+
+- **Status: COMPLETE.** PR #509 merged by squash into `main`; merge commit `476479abf31907ea81b8056596ba10de8ba3ad5f`.
+- Full merge-commit Caleris CI run `50784118508` completed with **SUCCESS**, including TypeScript/build, schema and unit validation, browser smoke tests, Stage 4 reset/simulation regressions, Batch 1/2 regressions, and Batch 3 Risk Intelligence regression.
+- Testing and Production both have migrations `ai_stage6_batch3_risk_intelligence` and `ai_stage6_batch3_risk_activity_state_reset` applied. Versions: Testing `20261221104105`, `20261221104322`; Production `20261221104649`, `20261221104651`.
+- Rollback-only QA passed for risk approval, invalid profile, low risk tolerance, unapproved action, single-action cap, cumulative season cap, and full simulation across 24 AI Teams + 84 AI Drivers. All temporary records and state changes rolled back.
+- Testing remains 24 active AI Teams, 84 AI Drivers, zero committed risk ledger rows, and zero simulation runs. Production remains zero AI Team rows, zero AI Driver rows, zero risk ledger rows, and zero simulation runs.
+- Security: risk ledger RLS enabled; anon cannot read; authenticated reads are Admin-only; service_role has no direct writes; private risk helpers are not client-executable. No new security advisor finding names the risk ledger/helpers.
+- Function parity: risk begin/commit helper hashes and commercial executor hash match between Testing and Production; Team simulation section matches exactly. Existing unrelated Driver-section formatting drift was preserved.
+- Vercel Production deployment `dpl_GjPvyb4dUhz9ZLTkj4kdHVrohyb1` is **READY** for merge commit `476479abf31907ea81b8056596ba10de8ba3ad5f`. Apex domain `calerismasters.com` maps to this deployment; `www.calerismasters.com` redirects to apex.
+- Vercel Preview and Production `VITE_SUPABASE_URL` remain `https://vxwvhyyvoipjwucbrvlu.supabase.co` (Testing Supabase). No Vercel environment variables were changed.
+- Batch 3 is complete and ready for the next Stage 6 scope. No Race Engine changes or unrelated feature work were included.
