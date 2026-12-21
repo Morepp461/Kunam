@@ -453,6 +453,11 @@ def main():
     assert "Satu sirkuit hanya boleh digunakan sekali dalam satu season" in auto_season_ui
     assert "private.guard_global_season_circuit_usage" in circuit_reuse_sql and "private.assert_caleris_global_period_integrity" in circuit_reuse_sql
     assert "create constraint trigger zz_license_rounds_global_circuit_usage_guard" in circuit_reschedule_sql
+    calendar_reschedule_guard = ROOT / "supabase/migrations/20261221120435_atomic_full_calendar_reschedule_guard.sql"
+    assert calendar_reschedule_guard.is_file(), "Missing atomic full-calendar reschedule guard"
+    calendar_reschedule_guard_sql = calendar_reschedule_guard.read_text(encoding="utf-8")
+    assert "set_config('calerismasters.calendar_reschedule','on',true)" in calendar_reschedule_guard_sql
+    assert "private.assert_caleris_season_calendar_integrity" in calendar_reschedule_guard_sql
     legacy_season_guard = ROOT / "supabase/migrations/20261221115741_block_legacy_season_overlap.sql"
     assert legacy_season_guard.is_file(), "Missing legacy season overlap guard"
     legacy_season_sql = legacy_season_guard.read_text(encoding="utf-8")
