@@ -176,14 +176,14 @@ export default function AdminLicenseEngine({session:_session}:{session:Session})
       {periodRows.map(({name,race:isRace,raceIndex,days,start,end})=>{
        return <tr key={name}>
         <td><strong>{name}</strong><small>{isRace?"5 hari · 5 sirkuit":name==="Pre Season"?"7 hari":name==="End Season"?"5 hari":name==="Off Season"?"7 hari":"2 hari"}</small></td>
-        <td><span>{start} – {end}<small className="license-schedule-days">{days} hari</small></span></td>
+        <td><span>{startDate?`${start} – ${end}`:"Menunggu tanggal awal season"}<small className="license-schedule-days">{days} hari</small></span></td>
         {isRace?<>
          <td><div className="license-circuit-select-list">
           {schedule[raceIndex].map((selected,slot)=>{
            const dayIndex=raceIndex*5+slot;
            const used=new Set(schedule.flat().filter((id,index)=>Boolean(id)&&index!==dayIndex));
            return <div className="license-circuit-select-row" key={slot}>
-            <small>Hari {slot+1} · {addDays(start,slot)}</small>
+            <small>Hari {slot+1} · {startDate?addDays(start,slot):"Menunggu tanggal awal"}</small>
             <select value={selected} onChange={e=>updateCircuit(raceIndex,slot,e.target.value)}>
              <option value="">Pilih sirkuit</option>
              {circuits.map(c=><option key={c.id} value={c.id} disabled={used.has(c.id)}>{c.name} · {c.country_code}</option>)}
