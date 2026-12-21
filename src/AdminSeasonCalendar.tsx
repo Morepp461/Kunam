@@ -64,7 +64,7 @@ export default function AdminSeasonCalendar(){
  const calendarEvents=useMemo(()=>periods.map(p=>{
   const end=new Date(p.ends_on+"T00:00:00Z");end.setUTCDate(end.getUTCDate()+1);
   const colors:Record<string,string>={pre_season:"#a67c45",race_period:"#9b3037",race_break:"#66717d",end_season:"#94753c",off_season:"#536b5d"};
-  return {id:p.id,title:p.title||labels[p.period_type]||p.period_type,start:p.starts_on,end:end.toISOString().slice(0,10),allDay:true,backgroundColor:colors[p.period_type]||"#555",borderColor:colors[p.period_type]||"#555",startEditable:activeSeason?.status==="draft"&&p.period_type==="pre_season",durationEditable:false,extendedProps:{periodType:p.period_type}};
+  return {id:p.id,title:p.title||labels[p.period_type]||p.period_type,start:p.starts_on,end:end.toISOString().slice(0,10),allDay:true,backgroundColor:colors[p.period_type]||"#555",borderColor:colors[p.period_type]||"#555",startEditable:activeSeason?.status==="draft"&&isFirstOfficialSeason&&p.period_type==="pre_season",durationEditable:false,extendedProps:{periodType:p.period_type}};
  }),[periods,activeSeason?.status]);
  const handleCalendarEventDrop=async(info:any)=>{
   if(info.event.extendedProps.periodType!=="pre_season"||activeSeason?.status!=="draft"||!isFirstOfficialSeason||!supabase){info.revert();return;}
@@ -94,7 +94,7 @@ export default function AdminSeasonCalendar(){
    {activeSeason&&<p className="season-calendar-muted">Season window: {activeSeason.starts_on} sampai {activeSeason.ends_on} · Status: {activeSeason.status}</p>}
    <div className="season-calendar-visual" aria-label="Kalender visual season" hidden={!validCalendar}>
     <div className="season-calendar-visual-heading"><div><span className="section-eyebrow">VISUAL SEASON SCHEDULE</span><h2>Kalender Kompetisi</h2><p>Geser Pre Season untuk menjadwalkan ulang seluruh siklus. Periode lain mengikuti aturan durasi resmi otomatis.</p></div><span>{activeSeason?.status==="draft"?"DRAFT EDITABLE":"READ ONLY"}</span></div>
-    <FullCalendar plugins={[dayGridPlugin,timeGridPlugin,listPlugin,interactionPlugin]} initialView="dayGridMonth" initialDate={activeSeason?.starts_on} headerToolbar={{left:"prev,next today",center:"title",right:"dayGridMonth,timeGridWeek,listMonth"}} height="auto" events={calendarEvents} editable={activeSeason?.status==="draft"} eventDurationEditable={false} eventDrop={handleCalendarEventDrop} dayMaxEvents={3} />
+    <FullCalendar plugins={[dayGridPlugin,timeGridPlugin,listPlugin,interactionPlugin]} initialView="dayGridMonth" initialDate={activeSeason?.starts_on} headerToolbar={{left:"prev,next today",center:"title",right:"dayGridMonth,timeGridWeek,listMonth"}} height="auto" events={calendarEvents} editable={activeSeason?.status==="draft"&&isFirstOfficialSeason} eventDurationEditable={false} eventDrop={handleCalendarEventDrop} dayMaxEvents={3} />
    </div>
    {!loading&&!hasCalendar&&<div className="season-calendar-notice error">Season ini belum memiliki kalender otomatis. Season legacy tidak diubah; gunakan setup season baru untuk membuat kalender lengkap.</div>}
    {loading?<p className="season-calendar-muted">Memuat kalender...</p>:hasCalendar&&<div className="season-calendar-periods">{periods.map(p=><article key={p.id} className="season-calendar-period">
