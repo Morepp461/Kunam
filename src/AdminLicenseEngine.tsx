@@ -1,5 +1,5 @@
 import {useCallback,useEffect,useMemo,useState} from "react";
-import {CalendarDays,CheckCircle2,Flag,Plus,RefreshCw,ShieldCheck,Trophy,Trash2} from "lucide-react";
+import {CalendarDays,CheckCircle2,Flag,RefreshCw,ShieldCheck,Trophy} from "lucide-react";
 import type {Session} from "@supabase/supabase-js";
 import {Link} from "react-router-dom";
 import {supabase} from "./lib/supabase";
@@ -103,7 +103,7 @@ export default function AdminLicenseEngine({session:_session}:{session:Session})
 
  const totalCircuits=useMemo(()=>schedule.reduce((total,period)=>total+period.length,0),[schedule]);
  const scheduleReady=circuits.length>=25&&schedule.length===5&&schedule.every(period=>period.length===5&&period.every(Boolean));
- const periodRows=useMemo(()=>{let offset=0;return periodSequence.map((name,index)=>{const race=name.startsWith("Race Period");const raceIndex=Math.floor(index/2);const days=race?5:index===0?7:name==="End Season"?5:name==="Off Season"?7:2;const start=addDays(startDate,offset);const end=addDays(start,days-1);offset+=days;return {name,race,raceIndex,days,start,end}})},[startDate]);
+ const periodRows=useMemo(()=>{let offset=0;return periodSequence.map((name,index)=>{const race=name.startsWith("Race Period");const raceIndex=Math.floor(index/2);const days=race?5:index===0?7:name==="End Season"?5:name==="Off Season"?7:2;const start=addDays(startDate||todayJakarta(),offset);const end=addDays(start,days-1);offset+=days;return {name,race,raceIndex,days,start,end}})},[startDate]);
  const duplicates=useMemo(()=>{const all=schedule.flat();return all.some((id,index)=>Boolean(id)&&all.indexOf(id)!==index)},[schedule]);
  const timeKey=(dayIndex:number,division:string)=>`${dayIndex}:${division}`;
  const updateRaceTime=(dayIndex:number,division:string,value:string)=>setRaceTimes(prev=>({...prev,[timeKey(dayIndex,division)]:value}));
