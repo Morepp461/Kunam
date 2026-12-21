@@ -255,10 +255,11 @@ declare
     '       if not coalesce((v_risk_policy->>''allowed'')::boolean,false) then v_risk_result:=v_risk_policy;raise exception ''AI risk policy denied'';end if;'||chr(10)||
     '       v_action_result:=public.caleris_ai_team_register_driver(v_ai.team_id,v_candidate.member_id,p_season_id,v_salary);';
   v_recruit_result text:='v_status:=''completed'';v_team_recruitments:=v_team_recruitments+1;';
-  v_recruit_result_new text:=v_recruit_result||chr(10)||
+  v_recruit_result_new text:='v_status:=''completed'';'||chr(10)||
     '       v_risk_exposure:=v_salary;'||
     ' v_risk_result:=private.ai_team_risk_commit(v_ai.team_id,p_season_id,v_run.id,''recruitment'',v_seed,v_risk_exposure);'||
-    ' if not coalesce((v_risk_result->>''allowed'')::boolean,false) then raise exception ''AI risk exposure denied'';end if;';
+    ' if not coalesce((v_risk_result->>''allowed'')::boolean,false) then raise exception ''AI risk exposure denied'';end if;'||
+    ' v_team_recruitments:=v_team_recruitments+1;';
   v_risk_anchor text:='elsif v_activity.activity_key=''race_weekend'' then'||chr(10)||
     '    v_status:=''skipped'';'||chr(10)||
     '    v_reason:=''no_supported_race_weekend_preparation_contract'';'||chr(10)||
@@ -304,6 +305,9 @@ begin
     raise exception 'Stage 6 Batch 3 Team activity marker not found.';
   end if;
   v_tail:=substring(v_definition from position(v_team_marker in v_definition));
+  v_tail:=replace(v_tail,
+    'v_status:=''started'';v_reason:=null;v_attempt_id:=null;v_action_result:=null;',
+    'v_status:=''started'';v_reason:=null;v_attempt_id:=null;v_action_result:=null;v_risk_policy:=null;v_risk_result:=null;v_risk_exposure:=0;');
   if position(v_risk_anchor in v_tail)=0 then
     raise exception 'Stage 6 Batch 3 Team Risk activity insertion point not found.';
   end if;
