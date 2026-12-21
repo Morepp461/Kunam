@@ -89,6 +89,8 @@ jobs:
         run: python3 -B scripts/test_ai_population_stage6_batch1.py
       - name: AI population Stage 6 Batch 2 commercial and race weekend regression checks
         run: python3 -B scripts/test_ai_population_stage6_batch2.py
+      - name: AI population Stage 6 Batch 3 risk intelligence regression checks
+        run: python3 -B scripts/test_ai_population_stage6_batch3.py
       - name: Admin Workflow operations hub checks
         run: python3 -B scripts/test_admin_workflow_hub.py
       - name: Assets, achievements, Digital ID, and Midtrans regression checks

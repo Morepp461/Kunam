@@ -895,6 +895,15 @@ Stage 6 completes the AI activity executors intentionally left unsupported by St
 - No cash loans, cash advances, fabricated financial instruments, unbounded spend, or direct balance mutation outside canonical economy workflows.
 - Persist deterministic decisions before side effects; use locks, idempotency keys, per-entity failure isolation, and explicit exposure limits.
 
+**Approved whitelist and policy (21 December 2026)**
+- **Driver recruitment:** only the existing AI Team → canonical AI Driver registration/contract workflow; exposure is one season of the canonical salary commitment.
+- **HQ investment:** only existing configured facility upgrades and condition-below-50 maintenance; exposure is the canonical project/maintenance cost.
+- **Sponsorship acceptance:** only existing Sponsor Pool offers and latest Admin revisions; exposure is the complete proposed contract plus bonus-pool commitment across its configured duration. Existing sponsor budget reservation checks remain mandatory.
+- **Development investment:** only the existing cash-funded Team Development job; exposure is the canonical cash cost.
+- `risk_budget` and `risk_tolerance` are 0–100 profile scores. Missing/out-of-range values fail closed; risk_budget must be above zero and risk_tolerance must be at least 25.
+- Single-action cap = locked Team Wallet balance snapshot × (1% + 4% × risk_budget/100), capped in the 1%–5% band. Cumulative approved exposure per AI Team per season = locked Team Wallet balance snapshot × (5% + 15% × risk_budget/100), capped in the 5%–20% band.
+- Existing per-entity activity cadence remains the cooldown authority (12–168 hours). Deterministic seed and persisted simulation decision are mandatory. Any cap breach rolls back the canonical action within its savepoint. No cash loans, advances, invented financial instruments, direct wallet writes, or new sponsor offers.
+
 **Release gates**
 - Every risk action belongs to the approved whitelist and is bounded, authorized, reversible where appropriate, and auditable. Negative tests prove disallowed actions and over-cap exposures fail closed.
 - Deterministic per-entity decisions, persisted-before-side-effect behavior, retry stability, idempotency, transaction/row locking, concurrency, and per-entity failure isolation pass.
@@ -975,3 +984,24 @@ The Stage 4 foundation is complete, but its implementation notes explicitly reco
 - The remote Supabase parity CI step skipped its database comparison because GitHub Actions DB URL secrets are absent. Manual checks confirm Batch 2 objects match. Historical Testing/Production differences were left untouched, including Testing-only Race Engine columns pit_stops and penalty_ms on caleris_race_result_entries and existing differences in caleris_get_career_history_page and fia_submit_race_classification_v2.
 - Race Weekend pre-race preparation remains phase-gated and explicitly skipped with no_supported_race_weekend_preparation_contract because there is no safe supported pre-race write contract. No FIA session, OCR, immutable snapshot, official result/scoring, standings, or Race Engine data was modified.
 - Stage 6 Batch 2 is complete within approved scope and ready for Stage 6 Batch 3 — Risk Intelligence, Integration QA & Release.
+
+
+**Stage 6 Batch 3 verification checkpoint (21 December 2026)**
+- [x] Both risk migrations applied to Testing; migration functions and policy objects verified.
+- [x] Rollback-only risk helper QA: allow, single-action cap denial, cumulative season cap denial, non-whitelist denial, and low risk-tolerance denial.
+- [x] Full AI simulation rollback QA across 24 active AI Teams and 84 AI Drivers; all QA changes rolled back.
+- [x] RLS/privilege verification: no anon read, Admin-only authenticated read, no direct service_role write, private helper execution revoked for client roles.
+- [x] Full Caleris CI run 50782989129 passed, including the new Batch 3 regression.
+- [x] Vercel Preview dpl_8XS1bJPYRW5S2BdKvmctR3UWMqPi READY; Preview and Production Supabase URL bindings remain Testing.
+- [ ] Apply both Batch 3 migrations to Production and verify function parity without adding AI/test rows.
+- [ ] Merge PR #509 only after release checks; verify merge-commit CI.
+- [ ] Verify Vercel Production deployment READY and production aliases; keep the existing Testing Supabase binding unchanged.
+
+
+**Dual-database migration verification (21 December 2026)**
+- [x] Applied the two Batch 3 migrations to Production after Testing QA and full CI passed.
+- [x] Verified Testing/Production risk helper hashes and Commercial executor hash match; the Team executor section matches exactly.
+- [x] Preserved unrelated historical Driver-section function formatting drift without modification.
+- [x] Production has zero AI Team rows, zero AI Driver rows, zero risk ledger rows, and zero simulation runs.
+- [x] Production risk ledger RLS and role privileges verified.
+- [ ] Final Preview for the latest docs commit, PR checks, merge, merge-commit CI, and Vercel Production deployment remain.
