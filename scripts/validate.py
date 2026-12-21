@@ -417,23 +417,23 @@ def main():
     contracts_css = (ROOT / "src/team-contracts.css").read_text(encoding="utf-8")
     assert "LEGACY DATA" in contracts_ui and "caleris_driver_salary_bands" in contracts_ui
     assert ".team-contracts-legacy" in contracts_css
-    auto_season_migration = ROOT / "supabase/migrations/20261118203000_configurable_caleris_circuit_schedule.sql"
+    auto_season_migration = ROOT / "supabase/migrations/20261221114041_global_25_round_season_calendar.sql"
     auto_season_ui = (ROOT / "src/AdminLicenseEngine.tsx").read_text(encoding="utf-8")
     auto_calendar_ui = (ROOT / "src/AdminSeasonCalendar.tsx").read_text(encoding="utf-8")
     event_control_ui = (ROOT / "src/FIAEventControlCenter.tsx").read_text(encoding="utf-8")
     assert auto_season_migration.is_file(), "Missing one-step CALERIS season setup migration"
     auto_season_sql = auto_season_migration.read_text(encoding="utf-8")
-    for fragment in ["fia_create_caleris_season", "p_schedule jsonb", "jsonb_array_length(v_premio_circuits) not between 3 and 5", "jsonb_array_length(v_zwei_circuits) not between 3 and 5", "v_premio_total>25 or v_zwei_total>25", "caleris_circuits", "circuit_name", "fia_create_season_calendar", "periods_created"]:
+    for fragment in ["fia_create_caleris_season", "p_schedule jsonb", "jsonb_array_length(p_schedule)<>5", "jsonb_array_length(v_period->'circuits')<>5", "v_start_date+51", "caleris_circuits", "circuit_id", "fia_create_season_calendar", "global_race_days", "25 sirkuit unik secara global"]:
         assert fragment in auto_season_sql, f"Automated season migration missing: {fragment}"
-    for fragment in ["fia_create_caleris_season", "CALERIS PREMIO", "CALERIS ZWEI", "ACTIVE SCORING RULES", "scoring-milestone-", "Tidak ada input standings atau final WDC manual", "p_schedule:payload", "caleris_circuits", "license-schedule-table", "Tambah race"]:
+    for fragment in ["fia_create_caleris_season_atomic", "CALERIS PREMIO", "CALERIS ZWEI", "ACTIVE SCORING RULES", "scoring-milestone-", "Tidak ada input standings atau final WDC manual", "p_schedule:payload", "caleris_circuits", "license-schedule-table", "FIAAiScheduleAssistant", "25 sirkuit global", "legacySeasonBlock"]:
         assert fragment in auto_season_ui, f"Simplified License Engine missing: {fragment}"
     for obsolete_control in ["saveRoundStanding", "saveFinalStanding", "registerDriver", "createRound", "standingPoints"]:
         assert obsolete_control not in auto_season_ui, f"Manual scoring/round input remains in License Engine: {obsolete_control}"
-    for fragment in ["Reschedule seluruh kalender", "fia_reschedule_season_calendar", "12 periode", "circuit_name", "3–5 race per divisi"]:
+    for fragment in ["Reschedule seluruh kalender", "fia_reschedule_season_calendar", "12 periode", "circuit_name", "FIAAiScheduleAssistant", "25 hari balapan"]:
         assert fragment in auto_calendar_ui, f"Automated Season Calendar missing: {fragment}"
-    assert "Satu kali setup" in event_control_ui and "kalender 12 periode" in event_control_ui
+    assert "Satu kalender global" in event_control_ui and "25 hari balapan" in event_control_ui
     license_readme = (ROOT / "README.md").read_text(encoding="utf-8")
-    assert "one-step season setup" in license_readme and "15–25 race rounds per division" in license_readme and "Circuit Pool" in license_readme
+    assert "one-step season setup" in license_readme and "25 global race days" in license_readme and "Circuit Pool" in license_readme
     remove_legacy_season_creator = ROOT / "supabase/migrations/20261118203100_remove_legacy_season_creator.sql"
     assert remove_legacy_season_creator.is_file(), "Legacy one-input season creator must be removed"
     assert "drop function if exists public.fia_create_caleris_season(date)" in remove_legacy_season_creator.read_text(encoding="utf-8")
@@ -444,13 +444,30 @@ def main():
         assert fragment in wdc_defaults_sql, f"Lifetime WDC defaults migration missing: {fragment}"
     assert "WDC ZWEI · TIER 2" in auto_season_ui and "WDC PREMIO · TIER 1" in auto_season_ui
     assert "Zwei +25" in auto_season_ui and "Premio +35" in auto_season_ui
-    circuit_reuse_migration = ROOT / "supabase/migrations/20261118210000_season_circuit_usage_rules.sql"
-    assert circuit_reuse_migration.is_file(), "Missing per-season circuit usage migration"
+    circuit_reuse_migration = ROOT / "supabase/migrations/20261221114041_global_25_round_season_calendar.sql"
+    circuit_reschedule_migration = ROOT / "supabase/migrations/20261221115135_atomic_calendar_reschedule_round_dates.sql"
+    assert circuit_reuse_migration.is_file() and circuit_reschedule_migration.is_file(), "Missing global per-season circuit usage migrations"
     circuit_reuse_sql = circuit_reuse_migration.read_text(encoding="utf-8")
+    circuit_reschedule_sql = circuit_reschedule_migration.read_text(encoding="utf-8")
     assert "schedule.flatMap((period,periodIndex)" in auto_season_ui
-    assert "Sirkuit hanya boleh dipakai satu kali per season" in auto_season_ui
-    assert "group by c.value" in circuit_reuse_sql and "Caleris Premio" in circuit_reuse_sql and "Caleris Zwei" in circuit_reuse_sql
-    assert "Premio dan Zwei boleh memakai sirkuit yang sama pada tanggal yang sama" in auto_season_ui
+    assert "Satu sirkuit hanya boleh digunakan sekali dalam satu season" in auto_season_ui
+    assert "private.guard_global_season_circuit_usage" in circuit_reuse_sql and "private.assert_caleris_global_period_integrity" in circuit_reuse_sql
+    assert "create constraint trigger zz_license_rounds_global_circuit_usage_guard" in circuit_reschedule_sql
+    calendar_reschedule_guard = ROOT / "supabase/migrations/20261221120435_atomic_full_calendar_reschedule_guard.sql"
+    assert calendar_reschedule_guard.is_file(), "Missing atomic full-calendar reschedule guard"
+    calendar_reschedule_guard_sql = calendar_reschedule_guard.read_text(encoding="utf-8")
+    assert "set_config('calerismasters.calendar_reschedule','on',true)" in calendar_reschedule_guard_sql
+    assert "private.assert_caleris_season_calendar_integrity" in calendar_reschedule_guard_sql
+    assistant_fallback = ROOT / "supabase/migrations/20261221120714_fia_ai_schedule_candidate_fallback.sql"
+    assert assistant_fallback.is_file(), "Missing FIA AI schedule fallback migration"
+    assistant_fallback_sql = assistant_fallback.read_text(encoding="utf-8")
+    assert "least(p_change_count,coalesce(cardinality(v_candidate_circuits),0))" in assistant_fallback_sql
+    assert "v_change_count>0" in assistant_fallback_sql
+    legacy_season_guard = ROOT / "supabase/migrations/20261221115741_block_legacy_season_overlap.sql"
+    assert legacy_season_guard.is_file(), "Missing legacy season overlap guard"
+    legacy_season_sql = legacy_season_guard.read_text(encoding="utf-8")
+    assert "season legacy aktif" in legacy_season_sql and "season berstatus draft" in legacy_season_sql
+    assert "dipakai bersama oleh seluruh divisi" in auto_season_ui
     assert "Zwei gives 25 points and Premio gives 35 points" in license_readme
     print("Caleris QA static checks passed.")
 

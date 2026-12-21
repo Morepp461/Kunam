@@ -397,12 +397,12 @@ The button must not bypass existing contract windows, season transitions, FIA ap
 ## 13. Existing project behavior requiring audit before implementation
 
 The current project documentation records:
-- A fixed 12-period season lifecycle: Pre Season, five Race Periods with four Break Balancing Periods between them, End Season, and Off Season.
+- A fixed 12-period season lifecycle: Pre Season, five Race Periods with four Break Balancing Periods between them, End Season, and Off Season. The permanent global calendar uses exactly five days and five unique circuits per Race Period, for 25 global race days/circuits per season. Every active division receives a matching round on each global day using the same circuit/date; new D3–D5 divisions inherit the same schedule.
 - Pre Season: 7 days.
 - Each Break Balancing Period: 2 days.
 - End Season: 5 days.
 - Off Season: 7 days.
-- Race Period length is based on the scheduled round number; the server validates the calendar and round mapping.
+- Every Race Period is exactly five days; Pre Season remains 7 days, each Break Balancing Period 2 days, End Season 5 days, and Off Season 7 days. Only Season 1 has a manually selected start date; later starts derive from the previous Off Season end. The server validates 25 globally unique circuits, matching round/date/circuit mappings across all divisions, and the maximum 1–3 circuit changes offered by FIA AI Schedule Assistant per later season.
 - The existing lifecycle worker finalizes a season and activates a complete next-season draft.
 - Existing voting supports scheduled/immediate opening, one vote per member, Admin finalize/cancel, and aggregate results after closure.
 - Existing Driver recruitment, contracts, loans, transfers, and season roster activation have server-side validation and immutable season snapshots.
@@ -647,7 +647,7 @@ All items begin as **Not started**. Update status and evidence as work progresse
 - **Completed:** Reviewed current `point.md` and README season lifecycle, contract, voting, quota, and development notes.
 - **Completed:** Recorded the user-provided AI population, replacement, division, takeover, reset, and Admin simulation scope.
 - **Clarified:** The 84 AI Drivers are the total persistent AI Driver population and all start in the shared Free Agent pool; AI and Human Teams recruit from the same pool.
-- **Completed:** Confirmed documented season durations: Pre Season 7 days; Break Balancing Periods 2 days each; End Season 5 days; Off Season 7 days. Race Period duration follows scheduled round mapping.
+- **Completed:** Confirmed permanent global season durations: Pre Season 7 days; each Break Balancing Period 2 days; every Race Period exactly 5 days; End Season 5 days; Off Season 7 days. Each Race Period contains five global race days with five unique circuits, for 25 global race days/circuits per season; every active division receives a matching round on each date and circuit.
 - **Completed:** Created this dedicated living scope document on a new documentation branch.
 - **Not started:** All application code, UI, database schema/migrations, seed data, AI simulation, reset, and deployment work.
 - **Open:** Remaining items are listed in Section 14, including AI development/HQ speed values and tie-break/cadence edge cases.
