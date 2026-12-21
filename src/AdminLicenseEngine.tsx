@@ -95,12 +95,13 @@ export default function AdminLicenseEngine({session:_session}:{session:Session})
   if(officialSeasons.length){
    const latestOfficial=officialSeasons[0];
    const off=(p.data||[]).find(x=>x.season_id===latestOfficial.id&&x.period_type==="off_season");
-   setStartDate(off?addDays(off.ends_on,1):"");
-   if(!off)setNotice({kind:"error",text:"Kalender season resmi sebelumnya belum memiliki Off Season lengkap. Tanggal season berikutnya tidak dapat dihitung otomatis."});
+   if(latestOfficial.status==="completed"&&off)setStartDate(addDays(off.ends_on,1));
+   else{setStartDate("");setNotice({kind:"error",text:"Season resmi sebelumnya belum berstatus completed atau belum memiliki Off Season lengkap. Jadwal season berikutnya belum dapat dibuat."});}
   }  setLoading(false);
  },[]);
  useEffect(()=>{void load()},[load]);
 
+ const hasPendingOfficialDraft=seasons.some(s=>s.season_key.startsWith("caleris-masters-season-")&&s.status==="draft");
  const scheduleValidation=useMemo(()=>validateGlobalCircuitSchedule(schedule,circuits.map(c=>c.id)),[schedule,circuits]);
  const totalCircuits=scheduleValidation.total;
  const scheduleReady=scheduleValidation.valid;
@@ -197,10 +198,11 @@ export default function AdminLicenseEngine({session:_session}:{session:Session})
      </tbody>
     </table>
    </div>
+   {hasPendingOfficialDraft&&<div className="license-notice error">Masih ada draft season resmi yang belum diaktifkan atau diselesaikan. Selesaikan draft tersebut sebelum membuat season berikutnya.</div>}
    {circuits.length<25&&<div className="license-notice error">Circuit Pool baru memiliki {circuits.length}/25 sirkuit. Tambahkan minimal {25-circuits.length} sirkuit lagi sebelum season dapat dibuat.</div>}
    {totalCircuits>0&&totalCircuits!==25&&<div className="license-notice error">Jadwal harus berisi tepat 25 sirkuit: 5 sirkuit pada setiap Race Period.</div>}
    {duplicates&&<div className="license-notice error">Ada sirkuit yang dipilih lebih dari sekali. Setiap sirkuit hanya boleh digunakan satu kali dalam satu season secara global.</div>}
-   <button className="action primary license-setup-submit" type="button" disabled={busy||loading||!startDate||!scheduleReady||duplicates} onClick={()=>void createSeason()}>{busy?"Membentuk jadwal & season...":"Buat Caleris Masters Season"}</button>
+   <button className="action primary license-setup-submit" type="button" disabled={busy||loading||hasPendingOfficialDraft||!startDate||!scheduleReady||duplicates} onClick={()=>void createSeason()}>{busy?"Membentuk jadwal & season...":"Buat Caleris Masters Season"}</button>
    {notice&&<div className={"license-notice "+notice.kind}>{notice.kind==="success"?<CheckCircle2 size={16}/>:<ShieldCheck size={16}/>} {notice.text}</div>}
   </section>
 
