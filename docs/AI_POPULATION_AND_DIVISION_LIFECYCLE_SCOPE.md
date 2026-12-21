@@ -984,3 +984,15 @@ The Stage 4 foundation is complete, but its implementation notes explicitly reco
 - The remote Supabase parity CI step skipped its database comparison because GitHub Actions DB URL secrets are absent. Manual checks confirm Batch 2 objects match. Historical Testing/Production differences were left untouched, including Testing-only Race Engine columns pit_stops and penalty_ms on caleris_race_result_entries and existing differences in caleris_get_career_history_page and fia_submit_race_classification_v2.
 - Race Weekend pre-race preparation remains phase-gated and explicitly skipped with no_supported_race_weekend_preparation_contract because there is no safe supported pre-race write contract. No FIA session, OCR, immutable snapshot, official result/scoring, standings, or Race Engine data was modified.
 - Stage 6 Batch 2 is complete within approved scope and ready for Stage 6 Batch 3 — Risk Intelligence, Integration QA & Release.
+
+
+**Stage 6 Batch 3 verification checkpoint (21 December 2026)**
+- [x] Both risk migrations applied to Testing; migration functions and policy objects verified.
+- [x] Rollback-only risk helper QA: allow, single-action cap denial, cumulative season cap denial, non-whitelist denial, and low risk-tolerance denial.
+- [x] Full AI simulation rollback QA across 24 active AI Teams and 84 AI Drivers; all QA changes rolled back.
+- [x] RLS/privilege verification: no anon read, Admin-only authenticated read, no direct service_role write, private helper execution revoked for client roles.
+- [x] Full Caleris CI run 50782989129 passed, including the new Batch 3 regression.
+- [x] Vercel Preview dpl_8XS1bJPYRW5S2BdKvmctR3UWMqPi READY; Preview and Production Supabase URL bindings remain Testing.
+- [ ] Apply both Batch 3 migrations to Production and verify function parity without adding AI/test rows.
+- [ ] Merge PR #509 only after release checks; verify merge-commit CI.
+- [ ] Verify Vercel Production deployment READY and production aliases; keep the existing Testing Supabase binding unchanged.
