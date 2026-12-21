@@ -553,7 +553,7 @@ begin
 end;
 $$;
 
-drop trigger if exists license_rounds_global_circuit_usage_guard on public.license_rounds;
+drop trigger if exists zz_license_rounds_global_circuit_usage_guard on public.license_rounds;
 create trigger zz_license_rounds_global_circuit_usage_guard
 before insert or update of season_division_id,round_number,session_type,circuit_id,circuit_name,circuit_country_code,checkin_opens_at,race_starts_at
 on public.license_rounds
