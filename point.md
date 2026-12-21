@@ -5780,3 +5780,11 @@ Stage 6 is approved as exactly three sequential implementation batches. The deta
 - Vercel Preview **dpl_8XS1bJPYRW5S2BdKvmctR3UWMqPi** is READY for branch commit `b839428ffc9ee7eb79c22081beaffe5b7ad471d5`. Preview URL: `https://calerismastersnewgen-na638l4k9-morepp.vercel.app`.
 - Vercel Preview and Production `VITE_SUPABASE_URL` both still resolve to Testing project `vxwvhyyvoipjwucbrvlu`. No Vercel environment variables were changed.
 - PR #509 is open. Production migration, PR merge, merge-commit CI, and final Vercel Production deployment remain the outstanding release gates. Do not mark Batch 3 complete until each passes.
+
+
+### Stage 6 Batch 3 — dual-DB migration verification (21 December 2026)
+
+- Applied `ai_stage6_batch3_risk_intelligence` and `ai_stage6_batch3_risk_activity_state_reset` to Production after Testing rollback QA and full CI success. Testing migration versions: `20261221104105`, `20261221104322`; Production versions: `20261221104649`, `20261221104651`.
+- Testing and Production risk helper definitions match exactly (same hashes); the commercial executor definition also matches. The Team section of `admin_run_ai_population_simulation` matches exactly after the risk integration. The whole simulation function still has pre-existing formatting differences in the Driver section; that unrelated section was not modified or normalized.
+- Production verification: RLS enabled; anon has no read access; authenticated SELECT is Admin-policy-gated; service_role has no direct INSERT. Production AI Teams = 0, AI Drivers = 0, risk ledger rows = 0, simulation runs = 0. No dummy data, sponsor budget, wallet, contract, or game-state changes were introduced.
+- Outstanding: refresh Preview for the final docs commit, complete PR checks, merge PR #509, verify merge-commit CI, and verify Vercel Production deployment READY with the existing Testing Supabase URL unchanged.
