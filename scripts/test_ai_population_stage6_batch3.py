@@ -2,6 +2,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 MIGRATION = (ROOT / "supabase/migrations/20261221090000_ai_stage6_batch3_risk_intelligence.sql").read_text(encoding="utf-8")
+STATE_RESET = (ROOT / "supabase/migrations/20261221105000_ai_stage6_batch3_risk_activity_state_reset.sql").read_text(encoding="utf-8")
 BATCH1 = (ROOT / "scripts/test_ai_population_stage6_batch1.py").read_text(encoding="utf-8")
 BATCH2 = (ROOT / "scripts/test_ai_population_stage6_batch2.py").read_text(encoding="utf-8")
 SIMULATION = (ROOT / "supabase/migrations/20261219075714_ai_population_stage4_simulation.sql").read_text(encoding="utf-8")
