@@ -4,6 +4,7 @@ import type {Session} from "@supabase/supabase-js";
 import {Link} from "react-router-dom";
 import {supabase} from "./lib/supabase";
 import FIAAiScheduleAssistant from "./FIAAiScheduleAssistant";
+import {buildCalerisSeasonPeriods,validateGlobalCircuitSchedule} from "./lib/caleris-season-calendar";
 
 type Season={id:string;season_key:string;title:string;starts_on:string;ends_on:string;status:"draft"|"active"|"completed"};
 type Division={id:string;season_id:string;division_key:string;division_name:string;status:string};
@@ -18,7 +19,6 @@ type RaceTimes=Record<string,string>;
 const todayJakarta=()=>new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Jakarta",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
 const moneyless=(value:number)=>Number(value||0).toLocaleString("id-ID");
 const defaultSchedule=():RaceSchedule[]=>Array.from({length:5},()=>Array.from({length:5},()=>""));
-const periodSequence=["Pre Season","Race Period 1","Break Balancing 1","Race Period 2","Break Balancing 2","Race Period 3","Break Balancing 3","Race Period 4","Break Balancing 4","Race Period 5","End Season","Off Season"];
 const addDays=(date:string,days:number)=>{const d=new Date(date+"T00:00:00Z");d.setUTCDate(d.getUTCDate()+days);return d.toISOString().slice(0,10)};
 
 export default function AdminLicenseEngine({session:_session}:{session:Session}){
@@ -101,10 +101,11 @@ export default function AdminLicenseEngine({session:_session}:{session:Session})
  },[]);
  useEffect(()=>{void load()},[load]);
 
- const totalCircuits=useMemo(()=>schedule.reduce((total,period)=>total+period.length,0),[schedule]);
- const scheduleReady=circuits.length>=25&&schedule.length===5&&schedule.every(period=>period.length===5&&period.every(Boolean));
- const periodRows=useMemo(()=>{let offset=0;return periodSequence.map((name,index)=>{const race=name.startsWith("Race Period");const raceIndex=Math.floor(index/2);const days=race?5:index===0?7:name==="End Season"?5:name==="Off Season"?7:2;const start=addDays(startDate||todayJakarta(),offset);const end=addDays(start,days-1);offset+=days;return {name,race,raceIndex,days,start,end}})},[startDate]);
- const duplicates=useMemo(()=>{const all=schedule.flat();return all.some((id,index)=>Boolean(id)&&all.indexOf(id)!==index)},[schedule]);
+ const scheduleValidation=useMemo(()=>validateGlobalCircuitSchedule(schedule,circuits.map(c=>c.id)),[schedule,circuits]);
+ const totalCircuits=scheduleValidation.total;
+ const scheduleReady=scheduleValidation.valid;
+ const periodRows=useMemo(()=>buildCalerisSeasonPeriods(startDate||todayJakarta()),[startDate]);
+ const duplicates=!scheduleValidation.unique;
  const timeKey=(dayIndex:number,division:string)=>`${dayIndex}:${division}`;
  const updateRaceTime=(dayIndex:number,division:string,value:string)=>setRaceTimes(prev=>({...prev,[timeKey(dayIndex,division)]:value}));
  const updateRaceDuration=(dayIndex:number,division:string,value:string)=>setRaceDurations(prev=>({...prev,[timeKey(dayIndex,division)]:value}));
