@@ -895,6 +895,15 @@ Stage 6 completes the AI activity executors intentionally left unsupported by St
 - No cash loans, cash advances, fabricated financial instruments, unbounded spend, or direct balance mutation outside canonical economy workflows.
 - Persist deterministic decisions before side effects; use locks, idempotency keys, per-entity failure isolation, and explicit exposure limits.
 
+**Approved whitelist and policy (21 December 2026)**
+- **Driver recruitment:** only the existing AI Team → canonical AI Driver registration/contract workflow; exposure is one season of the canonical salary commitment.
+- **HQ investment:** only existing configured facility upgrades and condition-below-50 maintenance; exposure is the canonical project/maintenance cost.
+- **Sponsorship acceptance:** only existing Sponsor Pool offers and latest Admin revisions; exposure is the complete proposed contract plus bonus-pool commitment across its configured duration. Existing sponsor budget reservation checks remain mandatory.
+- **Development investment:** only the existing cash-funded Team Development job; exposure is the canonical cash cost.
+- `risk_budget` and `risk_tolerance` are 0–100 profile scores. Missing/out-of-range values fail closed; risk_budget must be above zero and risk_tolerance must be at least 25.
+- Single-action cap = locked Team Wallet balance snapshot × (1% + 4% × risk_budget/100), capped in the 1%–5% band. Cumulative approved exposure per AI Team per season = locked Team Wallet balance snapshot × (5% + 15% × risk_budget/100), capped in the 5%–20% band.
+- Existing per-entity activity cadence remains the cooldown authority (12–168 hours). Deterministic seed and persisted simulation decision are mandatory. Any cap breach rolls back the canonical action within its savepoint. No cash loans, advances, invented financial instruments, direct wallet writes, or new sponsor offers.
+
 **Release gates**
 - Every risk action belongs to the approved whitelist and is bounded, authorized, reversible where appropriate, and auditable. Negative tests prove disallowed actions and over-cap exposures fail closed.
 - Deterministic per-entity decisions, persisted-before-side-effect behavior, retry stability, idempotency, transaction/row locking, concurrency, and per-entity failure isolation pass.
