@@ -52,7 +52,7 @@ export default function FIAAiScheduleAssistant({startDate,onApply}:Props){
   {recommendation&&<>
    <div className="fia-ai-schedule-summary">
     <span><strong>{recommendation.schedule.reduce((n,p)=>n+p.circuits.length,0)}</strong> sirkuit</span>
-    <span><strong>{recommendation.preserved_circuits}</strong> dipertahankan</span>
+    <span><strong>{recommendation.is_initial_schedule?"—":recommendation.preserved_circuits}</strong> dipertahankan</span>
     <span><strong>{recommendation.changed_circuits}</strong> diganti</span>
     <span><strong>{recommendation.schedule.length}</strong> Race Period</span>
    </div>
