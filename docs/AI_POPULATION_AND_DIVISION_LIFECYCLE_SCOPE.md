@@ -1005,3 +1005,18 @@ The Stage 4 foundation is complete, but its implementation notes explicitly reco
 - [x] Production has zero AI Team rows, zero AI Driver rows, zero risk ledger rows, and zero simulation runs.
 - [x] Production risk ledger RLS and role privileges verified.
 - [ ] Final Preview for the latest docs commit, PR checks, merge, merge-commit CI, and Vercel Production deployment remain.
+
+
+## FINAL RELEASE STATUS — STAGE 6 BATCH 3 COMPLETE (21 DECEMBER 2026)
+
+- [x] Approved Risk Intelligence whitelist implemented through existing canonical Team workflows only.
+- [x] Deterministic profile validation, 1%–5% single-action cap, 5%–20% cumulative season cap, per-entity cooldown, locking, idempotency, and fail-closed rollback implemented.
+- [x] Admin-auditable exposure ledger secured with RLS and private-only write helpers.
+- [x] Rollback-only helper QA passed for valid, invalid, unapproved, low-tolerance, single-action-cap, and cumulative-season-cap cases.
+- [x] Full rollback simulation QA passed across 24 AI Teams and 84 AI Drivers; all temporary state rolled back.
+- [x] Testing and Production migrations applied and verified; no Production AI/test rows created.
+- [x] Caleris CI on merge commit `476479abf31907ea81b8056596ba10de8ba3ad5f` passed (run `50784118508`).
+- [x] PR #509 merged to `main`.
+- [x] Vercel Production deployment `dpl_GjPvyb4dUhz9ZLTkj4kdHVrohyb1` READY; apex and www domain mapping verified.
+- [x] Vercel Preview and Production Supabase URL bindings remain on Testing project `vxwvhyyvoipjwucbrvlu`.
+- **Stage 6 Batch 3: COMPLETE. Ready for the next stage.**
