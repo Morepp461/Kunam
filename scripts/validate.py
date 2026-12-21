@@ -458,6 +458,11 @@ def main():
     calendar_reschedule_guard_sql = calendar_reschedule_guard.read_text(encoding="utf-8")
     assert "set_config('calerismasters.calendar_reschedule','on',true)" in calendar_reschedule_guard_sql
     assert "private.assert_caleris_season_calendar_integrity" in calendar_reschedule_guard_sql
+    assistant_fallback = ROOT / "supabase/migrations/20261221120714_fia_ai_schedule_candidate_fallback.sql"
+    assert assistant_fallback.is_file(), "Missing FIA AI schedule fallback migration"
+    assistant_fallback_sql = assistant_fallback.read_text(encoding="utf-8")
+    assert "least(p_change_count,coalesce(cardinality(v_candidate_circuits),0))" in assistant_fallback_sql
+    assert "v_change_count>0" in assistant_fallback_sql
     legacy_season_guard = ROOT / "supabase/migrations/20261221115741_block_legacy_season_overlap.sql"
     assert legacy_season_guard.is_file(), "Missing legacy season overlap guard"
     legacy_season_sql = legacy_season_guard.read_text(encoding="utf-8")
