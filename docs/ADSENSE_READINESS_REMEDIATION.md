@@ -6,7 +6,6 @@ AdSense display inventory is restricted to public editorial/reference pages:
 - `/about-us`
 - `/economy-guide`
 - `/help-center`
-- `/rules`
 - `/user-guide`
 
 The exact allowlist in `src/lib/adsensePolicy.ts` is the source of truth. Privacy Policy and Terms & Conditions remain crawlable reference/legal pages but are intentionally excluded from ad inventory. Every other route is ineligible by default. In particular, no AdSense code or unit may appear in:
@@ -24,7 +23,7 @@ Authenticated visitors must not receive AdSense units on public pages. Page-leve
 2. Added regression tests for permitted pages, game/role route exclusions, trailing slashes, and authenticated sessions.
 3. Expanded the Help Center with original task-focused troubleshooting topics and FAQs. The ad slot is separated from reference links and support actions.
 4. Expanded public SEO prerender content for About Us, User Guide, Economy Guide, Help Center, and Official Rules.
-5. Added dedicated prerender output for Privacy Policy and Terms & Conditions; these legal pages remain ad-free.
+5. Added dedicated prerender output for Privacy Policy and Terms & Conditions; these legal pages remain ad-free. The Official Rules route is currently unpublished in both Supabase environments, so it is excluded from ads, indexing, and the sitemap until FIA publishes the actual regulations.
 6. Kept the sitemap's public reference pages and existing legal routes aligned with the prerendered route set.
 7. Did not change game features, economy, race engine, Supabase schema/data, or role workflows.
 
@@ -42,7 +41,7 @@ Any Google rewarded inventory must be optional, skippable/dismissible, and must 
 - [ ] Verify AdSense script and units appear only on the approved public routes while signed out.
 - [ ] Verify no AdSense script/unit appears on Main Event, Driver, Team, FIA, Dashboard, Admin, or any authenticated session.
 - [ ] Verify no ad placement overlaps navigation, links, buttons, video controls, or game interactions.
-- [ ] Verify sitemap and robots.txt expose intended public pages and do not expose private routes.
+- [ ] Verify sitemap and robots.txt expose intended public pages and do not expose private routes. Confirm `/rules` stays noindex and absent until its actual content is published.
 - [ ] Inspect the live production deployment after merge before requesting another AdSense review.
 
 ## Important limitation
