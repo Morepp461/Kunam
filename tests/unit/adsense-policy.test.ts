@@ -8,7 +8,6 @@ describe("AdSense page eligibility", () => {
       "/about-us",
       "/economy-guide",
       "/help-center",
-      "/rules",
       "/user-guide",
     ]) {
       expect(isAdSenseEligiblePage(path, false), path).toBe(true);
@@ -37,20 +36,32 @@ describe("AdSense page eligibility", () => {
       "/login",
       "/privacy-policy",
       "/terms-and-conditions",
+      "/rules",
       "/not-a-real-page",
     ]) {
       expect(isAdSenseEligiblePage(path, false), path).toBe(false);
     }
   });
 
-  it("never allows AdSense for authenticated sessions", () => {
+  it("allows authenticated visitors on approved public pages", () => {
     for (const path of [
       "/about-us",
       "/economy-guide",
       "/help-center",
-      "/privacy-policy",
-      "/terms-and-conditions",
       "/user-guide",
+    ]) {
+      expect(isAdSenseEligiblePage(path, true), path).toBe(true);
+    }
+  });
+
+  it("keeps authenticated visitors excluded from game and private routes", () => {
+    for (const path of [
+      "/main-event",
+      "/driver-center",
+      "/team-center",
+      "/fia",
+      "/dashboard",
+      "/admin",
     ]) {
       expect(isAdSenseEligiblePage(path, true), path).toBe(false);
     }
@@ -69,5 +80,12 @@ describe("SPA route metadata source", () => {
     const html = readFileSync(new URL("../../index.html", import.meta.url), "utf8");
     expect(html).not.toContain('rel="canonical"');
     expect(html).not.toContain('property="og:url"');
+    const seo = readFileSync(new URL("../../src/SeoManager.tsx", import.meta.url), "utf8");
+    const prerender = readFileSync(new URL("../../scripts/prerender-public-seo.mjs", import.meta.url), "utf8");
+    expect(seo).not.toContain('"/rules": {');
+    expect(seo).not.toContain('"/main-event/regulation": {');
+    expect(prerender).not.toContain('path: "/rules"');
+    expect(prerender).not.toContain('path: "/main-event/regulation"');
+    expect(prerender).not.toContain('["Official Rules", "/rules"]');
   });
 });

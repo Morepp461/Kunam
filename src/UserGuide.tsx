@@ -43,7 +43,7 @@ const chapters = [
     intro: "Informasi kompetisi resmi mengikuti data dan konfirmasi yang dikelola CALERIS.",
     steps: [
       "Gunakan halaman Global, Premio, dan Zwei untuk menjelajahi informasi kompetisi publik yang tersedia.",
-      "Baca Official Rules untuk ketentuan olahraga dan regulasi kompetisi.",
+      "Regulasi resmi kompetisi belum dipublikasikan. Periksa pengumuman resmi sebelum mengikuti event dan jangan menganggap ringkasan ini sebagai pengganti regulasi.",
       "Kalender dan hasil dapat berubah mengikuti pembaruan resmi. Gunakan status dan hasil yang ditampilkan pada platform sebagai referensi terbaru.",
       "Jika menemukan hasil yang tampak tidak sesuai, kirim laporan melalui Support Center dengan tautan halaman dan konteks yang relevan.",
     ],
@@ -102,7 +102,7 @@ const faqs = [
   },
   {
     question: "Di mana saya bisa melihat aturan kompetisi dan informasi ekonomi?",
-    answer: "Gunakan halaman Official Rules untuk regulasi kompetisi dan Economy Guide untuk penjelasan sistem ekonomi virtual CALERIS MASTERS.",
+    answer: "Regulasi resmi kompetisi belum dipublikasikan. Pantau pengumuman resmi sebelum mengikuti event. Economy Guide menjelaskan sistem ekonomi virtual CALERIS MASTERS.",
   },
   {
     question: "Informasi apa yang harus disertakan saat melaporkan bug?",

@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { ArrowUpRight, BookOpen, LifeBuoy, Mail, ShieldCheck, CircleHelp, Flag, Wallet, Users } from "lucide-react";
+import { ArrowUpRight, BookOpen, LifeBuoy, Mail, ShieldCheck, CircleHelp, Wallet, Users } from "lucide-react";
 import AdSenseUnit from "./AdSenseUnit";
 import "./help-center.css";
 
@@ -57,10 +57,9 @@ export default function HelpCenter({ adsEnabled = true }: { adsEnabled?: boolean
       <section className="help-center-links" aria-label="Pusat referensi">
         <h2>Referensi utama</h2>
         <Link to="/user-guide"><BookOpen size={18}/> Panduan Penggunaan <ArrowUpRight size={15}/></Link>
-        <Link to="/rules"><Flag size={18}/> Official Rules <ArrowUpRight size={15}/></Link>
         <Link to="/economy-guide"><Wallet size={18}/> Economy Guide <ArrowUpRight size={15}/></Link>
         <a href="mailto:support@calerismasters.com"><Mail size={18}/> support@calerismasters.com <ArrowUpRight size={15}/></a>
-        <p className="help-center-support-note"><LifeBuoy size={16}/> Untuk kendala akun atau data pribadi, hubungi tim support dari alamat email yang terhubung dengan akun. Jangan kirim password, token, kode autentikasi, atau API key.</p>
+        <p className="help-center-support-note"><LifeBuoy size={16}/> Regulasi resmi kompetisi sedang disiapkan dan belum dipublikasikan. Untuk kendala akun atau data pribadi, hubungi tim support dari alamat email yang terhubung dengan akun. Jangan kirim password, token, kode autentikasi, atau API key.</p>
       </section>
 
       <section className="help-center-topics" aria-label="Panduan penyelesaian kendala">
