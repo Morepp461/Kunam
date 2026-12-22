@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { FileSignature, RefreshCw, Send, CheckCircle2, Clock3 } from "lucide-react";
+import { FileSignature, RefreshCw, Send } from "lucide-react";
 import type { Session } from "@supabase/supabase-js";
 import { supabase } from "./lib/supabase";
 import {MemberProfileLink} from "./EntityProfileLink";
@@ -102,6 +102,12 @@ export default function TeamContractRenewal({session,isAdmin=false}:{session:Ses
   setRequestId(request.id);setDriverId(request.member_id);
   setSalary(String(request.requested_salary));setDuration(String(request.requested_duration_seasons));
   setNote(request.request_note||"");
+ };
+ const declineRequest=async(request:Request)=>{
+  if(!supabase)return;setSaving(true);setNotice("");
+  const {error}=await supabase.rpc("team_owner_decline_driver_contract_request",{p_request_id:request.id,p_response_note:null});
+  setSaving(false);if(error){setNotice(error.message);return}
+  setNotice("Pengajuan Driver ditolak dan statusnya tercatat.");await load();
  };
  const acceptRequest=async(request:Request)=>{
   if(!supabase)return;setSaving(true);setNotice("");
