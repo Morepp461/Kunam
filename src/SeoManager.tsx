@@ -56,10 +56,6 @@ const PUBLIC_PAGES: Record<string, PageMetadata> = {
     title: "Terms and Conditions | CALERIS MASTERS",
     description: "Review the terms for using CALERIS MASTERS, including accounts, membership, competition conduct and virtual assets.",
   },
-  "/rules": {
-    title: "Official Rules | CALERIS MASTERS",
-    description: "Read the official rules and sporting regulations governing CALERIS MASTERS competitions.",
-  },
 };
 
 const SITE_URL = "https://calerismasters.com";
