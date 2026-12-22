@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { ArrowUpRight, BookOpen, LifeBuoy, Mail, ShieldCheck, CircleHelp, Flag, Wallet, Users } from "lucide-react";
+import { ArrowUpRight, BookOpen, LifeBuoy, Mail, ShieldCheck, CircleHelp, Wallet, Users } from "lucide-react";
 import AdSenseUnit from "./AdSenseUnit";
 import "./help-center.css";
 
