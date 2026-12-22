@@ -10,6 +10,11 @@ for token in [
     "caleris_driver_renewal_offers_one_active_per_driver_idx",
     "caleris_driver_contract_requests_one_active_per_driver_idx",
     "private.apply_driver_renewal_contract_terms",
+    "private.seed_driver_renewal_request_round",
+    "caleris_seed_driver_renewal_request_round",
+    "new.status='offer_sent'",
+    "response,created_at",
+
     "public.team_owner_accept_driver_contract_request",
     "public.member_respond_driver_renewal_offer",
     "p_action not in ('accept','reject','counter')",
