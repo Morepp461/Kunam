@@ -21,7 +21,6 @@ These finalized public routes are included in both the sitemap and the prerender
 - /economy-guide
 - /user-guide
 - /help-center
-- /rules
 
 The public `/privacy-policy` and `/terms-and-conditions` routes remain in the sitemap and now receive dedicated prerendered legal content and route metadata. These legal pages are crawlable but intentionally excluded from AdSense inventory.
 
@@ -35,10 +34,10 @@ These paths receive X-Robots-Tag noindex headers and private no-store cache head
 
 ## SEO implementation
 
-- Vite build emits route-specific HTML snapshots for the fixed public routes with unique title, description, canonical URL, Open Graph metadata, Twitter metadata, visible semantic text, and JSON-LD. About Us, User Guide, Economy Guide, Help Center, and Official Rules prerender page-specific explanatory copy rather than generic two-paragraph placeholders.
+- Vite build emits route-specific HTML snapshots for the fixed public routes with unique title, description, canonical URL, Open Graph metadata, Twitter metadata, visible semantic text, and JSON-LD. About Us, User Guide, Economy Guide, and Help Center prerender page-specific explanatory copy rather than generic two-paragraph placeholders. The `/rules` route remains noindex and is excluded from the sitemap and prerender output until its actual FIA-approved content is published.
 - The React application continues to hydrate into the same root element for normal browser use.
 - Organization and WebSite entities use CALERIS MASTERS as the primary public identity. Per-page WebPage and BreadcrumbList data is included where applicable.
-- Sitemap contains the fixed public route list plus the two established public legal placeholder routes. Dynamic member/team identifiers are intentionally not enumerated.
+- Sitemap contains the fixed public route list plus the two established public legal routes. The unpublished `/rules` placeholder is intentionally excluded. Dynamic member/team identifiers are intentionally not enumerated.
 - robots.txt permits /assets/ because Vite serves JS/CSS and media from that directory. The application route /assets is excluded as an exact route without blocking /assets/ resources.
 - llms.txt describes only public pages and explicitly states the privacy boundary.
 - An IndexNow key file and submission script are included. A dedicated GitHub Actions workflow runs after pushes to main, waits until the production sitemap and key file are available, verifies the public key, and submits only sitemap URLs to IndexNow.
