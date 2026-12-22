@@ -27,6 +27,13 @@ Authenticated visitors must not receive AdSense units on public pages. Page-leve
 6. Kept the sitemap's public reference pages and existing legal routes aligned with the prerendered route set.
 7. Did not change game features, economy, race engine, Supabase schema/data, or role workflows.
 
+## ads.txt and crawler checks
+
+- Root `public/ads.txt` contains the publisher record `google.com, pub-9534343314074858, DIRECT, f08c47fec0942fa0`, matching the AdSense client ID used by the site.
+- `robots.txt` allows root crawling and does not disallow `/ads.txt` or Googlebot.
+- Vercel confirms `calerismasters.com` and `www.calerismasters.com` are verified project domains; `www` is configured to redirect to the apex host with HTTP 308. Domain DNS configuration reports no conflicts or misconfiguration.
+- The public HTTP response for `/ads.txt` (HTTP 200), apex HTTP-to-HTTPS redirect, and crawler fetch could not be independently observed through the available remote inspection surface. Confirm those three from a normal browser or Google AdSense's ads.txt status before pressing Request review. Google notes that ads.txt re-crawling can take days, and up to a month on low-traffic sites. <https://support.google.com/adsense/answer/7679060>
+
 ## Rewarded video Quest distinction
 
 The Rewarded Ads Quest UI currently reads its board from `member_get_rewarded_ads_board` and displays readiness/progress. It does not itself invoke a Google rewarded-ad SDK or render a Google ad. Do not describe it as a working Google rewarded-ad integration until the actual provider flow, server-side completion callback, reward grant, opt-out behavior, and eligibility are verified.
