@@ -75,5 +75,6 @@ describe("SPA route metadata source", () => {
     expect(seo).not.toContain('"/main-event/regulation": {');
     expect(prerender).not.toContain('path: "/rules"');
     expect(prerender).not.toContain('path: "/main-event/regulation"');
+    expect(prerender).not.toContain('["Official Rules", "/rules"]');
   });
 });
