@@ -210,7 +210,7 @@ function Application(){
   <Route path="/financial-centre" element={<Navigate to={session?(needsPaddockAccess?"/paddock-access":"/dashboard"):"/"} replace/>}/>
   <Route path="/race-checkin" element={session&&!needsPaddockAccess?<MemberRaceCheckIn session={session}/>:<Navigate to={session?(needsPaddockAccess?"/paddock-access":"/dashboard"):"/"} replace/>}/>
   <Route path="/economy-guide" element={session&&!needsPaddockAccess?<Navigate to="/caleris-hub?section=economy" replace/>:<EconomyGuide/>}/>
-  <Route path="/help-center" element={<HelpCenter/>}/>
+  <Route path="/help-center" element={<HelpCenter adsEnabled={!session}/>}/>
   <Route path="/user-guide" element={<UserGuide adsEnabled={!session}/>}/>
   <Route path="/transactions" element={<Navigate to="/economy-guide" replace/>}/>
   <Route path="/support" element={session&&!needsPaddockAccess?<Navigate to="/caleris-hub?section=support" replace/>:<Navigate to={session?(needsPaddockAccess?"/paddock-access":"/dashboard"):"/"} replace/>}/>
