@@ -30,6 +30,7 @@ export default function CalerisIntelligence({ session, scope }: { session: Sessi
   const [outflow, setOutflow] = useState(0);
   const [offers, setOffers] = useState<Row[]>([]);
   const [requests, setRequests] = useState<Row[]>([]);
+  const [renewalRounds, setRenewalRounds] = useState<Row[]>([]);
   const [requestSalaryBand, setRequestSalaryBand] = useState<Row | null>(null);
   const [contracts, setContracts] = useState<Row[]>([]);
   const [health, setHealth] = useState<Row | null>(null);
@@ -115,8 +116,14 @@ export default function CalerisIntelligence({ session, scope }: { session: Sessi
           if (driverError) throw driverError;
           if (offerError) throw offerError;
           if (requestError) throw requestError;
+          const offerIds=(ownerOffers||[]).map((row:Row)=>row.id);
+          const {data:roundRows,error:roundError}=offerIds.length
+            ?await supabase.from("caleris_driver_renewal_negotiation_rounds").select("*").in("renewal_offer_id",offerIds).order("created_at",{ascending:true})
+            :{data:[],error:null};
+          if(roundError)throw roundError;
           setContracts((contractRows || []) as Row[]); setDrivers((driverRows || []) as Row[]);
           setOffers((ownerOffers || []) as Row[]); setRequests((ownerRequests || []) as Row[]);
+          setRenewalRounds((roundRows||[]) as Row[]);
         } else if (own.role === "Driver") {
           const [{ data: driverOffers, error: offerError }, { data: driverRequests, error: requestError }] = await Promise.all([
             supabase.from("caleris_driver_renewal_offers").select("*,teams(name),license_seasons(title)").eq("member_id", own.id).order("created_at", { ascending: false }),
@@ -124,7 +131,13 @@ export default function CalerisIntelligence({ session, scope }: { session: Sessi
           ]);
           if (offerError) throw offerError;
           if (requestError) throw requestError;
+          const offerIds=(driverOffers||[]).map((row:Row)=>row.id);
+          const {data:roundRows,error:roundError}=offerIds.length
+            ?await supabase.from("caleris_driver_renewal_negotiation_rounds").select("*").in("renewal_offer_id",offerIds).order("created_at",{ascending:true})
+            :{data:[],error:null};
+          if(roundError)throw roundError;
           setOffers((driverOffers || []) as Row[]); setRequests((driverRequests || []) as Row[]);
+          setRenewalRounds((roundRows||[]) as Row[]);
           const { data: salaryBands, error: bandError } = await supabase.from("caleris_driver_salary_bands")
             .select("license_label,salary_min_eur,salary_max_eur")
             .ilike("license_label", String(own.license || "").toUpperCase()==="A" ? "Super License" : String(own.license || ""));
@@ -238,13 +251,33 @@ export default function CalerisIntelligence({ session, scope }: { session: Sessi
     setNotice("Pengajuan kontrak ditolak dan statusnya tercatat."); setForm((v: Row) => ({ ...v, response_note: "" })); await refresh();
   };
 
-  const decideRenewal = async (offer: Row, accept: boolean) => {
-    if (!supabase) return;
-    setSaving(true); setNotice("");
-    const { error } = await supabase.rpc("member_decide_driver_renewal", { p_offer_id: offer.id, p_accept: accept, p_driver_note: String(form.driver_note || "").trim() || null });
-    setSaving(false);
-    if (error) { setNotice(error.message); return; }
-    setNotice(accept ? "Renewal diterima. Kontrak season berikutnya dibuat." : "Renewal ditolak. Status Driver mengikuti lifecycle kontrak yang berlaku."); await refresh();
+  const latestRenewalRound = (offerId:string) => renewalRounds.filter(r=>r.renewal_offer_id===offerId).sort((a,b)=>new Date(b.created_at).getTime()-new Date(a.created_at).getTime())[0];
+  const respondRenewal = async (offer:Row, action:"accept"|"reject"|"counter") => {
+    if(!supabase)return;
+    const amount=Number(form.renewal_counter_salary),duration=Number(form.renewal_counter_duration);
+    if(action==="counter"&&(!Number.isFinite(amount)||amount<=0||Math.round(amount*100)!==amount*100||duration<1||duration>5)){
+      setNotice("Gaji atau durasi counter-offer tidak valid.");return;
+    }
+    setSaving(true);setNotice("");
+    const {error}=await supabase.rpc("member_respond_driver_renewal_offer",{
+      p_offer_id:offer.id,p_action:action,p_proposed_salary:action==="counter"?amount:null,
+      p_duration_seasons:action==="counter"?duration:null,
+      p_note:action==="counter"?String(form.renewal_counter_note||"").trim()||null:
+        String(form.driver_note||"").trim()||null
+    });
+    setSaving(false);if(error){setNotice(error.message);return}
+    setNotice(action==="accept"?"Kesepakatan renewal diterima. Kontrak baru tercatat untuk season berikutnya.":
+      action==="reject"?"Penawaran renewal ditolak.":"Counter-offer berhasil dikirim kepada pihak lain.");
+    setForm((v:Row)=>({...v,renewal_counter_salary:"",renewal_counter_duration:"1",renewal_counter_note:"",driver_note:""}));
+    await refresh();
+  };
+  const acceptDriverRequest = async (request:Row) => {
+    if(!supabase)return;
+    setSaving(true);setNotice("");
+    const {error}=await supabase.rpc("team_owner_accept_driver_contract_request",{p_request_id:request.id,p_response_note:String(form.response_note||"").trim()||null});
+    setSaving(false);if(error){setNotice(error.message);return}
+    setNotice("Pengajuan Driver disetujui. Kontrak baru tercatat untuk season berikutnya.");
+    setForm((v:Row)=>({...v,response_note:""}));await refresh();
   };
 
   const progressPercent = budget && Number(budget.planned_budget) > 0 ? Math.min(100, outflow / Number(budget.planned_budget) * 100) : 0;
@@ -285,13 +318,14 @@ export default function CalerisIntelligence({ session, scope }: { session: Sessi
           <small>{Number(request.requested_duration_seasons)} Season · {new Date(request.created_at).toLocaleString("id-ID")}</small>
           <p>{request.request_note || "Tidak ada catatan tambahan."}</p>
           <div className="s5-actions">
-            <button className="s5-primary" disabled={saving} onClick={()=>setForm((v:Row)=>({...v,request_id:request.id,contract_id:request.current_contract_id,duration_seasons:String(request.requested_duration_seasons),proposed_salary:String(request.requested_salary),offer_note:request.request_note||""}))}>Buat penawaran</button>
+            <button className="s5-primary" disabled={saving} onClick={()=>void acceptDriverRequest(request)}>ACC</button>
+            <button className="s5-secondary" disabled={saving} onClick={()=>setForm((v:Row)=>({...v,request_id:request.id,contract_id:request.current_contract_id,duration_seasons:String(request.requested_duration_seasons),proposed_salary:String(request.requested_salary),offer_note:request.request_note||""}))}>Negosiasi</button>
             <button className="s5-secondary" disabled={saving} onClick={()=>void declineContractRequest(request)}>Tolak</button>
           </div>
         </article>) : <p className="s5-footnote">Belum ada pengajuan kontrak baru dari Driver.</p>}
       </Panel>
       <Panel title="Buat penawaran kontrak" eyebrow={team?.name || "TEAM OWNER"}><div className="s5-form"><label className="s5-field"><span>{form.request_id?"Pengajuan Driver":"Kontrak Driver"}</span><select disabled={Boolean(form.request_id)} value={form.contract_id||""} onChange={e=>set("contract_id",e.target.value)}><option value="">{form.request_id?"Terhubung ke pengajuan":"Pilih kontrak aktif"}</option>{contracts.map(c=><option key={c.id} value={c.id}>{c.members?.character_name||"Driver"} · {cash(c.annual_salary)}</option>)}</select></label><label className="s5-field"><span>Durasi kontrak</span><select value={form.duration_seasons||"1"} onChange={e=>set("duration_seasons",e.target.value)}>{[1,2,3,4,5].map(n=><option key={n} value={n}>{n} Season</option>)}</select></label><label className="s5-field"><span>Gaji tahunan yang ditawarkan (€)</span><input type="number" min="0" step="0.01" value={form.proposed_salary||""} onChange={e=>set("proposed_salary",e.target.value)}/></label><label className="s5-field"><span>Catatan penawaran</span><textarea rows={2} value={form.offer_note||""} onChange={e=>set("offer_note",e.target.value)}/></label><button className="s5-primary" disabled={saving||(!form.request_id&&!form.contract_id)||!form.duration_seasons} onClick={()=>void sendRenewal()}><FileSignature size={15}/> {form.request_id?"Kirim penawaran untuk pengajuan":"Kirim penawaran"}</button></div></Panel>
-      <Panel title="Status penawaran" eyebrow="RENEWAL HISTORY">{offers.map(o=><article className="s5-record" key={o.id}><b>{drivers.find(d=>d.id===o.member_id)?.character_name||"Driver"} · {cash(o.proposed_salary)}</b><small>{seasons.find(s=>s.id===o.renewal_season_id)?.title||"Season"} · {Number(o.duration_seasons||1)} Season · {o.status.toUpperCase()}</small></article>)}</Panel></>}
+      <Panel title="Status penawaran dan negosiasi" eyebrow="RENEWAL HISTORY">{offers.map(o=>{const last=latestRenewalRound(o.id);const canRespond=Boolean(last&&last.proposed_by_member_id!==member?.id&&["offered","negotiating"].includes(o.status));return <article className="s5-record" key={o.id}><b>{drivers.find(d=>d.id===o.member_id)?.character_name||"Driver"} · {cash(Number(last?.annual_salary??o.proposed_salary))} / tahun</b><small>{seasons.find(s=>s.id===o.renewal_season_id)?.title||"Season"} · {Number(last?.duration_seasons??o.duration_seasons??1)} Season · {o.status.toUpperCase()} · {renewalRounds.filter(r=>r.renewal_offer_id===o.id).length} ronde</small><p>{last?.note||o.offer_note||"Tidak ada catatan tambahan."}</p>{canRespond&&<><div className="s5-actions"><button className="s5-primary" disabled={saving} onClick={()=>void respondRenewal(o,"accept")}>ACC</button><button className="s5-secondary" disabled={saving} onClick={()=>setForm((v:Row)=>({...v,renewal_counter_offer_id:o.id,renewal_counter_salary:String(last.annual_salary),renewal_counter_duration:String(last.duration_seasons),renewal_counter_note:""}))}>Negosiasi</button><button className="s5-secondary" disabled={saving} onClick={()=>void respondRenewal(o,"reject")}>Tolak</button></div>{form.renewal_counter_offer_id===o.id&&<div className="s5-form"><label className="s5-field"><span>Gaji tahunan (€)</span><input type="number" min="0.01" step="0.01" value={form.renewal_counter_salary||""} onChange={e=>set("renewal_counter_salary",e.target.value)}/></label><label className="s5-field"><span>Durasi</span><select value={form.renewal_counter_duration||"1"} onChange={e=>set("renewal_counter_duration",e.target.value)}>{[1,2,3,4,5].map(n=><option key={n} value={n}>{n} Season</option>)}</select></label><label className="s5-field"><span>Catatan</span><textarea rows={2} maxLength={1000} value={form.renewal_counter_note||""} onChange={e=>set("renewal_counter_note",e.target.value)}/></label><button className="s5-primary" disabled={saving} onClick={()=>void respondRenewal(o,"counter")}>Kirim counter-offer</button></div>}</>}</article>})}</Panel></>}
     {scope === "renewals" && member?.role === "Driver" && <>
       <Panel title="Ajukan kontrak baru ke Team Owner" eyebrow={team?.name || "DRIVER CONTRACT REQUEST"}>
         {member?.team_id ? <div className="s5-form">
@@ -306,7 +340,7 @@ export default function CalerisIntelligence({ session, scope }: { session: Sessi
       </Panel>
       <Panel title="Status pengajuan dan penawaran" eyebrow="DRIVER CONTRACTS">
         {requests.map(r=><article className="s5-record" key={r.id}><b>Pengajuan · {cash(r.requested_salary)} / season</b><small>{Number(r.requested_duration_seasons)} Season · {r.status.toUpperCase()} · {new Date(r.created_at).toLocaleString("id-ID")}</small>{r.owner_response_note&&<p>{r.owner_response_note}</p>}</article>)}
-        {offers.map(o=><article className="s5-record" key={o.id}><b>{o.teams?.name||"Team"} · {cash(o.proposed_salary)} / season</b><small>{o.license_seasons?.title||"Season"} · {Number(o.duration_seasons||1)} Season · {o.status.toUpperCase()}</small><p>{o.offer_note||"Tidak ada catatan tambahan."}</p>{o.status==="offered"&&<><label className="s5-field"><span>Catatan keputusan (opsional)</span><textarea rows={2} value={form.driver_note||""} onChange={e=>set("driver_note",e.target.value)}/></label><div className="s5-actions"><button className="s5-primary" disabled={saving} onClick={()=>void decideRenewal(o,true)}>Terima</button><button className="s5-secondary" disabled={saving} onClick={()=>void decideRenewal(o,false)}>Tolak</button></div></>}</article>)}
+        {offers.map(o=>{const last=latestRenewalRound(o.id);const canRespond=Boolean(last&&last.proposed_by_member_id!==member?.id&&["offered","negotiating"].includes(o.status));return <article className="s5-record" key={o.id}><b>{o.teams?.name||"Team"} · {cash(Number(last?.annual_salary??o.proposed_salary))} / season</b><small>{o.license_seasons?.title||"Season"} · {Number(last?.duration_seasons??o.duration_seasons??1)} Season · {o.status.toUpperCase()} · {renewalRounds.filter(r=>r.renewal_offer_id===o.id).length} ronde</small><p>{last?.note||o.offer_note||"Tidak ada catatan tambahan."}</p>{canRespond&&<><label className="s5-field"><span>Catatan keputusan (opsional)</span><textarea rows={2} value={form.driver_note||""} onChange={e=>set("driver_note",e.target.value)}/></label><div className="s5-actions"><button className="s5-primary" disabled={saving} onClick={()=>void respondRenewal(o,"accept")}>Terima</button><button className="s5-secondary" disabled={saving} onClick={()=>setForm((v:Row)=>({...v,renewal_counter_offer_id:o.id,renewal_counter_salary:String(last.annual_salary),renewal_counter_duration:String(last.duration_seasons),renewal_counter_note:""}))}>Negosiasi</button><button className="s5-secondary" disabled={saving} onClick={()=>void respondRenewal(o,"reject")}>Tolak</button></div>{form.renewal_counter_offer_id===o.id&&<div className="s5-form"><label className="s5-field"><span>Gaji tahunan (€)</span><input type="number" min={requestSalaryBand?.salary_min_eur||1} max={requestSalaryBand?.salary_max_eur||undefined} step="0.01" value={form.renewal_counter_salary||""} onChange={e=>set("renewal_counter_salary",e.target.value)}/></label><label className="s5-field"><span>Durasi kontrak</span><select value={form.renewal_counter_duration||"1"} onChange={e=>set("renewal_counter_duration",e.target.value)}>{[1,2,3,4,5].map(n=><option key={n} value={n}>{n} Season</option>)}</select></label><label className="s5-field"><span>Catatan</span><textarea rows={2} maxLength={1000} value={form.renewal_counter_note||""} onChange={e=>set("renewal_counter_note",e.target.value)}/></label><button className="s5-primary" disabled={saving} onClick={()=>void respondRenewal(o,"counter")}>Kirim counter-offer</button></div>}</>}</article>})}
         {!requests.length&&!offers.length&&<p className="s5-footnote">Belum ada pengajuan atau penawaran kontrak.</p>}
       </Panel>
     </>}
