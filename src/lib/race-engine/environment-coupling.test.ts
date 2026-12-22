@@ -141,3 +141,35 @@ describe("calibrated environmental and deployment effects", () => {
     })).toThrow(/environmentalEffects.tyreGripLossMsPerGripPoint/);
   });
 });
+
+describe("incident facts without an optional race-control profile", () => {
+  it("persists incidents and retirement outcomes even when race control is not configured", async () => {
+    const { INCIDENT_TYPES, createIncidentModel } = await import("./incidents");
+    const { createSyntheticRaceFixture } = await import("./synthetic-fixture");
+    const { RaceSimulation } = await import("./simulation");
+    const incidents = Object.fromEntries(INCIDENT_TYPES.map((type) => [type, {
+      baseRatePerKm: type === "engine_failure" ? 100 : 0,
+      attributeRatePerPoint: {},
+      timeLossMs: 1000,
+      ...(type === "engine_failure" ? { retiresDriver: true } : {})
+    }]));
+    const incidentModel = createIncidentModel({
+      schemaVersion: 1,
+      id: "incident-without-control-test",
+      version: "1.0.0-test",
+      baselineAttributeValue: 50,
+      maximumRatePerKm: 100,
+      incidents
+    });
+    const simulation = new RaceSimulation(
+      createSyntheticRaceFixture({ seed: 17, driverCount: 1, teamCount: 1, totalLaps: 1 }),
+      { incidentModel }
+    );
+
+    const result = simulation.advanceOneSegment();
+    expect(result.eventsAdded.some((event) => event.type === "incident" && event.incidentType === "engine_failure")).toBe(true);
+    expect(result.eventsAdded.some((event) => event.type === "driver_retired" && event.incidentType === "engine_failure")).toBe(true);
+    expect(result.eventsAdded.some((event) => event.type === "race_control")).toBe(false);
+    expect(simulation.entrantStates[0].retired).toBe(true);
+  });
+});
