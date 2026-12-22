@@ -28,3 +28,12 @@
 .team-renewal-status.status-accepted{border-color:rgba(111,170,128,.35);color:#a9d4b4}
 .team-renewal-status.status-offered{border-color:rgba(198,163,58,.35);color:#e6c76b}
 @media(max-width:640px){.team-renewal-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.team-renewal-form{grid-template-columns:1fr}.team-renewal-note,.team-renewal-warning{grid-column:auto}.team-renewal-record{align-items:flex-start;flex-direction:column}}
+
+.team-renewal-actions{display:flex;flex-wrap:wrap;gap:7px}
+.team-renewal-offer-actions{display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+.team-renewal-counter{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;min-width:min(100%,360px);padding:12px;border:1px solid rgba(198,163,58,.2);border-radius:7px;background:rgba(12,15,19,.7)}
+.team-renewal-counter label{display:flex;flex-direction:column;gap:6px;color:#dedbd2;font-size:11px}
+.team-renewal-counter label:nth-child(3){grid-column:1/-1}
+.team-renewal-counter input,.team-renewal-counter select,.team-renewal-counter textarea{width:100%;padding:8px;border:1px solid rgba(255,255,255,.15);border-radius:5px;background:#101317;color:#f4f3ef;font:inherit}
+.team-renewal-counter button{grid-column:1/-1;justify-self:start}
+@media(max-width:640px){.team-renewal-offer-actions{width:100%;align-items:stretch}.team-renewal-counter{grid-template-columns:1fr}.team-renewal-counter label:nth-child(3){grid-column:auto}}
