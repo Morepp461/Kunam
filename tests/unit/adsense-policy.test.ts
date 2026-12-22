@@ -9,6 +9,7 @@ describe("AdSense page eligibility", () => {
       "/economy-guide",
       "/help-center",
       "/privacy-policy",
+      "/rules",
       "/terms-and-conditions",
       "/user-guide",
     ]) {
@@ -36,7 +37,6 @@ describe("AdSense page eligibility", () => {
       "/caleris-hub",
       "/admin",
       "/login",
-      "/rules",
       "/not-a-real-page",
     ]) {
       expect(isAdSenseEligiblePage(path, false), path).toBe(false);
