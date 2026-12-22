@@ -228,12 +228,12 @@ The active Testing Edge Function is deployed as version 23. A direct content com
 
 | Deployed file | Difference from current GitHub source |
 |---|---|
-| `index.ts` | Older HQ input construction; does not match the current facility condition-aware input path |
-| `race-engine/circuit-geometry.ts` | Older geometry contract; e.g. elevation field is required instead of the current optional/unavailable representation |
-| `race-engine/hq.ts` | Older HQ effect/snapshot contract; missing the current Pit Stop Efficiency effect key and facility condition handling |
-| `race-engine/test-profiles.ts` | Older synthetic profile entry point; lacks the current weather-scenario option |
+| `index.ts` | Older HQ parser accepts only numeric facility levels and does not freeze the current optional facility-condition input. The current Admin UI still sends numeric levels, so this specific difference is forward-compatibility drift rather than proof that the current default form is broken. |
+| `race-engine/circuit-geometry.ts` | Older geometry contract requires `elevationMeters`; current source permits unavailable elevation to remain omitted rather than fabricated. |
+| `race-engine/hq.ts` | Older HQ effect key list omits `pit_stop_efficiency_bonus` and does not apply facility condition. The current Testing and Production config has this effect at levels 1–8, so a non-zero Pit Crew Training Center level can be rejected by the deployed copy even though canonical source recognizes it. |
+| `race-engine/test-profiles.ts` | Older synthetic profile signature has no weather-scenario option and differs from the current model setup; deployed synthetic profile must not be assumed equivalent to the canonical test profile. |
 
-All other deployed Edge modules compared in this audit matched the current repository copies. The repository parity script synchronizes 24 source modules and CI verifies that the checked-in Edge mirror is synchronized. It does **not** compare the live Supabase deployment, and it does not automatically deploy `index.ts`. Therefore CI can be green while the deployed Testing Edge Function remains behind.
+All other deployed Edge modules compared in this audit matched the current repository copies. The current `LiveRace` form sends numeric HQ levels, so the older parser still accepts that payload shape; the mismatch remains material for condition-aware snapshots and the configured Pit Crew Training Center effect. The repository parity script synchronizes 24 source modules and CI verifies that the checked-in Edge mirror is synchronized. It does **not** compare the live Supabase deployment, and it does not automatically deploy `index.ts`. Therefore CI can be green while the deployed Testing Edge Function remains behind.
 
 **Safe remediation path:** before relying on Testing Edge behavior in Stage 2, synchronize the canonical source to the Edge mirror, review the exact function diff, deploy only to Supabase Testing, compare the deployed function contents/version against the reviewed commit, then run Admin API, background tick, checkpoint/recovery, HQ, circuit and replay smoke tests. Do not deploy this test function to Production.
 
