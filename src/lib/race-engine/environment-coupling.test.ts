@@ -8,6 +8,8 @@ import { createIncidentModel } from "./incidents";
 import type { IncidentCalibrationProfile } from "./incidents";
 import { createSyntheticRaceFixture } from "./synthetic-fixture";
 import { RaceSimulation } from "./simulation";
+import { createRaceEngineTestModels } from "./test-profiles";
+import { createInitialTyreState, advanceTyreState } from "./tyres";
 
 const attributes = Object.fromEntries(RACE_ATTRIBUTE_DEFINITIONS.map(({ id }) => {
   if (id === "driver.aggression") return [id, { overtake_advantage_per_point: 0.01 }];
@@ -114,6 +116,29 @@ describe("calibrated environmental and deployment effects", () => {
       weatherState: { ...weatherState, gripPercent: 70 }
     }));
     expect(adjustment).toBeCloseTo(9, 8);
+  });
+
+  it("propagates tyre surface temperature through wear and grip into segment pace", () => {
+    const snapshot = createSyntheticRaceFixture({ seed: 21, driverCount: 1, teamCount: 1, totalLaps: 2 });
+    const tyreModel = createRaceEngineTestModels(snapshot).tyreModel;
+    const initial = createInitialTyreState("soft", 0.05, 90, 85, tyreModel.profile);
+    const sharedInput = {
+      segmentDistanceMeters: 1000,
+      carcassTempC: 85,
+      trackWetness: 0.05,
+      surfaceAbrasion: 0.4,
+      loadFactor: 0.6,
+      driverTyreManagement: 50,
+      teamTyreManagement: 50,
+      carTyreWear: 50
+    };
+    const coldTyres = advanceTyreState(initial, { ...sharedInput, surfaceTempC: 20 }, tyreModel.profile);
+    const optimalTyres = advanceTyreState(initial, { ...sharedInput, surfaceTempC: 90 }, tyreModel.profile);
+
+    expect(coldTyres.wearPercent).toBeGreaterThan(optimalTyres.wearPercent);
+    expect(coldTyres.gripPercent).toBeLessThan(optimalTyres.gripPercent);
+    expect(model.calculateAdjustmentMs(context({ tyreState: coldTyres })))
+      .toBeGreaterThan(model.calculateAdjustmentMs(context({ tyreState: optimalTyres })));
   });
 
   it("does not mistake DRS/ERS circuit availability for active deployment", () => {
