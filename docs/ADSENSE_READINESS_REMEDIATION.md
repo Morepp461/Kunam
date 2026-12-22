@@ -6,12 +6,10 @@ AdSense display inventory is restricted to public editorial/reference pages:
 - `/about-us`
 - `/economy-guide`
 - `/help-center`
-- `/privacy-policy`
 - `/rules`
-- `/terms-and-conditions`
 - `/user-guide`
 
-The exact allowlist in `src/lib/adsensePolicy.ts` is the source of truth. Every other route is ineligible by default. In particular, no AdSense code or unit may appear in:
+The exact allowlist in `src/lib/adsensePolicy.ts` is the source of truth. Privacy Policy and Terms & Conditions remain crawlable reference/legal pages but are intentionally excluded from ad inventory. Every other route is ineligible by default. In particular, no AdSense code or unit may appear in:
 - Main Event / competition routes
 - Driver Center / Driver Panel routes
 - Team Center / Team Panel routes
@@ -26,7 +24,7 @@ Authenticated visitors must not receive AdSense units on public pages. Page-leve
 2. Added regression tests for permitted pages, game/role route exclusions, trailing slashes, and authenticated sessions.
 3. Expanded the Help Center with original task-focused troubleshooting topics and FAQs. The ad slot is separated from reference links and support actions.
 4. Expanded public SEO prerender content for About Us, User Guide, Economy Guide, Help Center, and Official Rules.
-5. Added dedicated prerender output for Privacy Policy and Terms & Conditions.
+5. Added dedicated prerender output for Privacy Policy and Terms & Conditions; these legal pages remain ad-free.
 6. Kept the sitemap's public reference pages and existing legal routes aligned with the prerendered route set.
 7. Did not change game features, economy, race engine, Supabase schema/data, or role workflows.
 
