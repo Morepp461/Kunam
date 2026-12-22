@@ -30,6 +30,12 @@ create index if not exists caleris_driver_renewal_rounds_proposer_idx
 create unique index if not exists caleris_driver_renewal_rounds_one_pending_idx
   on public.caleris_driver_renewal_negotiation_rounds(renewal_offer_id)
   where response='pending';
+create unique index if not exists caleris_driver_renewal_offers_one_active_per_driver_idx
+  on public.caleris_driver_renewal_offers(member_id)
+  where status in ('offered','negotiating');
+create unique index if not exists caleris_driver_contract_requests_one_active_per_driver_idx
+  on public.caleris_driver_contract_requests(member_id)
+  where status in ('pending','offer_sent');
 
 alter table public.caleris_driver_renewal_negotiation_rounds enable row level security;
 revoke all on public.caleris_driver_renewal_negotiation_rounds from anon,authenticated;
@@ -113,7 +119,7 @@ declare
   v_term_id uuid;
   v_rows integer;
 begin
-  if p_duration_seasons not between 1 and 5 then
+  if p_duration_seasons is null or p_duration_seasons not between 1 and 5 then
     raise exception 'Durasi kontrak harus 1 sampai 5 season.';
   end if;
   if p_annual_salary is null or p_annual_salary<=0 or p_annual_salary<>round(p_annual_salary,2) then
@@ -242,7 +248,7 @@ declare
   v_agreement jsonb;
 begin
   if (select auth.uid()) is null then raise exception 'Authentication required.'; end if;
-  if p_action not in ('accept','reject','counter') then raise exception 'Aksi negosiasi tidak valid.'; end if;
+  if p_action is null or p_action not in ('accept','reject','counter') then raise exception 'Aksi negosiasi tidak valid.'; end if;
   if length(coalesce(p_note,''))>1000 then raise exception 'Catatan maksimal 1000 karakter.'; end if;
   select m.* into v_actor from public.profiles p join public.members m on m.id=p.member_id
   where p.user_id=(select auth.uid());
