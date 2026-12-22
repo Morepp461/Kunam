@@ -15,12 +15,12 @@ The exact allowlist in `src/lib/adsensePolicy.ts` is the source of truth. Privac
 - FIA routes
 - Dashboard, Admin, member workspaces, marketplace, account, and utility routes
 
-Authenticated visitors must not receive AdSense units on public pages. Page-level loading and individual ad units both enforce the signed-in state.
+Authentication does not affect ad eligibility on the four approved public pages: signed-in and signed-out visitors may both see AdSense there. All game, role, competition, dashboard, admin, and private routes remain excluded regardless of authentication state.
 
 ## Remediation completed in this change
 
 1. Replaced broad/partial eligibility checks with an exact public-page allowlist.
-2. Added regression tests for permitted pages, game/role route exclusions, trailing slashes, and authenticated sessions.
+2. Added regression tests for permitted pages, game/role route exclusions, trailing slashes, and signed-in/signed-out parity.
 3. Expanded the Help Center with original task-focused troubleshooting topics and FAQs. The ad slot is separated from reference links and support actions.
 4. Expanded public SEO prerender content for About Us, User Guide, Economy Guide, Help Center, and Official Rules.
 5. Added dedicated prerender output for Privacy Policy and Terms & Conditions; these legal pages remain ad-free. The Official Rules route is currently unpublished in both Supabase environments, so it is excluded from ads, indexing, and the sitemap until FIA publishes the actual regulations. The `/main-event/regulation` placeholder is also noindex and omitted from sitemap/prerender for the same reason.
@@ -45,8 +45,8 @@ Any Google rewarded inventory must be optional, skippable/dismissible, and must 
 - [ ] CI typecheck, build, unit tests, browser tests, and SEO regression tests pass.
 - [ ] Vercel preview is READY and the rendered public routes are inspected on mobile and desktop.
 - [ ] Inspect page source / rendered HTML for substantive page-specific content before JavaScript runs.
-- [ ] Verify AdSense script and units appear only on the approved public routes while signed out.
-- [ ] Verify no AdSense script/unit appears on Main Event, Driver, Team, FIA, Dashboard, Admin, or any authenticated session.
+- [ ] Verify AdSense script and units appear only on the approved public routes for both signed-out and signed-in visitors.
+- [ ] Verify no AdSense script/unit appears on Main Event, Driver, Team, FIA, Dashboard, or Admin routes, whether signed in or signed out.
 - [ ] Verify no ad placement overlaps navigation, links, buttons, video controls, or game interactions.
 - [ ] Verify sitemap and robots.txt expose intended public pages and do not expose private routes. Confirm `/rules` and `/main-event/regulation` stay noindex and absent until their actual content is published.
 - [ ] Inspect the live production deployment after merge before requesting another AdSense review.
