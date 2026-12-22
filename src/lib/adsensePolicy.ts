@@ -15,6 +15,6 @@ const ADSENSE_APPROVED_PUBLIC_PATHS = new Set([
 
 export function isAdSenseEligiblePage(pathname: string, isAuthenticated: boolean): boolean {
   if (isAuthenticated) return false;
-  const normalized = pathname.replace(/\\/+$/, "") || "/";
+  const normalized = pathname.replace(/\/+$/, "") || "/";
   return ADSENSE_APPROVED_PUBLIC_PATHS.has(normalized);
 }
