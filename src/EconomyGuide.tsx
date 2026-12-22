@@ -9,7 +9,7 @@ type PrizeRule={division_key:string;recipient_type:"driver"|"team";final_positio
 type DivisionRow={division_key:string;division_name:string;created_at:string};
 const money = (value:number) => "€" + value.toLocaleString("id-ID");
 
-export default function EconomyGuide() {
+export default function EconomyGuide({ adsEnabled = true }: { adsEnabled?: boolean }) {
   const [taxRules,setTaxRules]=useState<TaxRule[]>([]);
   const [taxLoading,setTaxLoading]=useState(true); 
   const [prizeRules,setPrizeRules]=useState<PrizeRule[]>([]);
@@ -122,7 +122,7 @@ export default function EconomyGuide() {
       </article>
     </section>
 
-    <AdSenseUnit slot="1739338407" label="Economy Guide"/>
+    <AdSenseUnit slot="1739338407" label="Economy Guide" enabled={adsEnabled} isAuthenticated={!adsEnabled}/>
     <section className="economy-guide-prize-section">
       <header><div><span className="section-eyebrow">SEASON FINALE · PRIZEPOOL</span><h2>Hadiah Akhir Season</h2><p>Prizepool dibayarkan setelah standings divisi difinalisasi. Nominal mengikuti konfigurasi aktif Admin.</p></div></header>
       {prizeLoading?<p className="economy-guide-muted">Memuat Prizepool...</p>:prizeError?<p className="economy-guide-error">{prizeError}</p>:<div className="economy-guide-grid economy-guide-prize-grid">

@@ -3,7 +3,7 @@ import { useLocation } from "react-router-dom";
 import { isAdSenseEligiblePage } from "./lib/adsensePolicy";
 import "./adsense.css";
 
-type Props = { slot: string; label: string; enabled?: boolean };
+type Props = { slot: string; label: string; enabled?: boolean; isAuthenticated?: boolean };
 
 declare global {
   interface Window {
@@ -15,10 +15,10 @@ declare global {
 const ADSENSE_SCRIPT =
   "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9534343314074858";
 
-export default function AdSenseUnit({ slot, label, enabled = true }: Props) {
+export default function AdSenseUnit({ slot, label, enabled = true, isAuthenticated = false }: Props) {
   const adRef = useRef<HTMLModElement | null>(null);
   const { pathname } = useLocation();
-  const eligible = enabled && isAdSenseEligiblePage(pathname, false);
+  const eligible = enabled && isAdSenseEligiblePage(pathname, isAuthenticated);
 
   useEffect(() => {
     const element = adRef.current;
