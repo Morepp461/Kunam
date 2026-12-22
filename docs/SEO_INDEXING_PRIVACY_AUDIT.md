@@ -15,7 +15,6 @@ These finalized public routes are included in both the sitemap and the prerender
 - /main-event/global
 - /main-event/caleris-premio
 - /main-event/caleris-zwei
-- /main-event/regulation
 - /main-event/newsroom
 - /main-event/hall-of-fame
 - /economy-guide
@@ -34,7 +33,7 @@ These paths receive X-Robots-Tag noindex headers and private no-store cache head
 
 ## SEO implementation
 
-- Vite build emits route-specific HTML snapshots for the fixed public routes with unique title, description, canonical URL, Open Graph metadata, Twitter metadata, visible semantic text, and JSON-LD. About Us, User Guide, Economy Guide, and Help Center prerender page-specific explanatory copy rather than generic two-paragraph placeholders. The `/rules` route remains noindex and is excluded from the sitemap and prerender output until its actual FIA-approved content is published.
+- Vite build emits route-specific HTML snapshots for the fixed public routes with unique title, description, canonical URL, Open Graph metadata, Twitter metadata, visible semantic text, and JSON-LD. About Us, User Guide, Economy Guide, and Help Center prerender page-specific explanatory copy rather than generic two-paragraph placeholders. The `/rules` and `/main-event/regulation` routes remain noindex and are excluded from the sitemap and prerender output until their actual FIA-approved content is published.
 - The React application continues to hydrate into the same root element for normal browser use.
 - Organization and WebSite entities use CALERIS MASTERS as the primary public identity. Per-page WebPage and BreadcrumbList data is included where applicable.
 - Sitemap contains the fixed public route list plus the two established public legal routes. The unpublished `/rules` placeholder is intentionally excluded. Dynamic member/team identifiers are intentionally not enumerated.
