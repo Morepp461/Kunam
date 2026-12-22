@@ -89,7 +89,6 @@ export default function TeamContractRenewal({session,isAdmin=false}:{session:Ses
  const pendingRequests=requests.filter(row=>row.status==="pending");
  const pendingOffers=offers.filter(row=>["offered","negotiating"].includes(row.status));
  const latestRound=(offerId:string)=>rounds.filter(row=>row.renewal_offer_id===offerId).sort((a,b)=>new Date(b.created_at).getTime()-new Date(a.created_at).getTime())[0];
- const pendingOffers=offers.filter(row=>row.status==="offered");
  const chooseDriver=(id:string)=>{
   setDriverId(id);setRequestId("");
   const driver=drivers.find(row=>row.id===id);
