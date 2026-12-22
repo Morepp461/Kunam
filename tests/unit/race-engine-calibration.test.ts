@@ -288,6 +288,7 @@ describe("Race physics calibration profiles", () => {
     });
     const withBattle = model.calculateAdjustmentMs({
       ...baseContext,
+      ersActive: true,
       battleContext: { attackingGapMs: 100, defendingGapMs: 150 }
     });
     expect(withBattle - withoutBattle).toBeCloseTo(
