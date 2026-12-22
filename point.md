@@ -5840,3 +5840,20 @@ Stage 6 is approved as exactly three sequential implementation batches. The deta
 - [x] No application source code, database migration/data, deployed Edge Function, Vercel environment setting, production race record or official race activation was changed in Stage 0–1.
 
 **Stage 0–1 status:** COMPLETE as audit and design deliverables. Race Engine remains a Testing prototype; Stage 2 must begin from the documented entry gates. Official race activation remains disabled.
+
+
+## Race Engine — Stage 0–1 live revalidation addendum (22 December 2026)
+
+**Branch:** `docs/race-engine-stage-0-1-live-revalidation-20261222`  
+**Report:** `docs/race-engine/STAGE_0_1_AUDIT_AND_ARCHITECTURE.md`
+
+- [x] Revalidated against current `main` `26c4dfb24d88d5c232efc9a9fb4227d41507be9d`; the only change after the original application audit baseline was documentation/checkpoint content.
+- [x] Reconfirmed Testing Edge Function version 23 and exact drift in four deployed files: `index.ts`, `circuit-geometry.ts`, `hq.ts`, and `test-profiles.ts`. The other 15 deployed files match repository source. Production still has no Race Engine test Edge Function.
+- [x] Reconfirmed Testing data counts (7 sessions, 85 checkpoints, 4,709 events, 80 commands, 1 control event, 0 penalties, 4 projections, 10 circuits, 0 circuit revisions), active 30-second Cron, and 6 completed / 1 red-flag-suspended session. No test data was changed.
+- [x] Reconfirmed RLS is enabled on all seven Race Engine test tables; anon/authenticated have no direct SELECT privilege, while service_role does.
+- [x] Recorded a previously under-specified Testing/Production circuit schema gap: Testing has `circuit_geometry`, `geometry_revision`, and `circuit_kind` on `caleris_circuits`/Circuit Pool; Production does not. The migration adding them is Testing-only. This is a Stage 4 integration gate; do not apply that Testing migration to Production.
+- [x] Recorded Supabase Security Definer View advisories (21 findings in each environment, including `caleris_circuit_pool`) as a P1 review item. No unauthenticated exposure was established; do not alter unrelated views in Stage 0–1.
+- [x] Stage 1 host adapter must fail closed when Production lacks the approved circuit geometry/revision snapshot fields. Any Production schema extension must be separately reviewed and additive.
+- [x] No application source, SQL migration, database data, Edge deployment, Vercel setting, or official race state was changed.
+
+**Revalidation status:** Stage 0–1 audit/design remains COMPLETE. Newly confirmed schema/security boundaries are documented as future integration gates; they do not authorize Stage 2/4 implementation or Production changes.
