@@ -202,7 +202,7 @@ export function validatePhysicsCalibrationProfile(
     } else {
       for (const key of ["tyreGripLossMsPerGripPoint", "weatherGripLossMsPerGripPoint"] as const) {
         const value = profile.environmentalEffects[key];
-        if (value !== undefined && (!Number.isFinite(value) || value < 0 || value > 1_000_000)) {
+        if (value !== undefined && (typeof value !== "number" || !Number.isFinite(value) || value < 0 || value > 1_000_000)) {
           errors.push(`environmentalEffects.${key} must be a finite non-negative calibration value`);
         }
       }
