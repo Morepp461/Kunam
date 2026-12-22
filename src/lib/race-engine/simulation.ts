@@ -53,6 +53,10 @@ export interface SegmentPerformanceContext {
   readonly tyreState: TyreState | null;
   readonly weatherState?: WeatherState | null;
   readonly battleContext?: { readonly attackingGapMs?: number; readonly defendingGapMs?: number };
+  /** Explicit runtime state; DRS-zone availability alone never activates DRS. */
+  readonly drsActive?: boolean;
+  /** Explicit runtime state; circuit ERS capability alone never activates deployment. */
+  readonly ersActive?: boolean;
   readonly consistencySample?: number;
   readonly simulationClockMs?: number;
   readonly activeRaceControlFlags?: readonly ActiveRaceControlFlag[];
