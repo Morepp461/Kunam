@@ -133,6 +133,9 @@ export default function TeamContractRenewal({session,isAdmin=false}:{session:Ses
  };
  const sendOffer=async()=>{
   if(!supabase||!driverId)return;
+  if(!requestId&&requests.some(row=>row.member_id===driverId&&row.status==="pending")){
+   setNotice("Driver memiliki pengajuan kontrak yang masih menunggu. Gunakan tombol Negotiate pada pengajuan tersebut.");return;
+  }
   const amount=Number(salary);
   if(!Number.isFinite(amount)||amount<=0){setNotice("Masukkan gaji tahunan yang valid.");return;}
   if(selectedBand&&(amount<selectedBand.salary_min_eur||amount>selectedBand.salary_max_eur)){setNotice("Gaji harus sesuai salary band lisensi Driver.");return;}
