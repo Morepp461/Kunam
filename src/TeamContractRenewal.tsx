@@ -11,6 +11,7 @@ type Driver = { id:string; character_name:string|null; license:string|null; team
 type SalaryBand = { license_label:string; salary_min_eur:number; salary_max_eur:number };
 type Offer = { id:string; member_id:string; current_contract_id:string|null; renewal_season_id:string; duration_seasons:number; proposed_salary:number; offer_note:string|null; status:string; created_at:string; decided_at:string|null; members?:{character_name:string|null}[]; license_seasons?:{title:string}[] };
 type Request = { id:string; member_id:string; current_contract_id:string|null; requested_salary:number; requested_duration_seasons:number; request_note:string|null; status:string; created_at:string; members?:{character_name:string|null;license:string|null}[] };
+type RenewalRound = { id:string; renewal_offer_id:string; proposed_by_member_id:string; annual_salary:number; duration_seasons:number; note:string|null; response:string; created_at:string };
 
 const cash=(value:number)=>"€ "+Number(value||0).toLocaleString("id-ID",{maximumFractionDigits:2});
 const licenseName=(value:string|null|undefined)=>String(value||"").trim().toUpperCase()==="A"?"Super License":String(value||"");
@@ -23,6 +24,12 @@ export default function TeamContractRenewal({session,isAdmin=false}:{session:Ses
  const [drivers,setDrivers]=useState<Driver[]>([]);
  const [offers,setOffers]=useState<Offer[]>([]);
  const [requests,setRequests]=useState<Request[]>([]);
+ const [rounds,setRounds]=useState<RenewalRound[]>([]);
+ const [ownerMemberId,setOwnerMemberId]=useState("");
+ const [counterId,setCounterId]=useState<string|null>(null);
+ const [counterSalary,setCounterSalary]=useState("");
+ const [counterDuration,setCounterDuration]=useState("1");
+ const [counterNote,setCounterNote]=useState("");
  const [salaryBands,setSalaryBands]=useState<SalaryBand[]>([]);
  const [driverId,setDriverId]=useState("");
  const [requestId,setRequestId]=useState("");
@@ -45,6 +52,7 @@ export default function TeamContractRenewal({session,isAdmin=false}:{session:Ses
   const own=profile.data?.member_id?await supabase.from("members").select("id,role,team_id,character_name").eq("id",profile.data.member_id).maybeSingle():{data:null,error:null};
   if(own.error){setNotice(own.error.message);setBusy(false);return;}
   const actor=(own.data||null) as Row|null;
+  setOwnerMemberId(String(actor?.id||""));
   const nextTeams=(teamRows.data||[]) as Row[];
   setTeams(nextTeams);
   const chosenTeam=actor?.role==="Owner"&&actor.team_id?String(actor.team_id):(isAdmin?(teamId||String(nextTeams[0]?.id||"")):"");
@@ -60,12 +68,15 @@ export default function TeamContractRenewal({session,isAdmin=false}:{session:Ses
    supabase.from("caleris_driver_contract_requests").select("id,member_id,current_contract_id,requested_salary,requested_duration_seasons,request_note,status,created_at,members(character_name,license)").eq("team_id",chosenTeam).order("created_at",{ascending:false}),
    supabase.from("caleris_driver_salary_bands").select("license_label,salary_min_eur,salary_max_eur").order("salary_min_eur")
   ]);
-  const err=contractRows.error||driverRows.error||offerRows.error||requestRows.error||bands.error;
+  const offerIds=(offerRows.data||[]).map((row:Row)=>row.id);
+  const roundRows=offerIds.length?await supabase.from("caleris_driver_renewal_negotiation_rounds").select("*").in("renewal_offer_id",offerIds).order("created_at",{ascending:true}):{data:[],error:null};
+  const err=contractRows.error||driverRows.error||offerRows.error||requestRows.error||bands.error||roundRows.error;
   if(err)setNotice(err.message);
   setContracts((contractRows.data||[]) as Contract[]);
   setDrivers((driverRows.data||[]) as Driver[]);
   setOffers((offerRows.data||[]) as Offer[]);
   setRequests((requestRows.data||[]) as Request[]);
+  setRounds((roundRows.data||[]) as RenewalRound[]);
   setSalaryBands((bands.data||[]) as SalaryBand[]);
   setBusy(false);
  },[session.user.id,isAdmin,teamId]);
@@ -76,6 +87,8 @@ export default function TeamContractRenewal({session,isAdmin=false}:{session:Ses
  const selectedContract=driverId?contractByDriver.get(driverId)||null:null;
  const selectedBand=salaryBands.find(row=>row.license_label.toLowerCase()===licenseName(selectedDriver?.license).toLowerCase())||null;
  const pendingRequests=requests.filter(row=>row.status==="pending");
+ const pendingOffers=offers.filter(row=>["offered","negotiating"].includes(row.status));
+ const latestRound=(offerId:string)=>rounds.filter(row=>row.renewal_offer_id===offerId).sort((a,b)=>new Date(b.created_at).getTime()-new Date(a.created_at).getTime())[0];
  const pendingOffers=offers.filter(row=>row.status==="offered");
  const chooseDriver=(id:string)=>{
   setDriverId(id);setRequestId("");
@@ -89,6 +102,27 @@ export default function TeamContractRenewal({session,isAdmin=false}:{session:Ses
   setRequestId(request.id);setDriverId(request.member_id);
   setSalary(String(request.requested_salary));setDuration(String(request.requested_duration_seasons));
   setNote(request.request_note||"");
+ };
+ const acceptRequest=async(request:Request)=>{
+  if(!supabase)return;setSaving(true);setNotice("");
+  const {error}=await supabase.rpc("team_owner_accept_driver_contract_request",{p_request_id:request.id,p_response_note:null});
+  setSaving(false);if(error){setNotice(error.message);return}
+  setNotice("Pengajuan Driver disetujui. Kontrak baru tercatat untuk season berikutnya.");await load();
+ };
+ const respondOffer=async(offer:Offer,action:"accept"|"reject"|"counter")=>{
+  if(!supabase)return;
+  const amount=Number(counterSalary),seasons=Number(counterDuration);
+  if(action==="counter"&&(!Number.isFinite(amount)||amount<=0||Math.round(amount*100)!==amount*100||seasons<1||seasons>5)){
+   setNotice("Gaji atau durasi counter-offer tidak valid.");return;
+  }
+  setSaving(true);setNotice("");
+  const {error}=await supabase.rpc("member_respond_driver_renewal_offer",{
+   p_offer_id:offer.id,p_action:action,p_proposed_salary:action==="counter"?amount:null,
+   p_duration_seasons:action==="counter"?seasons:null,p_note:action==="counter"?counterNote.trim()||null:null
+  });
+  setSaving(false);if(error){setNotice(error.message);return}
+  setNotice(action==="accept"?"Kesepakatan renewal diterima dan kontrak baru tercatat.":action==="reject"?"Penawaran renewal ditolak.":"Counter-offer Owner terkirim ke Driver.");
+  setCounterId(null);setCounterSalary("");setCounterDuration("1");setCounterNote("");await load();
  };
  const sendOffer=async()=>{
   if(!supabase||!driverId)return;
@@ -132,11 +166,11 @@ export default function TeamContractRenewal({session,isAdmin=false}:{session:Ses
    </section>
    <section className="workspace-card">
     <div className="section-title-row"><div><span className="section-eyebrow">INCOMING</span><h2>Driver contract requests</h2></div><span className="empty-tag">{pendingRequests.length} PENDING</span></div>
-    {pendingRequests.length?pendingRequests.map(request=><article className="team-renewal-record" key={request.id}><div><strong>{request.members?.[0]?.character_name||driverName(request.member_id)}</strong><small>{cash(request.requested_salary)} / year · {request.requested_duration_seasons} seasons · {new Date(request.created_at).toLocaleDateString("id-ID")}</small>{request.request_note&&<p>{request.request_note}</p>}</div><button type="button" className="action" disabled={saving} onClick={()=>chooseRequest(request)}>Review & offer</button></article>):<p className="muted">No pending requests.</p>}
+    {pendingRequests.length?pendingRequests.map(request=><article className="team-renewal-record" key={request.id}><div><strong>{request.members?.[0]?.character_name||driverName(request.member_id)}</strong><small>{cash(request.requested_salary)} / year · {request.requested_duration_seasons} seasons · {new Date(request.created_at).toLocaleDateString("id-ID")}</small>{request.request_note&&<p>{request.request_note}</p>}</div><div className="team-renewal-actions"><button type="button" className="action primary" disabled={saving} onClick={()=>void acceptRequest(request)}>ACC request</button><button type="button" className="action" disabled={saving} onClick={()=>chooseRequest(request)}>Negotiate</button><button type="button" className="action" disabled={saving} onClick={()=>void declineRequest(request)}>Reject</button></div></article>):<p className="muted">No pending requests.</p>}
    </section>
    <section className="workspace-card">
     <div className="section-title-row"><div><span className="section-eyebrow">NEGOTIATION HISTORY</span><h2>Contract offers</h2></div><button type="button" className="action" onClick={()=>void load()} disabled={busy}><RefreshCw size={14}/> Refresh</button></div>
-    {offers.length?offers.map(offer=><article className="team-renewal-record" key={offer.id}><div><strong>{offer.members?.[0]?.character_name||driverName(offer.member_id)} · {cash(offer.proposed_salary)} / year</strong><small>{offer.duration_seasons} seasons · {offer.license_seasons?.[0]?.title||"Upcoming season"} · {new Date(offer.created_at).toLocaleDateString("id-ID")}</small>{offer.offer_note&&<p>{offer.offer_note}</p>}</div><span className={"team-renewal-status status-"+offer.status}>{offer.status==="accepted"?<CheckCircle2 size={14}/>:offer.status==="offered"?<Clock3 size={14}/>:null}{offer.status.replaceAll("_"," ").toUpperCase()}</span></article>):<p className="muted">Belum ada penawaran kontrak.</p>}
+    {offers.length?offers.map(offer=>{const last=latestRound(offer.id);const canRespond=Boolean(last&&last.proposed_by_member_id!==ownerMemberId&&["offered","negotiating"].includes(offer.status));return <article className="team-renewal-record" key={offer.id}><div><strong>{offer.members?.[0]?.character_name||driverName(offer.member_id)} · {cash(last?.annual_salary??offer.proposed_salary)} / year</strong><small>{last?.duration_seasons??offer.duration_seasons} seasons · {offer.license_seasons?.[0]?.title||"Upcoming season"} · {offer.status.replaceAll("_"," ").toUpperCase()}</small>{last?.note&&<p>{last.note}</p>}<small>Riwayat proposal: {rounds.filter(r=>r.renewal_offer_id===offer.id).length} ronde</small></div><div className="team-renewal-offer-actions">{canRespond&&<><div className="team-renewal-actions"><button type="button" className="action primary" disabled={saving} onClick={()=>void respondOffer(offer,"accept")}>ACC</button><button type="button" className="action" disabled={saving} onClick={()=>{setCounterId(counterId===offer.id?null:offer.id);setCounterSalary(String(last?.annual_salary??offer.proposed_salary));setCounterDuration(String(last?.duration_seasons??offer.duration_seasons));setCounterNote("")}}>Negotiate</button><button type="button" className="action" disabled={saving} onClick={()=>void respondOffer(offer,"reject")}>Reject</button></div>{counterId===offer.id&&<div className="team-renewal-counter"><label>Gaji tahunan (€)<input type="number" min="0.01" step="0.01" value={counterSalary} onChange={e=>setCounterSalary(e.target.value)}/></label><label>Durasi kontrak<select value={counterDuration} onChange={e=>setCounterDuration(e.target.value)}>{[1,2,3,4,5].map(v=><option key={v} value={v}>{v} Season</option>)}</select></label><label>Catatan<textarea rows={2} maxLength={1000} value={counterNote} onChange={e=>setCounterNote(e.target.value)}/></label><button type="button" className="action primary" disabled={saving} onClick={()=>void respondOffer(offer,"counter")}>Kirim counter-offer</button></div>}</>}</div></article>}):<p className="muted">Belum ada penawaran kontrak.</p>}
    </section>
   </>}
  </section>;
