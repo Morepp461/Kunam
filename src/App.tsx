@@ -209,7 +209,7 @@ function Application(){
   <Route path="/caleris-intelligence" element={session&&!needsPaddockAccess?<PremiumIntelligence session={session}/>:<Navigate to={session?(needsPaddockAccess?"/paddock-access":"/dashboard"):"/"} replace/>}/>
   <Route path="/financial-centre" element={<Navigate to={session?(needsPaddockAccess?"/paddock-access":"/dashboard"):"/"} replace/>}/>
   <Route path="/race-checkin" element={session&&!needsPaddockAccess?<MemberRaceCheckIn session={session}/>:<Navigate to={session?(needsPaddockAccess?"/paddock-access":"/dashboard"):"/"} replace/>}/>
-  <Route path="/economy-guide" element={session&&!needsPaddockAccess?<Navigate to="/caleris-hub?section=economy" replace/>:<EconomyGuide/>}/>
+  <Route path="/economy-guide" element={session&&!needsPaddockAccess?<Navigate to="/caleris-hub?section=economy" replace/>:<EconomyGuide adsEnabled={!session}/>}/>
   <Route path="/help-center" element={<HelpCenter adsEnabled={!session}/>}/>
   <Route path="/user-guide" element={<UserGuide adsEnabled={!session}/>}/>
   <Route path="/transactions" element={<Navigate to="/economy-guide" replace/>}/>
@@ -259,7 +259,7 @@ function Application(){
   <Route path="/team/:teamId" element={<PublicTeamProfile/>}/>
    <Route path="/member-id/:memberCode" element={<PublicMemberId/>}/>
   <Route path="/account/settings" element={session&&!needsPaddockAccess?<AccountSettings session={session} profile={profile} profileReady={profileReady} onSaved={refreshProfile} theme={theme} setTheme={setTheme}/>:<Navigate to={session?"/paddock-access":"/"} replace/>}/>
-  <Route path="/about-us" element={session&&!needsPaddockAccess?<Navigate to="/caleris-hub?section=about" replace/>:<AboutUs/>}/>
+  <Route path="/about-us" element={session&&!needsPaddockAccess?<Navigate to="/caleris-hub?section=about" replace/>:<AboutUs adsEnabled={!session}/>}/>
   <Route path="/rules" element={<Rules/>}/>
   <Route path="/main-event/circuit-pool" element={session&&!needsPaddockAccess&&(isAdmin||panelAccess.main_event)?<CircuitPool/>:<Navigate to={session?(needsPaddockAccess?"/paddock-access":"/dashboard"):"/"} replace/>}/>
    <Route path="/fia-panel/circuit-pool-input" element={session&&!needsPaddockAccess&&(isAdmin||panelAccess.fia_panel)?<CircuitPoolInput/>:<Navigate to={session?(needsPaddockAccess?"/paddock-access":"/dashboard"):"/"} replace/>}/>
