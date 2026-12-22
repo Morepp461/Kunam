@@ -136,7 +136,7 @@ export default function UserGuide({ adsEnabled = true }: { adsEnabled?: boolean 
         ))}
       </section>
 
-      {adsEnabled && <AdSenseUnit slot="1235555430" label="User Guide"/>}
+      {adsEnabled && <AdSenseUnit slot="1235555430" label="User Guide" isAuthenticated={!adsEnabled}/>}
 
       <section className="user-guide-faq" id="guide-faq">
         <header><span className="section-eyebrow">HELP DESK · FAQ</span><h2>Pertanyaan yang sering diajukan</h2><p>Jawaban singkat untuk kendala penggunaan yang umum.</p></header>
