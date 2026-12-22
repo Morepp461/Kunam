@@ -8,6 +8,7 @@ const ADSENSE_APPROVED_PUBLIC_PATHS = new Set([
   "/economy-guide",
   "/help-center",
   "/privacy-policy",
+  "/rules",
   "/terms-and-conditions",
   "/user-guide",
 ]);
