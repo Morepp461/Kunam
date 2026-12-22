@@ -988,7 +988,9 @@ export class RaceSimulation {
       }
 
       state.elapsedMs += durationMs + (incident?.timeLossMs ?? 0);
-      if (incident && this.raceControlProfile) {
+      if (incident) {
+        // An incident is a simulation fact even when no race-control profile is configured.
+        // Race-control response is an optional, separately versioned consequence.
         appendEvent({
           type: "incident",
           driverId: state.driverId,
@@ -1001,23 +1003,25 @@ export class RaceSimulation {
           maintenanceCostEligible: incident.maintenanceCostEligible,
           retiresDriver: incident.retiresDriver
         });
-        const control = resolveRaceControl(incident, this.raceControlProfile);
-        appendEvent({
-          type: "race_control",
-          driverId: state.driverId,
-          lapNumber: state.lapCompleted + 1,
-          segmentId: segment.id,
-          simulationTimeMs: state.elapsedMs,
-          durationMs: control.durationMs,
-          incidentId: incident.id,
-          raceControlFlag: control.flag
-        });
-        if (control.flag !== "green" && control.durationMs > 0) {
-          stagedRaceControlFlags.push({
-            flag: control.flag,
+        if (this.raceControlProfile) {
+          const control = resolveRaceControl(incident, this.raceControlProfile);
+          appendEvent({
+            type: "race_control",
+            driverId: state.driverId,
+            lapNumber: state.lapCompleted + 1,
+            segmentId: segment.id,
+            simulationTimeMs: state.elapsedMs,
+            durationMs: control.durationMs,
             incidentId: incident.id,
-            expiresAtSimulationTimeMs: stagedSimulationClockMs + globalTickDurationMs + control.durationMs
+            raceControlFlag: control.flag
           });
+          if (control.flag !== "green" && control.durationMs > 0) {
+            stagedRaceControlFlags.push({
+              flag: control.flag,
+              incidentId: incident.id,
+              expiresAtSimulationTimeMs: stagedSimulationClockMs + globalTickDurationMs + control.durationMs
+            });
+          }
         }
       }
       appendEvent({
