@@ -33,6 +33,13 @@ export const ATTRIBUTE_INFLUENCE_CHANNELS = [
 export type AttributeInfluenceChannel = (typeof ATTRIBUTE_INFLUENCE_CHANNELS)[number];
 export type AttributeInfluenceWeights = Readonly<Partial<Record<AttributeInfluenceChannel, number>>>;
 
+export interface RaceEnvironmentalCalibration {
+  /** Milliseconds added per percentage point of tyre grip lost from 100%. */
+  readonly tyreGripLossMsPerGripPoint?: number;
+  /** Milliseconds added per percentage point of track grip lost from 100%. */
+  readonly weatherGripLossMsPerGripPoint?: number;
+}
+
 export interface RacePhysicsCalibrationProfile {
   readonly schemaVersion: typeof PHYSICS_CALIBRATION_SCHEMA_VERSION;
   readonly attributeSchemaVersion: typeof ATTRIBUTE_SCHEMA_VERSION;
@@ -45,6 +52,8 @@ export interface RacePhysicsCalibrationProfile {
   readonly attributes: Readonly<Record<string, AttributeInfluenceWeights>>;
   /** Optional effects not already folded into effective car/team attribute values. */
   readonly hqEffects: Readonly<Record<string, AttributeInfluenceWeights>>;
+  /** Optional, explicitly calibrated environmental-to-pace coupling. Omitted channels have no effect. */
+  readonly environmentalEffects?: RaceEnvironmentalCalibration;
   readonly carSetup?: CarSetupCalibration;
 }
 
@@ -187,6 +196,24 @@ export function validatePhysicsCalibrationProfile(
     }
   }
 
+  if (profile.environmentalEffects !== undefined) {
+    if (!isRecord(profile.environmentalEffects)) {
+      errors.push("environmentalEffects must be an object when supplied");
+    } else {
+      for (const key of ["tyreGripLossMsPerGripPoint", "weatherGripLossMsPerGripPoint"] as const) {
+        const value = profile.environmentalEffects[key];
+        if (value !== undefined && (!Number.isFinite(value) || value < 0 || value > 1_000_000)) {
+          errors.push(`environmentalEffects.${key} must be a finite non-negative calibration value`);
+        }
+      }
+      for (const key of Object.keys(profile.environmentalEffects)) {
+        if (!["tyreGripLossMsPerGripPoint", "weatherGripLossMsPerGripPoint"].includes(key)) {
+          errors.push(`Unknown environmental calibration channel: ${key}`);
+        }
+      }
+    }
+  }
+
   for (const [key, weights] of Object.entries(hqWeights)) {
     if (!key.trim()) {
       errors.push("HQ effect keys must not be empty");
@@ -275,6 +302,14 @@ function calculateSegmentPaceAdjustmentUnchecked(
   const wetGripAdjustment = context.weatherState
     ? context.weatherState.trackWetness * totals.wet_grip_per_point
     : 0;
+  const tyreGripLossAdjustment = context.tyreState && profile.environmentalEffects?.tyreGripLossMsPerGripPoint !== undefined
+    ? Math.max(0, 100 - context.tyreState.gripPercent) * profile.environmentalEffects.tyreGripLossMsPerGripPoint
+    : 0;
+  const weatherGripLossAdjustment = context.weatherState && profile.environmentalEffects?.weatherGripLossMsPerGripPoint !== undefined
+    ? Math.max(0, 100 - context.weatherState.gripPercent) * profile.environmentalEffects.weatherGripLossMsPerGripPoint
+    : 0;
+  if (context.drsActive && !segment.drsAvailable) throw new Error("DRS cannot be active outside a configured DRS-available segment");
+  if (context.ersActive && segment.ersAvailable !== true) throw new Error("ERS cannot be active where circuit capability is not explicitly available");
   const attackAdjustment = context.battleContext?.attackingGapMs !== undefined && segment.overtakingOpportunity
     ? -totals.overtake_advantage_per_point
     : 0;
@@ -289,9 +324,10 @@ function calculateSegmentPaceAdjustmentUnchecked(
     totals.high_speed_pace_ms_per_point * segment.highSpeedDemand +
     totals.traction_pace_ms_per_point * segment.tractionDemand +
     totals.braking_pace_ms_per_point * (segment.brakingDemand ?? 0) +
-    (segment.drsAvailable ? totals.drs_pace_ms_per_point : 0) +
-    (segment.ersAvailable ? totals.ers_efficiency_per_point : 0) +
-    tyreWearAdjustment + wetGripAdjustment + attackAdjustment + defenseAdjustment + consistencyAdjustment
+    (context.drsActive === true ? totals.drs_pace_ms_per_point : 0) +
+    (context.ersActive === true ? totals.ers_efficiency_per_point : 0) +
+    tyreWearAdjustment + wetGripAdjustment + tyreGripLossAdjustment + weatherGripLossAdjustment +
+    attackAdjustment + defenseAdjustment + consistencyAdjustment
   );
 }
 
