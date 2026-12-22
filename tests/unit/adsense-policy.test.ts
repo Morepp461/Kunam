@@ -69,5 +69,11 @@ describe("SPA route metadata source", () => {
     const html = readFileSync(new URL("../../index.html", import.meta.url), "utf8");
     expect(html).not.toContain('rel="canonical"');
     expect(html).not.toContain('property="og:url"');
+    const seo = readFileSync(new URL("../../src/SeoManager.tsx", import.meta.url), "utf8");
+    const prerender = readFileSync(new URL("../../scripts/prerender-public-seo.mjs", import.meta.url), "utf8");
+    expect(seo).not.toContain('"/rules": {');
+    expect(seo).not.toContain('"/main-event/regulation": {');
+    expect(prerender).not.toContain('path: "/rules"');
+    expect(prerender).not.toContain('path: "/main-event/regulation"');
   });
 });
