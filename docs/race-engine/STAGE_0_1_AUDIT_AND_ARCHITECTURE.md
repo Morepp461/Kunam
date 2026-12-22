@@ -686,3 +686,38 @@ Stage 2 may begin only after:
 - [x] No source code, SQL migration, Supabase data, Edge deployment, Vercel setting or official race state was changed in Stage 0–1.
 
 **Stage 0–1 conclusion:** complete as an audit and architecture/calibration design deliverable. The engine remains a Testing prototype and is not approved for official race activation.
+
+
+## A16. Live revalidation addendum — 22 December 2026
+
+This addendum rechecks the Stage 0 findings against the current `main` tree after the original audit. Current `main` is `26c4dfb24d88d5c232efc9a9fb4227d41507be9d`. The only commit after the audited application baseline `2a9fb99c1497322b4060e7830ee5541ab731af62` adds this audit report and its `point.md` checkpoint; the application source tree is unchanged.
+
+### Revalidated Testing runtime and data
+
+- The Testing `race-engine-test-service` remains ACTIVE at deployed version 23. Production has no deployment of this test-only Edge Function.
+- Exact deployed-to-repository content comparison confirms four mismatched deployed files: `index.ts`, `race-engine/circuit-geometry.ts`, `race-engine/hq.ts`, and `race-engine/test-profiles.ts`. The other 15 files present in the deployed function match the current repository copies exactly.
+- Testing counts remain: 7 sessions, 85 checkpoints, 4,709 events, 80 commands, 1 control event, 0 penalties, 4 projections, 10 circuits and 0 circuit revisions.
+- Session status remains 6 completed and 1 running. The running session is at tick 7/45, has no `last_error`, and its latest/only control event is `race_suspended` with `red_flag`. It must remain suspended until an authorized restart; do not clear or reset this test record as part of Stage 0–1.
+- Testing Cron `race-engine-test-background` is active with a 30-second schedule.
+- All seven `race_engine_test_*` tables have RLS enabled. Direct SELECT is denied to `anon` and `authenticated`; `service_role` has SELECT. This confirms the test-table direct-read boundary, not a complete penetration test.
+
+### Newly explicit Testing/Production circuit schema drift
+
+Both databases contain the earlier geometry-draft/provenance fields: `geometry_draft`, `source_provenance`, and `geometry_status`. However, Testing additionally has `circuit_geometry`, `geometry_revision`, and `circuit_kind` on `caleris_circuits` and exposes them through `caleris_circuit_pool`. Production does not have these three columns on the base table or view. The repository migration `20261120170000_race_engine_test_circuit_maker_revisions.sql` introduces these columns, the `caleris_circuit_revisions` table, and test-session circuit revision references; it is present in Testing's ledger and absent from Production's ledger. The previous audit correctly identified the revision-history migration as Testing-only, but did not spell out this base-table/view column gap.
+
+**Impact:** the immutable circuit revision/geometry bundle designed in Stage 1 cannot be sourced from the current Production Circuit Pool schema as-is. Do not apply the Testing-only migration to Production. Before Stage 4 official integration, design and review a separate additive production migration that exposes only the required approved circuit snapshot fields and does not create Testing tables or revision-history behavior unintentionally.
+
+### Supabase security-advisor clarification
+
+The current Supabase issue reports show 21 `Security Definer View` lint findings in each environment, including `public.caleris_circuit_pool`. The view is owned by `postgres`, has no `security_invoker` reloption, and grants SELECT to `authenticated` but not `anon`. This is a platform security-advisor finding affecting existing public-schema views, not a finding on the `race_engine_test_*` tables themselves. No unauthenticated exposure was established by the checks in this audit; nevertheless, the view's definer semantics and underlying data visibility require a focused security review before the view is expanded or used as a privileged official race-data boundary. This review is a P1 integration gate, not permission to alter unrelated views during Stage 0–1.
+
+### Updated Stage 0–1 conclusion
+
+- The four-file deployed Testing Edge drift remains confirmed and unchanged.
+- Production circuit geometry/revision schema parity is an explicit Stage 4 integration blocker; no production migration is authorized by this audit.
+- Existing Security Definer View lint findings are recorded as a separate P1 review item; they do not establish an exploit in the Race Engine test-table boundary.
+- No application source, migration, database data, Edge deployment, Vercel setting, or official race state was changed during this revalidation.
+
+## B16. Stage 1 integration-design clarification
+
+The host adapter must not assume that the current Production Circuit Pool exposes the full immutable geometry/revision bundle. It must validate the available schema and fail closed if the approved circuit geometry, provenance, revision identity or capability flags are unavailable. The production schema extension belongs to a separately reviewed, additive Stage 4 integration migration. Testing-only revision history and test-session references must remain Testing-only. The `caleris_circuit_pool` Security Definer View finding must be reviewed independently before any new privileged geometry fields are exposed through that view.
