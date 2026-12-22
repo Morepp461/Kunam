@@ -4,6 +4,10 @@ import { createCalibratedPerformanceModel } from "./calibration";
 import type { RacePhysicsCalibrationProfile } from "./calibration";
 import type { RaceEntrantSnapshot } from "./contracts";
 import type { SegmentPerformanceContext } from "./simulation";
+import { createIncidentModel } from "./incidents";
+import type { IncidentCalibrationProfile } from "./incidents";
+import { createSyntheticRaceFixture } from "./synthetic-fixture";
+import { RaceSimulation } from "./simulation";
 
 const attributes = Object.fromEntries(RACE_ATTRIBUTE_DEFINITIONS.map(({ id }) => {
   if (id === "driver.aggression") return [id, { overtake_advantage_per_point: 0.01 }];
@@ -143,16 +147,15 @@ describe("calibrated environmental and deployment effects", () => {
 });
 
 describe("incident facts without an optional race-control profile", () => {
-  it("persists incidents and retirement outcomes even when race control is not configured", async () => {
-    const { INCIDENT_TYPES, createIncidentModel } = await import("./incidents");
-    const { createSyntheticRaceFixture } = await import("./synthetic-fixture");
-    const { RaceSimulation } = await import("./simulation");
-    const incidents = Object.fromEntries(INCIDENT_TYPES.map((type) => [type, {
-      baseRatePerKm: type === "engine_failure" ? 100 : 0,
-      attributeRatePerPoint: {},
-      timeLossMs: 1000,
-      ...(type === "engine_failure" ? { retiresDriver: true } : {})
-    }]));
+  it("persists incidents and retirement outcomes even when race control is not configured", () => {
+    const incidents: IncidentCalibrationProfile["incidents"] = {
+      spin: { baseRatePerKm: 0, attributeRatePerPoint: {}, timeLossMs: 1000 },
+      off_track: { baseRatePerKm: 0, attributeRatePerPoint: {}, timeLossMs: 1000 },
+      collision: { baseRatePerKm: 0, attributeRatePerPoint: {}, timeLossMs: 1000 },
+      crash: { baseRatePerKm: 0, attributeRatePerPoint: {}, timeLossMs: 1000 },
+      mechanical_failure: { baseRatePerKm: 0, attributeRatePerPoint: {}, timeLossMs: 1000 },
+      engine_failure: { baseRatePerKm: 100, attributeRatePerPoint: {}, timeLossMs: 1000, retiresDriver: true }
+    };
     const incidentModel = createIncidentModel({
       schemaVersion: 1,
       id: "incident-without-control-test",
