@@ -5857,3 +5857,26 @@ Stage 6 is approved as exactly three sequential implementation batches. The deta
 - [x] No application source, SQL migration, database data, Edge deployment, Vercel setting, or official race state was changed.
 
 **Revalidation status:** Stage 0–1 audit/design remains COMPLETE. Newly confirmed schema/security boundaries are documented as future integration gates; they do not authorize Stage 2/4 implementation or Production changes.
+
+
+## Race Engine — Stage 2 core completion and Stage 3 handoff (23 December 2026)
+
+**Branch:** `feat/race-engine-stage-2-core-completion-20261223`  
+**Pull request:** #516 (draft, not merged)  
+**Report:** `docs/race-engine/STAGE_2_CORE_COMPLETION.md`  
+**Code-validation commit:** `7e60983f7b6a09b525a6726e6d2807ac47072c7f`  
+**CI:** run `51170395038` — SUCCESS (71 workflow steps; 50 test files / 283 tests passed).
+
+- [x] Completed the approved Stage 2 core changes without rebuilding existing Race Engine modules.
+- [x] Added explicit calibrated pace coupling for tyre grip, track/weather grip and circuit segment grip factor. Missing coefficients remain no-op; invalid or unknown calibration values fail validation.
+- [x] Added regression coverage for tyre surface temperature → wear → grip → pace.
+- [x] DRS/ERS effects now require explicit active runtime state; circuit availability alone never activates them. Unsupported activation fails closed.
+- [x] Incident facts, time loss and retirement outcomes persist independently of the optional race-control response profile.
+- [x] Updated the existing ERS calibration regression to require explicit activation.
+- [x] Browser/Edge source parity and Deno type checks pass. Changed Edge mirror modules retain Deno-compatible import extensions.
+- [x] Deployed Testing-only `race-engine-test-service` version 25 with JWT verification enabled. All 19 deployed files match the corresponding branch source exactly.
+- [x] Rechecked Testing data counts after deployment: 7 sessions, 85 checkpoints, 4,709 events, 80 commands, 1 control event, 0 penalties and 4 projections. No existing session or race data was modified.
+- [x] No SQL migration, Production Supabase change, Production Edge deployment, Vercel environment change, official race activation or unrelated scope change.
+- [ ] D-03 DRS rules, D-04 ERS energy rules, overtake/pass lifecycle thresholds, D-05 production coefficients, D-06 tyre rules, D-07 weather transition distribution, D-08 incident calibration and D-16 statistical targets remain UNRESOLVED. They remain fail-closed; no guessed production values were introduced.
+
+**Stage 2 handoff status:** READY FOR STAGE 3 in Testing scope. Stage 3 may branch from this implementation branch. The unresolved rules above still block official race activation and production physics certification.

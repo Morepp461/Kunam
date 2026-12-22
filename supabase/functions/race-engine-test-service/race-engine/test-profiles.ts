@@ -87,6 +87,13 @@ export function createRaceEngineTestModels(
       aero_power_bonus: { high_speed_pace_ms_per_point: -0.002 },
       pit_stop_efficiency_bonus: { pit_stop_time_ms_per_point: -25 }
     },
+    environmentalEffects: {
+      // Synthetic-only sensitivity values. These are not production calibration.
+      tyreGripLossMsPerGripPoint: 0.2,
+      weatherGripLossMsPerGripPoint: 0.3,
+      circuitGripFactorBaseline: 1,
+      circuitGripFactorMsPerUnit: 10
+    },
     carSetup: carSetupCalibration
   };
   const performanceModel = createCalibratedPerformanceModel(performanceProfile);
