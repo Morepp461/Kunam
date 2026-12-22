@@ -73,7 +73,7 @@ export default function HelpCenter({ adsEnabled = true }: { adsEnabled?: boolean
         </div>
       </section>
 
-      {adsEnabled && <AdSenseUnit slot="1235555430" label="Help Center"/>}
+      {adsEnabled && <AdSenseUnit slot="1235555430" label="Help Center" isAuthenticated={!adsEnabled}/>}
 
       <section className="help-center-faq" aria-label="Pertanyaan umum">
         <header><span className="section-eyebrow">QUICK ANSWERS</span><h2>Pertanyaan yang sering diajukan</h2></header>
