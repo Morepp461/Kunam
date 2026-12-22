@@ -1,12 +1,12 @@
 import {
   ATTRIBUTE_SCHEMA_VERSION,
   RACE_ATTRIBUTE_DEFINITIONS
-} from "./attributes";
-import type { JsonValue, RaceEntrantSnapshot } from "./contracts";
-import type { SegmentPerformanceContext, SegmentPerformanceModel } from "./simulation";
-import { CAR_SETUP_KEYS, validateCarSetupSnapshot } from "./setup";
-import type { CarSetupCalibration, CarSetupKey } from "./setup";
-import { RACE_HQ_EFFECT_KEYS } from "./hq";
+} from "./attributes.ts";
+import type { JsonValue, RaceEntrantSnapshot } from "./contracts.ts";
+import type { SegmentPerformanceContext, SegmentPerformanceModel } from "./simulation.ts";
+import { CAR_SETUP_KEYS, validateCarSetupSnapshot } from "./setup.ts";
+import type { CarSetupCalibration, CarSetupKey } from "./setup.ts";
+import { RACE_HQ_EFFECT_KEYS } from "./hq.ts";
 
 export const PHYSICS_CALIBRATION_SCHEMA_VERSION = 2;
 
