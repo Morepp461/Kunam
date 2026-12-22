@@ -74,7 +74,7 @@ const experience = [
   },
 ];
 
-export default function AboutUs() {
+export default function AboutUs({ adsEnabled = true }: { adsEnabled?: boolean }) {
   return (
     <main className="about-page">
       <section className="about-hero">
@@ -200,7 +200,7 @@ export default function AboutUs() {
           </a>
         </div>
       </section>
-      <AdSenseUnit slot="1235555430" label="About Us"/>
+      <AdSenseUnit slot="1235555430" label="About Us" enabled={adsEnabled} isAuthenticated={!adsEnabled}/>
       <div className="about-footnote"><CalendarDays size={15}/> VREEO.ID · ESTABLISHED 22 MAY 2026 <span/><Globe2 size={15}/> MADE FOR THE COMMUNITY</div>
     </main>
   );
