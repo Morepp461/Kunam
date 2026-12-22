@@ -24,10 +24,6 @@ const PUBLIC_PAGES: Record<string, PageMetadata> = {
     title: "Caleris Zwei Division | CALERIS MASTERS",
     description: "Explore the CALERIS MASTERS Zwei division, including its competition calendar, race results, driver rankings, team standings and statistics.",
   },
-  "/main-event/regulation": {
-    title: "Competition Regulations | CALERIS MASTERS",
-    description: "Visit the CALERIS MASTERS regulation hub for official sporting rules and competition regulations organised by season and division.",
-  },
   "/main-event/newsroom": {
     title: "Caleris Newsroom | CALERIS MASTERS",
     description: "Read official CALERIS MASTERS announcements, published race results, paddock updates and public team stories.",
