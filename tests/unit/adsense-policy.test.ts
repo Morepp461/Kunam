@@ -8,7 +8,6 @@ describe("AdSense page eligibility", () => {
       "/about-us",
       "/economy-guide",
       "/help-center",
-      "/rules",
       "/user-guide",
     ]) {
       expect(isAdSenseEligiblePage(path, false), path).toBe(true);
@@ -37,6 +36,7 @@ describe("AdSense page eligibility", () => {
       "/login",
       "/privacy-policy",
       "/terms-and-conditions",
+      "/rules",
       "/not-a-real-page",
     ]) {
       expect(isAdSenseEligiblePage(path, false), path).toBe(false);
