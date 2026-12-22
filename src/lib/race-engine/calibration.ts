@@ -38,6 +38,9 @@ export interface RaceEnvironmentalCalibration {
   readonly tyreGripLossMsPerGripPoint?: number;
   /** Milliseconds added per percentage point of track grip lost from 100%. */
   readonly weatherGripLossMsPerGripPoint?: number;
+  /** Reference grip factor and milliseconds per factor unit for circuit-surface grip. */
+  readonly circuitGripFactorBaseline?: number;
+  readonly circuitGripFactorMsPerUnit?: number;
 }
 
 export interface RacePhysicsCalibrationProfile {
@@ -200,16 +203,24 @@ export function validatePhysicsCalibrationProfile(
     if (!isRecord(profile.environmentalEffects)) {
       errors.push("environmentalEffects must be an object when supplied");
     } else {
-      for (const key of ["tyreGripLossMsPerGripPoint", "weatherGripLossMsPerGripPoint"] as const) {
+      for (const key of ["tyreGripLossMsPerGripPoint", "weatherGripLossMsPerGripPoint", "circuitGripFactorBaseline", "circuitGripFactorMsPerUnit"] as const) {
         const value = profile.environmentalEffects[key];
         if (value !== undefined && (typeof value !== "number" || !Number.isFinite(value) || value < 0 || value > 1_000_000)) {
           errors.push(`environmentalEffects.${key} must be a finite non-negative calibration value`);
         }
       }
       for (const key of Object.keys(profile.environmentalEffects)) {
-        if (!["tyreGripLossMsPerGripPoint", "weatherGripLossMsPerGripPoint"].includes(key)) {
+        if (!["tyreGripLossMsPerGripPoint", "weatherGripLossMsPerGripPoint", "circuitGripFactorBaseline", "circuitGripFactorMsPerUnit"].includes(key)) {
           errors.push(`Unknown environmental calibration channel: ${key}`);
         }
+      }
+      const hasCircuitBaseline = profile.environmentalEffects.circuitGripFactorBaseline !== undefined;
+      const hasCircuitCoefficient = profile.environmentalEffects.circuitGripFactorMsPerUnit !== undefined;
+      if (hasCircuitBaseline !== hasCircuitCoefficient) {
+        errors.push("Circuit grip factor baseline and coefficient must be supplied together");
+      }
+      if (hasCircuitBaseline && profile.environmentalEffects.circuitGripFactorBaseline === 0) {
+        errors.push("Circuit grip factor baseline must be positive");
       }
     }
   }
@@ -308,6 +319,10 @@ function calculateSegmentPaceAdjustmentUnchecked(
   const weatherGripLossAdjustment = context.weatherState && profile.environmentalEffects?.weatherGripLossMsPerGripPoint !== undefined
     ? Math.max(0, 100 - context.weatherState.gripPercent) * profile.environmentalEffects.weatherGripLossMsPerGripPoint
     : 0;
+  const circuitGripAdjustment = profile.environmentalEffects?.circuitGripFactorBaseline !== undefined &&
+    profile.environmentalEffects.circuitGripFactorMsPerUnit !== undefined
+    ? (profile.environmentalEffects.circuitGripFactorBaseline - segment.gripFactor) * profile.environmentalEffects.circuitGripFactorMsPerUnit
+    : 0;
   if (context.drsActive && !segment.drsAvailable) throw new Error("DRS cannot be active outside a configured DRS-available segment");
   if (context.ersActive && segment.ersAvailable !== true) throw new Error("ERS cannot be active where circuit capability is not explicitly available");
   const attackAdjustment = context.battleContext?.attackingGapMs !== undefined && segment.overtakingOpportunity
@@ -326,7 +341,7 @@ function calculateSegmentPaceAdjustmentUnchecked(
     totals.braking_pace_ms_per_point * (segment.brakingDemand ?? 0) +
     (context.drsActive === true ? totals.drs_pace_ms_per_point : 0) +
     (context.ersActive === true ? totals.ers_efficiency_per_point : 0) +
-    tyreWearAdjustment + wetGripAdjustment + tyreGripLossAdjustment + weatherGripLossAdjustment +
+    tyreWearAdjustment + wetGripAdjustment + tyreGripLossAdjustment + weatherGripLossAdjustment + circuitGripAdjustment +
     attackAdjustment + defenseAdjustment + consistencyAdjustment
   );
 }
