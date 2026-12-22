@@ -43,14 +43,25 @@ describe("AdSense page eligibility", () => {
     }
   });
 
-  it("never allows AdSense for authenticated sessions", () => {
+  it("allows authenticated visitors on approved public pages", () => {
     for (const path of [
       "/about-us",
       "/economy-guide",
       "/help-center",
-      "/privacy-policy",
-      "/terms-and-conditions",
       "/user-guide",
+    ]) {
+      expect(isAdSenseEligiblePage(path, true), path).toBe(true);
+    }
+  });
+
+  it("keeps authenticated visitors excluded from game and private routes", () => {
+    for (const path of [
+      "/main-event",
+      "/driver-center",
+      "/team-center",
+      "/fia",
+      "/dashboard",
+      "/admin",
     ]) {
       expect(isAdSenseEligiblePage(path, true), path).toBe(false);
     }
