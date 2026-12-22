@@ -2,30 +2,30 @@ import {
   createImmutableRaceStartSnapshot,
   RACE_ENGINE_VERSION,
   validateRaceStartSnapshot
-} from "./contracts.ts";
+} from "./contracts";
 import type {
   CircuitSegmentSnapshot,
   JsonValue,
   RaceEntrantSnapshot,
   RaceStartSnapshot
-} from "./contracts.ts";
-import { SeededRandom } from "./random.ts";
-import type { RandomGeneratorState } from "./random.ts";
+} from "./contracts";
+import { SeededRandom } from "./random";
+import type { RandomGeneratorState } from "./random";
 import {
   advanceTyreState,
   createInitialTyreState,
   createTyreSegmentInput,
   getTyreSegmentEnvironment,
   replaceTyreSet
-} from "./tyres.ts";
-import { TYRE_COMPOUNDS } from "./tyres.ts";
-import type { TyreSimulationModel, TyreState } from "./tyres.ts";
-import { advanceWeatherState, createInitialWeatherState, getWeatherInput } from "./weather.ts";
-import type { WeatherSimulationModel, WeatherState } from "./weather.ts";
-import { choosePitDecision } from "./pit-strategy.ts";
-import type { PitStrategyModel } from "./pit-strategy.ts";
-import { evaluateSegmentIncident, resolveRaceControl, validateRaceControlProfile } from "./incidents.ts";
-import type { IncidentModel, RaceControlProfile, RaceControlFlag, IncidentType } from "./incidents.ts";
+} from "./tyres";
+import { TYRE_COMPOUNDS } from "./tyres";
+import type { TyreSimulationModel, TyreState } from "./tyres";
+import { advanceWeatherState, createInitialWeatherState, getWeatherInput } from "./weather";
+import type { WeatherSimulationModel, WeatherState } from "./weather";
+import { choosePitDecision } from "./pit-strategy";
+import type { PitStrategyModel } from "./pit-strategy";
+import { evaluateSegmentIncident, resolveRaceControl, validateRaceControlProfile } from "./incidents";
+import type { IncidentModel, RaceControlProfile, RaceControlFlag, IncidentType } from "./incidents";
 
 export const SIMULATION_CHECKPOINT_SCHEMA_VERSION = 6;
 export const WEATHER_SIMULATION_CHECKPOINT_SCHEMA_VERSION = 4;
@@ -53,6 +53,10 @@ export interface SegmentPerformanceContext {
   readonly tyreState: TyreState | null;
   readonly weatherState?: WeatherState | null;
   readonly battleContext?: { readonly attackingGapMs?: number; readonly defendingGapMs?: number };
+  /** Explicit runtime state; DRS-zone availability alone never activates DRS. */
+  readonly drsActive?: boolean;
+  /** Explicit runtime state; circuit ERS capability alone never activates deployment. */
+  readonly ersActive?: boolean;
   readonly consistencySample?: number;
   readonly simulationClockMs?: number;
   readonly activeRaceControlFlags?: readonly ActiveRaceControlFlag[];
@@ -984,7 +988,9 @@ export class RaceSimulation {
       }
 
       state.elapsedMs += durationMs + (incident?.timeLossMs ?? 0);
-      if (incident && this.raceControlProfile) {
+      if (incident) {
+        // An incident is a simulation fact even when no race-control profile is configured.
+        // Race-control response is an optional, separately versioned consequence.
         appendEvent({
           type: "incident",
           driverId: state.driverId,
@@ -997,23 +1003,25 @@ export class RaceSimulation {
           maintenanceCostEligible: incident.maintenanceCostEligible,
           retiresDriver: incident.retiresDriver
         });
-        const control = resolveRaceControl(incident, this.raceControlProfile);
-        appendEvent({
-          type: "race_control",
-          driverId: state.driverId,
-          lapNumber: state.lapCompleted + 1,
-          segmentId: segment.id,
-          simulationTimeMs: state.elapsedMs,
-          durationMs: control.durationMs,
-          incidentId: incident.id,
-          raceControlFlag: control.flag
-        });
-        if (control.flag !== "green" && control.durationMs > 0) {
-          stagedRaceControlFlags.push({
-            flag: control.flag,
+        if (this.raceControlProfile) {
+          const control = resolveRaceControl(incident, this.raceControlProfile);
+          appendEvent({
+            type: "race_control",
+            driverId: state.driverId,
+            lapNumber: state.lapCompleted + 1,
+            segmentId: segment.id,
+            simulationTimeMs: state.elapsedMs,
+            durationMs: control.durationMs,
             incidentId: incident.id,
-            expiresAtSimulationTimeMs: stagedSimulationClockMs + globalTickDurationMs + control.durationMs
+            raceControlFlag: control.flag
           });
+          if (control.flag !== "green" && control.durationMs > 0) {
+            stagedRaceControlFlags.push({
+              flag: control.flag,
+              incidentId: incident.id,
+              expiresAtSimulationTimeMs: stagedSimulationClockMs + globalTickDurationMs + control.durationMs
+            });
+          }
         }
       }
       appendEvent({
