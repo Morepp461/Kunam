@@ -224,7 +224,7 @@ RLS is enabled on the test tables. Browser roles have no direct table privileges
 
 ### Deployment drift — confirmed
 
-The active Testing Edge Function is deployed as version 23. A direct content comparison with the audited GitHub `main` source found three differences:
+The active Testing Edge Function is deployed as version 23. A direct content comparison with the audited GitHub `main` source found four differing files:
 
 | Deployed file | Difference from current GitHub source |
 |---|---|
@@ -541,7 +541,7 @@ Logical persistence entities:
 - Rebuildable timing/telemetry projection.
 - Official result linkage/version reference.
 
-Keep the existing Testing `race_engine_test_*` tables for test infrastructure. Do not rename/delete them during Stage 2. Before official production persistence, map the logical entities against existing `caleris_race_input_sessions`, race-result drafts, `caler​​is_race_results` and result-entry structures. Add only the minimum required production schema through reviewed additive migrations. Do not create a duplicate official results table.
+Keep the existing Testing `race_engine_test_*` tables for test infrastructure. Do not rename/delete them during Stage 2. Before official production persistence, map the logical entities against existing `caleris_race_input_sessions`, race-result drafts, `caleris_race_results` and result-entry structures. Add only the minimum required production schema through reviewed additive migrations. Do not create a duplicate official results table.
 
 ### Atomic commit contract
 
