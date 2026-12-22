@@ -211,6 +211,10 @@ export default function CalerisIntelligence({ session, scope }: { session: Sessi
 
   const sendRenewal = async () => {
     if (!supabase || (!form.request_id && !form.contract_id) || !form.duration_seasons) return;
+    const targetMemberId=contracts.find(c=>c.id===form.contract_id)?.member_id;
+    if(!form.request_id&&requests.some(r=>r.member_id===targetMemberId&&r.status==="pending")){
+      setNotice("Driver memiliki pengajuan kontrak yang masih menunggu. Gunakan aksi Negosiasi pada pengajuan tersebut.");return;
+    }
     setSaving(true); setNotice("");
     const requestId = String(form.request_id || "");
     const { error } = requestId
