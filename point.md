@@ -5819,3 +5819,24 @@ Stage 6 is approved as exactly three sequential implementation batches. The deta
 - Vercel Production deployment `dpl_GjPvyb4dUhz9ZLTkj4kdHVrohyb1` is **READY** for merge commit `476479abf31907ea81b8056596ba10de8ba3ad5f`. Apex domain `calerismasters.com` maps to this deployment; `www.calerismasters.com` redirects to apex.
 - Vercel Preview and Production `VITE_SUPABASE_URL` remain `https://vxwvhyyvoipjwucbrvlu.supabase.co` (Testing Supabase). No Vercel environment variables were changed.
 - Batch 3 is complete and ready for the next Stage 6 scope. No Race Engine changes or unrelated feature work were included.
+
+
+---
+
+## Race Engine — Stage 0–1 completion (22 December 2026)
+
+**Branch:** `docs/race-engine-stage-0-1-audit-architecture-20261222`  
+**Audit/design report:** `docs/race-engine/STAGE_0_1_AUDIT_AND_ARCHITECTURE.md`
+
+- [x] Stage 0 Complete Audit completed against repository main commit `2a9fb99c1497322b4060e7830ee5541ab731af62`.
+- [x] Stage 1 Architecture and Calibration Design completed. No unverified numeric formula was invented; unresolved formulas and rules remain explicitly marked `UNRESOLVED`.
+- [x] Confirmed the existing 29-module Race Engine domain prototype, 24 stable attributes, deterministic segment kernel, checkpoint/recovery, synthetic model profiles, circuit tooling, race-control policies, timing projection and segment-level replay.
+- [x] Confirmed current official-race blockers: production calibration absent; qualifying/sprint session state machine incomplete; tyre/weather grip coupling incomplete; DRS/ERS stateful behavior incomplete; overtake/pass event lifecycle incomplete; full safety procedures and official result adapter not wired; managed 10-session load/recovery not proven.
+- [x] Found deployed Testing Edge drift in four files: `index.ts`, `race-engine/circuit-geometry.ts`, `race-engine/hq.ts`, and `race-engine/test-profiles.ts`. Repository parity CI does not verify the live deployed function. Corrective deployment is reserved for the Testing-only Stage 2 entry gate.
+- [x] Reconciled the old Phase 5 Pit Crew Training Center note against later `team_hq_full_engine_integration` migration: current Testing and Production configuration has `pit_stop_efficiency_bonus` values 1–8. This is configuration evidence, not production physics calibration.
+- [x] Supabase Testing Race Engine data remains unchanged: 7 sessions, 85 checkpoints, 4,709 events, 80 commands, 1 control event, 0 penalties, 4 projections, 10 circuits and 0 circuit revisions.
+- [x] Confirmed the active Testing Cron → Edge dispatch is operational; one remaining test session is suspended by a persisted red flag and must not advance before authorized restart.
+- [x] Confirmed current Caleris CI run #8506 succeeded and main production Vercel deployment is READY. These checks do not establish physics accuracy or official race readiness.
+- [x] No application source code, database migration/data, deployed Edge Function, Vercel environment setting, production race record or official race activation was changed in Stage 0–1.
+
+**Stage 0–1 status:** COMPLETE as audit and design deliverables. Race Engine remains a Testing prototype; Stage 2 must begin from the documented entry gates. Official race activation remains disabled.
