@@ -90,7 +90,9 @@ export function createRaceEngineTestModels(
     environmentalEffects: {
       // Synthetic-only sensitivity values. These are not production calibration.
       tyreGripLossMsPerGripPoint: 0.2,
-      weatherGripLossMsPerGripPoint: 0.3
+      weatherGripLossMsPerGripPoint: 0.3,
+      circuitGripFactorBaseline: 1,
+      circuitGripFactorMsPerUnit: 10
     },
     carSetup: carSetupCalibration
   };
