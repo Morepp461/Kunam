@@ -141,6 +141,15 @@ describe("calibrated environmental and deployment effects", () => {
       .toBeGreaterThan(model.calculateAdjustmentMs(context({ tyreState: optimalTyres })));
   });
 
+  it("uses the explicitly calibrated circuit grip factor in segment pace", () => {
+    expect(model.calculateAdjustmentMs(context({
+      segment: { ...segment, gripFactor: 0.8 }
+    }))).toBeCloseTo(2, 8);
+    expect(model.calculateAdjustmentMs(context({
+      segment: { ...segment, gripFactor: 1.2 }
+    }))).toBeCloseTo(-2, 8);
+  });
+
   it("does not mistake DRS/ERS circuit availability for active deployment", () => {
     expect(model.calculateAdjustmentMs(context())).toBe(0);
   });
