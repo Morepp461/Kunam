@@ -23,9 +23,9 @@ These finalized public routes are included in both the sitemap and the prerender
 - /help-center
 - /rules
 
-The existing public `/privacy-policy` and `/terms-and-conditions` placeholder routes also remain in the sitemap and receive their established route metadata to preserve the repository's legal-route contract. They are not part of the prerender allowlist and their legal content is not represented as finalized.
+The public `/privacy-policy` and `/terms-and-conditions` routes remain in the sitemap and now receive dedicated prerendered legal content and route metadata. These legal pages are crawlable but intentionally excluded from AdSense inventory.
 
-Privacy Policy and Terms and Conditions remain public placeholder routes per the existing repository contract and remain listed in the sitemap. Their content should be finalized before they are treated as substantive reference material.
+Privacy Policy and Terms and Conditions contain public legal information. They are not advertising landing pages and must remain ad-free.
 
 ## Private and non-indexable routes
 
@@ -35,7 +35,7 @@ These paths receive X-Robots-Tag noindex headers and private no-store cache head
 
 ## SEO implementation
 
-- Vite build emits route-specific HTML snapshots for the fixed public routes with unique title, description, canonical URL, Open Graph metadata, Twitter metadata, visible semantic text, and JSON-LD.
+- Vite build emits route-specific HTML snapshots for the fixed public routes with unique title, description, canonical URL, Open Graph metadata, Twitter metadata, visible semantic text, and JSON-LD. About Us, User Guide, Economy Guide, Help Center, and Official Rules prerender page-specific explanatory copy rather than generic two-paragraph placeholders.
 - The React application continues to hydrate into the same root element for normal browser use.
 - Organization and WebSite entities use CALERIS MASTERS as the primary public identity. Per-page WebPage and BreadcrumbList data is included where applicable.
 - Sitemap contains the fixed public route list plus the two established public legal placeholder routes. Dynamic member/team identifiers are intentionally not enumerated.
