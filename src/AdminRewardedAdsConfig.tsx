@@ -23,7 +23,7 @@ export default function AdminRewardedAdsConfig(){
  const testAd=async()=>{
   const networkCode=network.trim();
   const path=adUnit.trim();
-  if(!/^\\d{6,15}$/.test(networkCode)||!path.startsWith(`/${networkCode}/`)){
+  if(!/^\d{6,15}$/.test(networkCode)||!path.startsWith(`/${networkCode}/`)){
    setTestMessage("Network Code tidak cocok dengan awalan Ad Unit Path. Uji iklan diblokir.");
    return;
   }
@@ -38,7 +38,7 @@ export default function AdminRewardedAdsConfig(){
  };
  const save=async()=>{
   if(!supabase||!config)return;
-  if(network.trim()&&!/^\\d{6,15}$/.test(network.trim())){setNotice("Network Code harus berupa 6–15 digit.");return;}
+  if(network.trim()&&!/^\d{6,15}$/.test(network.trim())){setNotice("Network Code harus berupa 6–15 digit.");return;}
   if(adUnit.trim()&&(!network.trim()||!adUnit.trim().startsWith(`/${network.trim()}/`))){setNotice("Awalan Ad Unit Path harus sama persis dengan Network Code.");return;}
   const parsed=rewards.map(Number);
   if(parsed.some(x=>!Number.isFinite(x)||x<=0||Math.round(x*100)!==x*100)){setNotice("Reward harus lebih besar dari nol dan maksimal dua angka desimal.");return;}
