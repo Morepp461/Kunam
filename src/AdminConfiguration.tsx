@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { FormEvent } from "react";
-import { ArrowLeft, Check, Clock3, FilePlus2, History, Layers3, Pencil, Plus, Save, ShieldCheck, ShoppingBag, Trash2, X } from "lucide-react";
+import { ArrowLeft, Check, Clock3, FilePlus2, History, Layers3, Pencil, PlayCircle, Plus, Save, ShieldCheck, ShoppingBag, Trash2, X } from "lucide-react";
 import { Link } from "react-router-dom";
 import type { Session } from "@supabase/supabase-js";
 import { supabase } from "./lib/supabase";
@@ -162,6 +162,7 @@ export default function AdminConfiguration({ session }: { session: Session }) {
     <div className="config-heading">
       <div><p className="config-eyebrow">ADMIN CONTROL · SYSTEM SETTINGS</p><h1>Configuration Center</h1><p>Kelola ketentuan CALERIS dari website. Nilai dan nominal tidak ditanam di source code.</p></div>
       <span className="config-admin-mark"><ShieldCheck size={16}/> ADMIN ONLY</span>
+      <Link className="action" to="/admin/rewarded-ads"><PlayCircle size={15}/> Rewarded Ads</Link>
       <Link className="action" to="/admin/shop"><ShoppingBag size={15}/> Shop & Premium</Link>
     </div>
     <div className="config-category-grid">

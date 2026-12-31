@@ -33,3 +33,9 @@ verify_jwt = true
 # The webhook endpoint validates Midtrans signatures and transaction status in-function.
 [functions.midtrans-hq-shop]
 verify_jwt = false
+
+
+# GAM rewarded-web SSV callbacks are unauthenticated Google GET webhooks.
+# The handler only records raw callbacks as unverified; it never grants rewards.
+[functions.gam-rewarded-ssv]
+verify_jwt = false
