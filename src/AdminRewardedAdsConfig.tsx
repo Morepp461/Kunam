@@ -32,7 +32,10 @@ export default function AdminRewardedAdsConfig(){
    const result=await showGAMRewardedAd(path,()=>setTestMessage("GPT mengirim rewardedSlotGranted. Ini hanya event browser, bukan verifikasi SSV dan tidak memberikan saldo."));
    if(result==="granted")setTestMessage("Event rewardedSlotGranted diterima. Periksa callback SSV di inbox. Tidak ada saldo yang diberikan.");
    else if(result==="closed")setTestMessage("Iklan ditutup sebelum reward event. Tidak ada saldo yang diberikan.");
-   else setTestMessage("Slot rewarded tidak tersedia pada perangkat atau jaringan ini. Tidak ada saldo yang diberikan.");
+   else if(result==="unsupported")setTestMessage("Perangkat atau halaman ini tidak mendukung rewarded web. Periksa browser, viewport, dan zoom. Tidak ada saldo yang diberikan.");
+   else if(result==="no_fill")setTestMessage("GPT berhasil meminta iklan, tetapi GAM tidak mengisi slot (no-fill). Periksa demand dan delivery di GAM. Tidak ada saldo yang diberikan.");
+   else if(result==="timeout")setTestMessage("Request GPT tidak menerima respons iklan dalam 30 detik. Periksa koneksi, pemblokir iklan, dan delivery GAM. Tidak ada saldo yang diberikan.");
+   else setTestMessage("Slot iklan terisi, tetapi browser gagal menampilkan rewarded ad. Tidak ada saldo yang diberikan.");
   }catch(error){setTestMessage(error instanceof Error?error.message:"Uji iklan gagal.");}
   finally{setTestBusy(false);}
  };
