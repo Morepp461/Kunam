@@ -53,7 +53,7 @@ export default function AdminRewardedAdsConfig(){
   <p className="rewarded-admin-description">Milestone kumulatif harian terpisah dari Daily Quest reguler. Pembayaran hanya boleh berjalan setelah callback server Google terverifikasi.</p>
   {loading?<p>Memuat konfigurasi...</p>:<>
    <div className="rewarded-admin-milestones">{[1,3,5].map((ads,i)=><label key={ads}><span><strong>{ads} iklan valid</strong><small>Reward milestone</small></span><div><b>€</b><input type="number" min="0.01" step="0.01" value={rewards[i]} onChange={e=>setRewards(v=>v.map((x,j)=>j===i?e.target.value:x))}/></div><em>{money(Number(rewards[i]||0))}</em></label>)}</div>
-   <div className="rewarded-admin-fields"><label>GAM Network Code<input value={network} onChange={e=>setNetwork(e.target.value)} placeholder="Diisi setelah akun Ad Manager disetujui"/></label><label>Ad Unit Path<input value={adUnit} onChange={e=>setAdUnit(e.target.value)} placeholder="/network_code/ad_unit"/></label></div>
+   <div className="rewarded-admin-fields"><label>GAM Network Code<input value={network} onChange={e=>setNetwork(e.target.value)} placeholder="Network Code dari Network Settings"/></label><label>Ad Unit Path<input value={adUnit} onChange={e=>setAdUnit(e.target.value)} placeholder="/network_code/ad_unit"/></label></div>
    <div className="rewarded-admin-test">
     <button className="admin-quest-save" type="button" disabled={testBusy||!network.trim()||!adUnit.trim()} onClick={()=>void testAd()}><PlayCircle size={15}/>{testBusy?"Memuat iklan uji...":"Uji Rewarded Ad (tanpa reward)"}</button>
     <p role="status">{testMessage||"Mode uji hanya memeriksa penayangan GPT dan memicu callback SSV jika tersedia. Tidak pernah menambah saldo pemain."}</p>
