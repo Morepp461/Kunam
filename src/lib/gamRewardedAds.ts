@@ -47,8 +47,10 @@ export async function showGAMRewardedAd(adUnitPath: string, onGranted: () => voi
       if (!slot) return resolve("unavailable");
       let finished = false;
       let granted = false;
+      let timeoutId: number | undefined;
       const service = gpt.pubads();
       const cleanup = () => {
+        if (timeoutId !== undefined) window.clearTimeout(timeoutId);
         service.removeEventListener?.("rewardedSlotReady", ready);
         service.removeEventListener?.("rewardedSlotGranted", grant);
         service.removeEventListener?.("rewardedSlotClosed", close);
@@ -74,6 +76,12 @@ export async function showGAMRewardedAd(adUnitPath: string, onGranted: () => voi
         service.addEventListener("rewardedSlotReady", ready);
         service.addEventListener("rewardedSlotGranted", grant);
         service.addEventListener("rewardedSlotClosed", close);
+        timeoutId = window.setTimeout(() => {
+          if (finished) return;
+          finished = true;
+          cleanup();
+          resolve(granted ? "granted" : "unavailable");
+        }, 30000);
         if (!servicesEnabled) { gpt.enableServices(); servicesEnabled = true; }
         gpt.display(slot);
       } catch (error) {
