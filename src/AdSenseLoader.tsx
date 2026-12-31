@@ -39,6 +39,9 @@ export default function AdSenseLoader({ session }: { session: Session | null }) 
     script.crossOrigin = "anonymous";
     script.dataset.calerisAdsense = "true";
     script.src = ADSENSE_SCRIPT;
+    script.onload = () => {
+      script.dataset.calerisLoaded = "true";
+    };
     script.onerror = () => {
       window.__calerisAdSenseScriptActive = false;
       script.remove();
