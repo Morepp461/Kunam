@@ -31,7 +31,10 @@ export default function RewardedAdsQuest(){
   try{
    const result=await showGAMRewardedAd(board.gam_ad_unit_path,()=>setAdMessage("Iklan selesai. Reward akan dihitung setelah verifikasi server Google."));
    if(result==="closed")setAdMessage("Iklan ditutup sebelum selesai. Tidak ada reward yang diberikan.");
-   if(result==="unavailable")setAdMessage("Iklan belum tersedia. Coba lagi nanti.");
+   if(result==="unsupported")setAdMessage("Browser atau halaman ini tidak mendukung rewarded web. Gunakan browser terbaru dengan zoom normal.");
+   if(result==="no_fill")setAdMessage("GAM menerima request, tetapi tidak ada iklan yang mengisi slot (no-fill).");
+   if(result==="timeout")setAdMessage("GAM tidak mengirim respons iklan dalam 30 detik. Periksa koneksi atau pemblokir iklan.");
+   if(result==="display_failed")setAdMessage("Iklan tersedia, tetapi browser gagal menampilkannya.");
    if(result==="granted")setAdMessage("Iklan selesai. Menunggu verifikasi server, bukan kredit instan.");
   }catch(e){setAdMessage(e instanceof Error?e.message:"Iklan gagal dimuat.");}
   finally{activeRef.current=false;setAdBusy(false);setConsent(false);}

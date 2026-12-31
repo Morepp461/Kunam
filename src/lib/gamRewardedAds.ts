@@ -1,4 +1,4 @@
-type GPTEvent = { slot?: unknown; makeRewardedVisible?: () => boolean };
+type GPTEvent = { slot?: unknown; isEmpty?: boolean; makeRewardedVisible?: () => boolean };
 type GPTSlot = { addService: (service: unknown) => GPTSlot };
 type GPT = {
   cmd: { push: (callback: () => void) => void };
@@ -35,7 +35,7 @@ function loadGPT(): Promise<GPT> {
   return scriptPromise;
 }
 
-export type RewardedResult = "granted" | "closed" | "unavailable";
+export type RewardedResult = "granted" | "closed" | "unsupported" | "no_fill" | "timeout" | "display_failed";
 export async function showGAMRewardedAd(adUnitPath: string, onGranted: () => void): Promise<RewardedResult> {
   if (!adUnitPath.startsWith("/") || adUnitPath.split("/").filter(Boolean).length < 2) {
     throw new Error("GAM Ad Unit Path tidak valid.");
@@ -44,7 +44,8 @@ export async function showGAMRewardedAd(adUnitPath: string, onGranted: () => voi
   return new Promise((resolve, reject) => {
     gpt.cmd.push(() => {
       const slot = gpt.defineOutOfPageSlot(adUnitPath, gpt.enums.OutOfPageFormat.REWARDED);
-      if (!slot) return resolve("unavailable");
+      // GPT returns null when this page/device does not support rewarded web.
+      if (!slot) return resolve("unsupported");
       let finished = false;
       let granted = false;
       let timeoutId: number | undefined;
@@ -54,13 +55,18 @@ export async function showGAMRewardedAd(adUnitPath: string, onGranted: () => voi
         service.removeEventListener?.("rewardedSlotReady", ready);
         service.removeEventListener?.("rewardedSlotGranted", grant);
         service.removeEventListener?.("rewardedSlotClosed", close);
+        service.removeEventListener?.("slotRenderEnded", rendered);
         gpt.destroySlots([slot]);
+      };
+      const finish = (result: RewardedResult) => {
+        if (finished) return;
+        finished = true;
+        cleanup();
+        resolve(result);
       };
       const ready = (event: GPTEvent) => {
         if (event.slot !== slot || !event.makeRewardedVisible || finished) return;
-        if (!event.makeRewardedVisible()) {
-          finished = true; cleanup(); resolve("unavailable");
-        }
+        if (!event.makeRewardedVisible()) finish("display_failed");
       };
       const grant = (event: GPTEvent) => {
         if (event.slot !== slot || finished || granted) return;
@@ -69,23 +75,24 @@ export async function showGAMRewardedAd(adUnitPath: string, onGranted: () => voi
       };
       const close = (event: GPTEvent) => {
         if (event.slot !== slot || finished) return;
-        finished = true; cleanup(); resolve(granted ? "granted" : "closed");
+        finish(granted ? "granted" : "closed");
+      };
+      const rendered = (event: GPTEvent) => {
+        if (event.slot === slot && event.isEmpty === true) finish("no_fill");
       };
       try {
         slot.addService(service);
         service.addEventListener("rewardedSlotReady", ready);
         service.addEventListener("rewardedSlotGranted", grant);
         service.addEventListener("rewardedSlotClosed", close);
-        timeoutId = window.setTimeout(() => {
-          if (finished) return;
-          finished = true;
-          cleanup();
-          resolve(granted ? "granted" : "unavailable");
-        }, 30000);
+        service.addEventListener("slotRenderEnded", rendered);
+        timeoutId = window.setTimeout(() => finish("timeout"), 30000);
         if (!servicesEnabled) { gpt.enableServices(); servicesEnabled = true; }
         gpt.display(slot);
       } catch (error) {
-        finished = true; cleanup(); reject(error);
+        finished = true;
+        cleanup();
+        reject(error);
       }
     });
   });
