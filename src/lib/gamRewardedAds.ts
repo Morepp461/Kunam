@@ -1,24 +1,26 @@
-type GPTEvent = { slot?: unknown; makeRewardedVisible?: () => boolean; payload?: unknown };
+type GPTEvent = { slot?: unknown; makeRewardedVisible?: () => boolean };
+type GPTSlot = { addService: (service: unknown) => GPTSlot };
 type GPT = {
   cmd: { push: (callback: () => void) => void };
   enums: { OutOfPageFormat: { REWARDED: unknown } };
-  defineOutOfPageSlot: (path: string, format: unknown) => unknown;
+  defineOutOfPageSlot: (path: string, format: unknown) => GPTSlot | null;
   pubads: () => {
     addEventListener: (name: string, callback: (event: GPTEvent) => void) => void;
     removeEventListener?: (name: string, callback: (event: GPTEvent) => void) => void;
   };
   enableServices: () => void;
-  display: (slot: unknown) => void;
-  destroySlots: (slots: unknown[]) => void;
+  display: (slot: GPTSlot) => void;
+  destroySlots: (slots: GPTSlot[]) => void;
 };
 declare global { interface Window { googletag?: GPT & { apiReady?: boolean }; } }
 
 let scriptPromise: Promise<GPT> | null = null;
+let servicesEnabled = false;
 function loadGPT(): Promise<GPT> {
   if (window.googletag?.apiReady) return Promise.resolve(window.googletag);
   if (scriptPromise) return scriptPromise;
   scriptPromise = new Promise((resolve, reject) => {
-    window.googletag = window.googletag || ({ cmd: { push: (fn: () => void) => fn() } } as unknown as GPT);
+    window.googletag = window.googletag || ({ cmd: [] } as unknown as GPT);
     const script = document.createElement("script");
     script.async = true;
     script.src = "https://securepubads.g.doubleclick.net/tag/js/gpt.js";
@@ -45,14 +47,15 @@ export async function showGAMRewardedAd(adUnitPath: string, onGranted: () => voi
       if (!slot) return resolve("unavailable");
       let finished = false;
       let granted = false;
+      const service = gpt.pubads();
       const cleanup = () => {
-        gpt.pubads().removeEventListener?.("rewardedSlotReady", ready);
-        gpt.pubads().removeEventListener?.("rewardedSlotGranted", grant);
-        gpt.pubads().removeEventListener?.("rewardedSlotClosed", close);
+        service.removeEventListener?.("rewardedSlotReady", ready);
+        service.removeEventListener?.("rewardedSlotGranted", grant);
+        service.removeEventListener?.("rewardedSlotClosed", close);
         gpt.destroySlots([slot]);
       };
       const ready = (event: GPTEvent) => {
-        if (event.slot !== slot || !event.makeRewardedVisible) return;
+        if (event.slot !== slot || !event.makeRewardedVisible || finished) return;
         if (!event.makeRewardedVisible()) {
           finished = true; cleanup(); resolve("unavailable");
         }
@@ -67,10 +70,11 @@ export async function showGAMRewardedAd(adUnitPath: string, onGranted: () => voi
         finished = true; cleanup(); resolve(granted ? "granted" : "closed");
       };
       try {
-        gpt.pubads().addEventListener("rewardedSlotReady", ready);
-        gpt.pubads().addEventListener("rewardedSlotGranted", grant);
-        gpt.pubads().addEventListener("rewardedSlotClosed", close);
-        gpt.enableServices();
+        slot.addService(service);
+        service.addEventListener("rewardedSlotReady", ready);
+        service.addEventListener("rewardedSlotGranted", grant);
+        service.addEventListener("rewardedSlotClosed", close);
+        if (!servicesEnabled) { gpt.enableServices(); servicesEnabled = true; }
         gpt.display(slot);
       } catch (error) {
         finished = true; cleanup(); reject(error);
