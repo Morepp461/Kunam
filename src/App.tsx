@@ -64,6 +64,7 @@ const PremiumFrameSwatch = lazy(() => import("./PremiumProfileCosmetics").then((
 const PremiumBackgroundSwatch = lazy(() => import("./PremiumProfileCosmetics").then((module) => ({ default: module.PremiumBackgroundSwatch })));
 const Stage5Panel = lazy(() => import("./Stage5Panel"));
 const AdminConfiguration = lazy(() => import("./AdminConfiguration"));
+const AdminRewardedAdsConfig = lazy(() => import("./AdminRewardedAdsConfig"));
 const AdminLicenseEngine = lazy(() => import("./AdminLicenseEngine"));
 const AdminDriverMarketEngine = lazy(() => import("./AdminDriverMarketEngine"));
 const AdminPrizepool = lazy(() => import("./AdminPrizepool"));
@@ -217,6 +218,7 @@ function Application(){
   <Route path="/admin/support" element={session&&!needsPaddockAccess&&isAdmin?<SupportCenter session={session} isAdmin/>:<Navigate to={session?(needsPaddockAccess?"/paddock-access":"/dashboard"):"/"} replace/>}/>
   <Route path="/admin-workflow" element={session&&!needsPaddockAccess&&isAdmin?<AdminWorkflow session={session}/>:<Navigate to={session?(needsPaddockAccess?"/paddock-access":"/dashboard"):"/"} replace/>}/>
   <Route path="/admin/configuration" element={session&&!needsPaddockAccess&&isAdmin?<AdminConfiguration session={session}/>:<Navigate to={session?(needsPaddockAccess?"/paddock-access":"/dashboard"):"/"} replace/>}/>
+  <Route path="/admin/rewarded-ads" element={session&&!needsPaddockAccess&&isAdmin?<AdminRewardedAdsConfig/>:<Navigate to={session?(needsPaddockAccess?"/paddock-access":"/dashboard"):"/"} replace/>}/>
   <Route path="/admin/shop" element={session&&!needsPaddockAccess&&isAdmin?<AdminShop session={session}/>:<Navigate to={session?(needsPaddockAccess?"/paddock-access":"/dashboard"):"/"} replace/>}/>
   <Route path="/admin/prizepool" element={session&&!needsPaddockAccess&&isAdmin?<AdminPrizepool session={session}/>:<Navigate to={session?(needsPaddockAccess?"/paddock-access":"/dashboard"):"/"} replace/>}/>
   <Route path="/admin/license-engine" element={session&&!needsPaddockAccess&&isAdmin?<AdminLicenseEngine session={session}/>:<Navigate to={session?(needsPaddockAccess?"/paddock-access":"/dashboard"):"/"} replace/>}/>
